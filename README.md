@@ -1,0 +1,27 @@
+# Bank Reconciliation
+
+A monthly bank reconciliation tool for an Oracle cash book against a bank statement.
+
+- Upload the Oracle General Ledger report (PDF or text) as the cash book.
+- Upload the bank statement as PDF (password-protected too), Excel or CSV. Columns are found by their headings and every line is checked against the running balance.
+- Lines are matched automatically: one-to-one, and batches either way (one bank debit against many Oracle lines, or one Oracle line paid in several transfers). Dates may differ by up to a chosen number of days.
+- One statement per month, as at month end, in the office template: balance as per cashbook, add unpresented cheques and unposted inflows, less uncredited lodgements and bank charges, balance as per bank statement.
+- Schedules grouped by month of origin, a prepared-by and checked-by block, and an Excel download with formulas.
+
+## How it runs
+
+It is a single static page (`index.html`) with no server and no build step. Files are read in the browser, and nothing is uploaded anywhere. Work is saved in the browser's local storage, so it stays on the computer where it was entered.
+
+PDF reading uses pdf.js 3.11.174 and Excel uses SheetJS 0.18.5, both loaded from cdnjs when first needed.
+
+## Run locally
+
+Open `index.html` in a browser, or serve the folder:
+
+```bash
+npx serve .
+```
+
+## Deploy
+
+Import this repository in Vercel (Framework preset: Other, no build command, output directory: the repository root). Every push to `main` deploys again.
