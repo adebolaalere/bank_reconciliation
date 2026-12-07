@@ -160,7 +160,7 @@ tr.pick{cursor:pointer}tr.pick.on{background:var(--sel)}td.ck{width:2.2em}td.ck 
   <p class="sub">What would you like to do today?</p>
   <div class="tiles">
     <button class="tile" id="goBrs"><b>Bank Reconciliation Statement</b><span>Match the Oracle cashbook (one code or several) against the bank statement and get the monthly statement with its schedules.</span><i>Start a new reconciliation →</i></button>
-    <button class="tile" id="goClr"><b>Payables clearing check</b><span>Find out why sundry payables (20223) is not zero: invoices not paid, payments with no invoice, and expense or cashbook postings that skipped 20223.</span><i>Start a new check →</i></button>
+    <button class="tile" id="goClr"><b>Ledger reconciliation</b><span>Reconcile one or more ledger codes against others: every debit in one should be a credit in the other. For example, sundry payables 20223 against 10299 and the cashbook.</span><i>Start a new ledger reconciliation →</i></button>
   </div>
   <div id="wsBox" hidden style="margin-top:36px">
     <h2>Your reconciliations</h2>
@@ -248,9 +248,9 @@ tr.pick{cursor:pointer}tr.pick.on{background:var(--sel)}td.ck{width:2.2em}td.ck 
 <div id="cApp" hidden>
 <section class="band"><div class="wrap">
   <a href="#home" class="back">← Home</a><br>
-  <span class="tab">Payables</span>
-  <h1>Payables clearing check</h1>
-  <p class="sub">An invoice posts Dr expense (for example 10299), Cr sundry payables (20223). The payment posts Dr 20223, Cr cashbook. So 20223 should come back to zero. Upload the Oracle General Ledger reports and this shows what is keeping it from zero.</p>
+  <span class="tab">Ledger to ledger</span>
+  <h1>Ledger reconciliation</h1>
+  <p class="sub">Put the codes you are reconciling in Ledger A and the codes they post against in Ledger B. Every debit in Ledger A should appear as a credit in Ledger B, and every credit in A as a debit in B. For example, sundry payables 20223 in Ledger A against the expense code 10299 and the cashbook in Ledger B.</p>
   <div class="steps">
     <div class="step" data-drop="clr">
       <span class="n">1 · Oracle reports</span>
@@ -258,24 +258,26 @@ tr.pick{cursor:pointer}tr.pick.on{background:var(--sel)}td.ck{width:2.2em}td.ck 
       <div class="row2"><button class="pri" data-imp="clr">Upload Oracle report</button></div>
     </div>
     <div class="step">
-      <span class="n" id="cBalH">2 · Sundry payables balance</span>
+      <span class="n" id="cBalH">2 · Ledger A balance</span>
       <span class="big" id="cBal"></span>
       <span class="note" id="cInfo"></span>
     </div>
     <div class="step">
-      <span class="n">3 · Should be zero</span>
+      <span class="n">3 · Matching</span>
       <span class="big" id="cRes"></span>
       <span class="note" id="cResI"></span>
+      <label class="ob" for="cTol" data-chas>Dates may differ by up to
+        <select id="cTol"><option value="7">7 days</option><option value="31">31 days</option><option value="62">2 months</option><option value="92">3 months</option><option value="183">6 months</option><option value="366">1 year</option></select></label>
       <div class="row2" data-chas><button id="cXl">Download Excel</button><button id="cReset">Start over</button></div>
     </div>
   </div>
 </div></section>
 <section class="band" style="padding-top:0" id="cOut"><div class="wrap paper">
-  <div class="tools" style="padding:4px 0 0"><button id="cPrev" aria-label="Previous month">‹</button><select id="cMon" aria-label="As at month"></select><button id="cNext" aria-label="Next month">›</button><span class="note">Position as at the last day of the month.</span></div>
+  <div class="tools" style="padding:4px 0 0"><button id="cPrev" aria-label="Previous month">‹</button><select id="cMon" aria-label="As at month"></select><button id="cNext" aria-label="Next month">›</button><span class="note">Position as at the last day of the month, from the first uploaded month.</span></div>
   <div class="ttl"><h3 id="cTitle"></h3></div>
   <div class="scroll"><table class="rs" id="cSum"></table></div>
   <p class="note" id="cChk" style="text-align:center"></p>
-  <div class="tools" style="margin-top:20px"><input type="search" id="cQ" class="grow" placeholder="Trace an amount, PV, invoice number or supplier across every code" aria-label="Trace"></div>
+  <div class="tools" style="margin-top:20px"><input type="search" id="cQ" class="grow" placeholder="Trace an amount, PV, invoice number or name across every code" aria-label="Trace"></div>
   <div class="scroll" id="cTrace"></div>
   <div class="scheds" id="cLists"></div>
   <div id="cManBox" class="sc" style="margin-top:28px"></div>
@@ -347,8 +349,8 @@ function persist(st,sm){if(!curId||st.sample)return;LS.set('recon-ws-'+curId,st)
   if(sm)WS.list.unshift(Object.assign(sm,{id:curId,type:curType,upd:new Date().toISOString()}));
   WS.cur=curId;LS.set('recon-ws',WS)}
 const save=()=>{if(curType==='brs')persist(S,all().length?summary():null)};
-const cEmpty=()=>({type:'clr',lines:[],codes:{},next:1,mon:'',info:{},man:{},no:{},notes:{}});
-function loadWS(id){const st=LS.get('recon-ws-'+id);if(st&&st.type==='clr'){C=Object.assign(cEmpty(),st);curType='clr'}else{S=norm(st);curType='brs'}curId=id;WS.cur=id;LS.set('recon-ws',WS);undo=[];sel.clear();filt='open';return curType}
+const cEmpty=()=>({type:'clr',v:2,lines:[],codes:{},next:1,mon:'',tol:31,info:{},man:{},no:{},notes:{}});
+function loadWS(id){const st=LS.get('recon-ws-'+id);if(st&&st.type==='clr'){C=cMigrate(Object.assign(cEmpty(),st,{v:st.v||1}));curType='clr'}else{S=norm(st);curType='brs'}curId=id;WS.cur=id;LS.set('recon-ws',WS);undo=[];sel.clear();filt='open';return curType}
 function newWS(type){
   for(const w of [WS.cur])if(w&&!WS.list.some(x=>x.id===w))LS.del('recon-ws-'+w);
   const lb=WS.list.find(w=>w.type!=='clr'),last=lb?LS.get('recon-ws-'+lb.id):null,L=(last&&last.info)||{};
@@ -550,7 +552,7 @@ function readImport(){
   $('pv').innerHTML='<table><thead><tr><th>Date</th><th>Description</th><th class="r">Amount</th><th class="r">Balance</th></tr></thead><tbody>'+
     res.out.slice(0,8).map(r=>`<tr><td>${esc(fd(r.date))}</td><td>${esc(r.desc)}${r.ref?' · '+esc(r.ref):''}</td><td class="r">${esc(mo(r.amt))}</td><td class="r">${r.bal!=null?esc(mo(r.bal)):''}</td></tr>`).join('')+
     `</tbody></table>${res.out.length>8?`<p class="note">…and ${res.out.length-8} more.</p>`:''}`;
-  if(imp==='book'&&!S.sample&&S.book.length&&!(pCode() in S.codes))$('prev').textContent+=` Note: this report is for code ${pCode()||'(none)'}, but the cashbook here is code ${codeList().join(', ')||'(none)'}. If it is sundry payables (20223) or an expense code, use the Payables clearing check on the home page instead.`;
+  if(imp==='book'&&!S.sample&&S.book.length&&!(pCode() in S.codes))$('prev').textContent+=` Note: this report is for code ${pCode()||'(none)'}, but the cashbook here is code ${codeList().join(', ')||'(none)'}. If it is sundry payables (20223) or an expense code, use Ledger reconciliation on the home page instead.`;
 }
 const load=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>no(new Error('load'));document.head.appendChild(e)});
 const CDN='https://cdnjs.cloudflare.com/ajax/libs/';
@@ -827,7 +829,7 @@ document.addEventListener('click',e=>{
 });
 function openImport(side){imp=side;{
     $('impT').textContent=imp==='bank'?'Upload bank statement':imp==='clr'?'Upload Oracle General Ledger report':'Upload Oracle cash book';
-    $('impH').textContent=imp==='bank'?'PDF (password-protected ones too), Excel or CSV from any bank. Columns such as trans date, narration, debits, credits and balance are found by their headings, and every line is checked against the running balance.':imp==='clr'?'One report per code: sundry payables (20223), the expense code (for example 10299) and the cashbook. PDF or text from the report page. The code is read from the account line, and uploading the same code again for other months adds to it.':'The Oracle General Ledger report for the bank account, as PDF or as text copied from the report page. Lines marked CR are payments; the rest are receipts. The begin balance becomes the opening balance.';
+    $('impH').textContent=imp==='bank'?'PDF (password-protected ones too), Excel or CSV from any bank. Columns such as trans date, narration, debits, credits and balance are found by their headings, and every line is checked against the running balance.':imp==='clr'?'One report per code, PDF or text from the report page. The code is read from the account line, and uploading the same code again for other months adds to it. You choose Ledger A or Ledger B for each code after upload.':'The Oracle General Ledger report for the bank account, as PDF or as text copied from the report page. Lines marked CR are payments; the rest are receipts. The begin balance becomes the opening balance.';
     $('paste').value='';$('file').value='';src=null;curFile=null;$('pwRow').hidden=true;impButtons();readImport();$('ov').classList.add('show');$('file').focus()}}
 for(const el of document.querySelectorAll('[data-drop]')){
   el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('drag')});
@@ -904,202 +906,210 @@ function useLines(addTo){if(!parsed)return;
   const r=S.bank.length&&S.book.length?reconcile(addTo):null;undo=[];render();
   toast(`${parsed.out.length} lines added`+(imp==='book'&&multi()?` to code ${code||'(none)'}`:'')+(r?` · matched ${r.one} one-to-one and ${r.bat} batch${r.bat===1?'':'es'}`:` · now upload the ${imp==='bank'?'Oracle cash book':'bank statement'}`));
 }
-// ===== Payables clearing check =====
+// ===== Ledger reconciliation (code against code) =====
 C=cEmpty();
-const ROLE=[['pay','Sundry payables'],['exp','Expense'],['cash','Cashbook'],['skip','Ignore']];
-const guessRole=(code,name)=>code==='20223'||/payable|creditor|accrual/i.test(name||'')?'pay':/cash|bank|tsa|collection|60\d{3}/i.test((name||'')+' '+code)||/^6\d{4}$/.test(code)?'cash':'exp';
+const ROLE=[['A','Ledger A'],['B','Ledger B'],['skip','Ignore']];
+function cMigrate(c){
+  if(c.v!==2){for(const K of Object.values(c.codes||{}))K.role=K.role==='pay'?'A':K.role==='skip'?'skip':'B';c.lines.forEach(x=>{x.g=0;delete x.m});c.man={};c.no={};c.notes={};c.tol=c.tol||366;c.v=2;C=c;clrMatch()}
+  return c;
+}
+const sideOf=x=>{const r=(C.codes[x.code]||{}).role;return r==='A'||r==='B'?r:null};
+const codesOf=r=>Object.entries(C.codes).filter(([,K])=>K.role===r).map(([k])=>k);
+const dir1=x=>sideOf(x)==='A'?x.amt>0:x.amt<0;
 function clrAdd(){
-  const pm=parsed.meta||{},code=codeOf(pm.acct)||'(no code)',lines=parsed.out.map((x,i)=>({id:'c'+(C.next++),code,date:x.date,desc:x.desc,ref:x.ref,amt:x.amt,m:{}}));
+  const pm=parsed.meta||{},code=codeOf(pm.acct)||'(no code)',lines=parsed.out.map(x=>({id:'c'+(C.next++),code,date:x.date,desc:x.desc,ref:x.ref,amt:x.amt,g:0}));
   const old=C.lines.filter(x=>x.code===code),lo=a=>a.map(x=>x.date).sort()[0],hi=a=>a.map(x=>x.date).sort().pop();
   const overlap=old.length&&lo(lines)<=hi(old)&&hi(lines)>=lo(old);
   let K=C.codes[code];const fresh=!K||overlap;
-  if(fresh){C.lines=C.lines.filter(x=>x.code!==code);K=C.codes[code]=Object.assign({role:K?.role||guessRole(code,pm.acctDesc),ends:{}},{name:pm.acctDesc||K?.name||'',acct:pm.acct||''})}
+  const guess=()=>/payable|creditor|suspense|clearing|control/i.test(pm.acctDesc||'')||!codesOf('A').length?'A':'B';
+  if(fresh){C.lines=C.lines.filter(x=>x.code!==code);K=C.codes[code]=Object.assign({role:K?.role||guess(),ends:{}},{name:pm.acctDesc||K?.name||'',acct:pm.acct||''})}
   const earlier=!fresh&&lo(lines)<lo(old);
   C.lines=C.lines.concat(lines);
   if(pm.ends)K.ends=Object.assign(K.ends||{},pm.ends);
   if(pm.begin!==undefined&&(fresh||earlier))K.begin=pm.begin;
-  if(pm.period)K.period=fresh?pm.period:earlier?pm.period.split(/\s+To\s+/i)[0]+' To '+K.period.split(/\s+To\s+/i).pop():K.period.split(/\s+To\s+/i)[0]+' To '+pm.period.split(/\s+To\s+/i).pop();
+  if(pm.period)K.period=fresh||!K.period?pm.period:earlier?pm.period.split(/\s+To\s+/i)[0]+' To '+K.period.split(/\s+To\s+/i).pop():K.period.split(/\s+To\s+/i)[0]+' To '+pm.period.split(/\s+To\s+/i).pop();
   C.mon='';$('ov').classList.remove('show');clrMatch();cRender();
-  toast(`${lines.length} lines ${fresh&&old.length?'replaced':'added'} for code ${code} (${ROLE.find(r=>r[0]===K.role)[1].toLowerCase()})`);
+  toast(`${lines.length} lines ${fresh&&old.length?'replaced':'added'} for code ${code}, in ${K.role==='A'?'Ledger A':K.role==='B'?'Ledger B':'ignored codes'}`);
 }
-function pairUp(A,B,key,ok){
-  const dd=(a,b)=>dn(b.date)-dn(a.date),free=x=>!x.m[key]&&!C.no[key+':'+x.id],W=new Map(),wd=x=>{if(!W.has(x))W.set(x,words(x.desc.replace(/^(Receiv|Payabl|Manual)\w*\s*/i,'')));return W.get(x)};
-  const grp=xs=>{const g=C.next++;xs.forEach(x=>x.m[key]=g)},idx={};
+function pairUp(A,B,ok){
+  const dd=(a,b)=>dn(b.date)-dn(a.date),free=x=>!x.g&&!C.no[x.id],W=new Map(),wd=x=>{if(!W.has(x))W.set(x,words(x.desc.replace(/^(Receiv|Payabl|Manual)\w*\s*/i,'')));return W.get(x)};
+  const grp=xs=>{const g=C.next++;xs.forEach(x=>x.g=g)},idx={};
   for(const b of B)(idx[Math.abs(b.amt)]=idx[Math.abs(b.amt)]||[]).push(b);
   const c=[];
   for(const a of A)for(const b of idx[Math.abs(a.amt)]||[]){const d=dd(a,b);if(!ok(d))continue;let sc=100000-Math.abs(d)*10;if(a.ref&&a.ref===b.ref)sc+=5000;const w=wd(a);for(const x of wd(b))if(w.has(x))sc+=100;c.push([sc,a,b])}
   c.sort((x,y)=>y[0]-x[0]);for(const[,a,b]of c)if(free(a)&&free(b))grp([a,b]);
-  for(const[one,many,fwd]of[[B,A,true],[A,B,false]])for(const x of one.filter(free).sort((p,q)=>Math.abs(q.amt)-Math.abs(p.amt))){
+  for(const[one,many]of[[B,A],[A,B]])for(const x of one.filter(free).sort((p,q)=>Math.abs(q.amt)-Math.abs(p.amt))){
     if(!free(x))continue;
-    const cs=many.filter(r=>free(r)&&Math.abs(r.amt)<Math.abs(x.amt)&&ok(fwd?dd(r,x):dd(x,r))).sort((p,q)=>Math.abs(dd(p,x))-Math.abs(dd(q,x))).slice(0,40).sort((p,q)=>Math.abs(q.amt)-Math.abs(p.amt));
+    const cs=many.filter(r=>free(r)&&Math.abs(r.amt)<Math.abs(x.amt)&&ok(dd(r,x))).sort((p,q)=>Math.abs(dd(p,x))-Math.abs(dd(q,x))).slice(0,40).sort((p,q)=>Math.abs(q.amt)-Math.abs(p.amt));
     const hit=cs.length>1&&subset(x.amt,cs,150000);if(hit)grp([x,...hit]);
   }
 }
-const roleOf=x=>(C.codes[x.code]||{}).role;
 function clrMatch(){
   C.man=C.man||{};C.no=C.no||{};C.notes=C.notes||{};
-  C.lines.forEach(x=>{const m={};for(const[k,g]of Object.entries(x.m||{}))if(C.man[g]===k)m[k]=g;x.m=m});
-  const by=r=>C.lines.filter(x=>roleOf(x)===r),P=by('pay'),E=by('exp'),K=by('cash');
-  pairUp(P.filter(x=>x.amt<0),P.filter(x=>x.amt>0),'p',d=>d>=-31&&d<=400);
-  pairUp(E.filter(x=>x.amt>0),P.filter(x=>x.amt<0),'x',d=>Math.abs(d)<=31);
-  pairUp(P.filter(x=>x.amt>0),K.filter(x=>x.amt<0),'y',d=>Math.abs(d)<=31);
+  C.lines.forEach(x=>{if(!C.man[x.g]||!sideOf(x))x.g=0});
+  const A=C.lines.filter(x=>sideOf(x)==='A'),B=C.lines.filter(x=>sideOf(x)==='B'),ok=d=>Math.abs(d)<=(C.tol||31);
+  pairUp(A.filter(x=>x.amt>0),B.filter(x=>x.amt<0),ok);
+  pairUp(A.filter(x=>x.amt<0),B.filter(x=>x.amt>0),ok);
 }
 const cMonths=()=>{const d=C.lines.map(x=>x.date).sort();if(!d.length)return[];const o=[];for(let k=d[0].slice(0,7);k<=d[d.length-1].slice(0,7);k=shiftMon(k,1))o.push(k);return o};
 function clrCalc(k){
-  const E=monEnd(k),gmax={};for(const x of C.lines)for(const[key,g]of Object.entries(x.m)){const id=key+g;if(!(gmax[id]>=x.date))gmax[id]=x.date}
-  const open=key=>x=>!x.m[key]||gmax[key+x.m[key]]>E,upto=C.lines.filter(x=>x.date<=E),has=r=>Object.values(C.codes).some(c=>c.role===r);
-  const P=upto.filter(x=>roleOf(x)==='pay'),Ex=upto.filter(x=>roleOf(x)==='exp'),K=upto.filter(x=>roleOf(x)==='cash');
-  const begin=Object.values(C.codes).filter(c=>c.role==='pay').reduce((a,c)=>a+(c.begin||0),0),bal=begin+sum(P);
-  const ends=Object.values(C.codes).filter(c=>c.role==='pay').map(c=>(c.ends||{})[k]),end=ends.every(v=>v!=null)&&ends.length?ends.reduce((a,v)=>a+v,0):null;
-  const openCash=K.filter(open('y')),diffs=P.filter(x=>x.m.p&&!open('p')(x)),dP=sum(diffs);
+  const E=monEnd(k),gmax={};for(const x of C.lines)if(x.g&&!(gmax[x.g]>=x.date))gmax[x.g]=x.date;
+  const open=x=>!x.g||gmax[x.g]>E,upto=C.lines.filter(x=>x.date<=E&&sideOf(x));
+  const A=upto.filter(x=>sideOf(x)==='A'),B=upto.filter(x=>sideOf(x)==='B');
+  const dA=A.filter(x=>x.amt>0),cA=A.filter(x=>x.amt<0),dB=B.filter(x=>x.amt>0),cB=B.filter(x=>x.amt<0);
+  const closed=upto.filter(x=>!open(x)),d1=sum(closed.filter(dir1)),d2=sum(closed.filter(x=>!dir1(x)));
+  const bal=r=>codesOf(r).reduce((a,c)=>a+((C.codes[c].begin)||0)+sum(C.lines.filter(x=>x.code===c&&x.date<=E)),0);
+  const endOf=r=>{const v=codesOf(r).map(c=>(C.codes[c].ends||{})[k]);return v.length&&v.every(x=>x!=null)?v.reduce((a,x)=>a+x,0):null};
   const L=[
-    {n:1,key:'unpaid',t:'Invoices not yet paid',side:'pay',d:'Credits to sundry payables (invoices) with no payment debit to clear them. Either the supplier is still owed, or the payment was posted straight to the expense code or cashbook without going through payables.',items:P.filter(x=>x.amt<0).filter(open('p'))},
-    {n:2,key:'noinv',t:'Payments with no invoice',side:'pay',d:'Debits to sundry payables (payments) with no matching invoice credit. Often the invoice was posted to another code, entered for a different amount, or sits in an earlier period (the brought-forward balance).',items:P.filter(x=>x.amt>0).filter(open('p'))}];
-  if(has('exp'))L.push({n:3,key:'exp',t:'Expense postings that skipped payables',side:'exp',d:'Debits to the expense code with no matching invoice credit in sundry payables. These usually went Dr expense, Cr cashbook directly, or were journals.',items:Ex.filter(x=>x.amt>0).filter(open('x'))});
-  if(has('cash')){L.push({n:4,key:'cash',t:'Cashbook payments not through payables',side:'cash',d:'Payments out of the cashbook with no matching debit to sundry payables. Transfers and sweeps that never go through payables will also show here.',items:openCash});
-    L.push({n:5,key:'nocash',t:'Payables payments not in the cashbook',side:'pay',d:'Debits to sundry payables with no matching payment out of the cashbook. The payment may have been credited to another bank code.',items:P.filter(x=>x.amt>0).filter(open('y'))})}
-  const amts=new Map();for(const x of openCash){const a=Math.abs(x.amt);amts.set(a,(amts.get(a)||0)+1)}
+    {n:1,t:'Debits in Ledger A with no credit in Ledger B',d:'Posted to the debit of a Ledger A code, with no matching credit in Ledger B. Check whether the other leg went to a code outside Ledger B, was posted for a different amount, or is still to be posted.',items:dA.filter(open)},
+    {n:2,t:'Credits in Ledger A with no debit in Ledger B',d:'Posted to the credit of a Ledger A code, with no matching debit in Ledger B.',items:cA.filter(open)},
+    {n:3,t:'Debits in Ledger B with no credit in Ledger A',d:'Debits in Ledger B that never reached Ledger A, for example an expense posted straight to the cashbook instead of through payables.',items:dB.filter(open)},
+    {n:4,t:'Credits in Ledger B with no debit in Ledger A',d:'Credits in Ledger B that never reached Ledger A, for example a cashbook payment that did not go through payables. Transfers that never pass through Ledger A also show here.',items:cB.filter(open)}];
   L.forEach(l=>{l.items.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);l.tot=sum(l.items);l.months=[];for(const x of l.items){const mk=x.date.slice(0,7);let m=l.months[l.months.length-1];if(!m||m.k!==mk)l.months.push(m={k:mk,items:[]});m.items.push(x)}l.months.forEach(m=>m.tot=sum(m.items))});
   const GEN=/^(payabl\w*|payments?|invoices?|receiv\w*|receipts?|journal|manual|misc|rece|purchase|line|lines|and|the|for|ngn)$/i;
   const kw=x=>new Set([...words(x.desc)].filter(w=>!GEN.test(w)&&!/^\d{7,}$/.test(w)));
-  const near=new Map(),[inv,pay]=[L[0].items,L[1].items];
+  const near=new Map(),rev=new Map();
   const pairNear=(xs,ys)=>{for(const x of xs){const kx=kw(x);let best=null,bs=0;for(const y of ys){const a=Math.abs(x.amt),b=Math.abs(y.amt),r=Math.abs(a-b)/Math.max(a,b);if(r>0.2)continue;let sh=0;for(const w of kw(y))if(kx.has(w))sh++;const days=Math.abs(dn(x.date)-dn(y.date));if(!sh&&(r>0.02||days>120))continue;const sc=sh*10+(1-r)*5-days/60;if(sc>bs){bs=sc;best=y}}if(best)near.set(x,best)}};
-  pairNear(inv,pay);pairNear(pay,inv);
-  const hint=x=>{const a=Math.abs(x.amt),y=near.get(x);if(y){const diff=Math.abs(x.amt)-Math.abs(y.amt);return`Possible pair: ${x.amt<0?'payment':'invoice'} ${fdy(y.date)} for ${ab(y.amt)}${y.ref?' (journal '+y.ref+')':''}`+(diff?`, differs by ${ab(diff)}`:', same amount but outside the date window')}if(roleOf(x)==='exp'&&amts.has(a))return'Same amount paid from the cashbook: probably Dr expense, Cr cashbook';if(roleOf(x)==='pay'&&x.amt<0&&!Ex.some(e=>e.m.x===x.m.x&&x.m.x))return has('exp')?'No expense debit found either':'';return''};
-  return{k,E,begin,bal,end,L,hint,dP,unexpl:bal-begin-L[0].tot-L[1].tot-dP};
+  pairNear(L[0].items,L[3].items);pairNear(L[3].items,L[0].items);pairNear(L[1].items,L[2].items);pairNear(L[2].items,L[1].items);
+  for(const[xs,ys]of[[L[0].items,L[1].items],[L[2].items,L[3].items]]){const by=new Map();for(const y of ys)by.set(-y.amt,y);for(const x of xs){const y=by.get(x.amt);if(y){rev.set(x,y);rev.set(y,x)}}}
+  const hint=x=>{const y=near.get(x);if(y){const diff=Math.abs(x.amt)-Math.abs(y.amt);return`Possible pair: code ${y.code}, ${fdy(y.date)} for ${ab(y.amt)}`+(diff?`, differs by ${ab(diff)}`:', same amount but outside the date window')}
+    const z=rev.get(x);if(z)return z.code===x.code?`Same amount the other way in code ${z.code}, ${fdy(z.date)}: a wrong posting and its reversal?`:`Other leg posted to code ${z.code} (also Ledger ${sideOf(x)}), ${fdy(z.date)}: this skipped Ledger ${sideOf(x)==='A'?'B':'A'}`;return''};
+  return{k,E,L,hint,d1,d2,dA:sum(dA),cA:sum(cA),dB:sum(dB),cB:sum(cB),balA:bal('A'),balB:bal('B'),endA:endOf('A'),endB:endOf('B'),beginA:codesOf('A').reduce((a,c)=>a+(C.codes[c].begin||0),0),open:L.reduce((a,l)=>a+l.items.length,0),n:upto.length};
 }
-function clrSummary(){const cs=Object.entries(C.codes),ms=cMonths(),Q=ms.length?clrCalc(ms[ms.length-1]):null,pc=cs.filter(([,c])=>c.role==='pay');
-  return{name:'Payables clearing '+(pc.map(([k])=>k).join(', ')||''),bank:'',acct:'',codes:cs.map(([k])=>k),span:ms.length?(ms.length>1?monName(ms[0])+' to '+monName(ms[ms.length-1]):monName(ms[0])):'',status:!Q?'No reports':!pc.length?'Mark the payables code':Q.bal?'Payables not zero: '+mo(Q.bal):'Payables at zero',ok:!!Q&&pc.length&&!Q.bal}}
+const cName=()=>`Ledger A ${codesOf('A').join(', ')||'(none)'} against Ledger B ${codesOf('B').join(', ')||'(none)'}`;
+function clrSummary(){const ms=cMonths(),Q=ms.length&&codesOf('A').length&&codesOf('B').length?clrCalc(ms[ms.length-1]):null;
+  return{name:'Ledger reconciliation · '+cName(),bank:'',acct:'',codes:Object.keys(C.codes),span:ms.length?(ms.length>1?monName(ms[0])+' to '+monName(ms[ms.length-1]):monName(ms[0])):'',status:!ms.length?'No reports':!Q?'Choose Ledger A and Ledger B':Q.open?Q.open+' unmatched item'+(Q.open>1?'s':''):'All matched',ok:!!Q&&!Q.open}}
+function cStmt(Q){
+  const rows=[];const sec=(h,a,la,b,lb,dif,x,lx,y,ly,dd,list1,list2)=>{
+    rows.push({l:h,cls:'lb'},{l:la,a},{l:lb,a:b},{l:'Difference',b:a+b,cls:'subt'},{l:'Explained by:',cls:'sp'},{l:lx,a:x,n:list1},{l:ly,a:y,n:list2},{l:'Matched with a difference, or within one ledger',a:dd,role:'dd'},{l:'Total explained',b:x+y+dd,cls:'tot'},{l:'',cls:'sp'})};
+  sec('Debits in Ledger A against credits in Ledger B',Q.dA,'Debits in Ledger A',Q.cB,'Credits in Ledger B',0,Q.L[0].tot,'Debits in A not in B (List 1)',Q.L[3].tot,'Credits in B not in A (List 4)',Q.d1,1,4);
+  sec('Credits in Ledger A against debits in Ledger B',Q.cA,'Credits in Ledger A',Q.dB,'Debits in Ledger B',0,Q.L[1].tot,'Credits in A not in B (List 2)',Q.L[2].tot,'Debits in B not in A (List 3)',Q.d2,2,3);
+  rows.pop();return rows;
+}
 function cRender(){
   const ms=cMonths(),has=C.lines.length>0;if(!ms.includes(C.mon))C.mon=ms[ms.length-1]||'';
   const ce=Object.entries(C.codes);
-  $('cCodes').innerHTML=ce.length?ce.map(([code,K])=>{const n=C.lines.filter(x=>x.code===code).length;return`<div class="cl"><div><b>${esc(code)}</b> ${esc(K.name||'')}<small>${n} lines${K.period?' · '+esc(K.period):''}</small></div><select data-role="${esc(code)}" aria-label="What code ${esc(code)} is">${ROLE.map(([v,t])=>`<option value="${v}"${v===K.role?' selected':''}>${t}</option>`).join('')}</select><button data-rm="${esc(code)}" aria-label="Remove code ${esc(code)}">Remove</button></div>`}).join(''):'Upload the General Ledger report for sundry payables (20223). Add the expense code (for example 10299) and the cashbook to check those sides too. Drop files here or click Upload.';
-  document.querySelectorAll('[data-chas]').forEach(x=>x.hidden=!has);$('cOut').hidden=!has;
-  const pay=ce.filter(([,K])=>K.role==='pay').map(([k])=>k);
-  $('cBalH').textContent='2 · Sundry payables'+(pay.length?' '+pay.join(', '):'')+' balance';
-  if(!has||!pay.length){$('cBal').textContent=has?'Which is payables?':'Not uploaded';$('cBal').className='big none';$('cInfo').textContent=has?'Set one of the codes to Sundry payables.':'';$('cRes').textContent='Waiting for files';$('cRes').className='big none';$('cResI').textContent='';csel.clear();cBar();persist(C,has?clrSummary():null);return}
+  $('cCodes').innerHTML=ce.length?ce.sort((a,b)=>(a[1].role>b[1].role)-(a[1].role<b[1].role)).map(([code,K])=>{const n=C.lines.filter(x=>x.code===code).length;return`<div class="cl"><div><b>${esc(code)}</b> ${esc(K.name||'')}<small>${n} lines${K.period?' · '+esc(K.period):''}</small></div><select data-role="${esc(code)}" aria-label="Ledger for code ${esc(code)}">${ROLE.map(([v,t])=>`<option value="${v}"${v===K.role?' selected':''}>${t}</option>`).join('')}</select><button data-rm="${esc(code)}" aria-label="Remove code ${esc(code)}">Remove</button></div>`}).join(''):'Upload the General Ledger report for each code. Put the codes you are reconciling in Ledger A and the codes they post against in Ledger B. Drop files here or click Upload.';
+  document.querySelectorAll('[data-chas]').forEach(x=>x.hidden=!has);$('cTol').value=C.tol||31;
+  const A=codesOf('A'),B=codesOf('B'),ready=has&&A.length&&B.length;$('cOut').hidden=!ready;
+  $('cBalH').textContent='2 · Ledger A balance'+(A.length?' ('+A.join(', ')+')':'');
+  if(!ready){$('cBal').textContent=has?'Choose ledgers':'Not uploaded';$('cBal').className='big none';$('cInfo').textContent=has?(A.length?'Put at least one code in Ledger B.':'Put at least one code in Ledger A.'):'';$('cRes').textContent='Waiting for files';$('cRes').className='big none';$('cResI').textContent=has?'Upload the codes for the other side, or change a code to Ledger '+(A.length?'B':'A')+'.':'';csel.clear();cBar();persist(C,has?clrSummary():null);return}
   const Q=clrCalc(C.mon);
-  $('cBal').textContent=mo(Q.bal);$('cBal').className='big';
-  $('cInfo').textContent=`At ${longDate(Q.E)}`+(Q.end!=null?(Q.end===Q.bal?' · agrees with Oracle end balance':' · Oracle end balance is '+mo(Q.end)):'')+(Q.begin?` · brought forward ${mo(Q.begin)}`:'');
-  $('cRes').textContent=Q.bal?'Off by '+mo(Q.bal):'Cleared';$('cRes').className='big '+(Q.bal?'bad':'ok');
-  $('cResI').textContent=Q.bal?`${Q.L[0].items.length} invoice${Q.L[0].items.length===1?'':'s'} not paid and ${Q.L[1].items.length} payment${Q.L[1].items.length===1?'':'s'} with no invoice${Q.dP?', plus differences on hand matches,':''} explain it.`:'Every invoice in payables has its payment.';
+  $('cBal').textContent=mo(Q.balA);$('cBal').className='big';
+  $('cInfo').textContent=`At ${longDate(Q.E)}`+(Q.beginA?` · brought forward ${mo(Q.beginA)}`:'')+(Q.endA!=null?(Q.endA===Q.balA?' · agrees with Oracle end balance':' · Oracle end balance is '+mo(Q.endA)):'')+` · Ledger B (${B.join(', ')}) ${mo(Q.balB)}`;
+  $('cRes').textContent=Q.open?Q.open+' unmatched':'All matched';$('cRes').className='big '+(Q.open?'bad':'ok');
+  $('cResI').textContent=`${Q.n-Q.open} of ${Q.n} lines matched to the other ledger by ${monName(C.mon)}.`+(Q.open?' The lists below show what is left.':'');
   $('cMon').innerHTML=ms.map(k=>`<option value="${k}"${k===C.mon?' selected':''}>${esc(monName(k))}</option>`).join('');
   $('cPrev').disabled=C.mon===ms[0];$('cNext').disabled=C.mon===ms[ms.length-1];
-  const [y,m,d]=Q.E.split('-');$('cTitle').textContent=`SUNDRY PAYABLES ${pay.join(' / ')} AS AT ${+d} ${MN[+m-1].toUpperCase()}, ${y}`;
-  const f=v=>v<0?'('+esc(ab(v))+')':esc(ab(v));
-  $('cSum').innerHTML=`<thead><tr><th></th><th class="r">Items</th><th class="r">₦</th></tr></thead><tbody>`+
-    `<tr><td>Balance brought forward</td><td></td><td class="r">${f(Q.begin)}</td></tr>`+
-    `<tr><td>Invoices not yet paid (List 1)</td><td class="r">${Q.L[0].items.length}</td><td class="r">${f(Q.L[0].tot)}</td></tr>`+
-    `<tr${Q.dP?'':' class="subt"'}><td>Payments with no invoice (List 2)</td><td class="r">${Q.L[1].items.length}</td><td class="r">${f(Q.L[1].tot)}</td></tr>`+
-    (Q.dP?`<tr class="subt"><td>Differences on hand-matched items</td><td></td><td class="r">${f(Q.dP)}</td></tr>`:'')+
-    `<tr class="fin lb"><td class="lb">Balance on sundry payables</td><td></td><td class="r">${f(Q.bal)}</td></tr></tbody>`;
-  $('cChk').innerHTML=`Credit balances show in brackets. Matched invoices and payments cancel out, so only the open items above make up the balance.`+(Q.end!=null?` Oracle end balance ${esc(mo(Q.end))}: `+(Q.end===Q.bal?'<b class="ok">agrees</b>':'<b class="bad">differs by '+esc(mo(Q.end-Q.bal))+'</b>'):'');
-  const mname=k=>{const[y,m]=k.split('-');return MF[+m-1].toUpperCase()+' '+y},multiC=ce.filter(([,K])=>K.role===Q.L[0].side).length>1;
+  const [y,m,d]=Q.E.split('-');$('cTitle').textContent=`LEDGER RECONCILIATION: ${A.join(' / ')} AGAINST ${B.join(' / ')} AS AT ${+d} ${MN[+m-1].toUpperCase()}, ${y}`;
+  const f=v=>v==null?'':v<0?'('+esc(ab(v))+')':esc(ab(v));
+  $('cSum').innerHTML=`<thead><tr><th></th><th class="r">₦</th><th class="r">₦</th></tr></thead><tbody>`+cStmt(Q).map(r=>`<tr class="${r.cls||''}"><td class="${/lb/.test(r.cls||'')?'lb':''}">${esc(r.l)}</td><td class="r">${f(r.a)}</td><td class="r">${f(r.b)}</td></tr>`).join('')+'</tbody>';
+  $('cChk').innerHTML=`Credits show in brackets. Matched lines cancel out, so each difference is made up of the items in the lists below. Totals run from ${esc(monName(ms[0]))} to ${esc(monName(C.mon))}.`+(Q.endA!=null&&Q.endA!==Q.balA?` <b class="bad">Ledger A lines do not add up to the Oracle end balance (off by ${esc(mo(Q.endA-Q.balA))}); check that every month is uploaded.</b>`:'');
+  const mname=k=>{const[y,m]=k.split('-');return MF[+m-1].toUpperCase()+' '+y};
   $('cLists').innerHTML=Q.L.map(l=>`<div class="sc"><div class="sh"><h3>List ${l.n}: ${esc(l.t)}</h3><b class="r">${l.items.length} · ${esc(mo(l.tot))}</b></div><p class="note" style="margin:0 0 6px">${esc(l.d)}</p>`+
-    (l.items.length?l.months.map(m=>`<details class="mo"${m.items.length<=12?' open':''}><summary><span>${esc(l.t.toUpperCase())} ${esc(mname(m.k))}</span><span class="note">${m.items.length} item${m.items.length>1?'s':''}</span><b class="r">${esc(mo(m.tot))}</b></summary><div class="scroll"><table><tbody>`+
+    (l.items.length?l.months.map(m=>`<details class="mo"${m.items.length<=12?' open':''}><summary><span>${esc(mname(m.k))}</span><span class="note">${m.items.length} item${m.items.length>1?'s':''}</span><b class="r">${esc(mo(m.tot))}</b></summary><div class="scroll"><table><tbody>`+
     m.items.map(x=>{const h=Q.hint(x);return`<tr class="pick${csel.has(x.id)?' on':''}" data-cid="${x.id}">${ck(x)}<td class="d">${esc(fdy(x.date))}</td><td class="nar"><span class="ctag">${esc(x.code)}</span>${esc(x.desc.length>140?x.desc.slice(0,137)+'…':x.desc)}${h?`<div class="hint">${esc(h)}</div>`:''}</td><td class="r">${esc(mo(x.amt))}</td></tr>`}).join('')+
     `</tbody></table></div></details>`).join(''):'<p class="none">None</p>')+'</div>').join('');
   cTrace();cMan();cBar();persist(C,clrSummary());
 }
-const ck=x=>`<td class="ck"><input type="checkbox" data-cid="${x.id}"${csel.has(x.id)?' checked':''} aria-label="Select ${esc(fdy(x.date))} ${esc(mo(x.amt))}"></td>`;
-const KIND={p:'Invoice and payment in payables',x:'Expense with its payables invoice',y:'Payables payment with its cashbook payment'};
-function cKey(xs){const rs=new Set(xs.map(roleOf));
-  if(xs.length<2)return null;
-  if(rs.size===1&&rs.has('pay')&&xs.some(x=>x.amt<0)&&xs.some(x=>x.amt>0))return'p';
-  const all2=(r,pos)=>xs.filter(x=>roleOf(x)===r).every(x=>pos?x.amt>0:x.amt<0);
-  if(rs.size===2&&rs.has('exp')&&rs.has('pay')&&all2('exp',true)&&all2('pay',false))return'x';
-  if(rs.size===2&&rs.has('pay')&&rs.has('cash')&&all2('pay',true)&&all2('cash',false))return'y';return null}
-function cUnmatch(key,g){C.lines.forEach(x=>{if(x.m[key]===g){delete x.m[key];C.no[key+':'+x.id]=1}});delete C.man[g];delete C.notes[g]}
-function cBar(){
-  const xs=C.lines.filter(x=>csel.has(x.id)),k=cKey(xs),net=sum(xs);
-  $('cBar').classList.toggle('show',csel.size>0&&!$('cApp').hidden);
-  $('cSelN').textContent=xs.length;$('cSelNet').textContent=mo(net);
-  $('cSelK').textContent=k?KIND[k]:xs.length<2?'Pick the lines that should clear each other':'These lines do not clear each other';
-  $('cMatchB').disabled=!k;$('cMatchB').textContent=k&&net?'Match anyway':'Match';
-}
-function cManual(){
-  const xs=C.lines.filter(x=>csel.has(x.id)),key=cKey(xs);if(!key)return;
-  for(const x of xs){const g=x.m[key];if(g)cUnmatch(key,g)}
-  const g=C.next++;xs.forEach(x=>{x.m[key]=g;delete C.no[key+':'+x.id]});C.man[g]=key;csel.clear();clrMatch();cRender();
-  const net=sum(xs);toast(`Matched as M${g}`+(net?` with a difference of ${mo(net)}. Add a note to explain it.`:''));
-}
-function cMan(){
-  const gs=Object.keys(C.man).map(Number).sort((a,b)=>a-b),blocked=Object.keys(C.no).length;
-  $('cManBox').innerHTML=gs.length||blocked?`<div class="sh"><h3>Matched by hand</h3>${blocked?`<button id="cAuto">Let the app match unmatched lines again</button>`:''}</div><p class="note" style="margin:0 0 6px">Tick open lines in the lists or in Trace, then press Match. A difference you accept here shows on the summary; add a note to say why (for example withholding tax or a bank charge).</p>`+
-    gs.map(g=>{const k=C.man[g],xs=C.lines.filter(x=>x.m[k]===g),net=sum(xs);return`<div class="mg"><div class="sh"><b>M${g} · ${esc(KIND[k])}</b><span>${net?`<b class="bad">Difference ${esc(mo(net))}</b> `:'<b class="ok">Agrees</b> '}<button data-cun="${k}:${g}">Unmatch</button></span></div>`+
-      `<div class="scroll"><table><tbody>${xs.map(x=>`<tr><td class="d">${esc(fdy(x.date))}</td><td class="nar"><span class="ctag">${esc(x.code)}</span>${esc(x.desc)}</td><td class="r">${esc(mo(x.amt))}</td></tr>`).join('')}</tbody></table></div>`+
-      `<label class="f">Note<input type="text" data-note="${g}" value="${esc(C.notes[g]||'')}" placeholder="Why these go together"></label></div>`}).join(''):'';
-}
-$('cOut').addEventListener('click',e=>{
-  const u=e.target.closest('[data-cun]');if(u){const[k,g]=u.dataset.cun.split(':');cUnmatch(k,+g);clrMatch();cRender();toast('Unmatched. These lines stay open until you match them.');return}
-  if(e.target.id==='cAuto'){C.no={};clrMatch();cRender();toast('Matched again');return}
-  if(e.target.closest('input[type=text],button,summary,a'))return;
-  const r=e.target.closest('[data-cid]');if(!r)return;const id=r.dataset.cid;csel.has(id)?csel.delete(id):csel.add(id);cRender();
-});
-$('cOut').addEventListener('change',e=>{const n=e.target.dataset.note;if(n!=null){C.notes[n]=e.target.value.trim();persist(C,clrSummary())}});
-$('cSelClr').onclick=()=>{csel.clear();cRender()};
-$('cMatchB').onclick=cManual;
-function cWorkbook(){
-  const ms=cMonths(),Q=clrCalc(C.mon),pay=Object.entries(C.codes).filter(([,K])=>K.role==='pay').map(([k])=>k),out=[],tot={};
-  const[y,m,d]=Q.E.split('-'),asAt=`${+d} ${MN[+m-1].toUpperCase()}, ${y}`,mname=k=>{const[y,m]=k.split('-');return MF[+m-1].toUpperCase()+' '+y};
-  for(const l of Q.L){const rows=[[`LIST ${l.n}: ${l.t.toUpperCase()} AS AT ${asAt}`],[l.d],[],['Date','Code','Details','Journal','Amount','Note']],subs=[];
-    for(const mm of l.months){rows.push([mname(mm.k)]);const a=rows.length+1;mm.items.forEach(x=>rows.push([{t:'d',v:dn(x.date)+25569},x.code,x.desc,x.ref,{t:'n',v:x.amt/100},Q.hint(x)]));const b=rows.length;rows.push(['','','Total '+mname(mm.k).toLowerCase(),'',{t:'n',f:`SUM(E${a}:E${b})`,v:mm.tot/100}]);subs.push(rows.length);rows.push([])}
-    rows.push(['','','TOTAL','',{t:'n',f:subs.length?subs.map(x=>'E'+x).join('+'):'0',v:l.tot/100}]);
-    const name=('LIST '+l.n+' '+l.t.toUpperCase()).slice(0,31);tot[l.n]=`'${name}'!E${rows.length}`;
-    out.push({name,rows,w:[13,8,80,14,18,40]});}
-  const st=[[`SUNDRY PAYABLES ${pay.join(' / ')} AS AT ${asAt}`],[],['','Items','₦'],
-    ['Balance brought forward','',{t:'n',v:Q.begin/100}],
-    ['Invoices not yet paid (List 1)',Q.L[0].items.length,{t:'n',f:tot[1],v:Q.L[0].tot/100}],
-    ['Payments with no invoice (List 2)',Q.L[1].items.length,{t:'n',f:tot[2],v:Q.L[1].tot/100}],
-    ['Differences on hand-matched items (see HAND MATCHED)','',{t:'n',v:Q.dP/100}],
-    ['Balance on sundry payables','',{t:'n',f:'SUM(C4:C7)',v:Q.bal/100}],[],
-    ['Oracle end balance','',Q.end!=null?{t:'n',v:Q.end/100}:'not in report'],[],['Credit balances are negative.'],[]];
-  for(const l of Q.L.slice(2))st.push([`${l.t} (List ${l.n})`,l.items.length,{t:'n',f:tot[l.n],v:l.tot/100}]);
-  const hm=[['Match','Kind','Date','Code','Details','Journal','Amount','Note']];
-  for(const g of Object.keys(C.man).map(Number).sort((a,b)=>a-b)){const k=C.man[g],xs=C.lines.filter(x=>x.m[k]===g);const a=hm.length+1;
-    xs.forEach((x,i)=>hm.push(['M'+g,KIND[k],{t:'d',v:dn(x.date)+25569},x.code,x.desc,x.ref,{t:'n',v:x.amt/100},i?'':C.notes[g]||'']));
-    hm.push(['','','','','Difference','',{t:'n',f:`SUM(G${a}:G${hm.length})`,v:sum(xs)/100}],[])}
-  return[{name:'SUMMARY',rows:st,w:[50,10,20],merges:[{s:{r:0,c:0},e:{r:0,c:2}}]},...out,...(hm.length>1?[{name:'HAND MATCHED',rows:hm,w:[8,36,13,8,60,14,18,40]}]:[])];
-}
-$('cCodes').addEventListener('change',e=>{const c=e.target.dataset.role;if(c==null)return;C.codes[c].role=e.target.value;clrMatch();cRender()});
-$('cCodes').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Click again';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Remove'}},4000);return}
-  const c=b.dataset.rm;delete C.codes[c];C.lines=C.lines.filter(x=>x.code!==c);clrMatch();cRender();toast('Code '+c+' removed')});
 function cTrace(){
   const q=$('cQ').value.trim().toLowerCase(),qa=toCents(q.replace(/[^\d.,]/g,''));
   if(!q){$('cTrace').innerHTML='';return}
   const hit=C.lines.filter(x=>(x.desc+' '+x.ref).toLowerCase().includes(q)||(qa&&/^[\d.,\s₦]+$/.test(q)&&Math.abs(x.amt)===qa)).sort((a,b)=>a.date<b.date?-1:1).slice(0,200);
-  const st=x=>{const r=roleOf(x),o=[];if(r==='pay'){o.push(x.m.p?'cleared in payables (M'+x.m.p+')':'open in payables');if(x.amt<0&&Object.values(C.codes).some(c=>c.role==='exp'))o.push(x.m.x?'expense found':'no expense entry');if(x.amt>0&&Object.values(C.codes).some(c=>c.role==='cash'))o.push(x.m.y?'paid from cashbook':'not in cashbook')}
-    if(r==='exp')o.push(x.m.x?'invoice in payables (M'+x.m.x+')':'no invoice in payables');if(r==='cash'&&x.amt<0)o.push(x.m.y?'payment in payables (M'+x.m.y+')':'not through payables');return o.join(' · ')};
-  $('cTrace').innerHTML=hit.length?`<table><thead><tr><th><span class="vh">Select</span></th><th>Date</th><th>Code</th><th>Details</th><th class="r">Amount</th><th>Status</th></tr></thead><tbody>`+hit.map(x=>`<tr class="pick${csel.has(x.id)?' on':''}" data-cid="${x.id}">${ck(x)}<td class="d">${esc(fdy(x.date))}</td><td>${esc(x.code)}</td><td class="nar">${esc(x.desc)}</td><td class="r">${esc(mo(x.amt))}</td><td class="hint">${esc(st(x))}${Object.entries(x.m).map(([k,g])=>` <button class="chip${C.man[g]?' b':''}" data-cun="${k}:${g}" title="Unmatch">M${g} ×</button>`).join('')}</td></tr>`).join('')+'</tbody></table>':'<p class="none">Nothing found in the uploaded codes.</p>';
+  const st=x=>{const s=sideOf(x);if(!s)return'code is ignored';return x.g?(C.man[x.g]?'matched by hand':'matched')+' to Ledger '+(s==='A'?'B':'A'):`open: no ${x.amt>0?'credit':'debit'} found in Ledger ${s==='A'?'B':'A'}`};
+  $('cTrace').innerHTML=hit.length?`<table><thead><tr><th><span class="vh">Select</span></th><th>Date</th><th>Code</th><th>Details</th><th class="r">Amount</th><th>Status</th></tr></thead><tbody>`+hit.map(x=>`<tr class="pick${csel.has(x.id)?' on':''}" data-cid="${x.id}">${sideOf(x)?ck(x):'<td></td>'}<td class="d">${esc(fdy(x.date))}</td><td>${esc(x.code)} <span class="hint">${esc(sideOf(x)?'Ledger '+sideOf(x):'')}</span></td><td class="nar">${esc(x.desc)}</td><td class="r">${esc(mo(x.amt))}</td><td class="hint">${esc(st(x))}${x.g?` <button class="chip${C.man[x.g]?' b':''}" data-cun="${x.g}" title="Unmatch">M${x.g} ×</button>`:''}</td></tr>`).join('')+'</tbody></table>':'<p class="none">Nothing found in the uploaded codes.</p>';
 }
 $('cQ').oninput=cTrace;
+const ck=x=>`<td class="ck"><input type="checkbox" data-cid="${x.id}"${csel.has(x.id)?' checked':''} aria-label="Select ${esc(fdy(x.date))} ${esc(mo(x.amt))}"></td>`;
+const KIND={cross:'Ledger A against Ledger B',rev:'Both legs in one ledger'};
+function cKey(xs){
+  if(xs.length<2||xs.some(x=>!sideOf(x)))return null;
+  const sides=new Set(xs.map(sideOf));
+  if(sides.size===2&&(xs.every(dir1)||xs.every(x=>!dir1(x))))return'cross';
+  if(sides.size===1&&xs.some(x=>x.amt>0)&&xs.some(x=>x.amt<0))return'rev';
+  return null}
+function cUnmatch(g){C.lines.forEach(x=>{if(x.g===g){x.g=0;C.no[x.id]=1}});delete C.man[g];delete C.notes[g]}
+function cBar(){
+  const xs=C.lines.filter(x=>csel.has(x.id)),k=cKey(xs),net=sum(xs);
+  $('cBar').classList.toggle('show',csel.size>0&&!$('cApp').hidden);
+  $('cSelN').textContent=xs.length;$('cSelNet').textContent=mo(net);
+  $('cSelK').textContent=k?KIND[k]:xs.length<2?'Pick the lines that should clear each other':'Pick debits on one side and credits on the other, or a debit and credit in the same ledger';
+  $('cMatchB').disabled=!k;$('cMatchB').textContent=k&&net?'Match anyway':'Match';
+}
+function cManual(){
+  const xs=C.lines.filter(x=>csel.has(x.id)),key=cKey(xs);if(!key)return;
+  for(const x of xs)if(x.g)cUnmatch(x.g);
+  const g=C.next++;xs.forEach(x=>{x.g=g;delete C.no[x.id]});C.man[g]=key;csel.clear();clrMatch();cRender();
+  const net=sum(xs);toast(`Matched as M${g}`+(net?` with a difference of ${mo(net)}. Add a note to explain it.`:''));
+}
+function cMan(){
+  const gs=Object.keys(C.man).map(Number).sort((a,b)=>a-b),blocked=Object.keys(C.no).length;
+  $('cManBox').innerHTML=gs.length||blocked?`<div class="sh"><h3>Matched by hand</h3>${blocked?`<button id="cAuto">Let the app match unmatched lines again</button>`:''}</div><p class="note" style="margin:0 0 6px">Tick open lines in the lists or in Trace, then press Match: debits on one side against credits on the other, or both legs of a posting that stayed in one ledger (a reversal, or a posting that skipped the other ledger). Add a note to say why the lines go together.</p>`+
+    gs.map(g=>{const k=C.man[g],xs=C.lines.filter(x=>x.g===g),net=sum(xs);return`<div class="mg"><div class="sh"><b>M${g} · ${esc(KIND[k]||'')}</b><span>${net?`<b class="bad">Difference ${esc(mo(net))}</b> `:'<b class="ok">Agrees</b> '}<button data-cun="${g}">Unmatch</button></span></div>`+
+      `<div class="scroll"><table><tbody>${xs.map(x=>`<tr><td class="d">${esc(fdy(x.date))}</td><td class="nar"><span class="ctag">${esc(x.code)}</span>${esc(x.desc)}</td><td class="r">${esc(mo(x.amt))}</td></tr>`).join('')}</tbody></table></div>`+
+      `<label class="f">Note<input type="text" data-note="${g}" value="${esc(C.notes[g]||'')}" placeholder="Why these go together"></label></div>`}).join(''):'';
+}
+$('cOut').addEventListener('click',e=>{
+  const u=e.target.closest('[data-cun]');if(u){cUnmatch(+u.dataset.cun);clrMatch();cRender();toast('Unmatched. These lines stay open until you match them.');return}
+  if(e.target.id==='cAuto'){C.no={};clrMatch();cRender();toast('Matched again');return}
+  if(e.target.closest('input[type=text],button,summary,a'))return;
+  const r=e.target.closest('[data-cid]');if(!r||!C.lines.some(x=>x.id===r.dataset.cid&&sideOf(x)))return;const id=r.dataset.cid;csel.has(id)?csel.delete(id):csel.add(id);cRender();
+});
+$('cOut').addEventListener('change',e=>{const n=e.target.dataset.note;if(n!=null){C.notes[n]=e.target.value.trim();persist(C,clrSummary())}});
+$('cSelClr').onclick=()=>{csel.clear();cRender()};
+$('cMatchB').onclick=cManual;
+$('cTol').onchange=e=>{C.tol=+e.target.value;clrMatch();cRender();toast('Matched again')};
+function cWorkbook(){
+  const Q=clrCalc(C.mon),A=codesOf('A'),B=codesOf('B'),out=[],tot={};
+  const[y,m,d]=Q.E.split('-'),asAt=`${+d} ${MN[+m-1].toUpperCase()}, ${y}`,mname=k=>{const[y,m]=k.split('-');return MF[+m-1].toUpperCase()+' '+y};
+  for(const l of Q.L){const rows=[[`LIST ${l.n}: ${l.t.toUpperCase()} AS AT ${asAt}`],[l.d],[],['Date','Code','Details','Journal','Amount','Note']],subs=[];
+    for(const mm of l.months){rows.push([mname(mm.k)]);const a=rows.length+1;mm.items.forEach(x=>rows.push([{t:'d',v:dn(x.date)+25569},x.code,x.desc,x.ref,{t:'n',v:x.amt/100},Q.hint(x)]));const b=rows.length;rows.push(['','','Total '+mname(mm.k).toLowerCase(),'',{t:'n',f:`SUM(E${a}:E${b})`,v:mm.tot/100}]);subs.push(rows.length);rows.push([])}
+    rows.push(['','','TOTAL','',{t:'n',f:subs.length?subs.map(x=>'E'+x).join('+'):'0',v:l.tot/100}]);
+    const name=('LIST '+l.n+' '+l.t.toUpperCase().replace('LEDGER ','')).slice(0,31);tot[l.n]=`'${name}'!E${rows.length}`;
+    out.push({name,rows,w:[13,8,80,14,18,50]});}
+  const st=[[`LEDGER RECONCILIATION: ${A.join(' / ')} AGAINST ${B.join(' / ')} AS AT ${asAt}`],[`Ledger A: ${A.map(c=>c+' '+(C.codes[c].name||'')).join('; ')}`],[`Ledger B: ${B.map(c=>c+' '+(C.codes[c].name||'')).join('; ')}`],[],['','₦','₦']];
+  for(const r of cStmt(Q)){const rr=st.length+1;let Bc=r.a==null?'':{t:'n',v:r.a/100},Cc=r.b==null?'':{t:'n',v:r.b/100};
+    if(r.n)Bc={t:'n',f:tot[r.n],v:r.a/100};
+    if(r.l==='Difference')Cc={t:'n',f:`B${rr-2}+B${rr-1}`,v:r.b/100};
+    if(r.l==='Total explained')Cc={t:'n',f:`SUM(B${rr-3}:B${rr-1})`,v:r.b/100};
+    st.push([r.l,Bc,Cc])}
+  st.push([],['Ledger A balance at '+longDate(Q.E),'',{t:'n',v:Q.balA/100}],['Oracle end balance, Ledger A','',Q.endA!=null?{t:'n',v:Q.endA/100}:'not in report'],['Ledger B balance at '+longDate(Q.E),'',{t:'n',v:Q.balB/100}],[],['Credits are negative.']);
+  const hm=[['Match','Kind','Date','Code','Ledger','Details','Journal','Amount','Note']];
+  for(const g of Object.keys(C.man).map(Number).sort((a,b)=>a-b)){const k=C.man[g],xs=C.lines.filter(x=>x.g===g);const a=hm.length+1;
+    xs.forEach((x,i)=>hm.push(['M'+g,KIND[k]||'',{t:'d',v:dn(x.date)+25569},x.code,sideOf(x)||'',x.desc,x.ref,{t:'n',v:x.amt/100},i?'':C.notes[g]||'']));
+    hm.push(['','','','','','Difference','',{t:'n',f:`SUM(H${a}:H${hm.length})`,v:sum(xs)/100}],[])}
+  return[{name:'SUMMARY',rows:st,w:[50,18,18],merges:[0,1,2].map(r=>({s:{r,c:0},e:{r,c:2}}))},...out,...(hm.length>1?[{name:'HAND MATCHED',rows:hm,w:[8,28,13,8,8,60,14,18,40]}]:[])];
+}
+$('cCodes').addEventListener('change',e=>{const c=e.target.dataset.role;if(c==null)return;C.codes[c].role=e.target.value;csel.clear();clrMatch();cRender()});
+$('cCodes').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Click again';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Remove'}},4000);return}
+  const c=b.dataset.rm;delete C.codes[c];C.lines=C.lines.filter(x=>x.code!==c);csel.clear();clrMatch();cRender();toast('Code '+c+' removed')});
 $('cMon').onchange=e=>{C.mon=e.target.value;cRender()};
 $('cPrev').onclick=()=>{C.mon=shiftMon(C.mon,-1);cRender()};$('cNext').onclick=()=>{C.mon=shiftMon(C.mon,1);cRender()};
-$('cReset').onclick=e=>{const b=e.currentTarget;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Click again to clear everything';setTimeout(()=>{delete b.dataset.arm;b.textContent='Start over'},4000);return}delete b.dataset.arm;b.textContent='Start over';C=cEmpty();cRender();toast('Cleared')};
+$('cReset').onclick=e=>{const b=e.currentTarget;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Click again to clear everything';setTimeout(()=>{delete b.dataset.arm;b.textContent='Start over'},4000);return}delete b.dataset.arm;b.textContent='Start over';C=cEmpty();csel.clear();cRender();toast('Cleared')};
 $('cXl').onclick=async()=>{try{toast('Building the Excel file…');await load(CDN+'xlsx/0.18.5/xlsx.full.min.js');const wb=XLSX.utils.book_new();cWorkbook().forEach(sh=>XLSX.utils.book_append_sheet(wb,toSheet(sh),sh.name));
-  await saveFile({filename:`Payables clearing ${Object.keys(C.codes).join(' ')} ${monName(C.mon)}.xlsx`.replace(/[\\/:*?"<>|]/g,' '),data:XLSX.write(wb,{type:'array',bookType:'xlsx'})});toast('Excel file saved')}
+  await saveFile({filename:`Ledger reconciliation ${codesOf('A').join(' ')} vs ${codesOf('B').join(' ')} ${monName(C.mon)}.xlsx`.replace(/[\\/:*?"<>|]/g,' '),data:XLSX.write(wb,{type:'array',bookType:'xlsx'})});toast('Excel file saved')}
   catch(e){if(e&&e.code==='declined')return;toast('Could not make the Excel file')}};
 function renderHome(){
   $('wsBox').hidden=!WS.list.length;
-  $('wsList').innerHTML=WS.list.map(w=>`<div class="ws"><div><b>${esc(w.name)}</b><small>${w.type==='clr'?'Payables clearing check':'Bank reconciliation'}</small><small>${esc([w.bank,w.acct&&'No. '+w.acct,w.codes?.length?(w.codes.length>1?'Codes ':'Code ')+w.codes.join(', '):''].filter(Boolean).join(' · '))}</small><small>${esc(w.span||'')}${w.span?' · ':''}<span class="${w.ok?'ok':'bad'}">${esc(w.status||'')}</span>${w.upd?' · last changed '+esc(fdy(w.upd.slice(0,10))):''}</small></div><div class="act2"><button class="pri" data-open="${esc(w.id)}">Open</button><button data-del="${esc(w.id)}">Delete</button></div></div>`).join('');
+  $('wsList').innerHTML=WS.list.map(w=>`<div class="ws"><div><b>${esc(w.name)}</b><small>${w.type==='clr'?'Ledger reconciliation':'Bank reconciliation'}</small><small>${esc([w.bank,w.acct&&'No. '+w.acct,w.codes?.length?(w.codes.length>1?'Codes ':'Code ')+w.codes.join(', '):''].filter(Boolean).join(' · '))}</small><small>${esc(w.span||'')}${w.span?' · ':''}<span class="${w.ok?'ok':'bad'}">${esc(w.status||'')}</span>${w.upd?' · last changed '+esc(fdy(w.upd.slice(0,10))):''}</small></div><div class="act2"><button class="pri" data-open="${esc(w.id)}">Open</button><button data-del="${esc(w.id)}">Delete</button></div></div>`).join('');
 }
 function route(){
-  const h=location.hash,app=h==='#brs'&&curId&&curType==='brs',capp=h==='#payables'&&curId&&curType==='clr';
+  const h=location.hash,app=h==='#brs'&&curId&&curType==='brs',capp=/^#(ledgers|payables)$/.test(h)&&curId&&curType==='clr';
   $('app').hidden=!app;$('cApp').hidden=!capp;$('home').hidden=!!(app||capp);
   if(app)render();else if(capp)cRender();else{$('ov').classList.remove('show');sel.clear();csel.clear();$('bar').classList.remove('show');$('cBar').classList.remove('show');renderHome()}
   window.scrollTo(0,0);
 }
 const go=h=>{if(location.hash===h)route();else location.hash=h};
 $('goBrs').onclick=()=>{newWS('brs');go('#brs')};
-$('goClr').onclick=()=>{newWS('clr');go('#payables')};
+$('goClr').onclick=()=>{newWS('clr');go('#ledgers')};
 $('wsList').addEventListener('click',e=>{
-  const o=e.target.closest('[data-open]');if(o){go(loadWS(o.dataset.open)==='clr'?'#payables':'#brs');return}
+  const o=e.target.closest('[data-open]');if(o){go(loadWS(o.dataset.open)==='clr'?'#ledgers':'#brs');return}
   const d=e.target.closest('[data-del]');if(!d)return;
   if(!d.dataset.arm){d.dataset.arm=1;d.textContent='Click again to delete';setTimeout(()=>{if(d.isConnected){delete d.dataset.arm;d.textContent='Delete'}},4000);return}
   const id=d.dataset.del;WS.list=WS.list.filter(w=>w.id!==id);LS.del('recon-ws-'+id);if(WS.cur===id){WS.cur=null;if(curId===id){curId=null;S=empty();C=cEmpty()}}LS.set('recon-ws',WS);renderHome();toast('Deleted');
 });
 window.addEventListener('hashchange',route);
-if(/^#(brs|payables)$/.test(location.hash)&&WS.cur)loadWS(WS.cur);
+if(/^#(brs|ledgers|payables)$/.test(location.hash)&&WS.cur)loadWS(WS.cur);
 route();
 window.claude?.use?.('downloads').then(d=>{dl=d}).catch(()=>{});
 }
