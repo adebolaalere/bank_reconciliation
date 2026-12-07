@@ -60,7 +60,7 @@ label.f input{color:var(--ink)}
 .sign>div{display:grid;gap:8px}
 .sigl{margin-top:34px;border-top:1px solid var(--ink);padding-top:4px;font-size:14px;color:var(--mute)}
 @media(max-width:560px){.sign{grid-template-columns:1fr}}
-#mon{min-width:11em}
+#monM{min-width:9.5em}#monY{min-width:6em}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%}
 th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
@@ -158,7 +158,7 @@ details.adv summary{cursor:pointer;color:var(--mute);font-size:14px;padding:6px 
 <section class="band" style="padding-top:0"><div class="wrap paper">
   <div class="sh"><h2>Reconciliation statement</h2>
     <div class="tools" style="padding:0"><button class="pri" id="xl">Download Excel</button><button id="cpS">Copy for Excel</button></div></div>
-  <div class="tools" style="padding:4px 0 0"><button id="mPrev" aria-label="Previous month">‹</button><select id="mon" aria-label="Month"></select><button id="mNext" aria-label="Next month">›</button><span class="note">One statement per month, as at the last day of the month.</span></div>
+  <div class="tools" style="padding:4px 0 0"><button id="mPrev" aria-label="Previous month">‹</button><select id="monM" aria-label="Month"></select><select id="monY" aria-label="Year"></select><button id="mNext" aria-label="Next month">›</button><span class="note">One statement per month, as at the last day of the month.</span></div>
   <div class="info">
     <label class="f">Heading<input type="text" id="iOrg" placeholder="e.g. state government"></label>
     <label class="f">Account name<input type="text" id="iName"></label>
@@ -503,7 +503,8 @@ function runMatch(keep){const r=reconcile(keep);render();toast(`Matched ${r.one}
 function months(){const ds=all().map(x=>x.date).sort();if(!ds.length)return[];const o=[];let[y,m]=ds[0].split('-').map(Number);const[ey,em]=ds[ds.length-1].split('-').map(Number);while(y<ey||y===ey&&m<=em){o.push(`${y}-${pad(m)}`);if(++m>12){m=1;y++}}return o}
 const monEnd=k=>{const[y,m]=k.split('-').map(Number);return`${k}-${pad(new Date(y,m,0).getDate())}`};
 const monName=k=>{const[y,m]=k.split('-');return MF[+m-1]+' '+y};
-function curMon(){const ms=months();if(!ms.includes(S.mon))S.mon=ms[ms.length-1]||'';return S.mon}
+function curMon(){if(!/^\d{4}-\d{2}$/.test(S.mon||'')){const ms=months(),t=new Date();S.mon=ms[ms.length-1]||`${t.getFullYear()}-${pad(t.getMonth()+1)}`}return S.mon}
+const shiftMon=(k,n)=>{let[y,m]=k.split('-').map(Number);m+=n;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return`${y}-${pad(m)}`};
 function recon(){
   const k=curMon(),E=k?monEnd(k):'9999-12-31',gmax={};
   for(const x of all())if(x.g&&!(gmax[x.g]>=x.date))gmax[x.g]=x.date;
@@ -562,11 +563,13 @@ function render(){
   for(const[k,v]of[['pN',I.pn],['pD',I.pd],['cN',I.cn],['cD',I.cd],['pT',SD.p],['cT',SD.c]])if(document.activeElement!==$(k))$(k).value=v||'';
   $('stTitle').textContent=stTitle();
   $('stSub').textContent=headLines().join('\n');
-  const ms=months();$('mon').innerHTML=ms.map(k=>`<option value="${k}"${k===R.k?' selected':''}>${esc(monName(k))}</option>`).join('')||'<option>No data</option>';
-  $('mPrev').disabled=ms.indexOf(R.k)<=0;$('mNext').disabled=ms.indexOf(R.k)>=ms.length-1;
+  const ms=months(),ty=new Date().getFullYear(),cy=+R.k.slice(0,4),dy=ms.map(k=>+k.slice(0,4)),y0=Math.min(2015,cy,...dy),y1=Math.max(ty+2,cy,...dy);
+  $('monM').innerHTML=MF.map((n,i)=>`<option value="${pad(i+1)}"${pad(i+1)===R.k.slice(5)?' selected':''}>${n}</option>`).join('');
+  $('monY').innerHTML=Array.from({length:y1-y0+1},(_,i)=>y1-i).map(y=>`<option${y===cy?' selected':''}>${y}</option>`).join('');
+  const inData=all().filter(x=>x.date.slice(0,7)===R.k).length,first=ms[0];
   const c=S.cur==='NGN'||!S.cur?'₦':esc(S.cur),f=v=>v==null?'':v<0?'('+esc(ab(v))+')':esc(ab(v));
   $('rs').innerHTML=`<thead><tr><th></th><th class="r">${c}</th><th class="r">${c}</th></tr></thead><tbody>`+stmtRows(R).map(([l,a,b,cl])=>`<tr class="${cl}"><td class="${cl.includes('lb')?'lb':''}">${esc(l)}</td><td class="r">${a!=null?esc(ab(a)):''}</td><td class="r">${f(b)}</td></tr>`).join('')+'</tbody>';
-  $('chk').innerHTML=R.k?`Balance on the bank statement at ${esc(longDate(R.E))}: <b>${esc(mo(R.actual))}</b>${R.printed!=null?' (printed running balance)':''} · `+(R.diff?`<b class="bad">differs by ${esc(mo(R.diff))}</b>`:'<b class="ok">agrees</b>'):'';
+  $('chk').innerHTML=!all().length?'':!inData?`<b>No lines dated in ${esc(monName(R.k))}.</b> ${first&&R.k<first?'This is before the first uploaded month, so only the opening balances show. ':''}Upload that month's Oracle report and bank statement, or pick another month. `+(ms.length?`Uploaded data covers ${esc(monName(ms[0]))} to ${esc(monName(ms[ms.length-1]))}.`:''):R.k?`Balance on the bank statement at ${esc(longDate(R.E))}: <b>${esc(mo(R.actual))}</b>${R.printed!=null?' (printed running balance)':''} · `+(R.diff?`<b class="bad">differs by ${esc(mo(R.diff))}</b>`:'<b class="ok">agrees</b>'):'';
   const mname=k=>{const[y,m]=k.split('-');return MF[+m-1].toUpperCase()+' '+y};
   $('scheds').innerHTML=R.sch.map(sc=>`<div class="sc"><div class="sh"><h3>Schedule ${sc.n}: ${esc(sc.t)}</h3><b class="r">${esc(ab(sc.tot))}</b></div><p class="note" style="margin:0 0 6px">${esc(sc.d)}</p>`+
     (sc.items.length?sc.months.map(m=>`<details class="mo"${m.items.length<=12?' open':''}><summary><span>SCHEDULE OF ${esc(sc.t.toUpperCase())} ${esc(mname(m.k))}</span><span class="note">${m.items.length} item${m.items.length>1?'s':''}</span><b class="r">${esc(ab(m.tot))}</b></summary><div class="scroll"><table><tbody>`+
@@ -686,9 +689,9 @@ $('cpS').onclick=()=>{const cell=v=>v==null||v===''?'':typeof v!=='object'?Strin
 $('xl').onclick=excel;
 for(const[k,v]of[['pN','pn'],['pD','pd'],['cN','cn'],['cD','cd']])$(k).onchange=e=>{(S.info=S.info||{})[v]=e.target.value.trim();render()};
 for(const[k,v]of[['pT','p'],['cT','c']])$(k).onchange=e=>{const SG=S.sign=S.sign||{};(SG[S.mon]=SG[S.mon]||{})[v]=e.target.value;render()};
-$('mon').onchange=e=>{S.mon=e.target.value;render()};
-$('mPrev').onclick=()=>{const ms=months(),i=ms.indexOf(S.mon);if(i>0){S.mon=ms[i-1];render()}};
-$('mNext').onclick=()=>{const ms=months(),i=ms.indexOf(S.mon);if(i<ms.length-1){S.mon=ms[i+1];render()}};
+$('monM').onchange=$('monY').onchange=()=>{S.mon=$('monY').value+'-'+$('monM').value;render()};
+$('mPrev').onclick=()=>{S.mon=shiftMon(curMon(),-1);render()};
+$('mNext').onclick=()=>{S.mon=shiftMon(curMon(),1);render()};
 $('paste').oninput=()=>{src=null;readImport()};$('dmy').onchange=readImport;$('flip').onchange=readImport;
 $('lay').addEventListener('change',e=>{const i=+e.target.dataset.col;if(!parsed?.L)return;parsed.L.cols[i].role=e.target.value;layouts[parsed.L.sig]=parsed.L.cols.map(c=>c.role);try{localStorage.setItem('recon-layouts',JSON.stringify(layouts))}catch(x){}readImport()});
 async function openFile(f,pw){
