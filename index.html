@@ -117,6 +117,14 @@ td.nar{overflow-wrap:anywhere}
 .lay select{min-height:40px}
 #pv{overflow-x:auto}#pv table{font-size:14px}#pv th,#pv td{padding:5px 6px}
 details.adv summary{cursor:pointer;color:var(--mute);font-size:14px;padding:6px 0}
+.step.drag{outline:3px dashed var(--sl);outline-offset:-6px;background:color-mix(in srgb,var(--sl) 12%,var(--pale))}
+.step .big.none{color:var(--mute);font-size:22px}
+.mstrip{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.mchip{display:grid;text-align:left;gap:0;padding:6px 12px;min-height:48px;line-height:1.3}
+.mchip b{font-size:15px}.mchip span{font-size:13px}
+.mchip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mchip .ok,.mchip .bad,.mchip .nl{font-weight:600}.mchip .nl{color:var(--mute)}
+.mchip[aria-pressed=true] span{color:var(--bg)}
 .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--sl);color:#fff;padding:10px 16px;border-radius:4px;display:none;z-index:10;max-width:90vw}
 @media(max-width:900px){.steps{grid-template-columns:1fr 1fr}.steps .step:last-child{grid-column:1/-1}.info{grid-template-columns:1fr 1fr}.sides{grid-template-columns:1fr}}
 @media(max-width:560px){.steps{grid-template-columns:1fr}.info{grid-template-columns:1fr}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:4.2em minmax(0,1fr) auto}.st{grid-column:2/4;justify-self:start}}
@@ -127,38 +135,39 @@ details.adv summary{cursor:pointer;color:var(--mute);font-size:14px;padding:6px 
 <section class="band"><div class="wrap">
   <span class="tab">Month-end close</span>
   <h1>Bank reconciliation</h1>
-  <p class="sub" id="msg">Upload the Oracle cash book and the bank statement. Matching runs on its own and the statement below fills in.</p>
+  <p class="sub" id="msg"></p>
   <div class="steps">
-    <div class="step">
-      <span class="n">1 · Cash book from Oracle</span>
-      <span class="big" id="bkBal">0.00</span>
+    <div class="step" data-drop="book">
+      <span class="n">1 · Cashbook from Oracle</span>
+      <span class="big" id="bkBal"></span>
       <span class="note" id="bkInfo"></span>
-      <label class="ob">Opening balance <input type="text" inputmode="decimal" id="lb"></label>
-      <div class="row2"><button class="pri" data-imp="book">Upload Oracle report</button><span class="note">One file per month is fine: add each.</span></div>
+      <label class="ob" data-has>Opening balance <input type="text" inputmode="decimal" id="lb"></label>
+      <div class="row2"><button class="pri" data-imp="book" id="upBook">Upload Oracle report</button></div>
     </div>
-    <div class="step">
+    <div class="step" data-drop="bank">
       <span class="n">2 · Bank statement</span>
-      <span class="big" id="bnBal">0.00</span>
+      <span class="big" id="bnBal"></span>
       <span class="note" id="bnInfo"></span>
-      <label class="ob">Opening balance <input type="text" inputmode="decimal" id="ob"></label>
-      <div class="row2"><button class="pri" data-imp="bank">Upload bank statement</button><span class="note">One file per month is fine: add each.</span></div>
+      <label class="ob" data-has>Opening balance <input type="text" inputmode="decimal" id="ob"></label>
+      <div class="row2"><button class="pri" data-imp="bank" id="upBank">Upload bank statement</button></div>
     </div>
     <div class="step">
-      <span class="n">3 · Result</span>
-      <span class="big" id="res">0.00</span>
+      <span class="n">3 · Monthly statements</span>
+      <span class="big" id="res"></span>
       <span class="note" id="resInfo"></span>
-      <label class="ob" for="tol">Dates may differ by up to
+      <label class="ob" for="tol" data-has>Dates may differ by up to
         <select id="tol"><option value="3">3 days</option><option value="7">7 days</option><option value="14">14 days</option><option value="31">31 days</option><option value="62">2 months</option></select></label>
-      <div class="row2"><button id="rerun">Match again</button><button id="smpB">Load sample</button></div>
+      <div class="row2"><button id="rerun" data-has>Match again</button><button id="smpB">Try with sample data</button><button id="reset" data-has>Start over</button></div>
     </div>
   </div>
-  <p class="note" id="smp">Sample data for August to October 2026 (NGN) is loaded so you can see it working: a receipt lodged in one deposit with another, a month's EMTL booked as one entry, and dates that differ.</p>
+  <p class="note" id="smp" hidden>You are looking at sample data for August to October 2026. Upload your own files to replace it, or press Start over.</p>
 </div></section>
 
-<section class="band" style="padding-top:0"><div class="wrap paper">
+<section class="band" style="padding-top:0" id="secSt"><div class="wrap paper">
   <div class="sh"><h2>Reconciliation statement</h2>
-    <div class="tools" style="padding:0"><button class="pri" id="xl">Download Excel</button><button id="cpS">Copy for Excel</button></div></div>
+    <div class="tools" style="padding:0"><button class="pri" id="xl">Download this month</button><button id="xlAll">Download all months</button><button id="cpS">Copy for Excel</button></div></div>
   <div class="tools" style="padding:4px 0 0"><button id="mPrev" aria-label="Previous month">‹</button><select id="monM" aria-label="Month"></select><select id="monY" aria-label="Year"></select><button id="mNext" aria-label="Next month">›</button><span class="note">One statement per month, as at the last day of the month.</span></div>
+  <div class="mstrip" id="months"></div>
   <div class="info">
     <label class="f">Heading<input type="text" id="iOrg" placeholder="e.g. state government"></label>
     <label class="f">Account name<input type="text" id="iName"></label>
@@ -176,7 +185,7 @@ details.adv summary{cursor:pointer;color:var(--mute);font-size:14px;padding:6px 
   <div class="scheds" id="scheds"></div>
 </div></section>
 
-<section class="band" style="border-top:1px solid var(--line)"><div class="wrap">
+<section class="band" style="border-top:1px solid var(--line)" id="secM"><div class="wrap">
   <div class="sh"><h2>Check the matches</h2><span class="note">Click open lines on both sides, then Match. Batches can be any number of lines.</span></div>
   <div class="tools">
     <div class="seg" role="group" aria-label="Show">
@@ -234,7 +243,8 @@ const mk=(a,p)=>a.map((r,i)=>({id:p+i,date:r[0],desc:r[1],ref:r[2],amt:r[3],g:0}
 const sample=()=>({bank:mk(SB,'b'),book:mk(SL,'l'),groups:{},next:1,tol:31,ob:351240000,lb:351240000,cur:'NGN',meta:{acct:'Sample account',period:'Aug-26 To Oct-26'},bmeta:{},info:{org:'SAMPLE STATE GOVERNMENT',name:'REVENUE COLLECTION ACCOUNT',bank:'SAMPLE BANK',acct:'0000000000',code:'00000'},sample:true});
 let S,undo=[],sel=new Set(),filt='open',imp=null,parsed=null,src=null,curFile=null,dl=null;
 try{S=JSON.parse(localStorage.getItem('recon-v3'))}catch(e){}
-const fresh=!S||!S.bank;if(fresh)S=sample();
+const empty=()=>({bank:[],book:[],groups:{},next:1,tol:31,ob:0,lb:0,cur:'NGN',meta:{},bmeta:{},info:{},sign:{},sample:false});
+if(!S||!S.bank)S=empty();
 const save=()=>{try{localStorage.setItem('recon-v3',JSON.stringify(S))}catch(e){}};
 const all=()=>[...S.bank,...S.book];
 const snap=()=>{undo.push(JSON.stringify({g:all().map(r=>r.g),groups:S.groups,next:S.next}));if(undo.length>50)undo.shift()};
@@ -267,7 +277,7 @@ function oracle(t){
   for(const x of L){
     let m;
     if(m=x.match(/Begin Balance:?\s*(-?[\d,]+\.\d{2})\s*(CR|DR)?/i)){if(meta.begin===undefined)meta.begin=signed(m[1],m[2]);continue}
-    if(m=x.match(/End Balance:?\s*(-?[\d,]+\.\d{2})\s*(CR|DR)?/i)){meta.end=signed(m[1],m[2]);continue}
+    if(m=x.match(/End Balance:?\s*(-?[\d,]+\.\d{2})\s*(CR|DR)?/i)){meta.end=signed(m[1],m[2]);const pm=x.match(/\b([A-Za-z]{3})-(\d{2})\b/);if(pm){const k=MN.findIndex(z=>z.toLowerCase()===pm[1].toLowerCase());if(k>=0)(meta.ends=meta.ends||{})[`20${pm[2]}-${pad(k+1)}`]=meta.end}continue}
     if(m=x.match(/^(\d{2,3}(?:-[\dA-Z]+){3,})\s+(.*)$/)){meta.acct=m[1];meta.acctDesc=m[2];continue}
     m=x.match(/^(.*?)\s(\d{1,2}-[A-Za-z]{3}-\d{2,4})\s+(-?[\d,]+\.\d{2})\s*(CR|DR)?(?:\s|$)/i);
     if(!m)continue;
@@ -505,8 +515,8 @@ const monEnd=k=>{const[y,m]=k.split('-').map(Number);return`${k}-${pad(new Date(
 const monName=k=>{const[y,m]=k.split('-');return MF[+m-1]+' '+y};
 function curMon(){if(!/^\d{4}-\d{2}$/.test(S.mon||'')){const ms=months(),t=new Date();S.mon=ms[ms.length-1]||`${t.getFullYear()}-${pad(t.getMonth()+1)}`}return S.mon}
 const shiftMon=(k,n)=>{let[y,m]=k.split('-').map(Number);m+=n;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return`${y}-${pad(m)}`};
-function recon(){
-  const k=curMon(),E=k?monEnd(k):'9999-12-31',gmax={};
+function recon(kk){
+  const k=kk||curMon(),E=k?monEnd(k):'9999-12-31',gmax={};
   for(const x of all())if(x.g&&!(gmax[x.g]>=x.date))gmax[x.g]=x.date;
   const open=x=>!x.g||gmax[x.g]>E;
   const bk=S.book.filter(x=>x.date<=E),bn=S.bank.filter(x=>x.date<=E),uL=bk.filter(open),uB=bn.filter(open);
@@ -521,10 +531,10 @@ function recon(){
   const add=sch[0].tot+sch[3].tot,less=sch[1].tot+sch[2].tot,calc=lc+add-less,actual=printed??bc;
   return{k,E,uB,uL,bc,lc,sch,add,less,calc,actual,printed,diff:actual-calc};
 }
-const asAt=()=>S.mon?monEnd(S.mon):'';
+const asAt=(k=S.mon)=>k?monEnd(k):'';
 const longDate=d=>{if(!d)return'';const[y,m,x]=d.split('-');return`${+x} ${MF[+m-1]} ${y}`};
 const headLines=()=>{const I=S.info||{};return[I.org,I.name,[I.bank&&(/bank$/i.test(I.bank.trim())?I.bank.trim():I.bank.trim()+' BANK'),I.acct?'NO. '+I.acct:''].filter(Boolean).join(' '),I.code].filter(Boolean).map(x=>String(x).toUpperCase())};
-const stTitle=()=>{const d=asAt();if(!d)return'BANK RECONCILIATION STATEMENT';const[y,m,x]=d.split('-');return`BANK RECONCILIATION STATEMENT AS AT ${+x} ${MN[+m-1].toUpperCase()}, ${y}`};
+const stTitle=k=>{const d=asAt(k);if(!d)return'BANK RECONCILIATION STATEMENT';const[y,m,x]=d.split('-');return`BANK RECONCILIATION STATEMENT AS AT ${+x} ${MN[+m-1].toUpperCase()}, ${y}`};
 function stmtRows(R){
   return[
     ['Balance as per Cashbook',null,R.lc,'lb'],
@@ -548,13 +558,20 @@ function side(key){
 }
 function render(){
   const R=recon(),M=S.meta||{},B=S.bmeta||{},tot=all().length,m=all().filter(r=>r.g).length,nb=Object.values(S.groups).filter(g=>g.how==='batch').length;
+  const has=all().length>0,hb=S.book.length>0,hn=S.bank.length>0,ms0=months();
+  $('secSt').hidden=$('secM').hidden=!(hb||hn);
+  document.querySelectorAll('[data-has]').forEach(x=>x.hidden=!has);$('smpB').hidden=has;
+  $('upBook').textContent=hb?'Add or replace Oracle report':'Upload Oracle report';$('upBank').textContent=hn?'Add or replace bank statement':'Upload bank statement';
+  $('months').innerHTML=ms0.length>1?ms0.map(k=>{const Q=recon(k),n=all().some(x=>x.date.slice(0,7)===k);return`<button class="mchip" data-mon="${k}" aria-pressed="${k===R.k}"><b>${esc(MN[+k.slice(5)-1]+' '+k.slice(0,4))}</b><span class="${!(hb&&hn)||!n?'nl':Q.diff?'bad':'ok'}">${!(hb&&hn)?(hb?'Needs bank statement':'Needs cashbook'):!n?'No lines':Q.diff?'Off by '+esc(mo(Q.diff)):'Reconciled'}</span></button>`}).join(''):'';
   const ml=R.k?monName(R.k):'';
-  $('bkBal').textContent=mo(R.lc);$('bnBal').textContent=mo(R.actual);
-  $('bkInfo').textContent=S.book.length?`At ${longDate(R.E)} · ${S.book.length} lines${M.period?' · '+M.period:''}`:'Not uploaded yet';
-  $('bnInfo').textContent=S.bank.length?`At ${longDate(R.E)} · ${S.bank.length} lines${R.printed!=null&&R.printed!==R.bc?' · lines add up to '+mo(R.bc)+', check the opening balance':''}`:'Not uploaded yet';
-  $('res').textContent=R.diff?mo(R.diff):'Reconciled';$('res').className='big '+(R.diff?'bad':'ok');
-  $('resInfo').textContent=tot?`${ml}: ${R.diff?'difference still to explain.':R.uB.length+R.uL.length+' open items in the schedules.'} ${m} of ${tot} lines matched overall${nb?`, ${nb} as batches`:''}.`:'';
-  $('msg').textContent=S.sample?'This is sample data. Upload your Oracle cash book and bank statement to start your own.':'Matching runs on its own after each upload. Check the batches below, then download the statement.';
+  $('bkBal').textContent=hb?mo(R.lc):'Not uploaded';$('bkBal').classList.toggle('none',!hb);
+  $('bnBal').textContent=hn?mo(R.actual):'Not uploaded';$('bnBal').classList.toggle('none',!hn);
+  $('bkInfo').textContent=hb?`At ${longDate(R.E)} · ${S.book.length} lines${M.period?' · '+M.period:''}${M.ends?.[R.k]!=null?(M.ends[R.k]===R.lc?' · agrees with Oracle end balance':' · Oracle end balance is '+mo(M.ends[R.k])):''}`:'General Ledger report for the bank account, PDF or text. A month or a whole year. Drop it here or click Upload.';
+  $('bnInfo').textContent=S.bank.length?`At ${longDate(R.E)} · ${S.bank.length} lines${R.printed!=null&&R.printed!==R.bc?' · lines add up to '+mo(R.bc)+', check the opening balance':''}`:'PDF (even password-protected), Excel or CSV for the same account and period. Drop it here or click Upload.';
+  const offs=ms0.filter(k=>all().some(x=>x.date.slice(0,7)===k)&&recon(k).diff).length;
+  $('res').textContent=!(hb&&hn)?'Waiting for files':ms0.length>1?(offs?offs+' of '+ms0.length+' months off':ms0.length+' months reconciled'):(R.diff?mo(R.diff):'Reconciled');$('res').className='big '+(!(hb&&hn)?'none':(ms0.length>1?offs:R.diff)?'bad':'ok');
+  $('resInfo').textContent=!(hb&&hn)?'Upload both files for the same bank account. Monthly or yearly files are split into one statement per month.':`${ml}: ${R.diff?'difference still to explain.':R.uB.length+R.uL.length+' open items in the schedules.'} ${m} of ${tot} lines matched overall${nb?`, ${nb} as batches`:''}.`;
+  $('msg').textContent=!has?'Upload the Oracle cashbook and the bank statement for one account. Send a single month or a whole year: the app matches the lines and splits them into a statement for each month.':'Matching runs on its own after each upload. Pick a month below to see its statement and schedules.';
   $('smp').hidden=!S.sample;
   for(const[k,v]of[['lb',S.lb],['ob',S.ob]])if(document.activeElement!==$(k))$(k).value=NF.format(v/100);
   const I=S.info||{};for(const[k,v]of[['iOrg','org'],['iName','name'],['iBank','bank'],['iAcct','acct'],['iCode','code']])if(document.activeElement!==$(k))$(k).value=I[v]||'';
@@ -588,41 +605,48 @@ function bar(){
   $('sb').textContent=`${b.length} · ${mo(sum(b))}`;$('sl').textContent=`${l.length} · ${mo(sum(l))}`;$('sd').textContent=mo(d);
   $('match').disabled=!b.length||!l.length;$('match').textContent=d?'Match anyway':'Match';
 }
-function workbook(){
-  const R=recon(),H=headLines(),sheets=[],tot={},c=S.cur==='NGN'||!S.cur?'₦':S.cur;
-  const mname=k=>{const[y,m]=k.split('-');return MF[+m-1].toUpperCase()+' '+y};
-  for(const sc of R.sch){
-    const rows=[[],...H.map(h=>[h]),[`SCHEDULE OF ${sc.t.toUpperCase()} AS AT ${stTitle().split(' AS AT ')[1]||''}`],[]];const subs=[];
+function workbook(k,allMonths){
+  const H=headLines(),c=S.cur==='NGN'||!S.cur?'₦':S.cur,out=[];
+  const mname=x=>{const[y,m]=x.split('-');return MF[+m-1].toUpperCase()+' '+y};
+  const tag=x=>MN[+x.slice(5)-1].toUpperCase()+' '+x.slice(0,4);
+  const schedRows=(rows,sc,kk)=>{
+    rows.push([`SCHEDULE ${sc.n}: SCHEDULE OF ${sc.t.toUpperCase()} AS AT ${stTitle(kk).split(' AS AT ')[1]||''}`],[]);const subs=[];
     for(const m of sc.months){
       rows.push([`SCHEDULE OF ${sc.t.toUpperCase()} ${mname(m.k)}`]);const a=rows.length+1;
       m.items.forEach(x=>rows.push([{t:'d',v:dn(x.date)+25569},x.desc,{t:'n',v:Math.abs(x.amt)/100}]));
-      const b=rows.length;rows.push(['','',{t:'n',f:`SUM(C${a}:C${b})`,v:m.tot/100}]);subs.push(rows.length);rows.push([],[]);
+      const b=rows.length;rows.push(['','',{t:'n',f:`SUM(C${a}:C${b})`,v:m.tot/100}]);subs.push(rows.length);rows.push([]);
     }
     if(!sc.months.length)rows.push(['','NIL',{t:'n',v:0}]);
-    rows.push(['','TOTAL',{t:'n',f:subs.length?subs.map(x=>'C'+x).join('+'):'0',v:sc.tot/100}]);
-    tot[sc.n]=`'${sc.sheet}'!C${rows.length}`;
-    sheets.push({name:sc.sheet,rows,w:[13,90,16]});
+    rows.push(['','TOTAL',{t:'n',f:subs.length?subs.map(x=>'C'+x).join('+'):'0',v:sc.tot/100}]);return rows.length;
+  };
+  for(const kk of allMonths?months():[k]){
+    const R=recon(kk),tot={},sheets=[];
+    if(allMonths){
+      const name='SCH '+tag(kk),rows=[[],...H.map(h=>[h]),[]];
+      for(const sc of R.sch){const t=schedRows(rows,sc,kk);tot[sc.n]=`'${name}'!C${t}`;rows.push([],[])}
+      sheets.push({name,rows,w:[13,90,16]});
+    }else for(const sc of R.sch){const rows=[[],...H.map(h=>[h]),[]];const t=schedRows(rows,sc,kk);tot[sc.n]=`'${sc.sheet}'!C${t}`;sheets.push({name:sc.sheet,rows,w:[13,90,16]})}
+    const st=[...H.map(h=>[h]),[stTitle(kk)],[],['',c,c]],r0=st.length+1,L=stmtRows(R);
+    L.forEach(([l,a,b,cl,n],i)=>{
+      const rr=r0+i;let B='',C='';
+      if(n)B={t:'n',f:tot[n],v:a/100};
+      if(i===0)C={t:'n',v:b/100};
+      if(i===2)C={t:'n',f:`B${rr-1}+B${rr}`,v:b/100};
+      if(i===4)C={t:'n',f:`-(B${rr-1}+B${rr})`,v:b/100};
+      if(i===5)C={t:'n',f:`C${r0}+C${r0+2}+C${r0+4}`,v:b/100};
+      st.push([l,B,C]);
+    });
+    st.push([],['Balance per bank statement (check)','',{t:'n',v:R.actual/100}],['Difference','',{t:'n',f:`C${r0+L.length+1}-C${r0+5}`,v:R.diff/100}]);
+    const merges=Array.from({length:H.length+1},(_,i)=>({s:{r:i,c:0},e:{r:i,c:2}}));
+    const I=S.info||{},SD=(S.sign||{})[kk]||{};
+    st.push([],[],['PREPARED BY','CHECKED BY'],[`Name: ${I.pn||''}`,`Name: ${I.cn||''}`],[`Designation: ${I.pd||''}`,`Designation: ${I.cd||''}`],[],['Signature: ____________________','Signature: ____________________'],['Date: '+(SD.p?fdy(SD.p):'____________'),'Date: '+(SD.c?fdy(SD.c):'____________')]);
+    for(let i=st.length-6;i<st.length;i++)merges.push({s:{r:i,c:1},e:{r:i,c:2}});
+    out.push({name:'BRS '+tag(kk),rows:st,w:[50,18,20],merges},...sheets);
   }
-  const st=[...H.map(h=>[h]),[stTitle()],[],['',c,c]],r0=st.length+1;
-  const L=stmtRows(R);
-  L.forEach(([l,a,b,cl,n],k)=>{
-    const rr=r0+k;let B='',C='';
-    if(n)B={t:'n',f:tot[n],v:a/100};
-    if(k===0)C={t:'n',v:b/100};
-    if(k===2)C={t:'n',f:`B${rr-1}+B${rr}`,v:b/100};
-    if(k===4)C={t:'n',f:`-(B${rr-1}+B${rr})`,v:b/100};
-    if(k===5)C={t:'n',f:`C${r0}+C${r0+2}+C${r0+4}`,v:b/100};
-    st.push([l,B,C]);
-  });
-  st.push([],['Balance per bank statement (check)','',{t:'n',v:R.actual/100}],['Difference','',{t:'n',f:`C${r0+L.length+1}-C${r0+5}`,v:R.diff/100}]);
-  const merges=Array.from({length:H.length+1},(_,i)=>({s:{r:i,c:0},e:{r:i,c:2}}));
-  {const I=S.info||{},SD=(S.sign||{})[S.mon]||{};
-   st.push([],[],['PREPARED BY','CHECKED BY'],[`Name: ${I.pn||''}`,`Name: ${I.cn||''}`],[`Designation: ${I.pd||''}`,`Designation: ${I.cd||''}`],[],['Signature: ____________________','Signature: ____________________'],['Date:','Date:']);
-   const n=st.length;st[n-1]=['Date: '+(SD.p?fdy(SD.p):'____________'),'Date: '+(SD.c?fdy(SD.c):'____________')];
-   for(let i=n-6;i<n;i++)merges.push({s:{r:i,c:1},e:{r:i,c:2}})}
   const mt=[['Group','Type','Side','Date','Details','Reference','Amount']];
-  Object.keys(S.groups).map(Number).sort((a,b)=>a-b).forEach(g=>{for(const[k,n]of[['book','Cashbook'],['bank','Bank']])S[k].filter(x=>x.g===g).forEach(x=>mt.push(['M'+g,S.groups[g].how==='batch'?'Batch':S.groups[g].how==='manual'?'Manual':'One-to-one',n,{t:'d',v:dn(x.date)+25569},x.desc,x.ref,{t:'n',v:x.amt/100}]))});
-  return[{name:'BRS '+(R.k?MN[+R.k.slice(5)-1].toUpperCase()+' '+R.k.slice(0,4):''),rows:st,w:[50,18,20],merges},...sheets,{name:'MATCHED LINES',rows:mt,w:[8,11,10,13,70,16,18]}];
+  Object.keys(S.groups).map(Number).sort((a,b)=>a-b).forEach(g=>{for(const[kk,n]of[['book','Cashbook'],['bank','Bank']])S[kk].filter(x=>x.g===g).forEach(x=>mt.push(['M'+g,S.groups[g].how==='batch'?'Batch':S.groups[g].how==='manual'?'Manual':'One-to-one',n,{t:'d',v:dn(x.date)+25569},x.desc,x.ref,{t:'n',v:x.amt/100}]))});
+  out.push({name:'MATCHED LINES',rows:mt,w:[8,11,10,13,70,16,18]});
+  return out;
 }
 function toSheet(sh){
   const ws={};let mr=0,mc=0;
@@ -640,12 +664,14 @@ async function saveFile(o){
   const u=URL.createObjectURL(new Blob([o.data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');
   a.href=u;a.download=o.filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return{status:'saved'};
 }
-async function excel(){
+async function excel(allMonths){
+  if(!all().length){toast('Upload files first');return}
   try{
-    await load(CDN+'xlsx/0.18.5/xlsx.full.min.js');
-    const wb=XLSX.utils.book_new();workbook().forEach(sh=>XLSX.utils.book_append_sheet(wb,toSheet(sh),sh.name));
-    const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'}),I=S.info||{};
-    await saveFile({filename:`BRS ${I.name||I.bank||'bank account'} ${S.mon?monName(S.mon):''}.xlsx`.replace(/[\\/:*?"<>|]/g,' '),data:buf});toast('Excel file saved');
+    toast('Building the Excel file…');await load(CDN+'xlsx/0.18.5/xlsx.full.min.js');
+    const wb=XLSX.utils.book_new();workbook(curMon(),allMonths).forEach(sh=>XLSX.utils.book_append_sheet(wb,toSheet(sh),sh.name));
+    const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'}),I=S.info||{},ms=months();
+    const when=allMonths?`${monName(ms[0])} to ${monName(ms[ms.length-1])}`:monName(curMon());
+    await saveFile({filename:`BRS ${I.name||I.bank||'bank account'} ${when}.xlsx`.replace(/[\\/:*?"<>|]/g,' '),data:buf});toast('Excel file saved');
   }catch(e){if(e&&e.code==='declined')return;toast(e&&e.code==='host_unavailable'?'This app cannot save files. Open it in a browser.':'Could not make the Excel file. Use Copy for Excel instead.')}
 }
 const copy=(t,ok)=>{navigator.clipboard.writeText(t).then(()=>toast(ok),()=>toast('Copy was blocked by the browser'))};
@@ -663,12 +689,19 @@ document.addEventListener('click',e=>{
   const row=e.target.closest('.row');
   if(row&&!row.classList.contains('m')){const id=row.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);render();return}
   const f=e.target.closest('[data-f]');if(f){filt=f.dataset.f;render();return}
+  const mc=e.target.closest('[data-mon]');if(mc){S.mon=mc.dataset.mon;render();return}
   const im=e.target.closest('[data-imp]');
-  if(im){imp=im.dataset.imp;
+  if(im)openImport(im.dataset.imp);
+});
+function openImport(side){imp=side;{
     $('impT').textContent=imp==='bank'?'Upload bank statement':'Upload Oracle cash book';
     $('impH').textContent=imp==='bank'?'PDF (password-protected ones too), Excel or CSV from any bank. Columns such as trans date, narration, debits, credits and balance are found by their headings, and every line is checked against the running balance.':'The Oracle General Ledger report for the bank account, as PDF or as text copied from the report page. Lines marked CR are payments; the rest are receipts. The begin balance becomes the opening balance.';
-    $('paste').value='';$('file').value='';src=null;curFile=null;$('pwRow').hidden=true;$('impAdd').hidden=S.sample||!S[imp].length;$('impGo').textContent=S.sample||!S[imp].length?'Use these lines':'Replace current lines';readImport();$('ov').classList.add('show');$('file').focus()}
-});
+    $('paste').value='';$('file').value='';src=null;curFile=null;$('pwRow').hidden=true;$('impAdd').hidden=S.sample||!S[imp].length;$('impGo').textContent=S.sample||!S[imp].length?'Use these lines':'Replace current lines';readImport();$('ov').classList.add('show');$('file').focus()}}
+for(const el of document.querySelectorAll('[data-drop]')){
+  el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('drag')});
+  el.addEventListener('dragleave',()=>el.classList.remove('drag'));
+  el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('drag');const f=e.dataTransfer?.files?.[0];if(!f)return;openImport(el.dataset.drop);curFile=f;openFile(f)});
+}
 document.addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key===' ')&&e.target.classList?.contains('row')){e.preventDefault();e.target.click();document.querySelector(`.row[data-id="${CSS.escape(e.target.dataset.id)}"]`)?.focus()}
   if(e.key==='Escape')$('ov').classList.remove('show');
@@ -681,12 +714,15 @@ $('tol').onchange=e=>{S.tol=+e.target.value;runMatch(true)};
 $('q').oninput=()=>{side('bank');side('book')};
 $('undo').onclick=()=>{const u=undo.pop();if(!u)return;const o=JSON.parse(u);all().forEach((r,i)=>r.g=o.g[i]);S.groups=o.groups;S.next=o.next;render();toast('Undone')};
 $('clr').onclick=()=>{snap();all().forEach(r=>r.g=0);S.groups={};render();toast('All matches removed · Undo to restore')};
-$('smpB').onclick=()=>{S=sample();reconcile(false);undo=[];sel.clear();render();toast('Sample loaded')};
+$('smpB').onclick=()=>{const keep=S.info&&!S.sample?S.info:null;S=sample();reconcile(false);undo=[];sel.clear();render();toast('Sample loaded')};
+$('reset').onclick=e=>{const b=e.currentTarget;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Click again to clear everything';setTimeout(()=>{delete b.dataset.arm;b.textContent='Start over'},4000);return}
+  const keep=S.sample?{}:{org:S.info?.org,bank:S.info?.bank,pn:S.info?.pn,pd:S.info?.pd,cn:S.info?.cn,cd:S.info?.cd};S=empty();S.info=keep;undo=[];sel.clear();delete b.dataset.arm;b.textContent='Start over';render();toast('Cleared. Upload new files to begin.')};
 for(const k of['ob','lb'])$(k).onchange=e=>{const v=toCents(e.target.value);if(v!==null)S[k]=v;render()};
 for(const[k,v]of[['iOrg','org'],['iName','name'],['iBank','bank'],['iAcct','acct'],['iCode','code']])$(k).onchange=e=>{(S.info=S.info||{})[v]=e.target.value.trim();render()};
 $('cpS').onclick=()=>{const cell=v=>v==null||v===''?'':typeof v!=='object'?String(v):v.t==='d'?fdy(new Date((v.v-25569)*864e5).toISOString().slice(0,10)):v.t==='n'?Number(v.v).toFixed(2):String(v.v);
-  const t=workbook().filter(sh=>sh.name!=='MATCHED LINES').flatMap(sh=>[...sh.rows,[],[]]).map(r=>r.map(cell).join('\t')).join('\n');copy(t,'Statement and schedules copied. Paste into Excel.')};
-$('xl').onclick=excel;
+  const t=workbook(curMon(),false).filter(sh=>sh.name!=='MATCHED LINES').flatMap(sh=>[...sh.rows,[],[]]).map(r=>r.map(cell).join('\t')).join('\n');copy(t,'Statement and schedules copied. Paste into Excel.')};
+$('xl').onclick=()=>excel(false);
+$('xlAll').onclick=()=>excel(true);
 for(const[k,v]of[['pN','pn'],['pD','pd'],['cN','cn'],['cD','cd']])$(k).onchange=e=>{(S.info=S.info||{})[v]=e.target.value.trim();render()};
 for(const[k,v]of[['pT','p'],['cT','c']])$(k).onchange=e=>{const SG=S.sign=S.sign||{};(SG[S.mon]=SG[S.mon]||{})[v]=e.target.value;render()};
 $('monM').onchange=$('monY').onchange=()=>{S.mon=$('monY').value+'-'+$('monM').value;render()};
@@ -719,7 +755,7 @@ function useLines(addTo){if(!parsed)return;
   S[imp]=addTo?old.concat(parsed.out):parsed.out;
   const pm=parsed.meta||{};
   if(imp==='bank'){const B=S.bmeta=addTo?S.bmeta||{}:{};if(pm.open!=null&&(!addTo||earlier)){B.open=pm.open;S.ob=pm.open}if(pm.close!=null&&later)B.close=pm.close}
-  if(imp==='book'){const M=S.meta=addTo?S.meta||{}:{};for(const k of['acct','acctDesc','cur','ledger'])if(pm[k])M[k]=pm[k];
+  if(imp==='book'){const M=S.meta=addTo?S.meta||{}:{};for(const k of['acct','acctDesc','cur','ledger'])if(pm[k])M[k]=pm[k];if(pm.ends)M.ends=Object.assign(addTo?M.ends||{}:{},pm.ends);
     if(pm.begin!==undefined&&(!addTo||earlier)){M.begin=pm.begin;S.lb=pm.begin}if(pm.end!==undefined&&later)M.end=pm.end;
     if(pm.period)M.period=addTo&&M.period&&M.period!==pm.period?(earlier?pm.period.split(/\s+To\s+/i)[0]+' To '+M.period.split(/\s+To\s+/i).pop():M.period.split(/\s+To\s+/i)[0]+' To '+pm.period.split(/\s+To\s+/i).pop()):pm.period;
     if(M.cur)S.cur=M.cur}
@@ -727,7 +763,6 @@ function useLines(addTo){if(!parsed)return;
   const r=S.bank.length&&S.book.length?reconcile(addTo):null;undo=[];render();
   toast(`${parsed.out.length} lines added`+(r?` · matched ${r.one} one-to-one and ${r.bat} batch${r.bat===1?'':'es'}`:` · now upload the ${imp==='bank'?'Oracle cash book':'bank statement'}`));
 }
-if(fresh)reconcile(false),undo=[];
 render();
 window.claude?.use?.('downloads').then(d=>{dl=d}).catch(()=>{});
 }
