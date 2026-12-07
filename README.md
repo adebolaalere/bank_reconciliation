@@ -25,3 +25,7 @@ npx serve .
 ## Deploy
 
 Import this repository in Vercel (Framework preset: Other, no build command, output directory: the repository root). Every push to `main` deploys again.
+
+## Before launch
+
+- [ ] Add a login so only staff can open the app. Options: Vercel password protection (paid plan), or sign-in with a small backend such as Supabase, which would also let saved work be shared between colleagues.
