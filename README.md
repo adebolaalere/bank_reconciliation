@@ -7,7 +7,7 @@ A monthly bank reconciliation tool for an Oracle cash book against a bank statem
 - Upload the bank statement as PDF (password-protected too), Excel or CSV. Columns are found by their headings and every line is checked against the running balance.
 - Lines are matched automatically: one-to-one, and batches either way (one bank debit against many Oracle lines, or one Oracle line paid in several transfers). Dates may differ by up to a chosen number of days.
 - One statement per month, as at month end, in the office template: balance as per cashbook, add unpresented cheques and unposted inflows, less uncredited lodgements and bank charges, balance as per bank statement.
-- Schedules grouped by month of origin, a prepared-by and checked-by block, and an Excel download with formulas.
+- Schedules grouped by month of origin, a prepared-by and checked-by block, and a formatted Excel download with formulas: centred headings, Add and Less sections, and each schedule on its own sheet. The wording of the statement lines can be changed.
 - Ledger reconciliation: upload Oracle GL reports for any codes, put the codes being reconciled in Ledger A and the codes they post against in Ledger B (for example 20223 against 10299 and the cashbook). Every debit in A should be a credit in B and the reverse. Lines are matched automatically (one-to-one and batches), with hand matching for amounts that do not agree, notes on each match, a trace search across all codes, four lists of unmatched items by month, and an Excel download.
 
 ## How it runs
@@ -31,3 +31,7 @@ Import this repository in Vercel (Framework preset: Other, no build command, out
 ## Before launch
 
 - [ ] Add a login so only staff can open the app. Options: Vercel password protection (paid plan), or sign-in with a small backend such as Supabase, which would also let saved work be shared between colleagues.
+
+## Third-party code
+
+`vendor/xlsx-js-style.min.js` is xlsx-js-style 1.2.0 (a styled build of SheetJS 0.18.5), Apache-2.0, licence in `vendor/xlsx-js-style.LICENSE`.

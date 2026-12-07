@@ -51,9 +51,25 @@ label.f input{color:var(--ink)}
 .seg button{border:0;border-radius:0}.seg button[aria-pressed=true]{background:var(--pale);font-weight:600}
 .paper{border-top:3px solid var(--ink);padding-top:16px}
 .info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 18px}
-.ttl{text-align:center;margin:8px 0 14px}
-.ttl div{font-weight:600;white-space:pre-line;margin-bottom:4px;font-size:17px;line-height:1.5}
-.rs{max-width:820px;margin:0 auto}
+.ttl{text-align:center;margin:18px 0 20px}
+.ttl div{font-family:"Source Serif 4",Georgia,serif;font-weight:600;white-space:pre-line;margin-bottom:8px;font-size:20px;line-height:1.45;letter-spacing:.01em}
+.ttl h3{font-size:21px;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.rs{max-width:860px;margin:0 auto;font-size:18px}
+.rs th{font-size:15px}
+.rs td{padding:9px 10px}
+.rs td.ind{padding-left:2.4em}
+.rs tr.hd td{font-weight:600;border-bottom:0;padding-bottom:2px}
+#rs td,#rs th{border-bottom:0}
+#rs thead th{padding-bottom:2px}
+#rs tr.subt td:nth-child(2){border-bottom:1px solid var(--ink)}
+#rs tr.subt td:last-child{border-top:0}
+#rs tr.lb:first-child td,#rs tbody tr:first-child td{padding-top:4px}
+#rs tr.fin td:last-child{border-top:1px solid var(--ink);border-bottom:3px double var(--ink)}
+#rs tr.fin td{border-bottom:0;padding-top:12px}
+#rs tr.fin td:last-child{padding-top:9px}
+.sc>.sh{flex-direction:column;align-items:center;text-align:center;gap:2px}
+.sc>.sh+p.note{text-align:center}
+.sc h3,.sc .sh>b{font-size:20px}
 .rs tr.subt td:last-child{border-top:1px solid var(--ink)}
 #chk{text-align:center}
 .sign{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 40px;max-width:820px;margin:20px auto 0}
@@ -149,7 +165,7 @@ tr.pick{cursor:pointer}tr.pick.on{background:var(--sel)}td.ck{width:2.2em}td.ck 
 @media(max-width:560px){.ws{grid-template-columns:1fr}}
 .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--sl);color:#fff;padding:10px 16px;border-radius:4px;display:none;z-index:10;max-width:90vw}
 @media(max-width:900px){.steps{grid-template-columns:1fr 1fr}.steps .step:last-child{grid-column:1/-1}.info{grid-template-columns:1fr 1fr}.sides{grid-template-columns:1fr}}
-@media(max-width:560px){.steps{grid-template-columns:1fr}.info{grid-template-columns:1fr}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:4.2em minmax(0,1fr) auto}.st{grid-column:2/4;justify-self:start}}
+@media(max-width:560px){.rs{font-size:15px}.rs td.ind{padding-left:1.2em}.ttl div{font-size:16px}.ttl h3{font-size:18px}.steps{grid-template-columns:1fr}.info{grid-template-columns:1fr}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:4.2em minmax(0,1fr) auto}.st{grid-column:2/4;justify-self:start}}
 @media(prefers-reduced-motion:no-preference){.row{transition:background .15s}}
 </style>
 </head>
@@ -214,6 +230,14 @@ tr.pick{cursor:pointer}tr.pick.on{background:var(--sel)}td.ck{width:2.2em}td.ck 
     <label class="f">Account number<input type="text" id="iAcct"></label>
     <label class="f">Code<input type="text" id="iCode" inputmode="numeric"></label>
   </div>
+  <details class="adv"><summary>Change the wording of the statement lines</summary>
+    <div class="info">
+      <label class="f">Add, schedule 1<input type="text" data-lab="1"></label>
+      <label class="f">Add, schedule 4<input type="text" data-lab="4"></label>
+      <label class="f">Less, schedule 2<input type="text" data-lab="2"></label>
+      <label class="f">Less, schedule 3<input type="text" data-lab="3"></label>
+    </div>
+  </details>
   <div class="ttl"><div id="stSub"></div><h3 id="stTitle"></h3></div>
   <div class="scroll"><table class="rs" id="rs"></table></div>
   <p class="note" id="chk"></p>
@@ -555,7 +579,7 @@ function readImport(){
   if(imp==='book'&&!S.sample&&S.book.length&&!(pCode() in S.codes))$('prev').textContent+=` Note: this report is for code ${pCode()||'(none)'}, but the cashbook here is code ${codeList().join(', ')||'(none)'}. If it is sundry payables (20223) or an expense code, use Ledger reconciliation on the home page instead.`;
 }
 const load=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>no(new Error('load'));document.head.appendChild(e)});
-const CDN='https://cdnjs.cloudflare.com/ajax/libs/';
+const CDN='https://cdnjs.cloudflare.com/ajax/libs/',XLIB='vendor/xlsx-js-style.min.js';
 async function pdfRead(f,pw){
   await load(CDN+'pdf.js/3.11.174/pdf.min.js');await load(CDN+'pdf.js/3.11.174/pdf.worker.min.js');
   pdfjsLib.GlobalWorkerOptions.workerSrc=CDN+'pdf.js/3.11.174/pdf.worker.min.js';
@@ -575,7 +599,7 @@ async function pdfRead(f,pw){
   }
   return{pages,text:lines.join('\n'),n};
 }
-async function sheetText(f){await load(CDN+'xlsx/0.18.5/xlsx.full.min.js');const wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array',cellDates:false,raw:false});return XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]],{rawNumbers:false})}
+async function sheetText(f){await load(XLIB);const wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array',cellDates:false,raw:false});return XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]],{rawNumbers:false})}
 
 
 function group(b,l,how){const g=S.next++;S.groups[g]={how,n:b.length+l.length};[...b,...l].forEach(r=>r.g=g);return g}
@@ -640,6 +664,8 @@ const monEnd=k=>{const[y,m]=k.split('-').map(Number);return`${k}-${pad(new Date(
 const monName=k=>{const[y,m]=k.split('-');return MF[+m-1]+' '+y};
 function curMon(){if(!/^\d{4}-\d{2}$/.test(S.mon||'')){const ms=months(),t=new Date();S.mon=ms[ms.length-1]||`${t.getFullYear()}-${pad(t.getMonth()+1)}`}return S.mon}
 const shiftMon=(k,n)=>{let[y,m]=k.split('-').map(Number);m+=n;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return`${y}-${pad(m)}`};
+const DEFLAB={1:'Unpresented Cheques',2:'Uncredited Lodgements',3:'Bank Charges',4:'Unposted Inflows'};
+const lab=()=>{const o=Object.assign({},DEFLAB);for(const[k,v]of Object.entries((S&&S.labels)||{}))if(v)o[k]=v;return o};
 function recon(kk){
   const k=kk||curMon(),E=k?monEnd(k):'9999-12-31',gmax={};
   for(const x of all())if(x.g&&!(gmax[x.g]>=x.date))gmax[x.g]=x.date;
@@ -649,10 +675,10 @@ function recon(kk){
   const lc=cb.reduce((a,x)=>a+x.bal,0),bc=S.ob+sum(bn);
   let printed=null;for(const x of bn)if(x.bal!=null)printed=x.bal;
   const sch=[
-    {n:1,t:'Unpresented cheques',sheet:'UNPRESENTED CHEQUES',d:'Payments in the cashbook not yet through the bank',items:uL.filter(x=>x.amt<0)},
-    {n:2,t:'Uncredited lodgements',sheet:'UNCREDITED LODGEMENT',d:'Receipts in the cashbook not yet credited by the bank',items:uL.filter(x=>x.amt>0)},
-    {n:3,t:'Bank charges',sheet:'BANK CHARGES',d:'Charges and other debits by the bank not yet in the cashbook (EMTL, SMS alerts, COT, stamp duty)',items:uB.filter(x=>x.amt<0)},
-    {n:4,t:'Unposted inflows',sheet:'UNPOSTED INFLOW',d:'Credits in the bank not yet receipted in the cashbook',items:uB.filter(x=>x.amt>0)}];
+    {n:1,t:lab()[1],d:'Payments in the cashbook not yet through the bank',items:uL.filter(x=>x.amt<0)},
+    {n:2,t:lab()[2],d:'Receipts in the cashbook not yet credited by the bank',items:uL.filter(x=>x.amt>0)},
+    {n:3,t:lab()[3],d:'Charges and other debits by the bank not yet in the cashbook (EMTL, SMS alerts, COT, stamp duty)',items:uB.filter(x=>x.amt<0)},
+    {n:4,t:lab()[4],d:'Credits in the bank not yet receipted in the cashbook',items:uB.filter(x=>x.amt>0)}];
   sch.forEach(sc=>{sc.tot=Math.abs(sum(sc.items));sc.items.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);sc.months=[];for(const x of sc.items){const mk=x.date.slice(0,7);let m=sc.months[sc.months.length-1];if(!m||m.k!==mk)sc.months.push(m={k:mk,items:[]});m.items.push(x)}sc.months.forEach(m=>m.tot=Math.abs(sum(m.items)))});
   const add=sch[0].tot+sch[3].tot,less=sch[1].tot+sch[2].tot,calc=lc+add-less,actual=printed??bc;
   return{k,E,uB,uL,bc,lc,cb,sch,add,less,calc,actual,printed,diff:actual-calc};
@@ -665,13 +691,17 @@ const codeList=()=>Object.keys(S.codes||{}).filter(Boolean);
 const multi=()=>Object.keys(S.codes||{}).length>1;
 const ctxt=x=>multi()?(x.code||'No code')+' · '+x.desc:x.desc;
 function stmtRows(R){
-  const o=[];
-  if(R.cb.length>1){o.push({l:'Balance as per Cashbook',cls:'lb',role:'cbh'});R.cb.forEach((x,i)=>o.push({l:'   Code '+(x.code||'(none)')+(x.name?' · '+x.name:''),a:x.bal,b:i===R.cb.length-1?R.lc:null,cls:i===R.cb.length-1?'subt':'',role:i===R.cb.length-1?'cb':'cbsub'}))}
+  const L=lab(),o=[];
+  if(R.cb.length>1){o.push({l:'Balance as per Cashbook',cls:'lb',role:'cbh'});R.cb.forEach((x,i)=>o.push({l:'Code '+(x.code||'(none)')+(x.name?' · '+x.name:''),a:x.bal,b:i===R.cb.length-1?R.lc:null,cls:'ind'+(i===R.cb.length-1?' subt':''),role:i===R.cb.length-1?'cb':'cbsub'}))}
   else o.push({l:'Balance as per Cashbook',b:R.lc,cls:'lb',role:'cb'});
-  o.push({l:'Add: Unpresented cheques (Schedule 1)',a:R.sch[0].tot,n:1,role:'a1'},{l:'Add: Unposted inflows (Schedule 4)',a:R.sch[3].tot,b:R.add,cls:'subt',n:4,role:'a2'},
-    {l:'Less: Uncredited lodgements (Schedule 2)',a:R.sch[1].tot,n:2,role:'l1'},{l:'Less: Bank charges (Schedule 3)',a:R.sch[2].tot,b:-R.less,cls:'subt',n:3,role:'l2'},
+  o.push({l:'Add:',cls:'hd',role:'addh'},
+    {l:`${L[1]} (Schedule 1)`,a:R.sch[0].tot,n:1,cls:'ind',role:'a1'},
+    {l:`${L[4]} (Schedule 4)`,a:R.sch[3].tot,b:R.add,cls:'ind subt',n:4,role:'a2'},
+    {l:'Less:',cls:'hd',role:'lessh'},
+    {l:`${L[2]} (Schedule 2)`,a:R.sch[1].tot,n:2,cls:'ind',role:'l1'},
+    {l:`${L[3]} (Schedule 3)`,a:R.sch[2].tot,b:-R.less,cls:'ind subt',n:3,role:'l2'},
     {l:'Balance as per Bank Statement',b:R.calc,cls:'fin lb',role:'fin'});
-  o.forEach(r=>{r.cls=r.cls||'';if(r.a===undefined)r.a=null;if(r.b===undefined)r.b=null});return o;
+  o.forEach(r=>{if(r.a===undefined)r.a=null;if(r.b===undefined)r.b=null});return o;
 }
 function rowHTML(r){
   const G=S.groups[r.g],st=r.g?`<button class="chip${G?.how==='batch'?' b':''}" data-un="${r.g}" title="${G?.how==='batch'?'Batch of '+G.n+' lines. ':''}Click to unmatch">${G?.how==='batch'?'Batch ':''}M${r.g} ×</button>`:`<span class="dot" title="Open"></span>`;
@@ -707,6 +737,7 @@ function render(){
   if(!$('lbs').contains(document.activeElement)){const ce=Object.entries(S.codes||{});$('lbs').innerHTML=(ce.length?ce:[['',{lb:0}]]).map(([code,C])=>`<label class="ob">Opening balance${ce.length>1?' · code '+esc(code||'none'):''} <input type="text" inputmode="decimal" data-lb="${esc(code)}" value="${esc(NF.format((C.lb||0)/100))}"></label>`).join('')}
   const I=S.info||{};for(const[k,v]of[['iOrg','org'],['iName','name'],['iBank','bank'],['iAcct','acct'],['iCode','code']])if(document.activeElement!==$(k))$(k).value=I[v]||'';
   $('iCode').placeholder=codeList().join(' / ');
+  document.querySelectorAll('[data-lab]').forEach(x=>{if(document.activeElement!==x){x.value=(S.labels||{})[x.dataset.lab]||'';x.placeholder=DEFLAB[x.dataset.lab]}});
   $('tol').value=S.tol;
   const SG=(S.sign=S.sign||{}),SD=SG[S.mon]||{};
   for(const[k,v]of[['pN',I.pn],['pD',I.pd],['cN',I.cn],['cD',I.cd],['pT',SD.p],['cT',SD.c]])if(document.activeElement!==$(k))$(k).value=v||'';
@@ -717,7 +748,7 @@ function render(){
   $('monY').innerHTML=Array.from({length:y1-y0+1},(_,i)=>y1-i).map(y=>`<option${y===cy?' selected':''}>${y}</option>`).join('');
   const inData=all().filter(x=>x.date.slice(0,7)===R.k).length,first=ms[0];
   const c=S.cur==='NGN'||!S.cur?'₦':esc(S.cur),f=v=>v==null?'':v<0?'('+esc(ab(v))+')':esc(ab(v));
-  $('rs').innerHTML=`<thead><tr><th></th><th class="r">${c}</th><th class="r">${c}</th></tr></thead><tbody>`+stmtRows(R).map(({l,a,b,cls:cl})=>`<tr class="${cl}"><td class="${cl.includes('lb')?'lb':''}">${esc(l)}</td><td class="r">${a!=null?esc(ab(a)):''}</td><td class="r">${f(b)}</td></tr>`).join('')+'</tbody>';
+  $('rs').innerHTML=`<thead><tr><th></th><th class="r">${c}</th><th class="r">${c}</th></tr></thead><tbody>`+stmtRows(R).map(({l,a,b,cls:cl})=>`<tr class="${cl}"><td class="${cl.includes('lb')?'lb':''}${cl.includes('ind')?' ind':''}">${esc(l)}</td><td class="r">${a!=null?esc(ab(a)):''}</td><td class="r">${f(b)}</td></tr>`).join('')+'</tbody>';
   $('chk').innerHTML=!all().length?'':!inData?`<b>No lines dated in ${esc(monName(R.k))}.</b> ${first&&R.k<first?'This is before the first uploaded month, so only the opening balances show. ':''}Upload that month's Oracle report and bank statement, or pick another month. `+(ms.length?`Uploaded data covers ${esc(monName(ms[0]))} to ${esc(monName(ms[ms.length-1]))}.`:''):R.k?`Balance on the bank statement at ${esc(longDate(R.E))}: <b>${esc(mo(R.actual))}</b>${R.printed!=null?' (printed running balance)':''} · `+(R.diff?`<b class="bad">differs by ${esc(mo(R.diff))}</b>`:'<b class="ok">agrees</b>'):'';
   const mname=k=>{const[y,m]=k.split('-');return MF[+m-1].toUpperCase()+' '+y};
   $('scheds').innerHTML=R.sch.map(sc=>`<div class="sc"><div class="sh"><h3>Schedule ${sc.n}: ${esc(sc.t)}</h3><b class="r">${esc(ab(sc.tot))}</b></div><p class="note" style="margin:0 0 6px">${esc(sc.d)}</p>`+
@@ -737,62 +768,79 @@ function bar(){
   $('sb').textContent=`${b.length} · ${mo(sum(b))}`;$('sl').textContent=`${l.length} · ${mo(sum(l))}`;$('sd').textContent=mo(d);
   $('match').disabled=!b.length||!l.length;$('match').textContent=d?'Match anyway':'Match';
 }
+const XS={bold:{font:{bold:true}},head:{font:{bold:true},alignment:{horizontal:'center'}},title:{font:{bold:true,underline:true,sz:13},alignment:{horizontal:'center'}},
+  bd:(k,st='thin')=>({[k]:{style:st,color:{rgb:'000000'}}})};
+const T=(v,s)=>({v,s}),NUM=(v,f,s)=>({t:'n',v,...(f?{f}:{}),...(s?{s}:{})});
 function workbook(k,allMonths){
-  const H=headLines(),c=S.cur==='NGN'||!S.cur?'₦':S.cur,out=[];
+  const H=headLines(),c=S.cur==='NGN'||!S.cur?'₦':S.cur,out=[],used=new Set(['MATCHED LINES']);
   const mname=x=>{const[y,m]=x.split('-');return MF[+m-1].toUpperCase()+' '+y};
   const tag=x=>MN[+x.slice(5)-1].toUpperCase()+' '+x.slice(0,4);
-  const schedRows=(rows,sc,kk)=>{
-    rows.push([`SCHEDULE ${sc.n}: SCHEDULE OF ${sc.t.toUpperCase()} AS AT ${stTitle(kk).split(' AS AT ')[1]||''}`],[]);const subs=[];
+  const asTxt=kk=>stTitle(kk).split(' AS AT ')[1]||'';
+  const nameOf=(base,suf)=>{base=base.replace(/[\[\]:*?\/\\]/g,' ').replace(/\s+/g,' ').trim();let n=(base.slice(0,31-(suf?suf.length+1:0))+(suf?' '+suf:'')).trim(),i=2;while(used.has(n)){n=n.slice(0,28)+' '+i++}used.add(n);return n};
+  const head=(rows,merges,ncol)=>{for(const h of H){merges.push({s:{r:rows.length,c:0},e:{r:rows.length,c:ncol-1}});rows.push([T(h,XS.head)])}};
+  const schedSheet=(sc,kk,name)=>{
+    const rows=[],merges=[];head(rows,merges,3);
+    merges.push({s:{r:rows.length,c:0},e:{r:rows.length,c:2}});rows.push([T(`SCHEDULE ${sc.n}: ${sc.t.toUpperCase()} AS AT ${asTxt(kk)}`,XS.title)]);rows.push([]);
+    const hs={font:{bold:true},border:XS.bd('bottom')};
+    rows.push([T('DATE',hs),T('DETAILS',hs),T(`AMOUNT (${c})`,{...hs,alignment:{horizontal:'right'}})]);
+    const subs=[];
     for(const m of sc.months){
-      rows.push([`SCHEDULE OF ${sc.t.toUpperCase()} ${mname(m.k)}`]);const a=rows.length+1;
-      m.items.forEach(x=>rows.push([{t:'d',v:dn(x.date)+25569},x.code!=null?ctxt(x):x.desc,{t:'n',v:Math.abs(x.amt)/100}]));
-      const b=rows.length;rows.push(['','',{t:'n',f:`SUM(C${a}:C${b})`,v:m.tot/100}]);subs.push(rows.length);rows.push([]);
+      rows.push([T(mname(m.k),XS.bold)]);const a=rows.length+1;
+      m.items.forEach(x=>rows.push([{t:'d',v:dn(x.date)+25569},T(x.code!=null?ctxt(x):x.desc,{alignment:{wrapText:true,vertical:'top'}}),NUM(Math.abs(x.amt)/100)]));
+      const b=rows.length;rows.push(['',T('Total for '+MF[+m.k.slice(5)-1]+' '+m.k.slice(0,4),XS.bold),NUM(m.tot/100,`SUM(C${a}:C${b})`,{font:{bold:true},border:XS.bd('top')})]);subs.push(rows.length);rows.push([]);
     }
-    if(!sc.months.length)rows.push(['','NIL',{t:'n',v:0}]);
-    rows.push(['','TOTAL',{t:'n',f:subs.length?subs.map(x=>'C'+x).join('+'):'0',v:sc.tot/100}]);return rows.length;
+    if(!sc.months.length)rows.push(['',T('NIL'),NUM(0)]);
+    rows.push(['',T('TOTAL',XS.bold),NUM(sc.tot/100,subs.length?subs.map(x=>'C'+x).join('+'):'0',{font:{bold:true},border:{...XS.bd('top'),...XS.bd('bottom','double')}})]);
+    return{name,rows,w:[14,80,20],merges,tot:`'${name}'!C${rows.length}`};
   };
   for(const kk of allMonths?months():[k]){
     const R=recon(kk),tot={},sheets=[];
-    if(allMonths){
-      const name='SCH '+tag(kk),rows=[[],...H.map(h=>[h]),[]];
-      for(const sc of R.sch){const t=schedRows(rows,sc,kk);tot[sc.n]=`'${name}'!C${t}`;rows.push([],[])}
-      sheets.push({name,rows,w:[13,90,16]});
-    }else for(const sc of R.sch){const rows=[[],...H.map(h=>[h]),[]];const t=schedRows(rows,sc,kk);tot[sc.n]=`'${sc.sheet}'!C${t}`;sheets.push({name:sc.sheet,rows,w:[13,90,16]})}
-    const st=[...H.map(h=>[h]),[stTitle(kk)],[],['',c,c]],r0=st.length+1,L=stmtRows(R);
+    for(const sc of R.sch){const sh=schedSheet(sc,kk,nameOf(sc.t.toUpperCase(),allMonths?tag(kk):''));tot[sc.n]=sh.tot;sheets.push(sh)}
+    const st=[],merges=[];head(st,merges,3);
+    merges.push({s:{r:st.length,c:0},e:{r:st.length,c:2}});st.push([T(stTitle(kk),XS.title)]);st.push([]);
+    st.push(['',T(c,{font:{bold:true},alignment:{horizontal:'right'}}),T(c,{font:{bold:true},alignment:{horizontal:'right'}})]);
+    const r0=st.length+1,L=stmtRows(R);
     const at=role=>r0+L.findIndex(x=>x.role===role),subs=L.filter(x=>x.role==='cbsub').length;
-    L.forEach(({l,a,b,n,role},i)=>{
-      const rr=r0+i;let B='',C='';
-      if(n)B={t:'n',f:tot[n],v:a/100};
-      if(role==='cbsub')B={t:'n',v:a/100};
-      if(role==='cb')C=subs?{t:'n',f:`SUM(B${rr-subs}:B${rr})`,v:b/100}:{t:'n',v:b/100};
-      if(role==='cb'&&subs)B={t:'n',v:a/100};
-      if(role==='a2')C={t:'n',f:`B${rr-1}+B${rr}`,v:b/100};
-      if(role==='l2')C={t:'n',f:`-(B${rr-1}+B${rr})`,v:b/100};
-      if(role==='fin')C={t:'n',f:`C${at('cb')}+C${at('a2')}+C${at('l2')}`,v:b/100};
-      st.push([l,B,C]);
+    L.forEach(({l,a,b,n,role,cls},i)=>{
+      const rr=r0+i,ind=/ind/.test(cls),bold=/lb|hd/.test(cls);let B='',C='';
+      const lastIn=role==='a2'||role==='l2'||(role==='cb'&&subs);
+      const bs=lastIn?{border:XS.bd('bottom')}:undefined;
+      if(n)B=NUM(a/100,tot[n],bs);
+      if(role==='cbsub')B=NUM(a/100);
+      if(role==='cb')C=subs?NUM(b/100,`SUM(B${rr-subs}:B${rr})`,{font:{bold:true}}):NUM(b/100,null,{font:{bold:true}});
+      if(role==='cb'&&subs)B=NUM(a/100,null,bs);
+      if(role==='a2')C=NUM(b/100,`B${rr-1}+B${rr}`);
+      if(role==='l2')C=NUM(b/100,`-(B${rr-1}+B${rr})`);
+      if(role==='fin')C=NUM(b/100,`C${at('cb')}+C${at('a2')}+C${at('l2')}`,{font:{bold:true},border:{...XS.bd('top'),...XS.bd('bottom','double')}});
+      st.push([T(l,{...(bold?{font:{bold:true}}:{}),...(ind?{alignment:{indent:2}}:{})}),B,C]);
     });
-    st.push([],['Balance per bank statement (check)','',{t:'n',v:R.actual/100}],['Difference','',{t:'n',f:`C${r0+L.length+1}-C${at('fin')}`,v:R.diff/100}]);
-    const merges=Array.from({length:H.length+1},(_,i)=>({s:{r:i,c:0},e:{r:i,c:2}}));
+    const it={font:{italic:true,sz:11}};
+    st.push([],[T('Balance on the bank statement (check)',it),'',NUM(R.actual/100,null,it)],[T('Difference',it),'',NUM(R.diff/100,`C${r0+L.length+1}-C${at('fin')}`,it)]);
     const I=S.info||{},SD=(S.sign||{})[kk]||{};
-    st.push([],[],['PREPARED BY','CHECKED BY'],[`Name: ${I.pn||''}`,`Name: ${I.cn||''}`],[`Designation: ${I.pd||''}`,`Designation: ${I.cd||''}`],[],['Signature: ____________________','Signature: ____________________'],['Date: '+(SD.p?fdy(SD.p):'____________'),'Date: '+(SD.c?fdy(SD.c):'____________')]);
+    st.push([],[],[T('PREPARED BY',XS.bold),T('CHECKED BY',XS.bold)],[`Name: ${I.pn||''}`,`Name: ${I.cn||''}`],[`Designation: ${I.pd||''}`,`Designation: ${I.cd||''}`],[],['Signature: ____________________','Signature: ____________________'],['Date: '+(SD.p?fdy(SD.p):'____________'),'Date: '+(SD.c?fdy(SD.c):'____________')]);
     for(let i=st.length-6;i<st.length;i++)merges.push({s:{r:i,c:1},e:{r:i,c:2}});
-    out.push({name:'BRS '+tag(kk),rows:st,w:[50,18,20],merges},...sheets);
+    out.push({name:nameOf('BRS '+tag(kk)),rows:st,w:[58,20,20],merges},...sheets);
   }
-  const mt=[['Group','Type','Side','Date','Details','Reference','Amount']];
+  const hs={font:{bold:true},border:XS.bd('bottom')};
+  const mt=[['Group','Type','Side','Date','Details','Reference','Amount'].map(h=>T(h,hs))];
   Object.keys(S.groups).map(Number).sort((a,b)=>a-b).forEach(g=>{for(const[kk,n]of[['book','Cashbook'],['bank','Bank']])S[kk].filter(x=>x.g===g).forEach(x=>mt.push(['M'+g,S.groups[g].how==='batch'?'Batch':S.groups[g].how==='manual'?'Manual':'One-to-one',n,{t:'d',v:dn(x.date)+25569},kk==='book'?ctxt(x):x.desc,x.ref,{t:'n',v:x.amt/100}]))});
-  out.push({name:'MATCHED LINES',rows:mt,w:[8,11,10,13,70,16,18]});
+  out.push({name:'MATCHED LINES',rows:mt,w:[8,11,10,13,70,16,18],font:{name:'Calibri',sz:11}});
   return out;
 }
 function toSheet(sh){
-  const ws={};let mr=0,mc=0;
+  const ws={},F=sh.font||{name:'Times New Roman',sz:12};let mr=0,mc=0;
+  const ncol=sh.w.length,wide=new Set((sh.merges||[]).filter(m=>m.s.c===0&&m.e.c>=ncol-1&&m.s.r===m.e.r).map(m=>m.s.r));
   sh.rows.forEach((row,ri)=>row.forEach((v,ci)=>{
     if(v===''||v==null)return;const c=typeof v==='object'?v:{v};const a=XLSX.utils.encode_cell({r:ri,c:ci});
     if(c.t==='d')ws[a]={t:'n',v:c.v,z:'dd-mmm-yyyy'};
     else if(c.t==='n')ws[a]={t:'n',v:c.v,z:'#,##0.00;(#,##0.00)',...(c.f?{f:c.f}:{})};
     else ws[a]=typeof c.v==='number'?{t:'n',v:c.v}:{t:'s',v:String(c.v)};
-    if(c.b)ws[a].s={font:{bold:true}};
+    const st=c.s||{},al=st.alignment||(ci===0&&wide.has(ri)?{horizontal:'center'}:{});
+    ws[a].s={font:{...F,...(ci===0&&wide.has(ri)&&!st.font?{bold:true}:{}),...(st.font||{})},alignment:{vertical:'top',...al},...(st.border?{border:st.border}:{})};
     mr=Math.max(mr,ri);mc=Math.max(mc,ci)}));
-  ws['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:mr,c:mc}});if(sh.merges)ws['!merges']=sh.merges;ws['!cols']=sh.w.map(x=>({wch:x}));return ws;
+  ws['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:mr,c:Math.max(mc,ncol-1)}});if(sh.merges)ws['!merges']=sh.merges;ws['!cols']=sh.w.map(x=>({wch:x}));
+  ws['!margins']={left:0.5,right:0.5,top:0.6,bottom:0.6,header:0.3,footer:0.3};
+  return ws;
 }
 async function saveFile(o){
   if(dl)return dl.save(o);
@@ -802,7 +850,7 @@ async function saveFile(o){
 async function excel(allMonths){
   if(!all().length){toast('Upload files first');return}
   try{
-    toast('Building the Excel file…');await load(CDN+'xlsx/0.18.5/xlsx.full.min.js');
+    toast('Building the Excel file…');await load(XLIB);
     const wb=XLSX.utils.book_new();workbook(curMon(),allMonths).forEach(sh=>XLSX.utils.book_append_sheet(wb,toSheet(sh),sh.name));
     const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'}),I=S.info||{},ms=months();
     const when=allMonths?`${monName(ms[0])} to ${monName(ms[ms.length-1])}`:monName(curMon());
@@ -854,9 +902,10 @@ $('reset').onclick=e=>{const b=e.currentTarget;if(!b.dataset.arm){b.dataset.arm=
 $('ob').onchange=e=>{const v=toCents(e.target.value);if(v!==null)S.ob=v;render()};
 $('lbs').addEventListener('change',e=>{const c=e.target.dataset.lb;if(c==null)return;const v=toCents(e.target.value);if(v!==null)(S.codes[c]=S.codes[c]||{ends:{}}).lb=v;e.target.blur();render()});
 for(const[k,v]of[['iOrg','org'],['iName','name'],['iBank','bank'],['iAcct','acct'],['iCode','code']])$(k).onchange=e=>{(S.info=S.info||{})[v]=e.target.value.trim();render()};
-$('cpS').onclick=()=>{const cell=v=>v==null||v===''?'':typeof v!=='object'?String(v):v.t==='d'?fdy(new Date((v.v-25569)*864e5).toISOString().slice(0,10)):v.t==='n'?Number(v.v).toFixed(2):String(v.v);
+$('cpS').onclick=()=>{const cell=v=>v==null||v===''?'':typeof v!=='object'?String(v):!v.t?String(v.v):v.t==='d'?fdy(new Date((v.v-25569)*864e5).toISOString().slice(0,10)):v.t==='n'?Number(v.v).toFixed(2):String(v.v);
   const t=workbook(curMon(),false).filter(sh=>sh.name!=='MATCHED LINES').flatMap(sh=>[...sh.rows,[],[]]).map(r=>r.map(cell).join('\t')).join('\n');copy(t,'Statement and schedules copied. Paste into Excel.')};
 $('xl').onclick=()=>excel(false);
+document.querySelectorAll('[data-lab]').forEach(x=>x.onchange=()=>{(S.labels=S.labels||{})[x.dataset.lab]=x.value.trim();render()});
 $('xlAll').onclick=()=>excel(true);
 for(const[k,v]of[['pN','pn'],['pD','pd'],['cN','cn'],['cD','cd']])$(k).onchange=e=>{(S.info=S.info||{})[v]=e.target.value.trim();render()};
 for(const[k,v]of[['pT','p'],['cT','c']])$(k).onchange=e=>{const SG=S.sign=S.sign||{};(SG[S.mon]=SG[S.mon]||{})[v]=e.target.value;render()};
@@ -1086,7 +1135,7 @@ $('cCodes').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');i
 $('cMon').onchange=e=>{C.mon=e.target.value;cRender()};
 $('cPrev').onclick=()=>{C.mon=shiftMon(C.mon,-1);cRender()};$('cNext').onclick=()=>{C.mon=shiftMon(C.mon,1);cRender()};
 $('cReset').onclick=e=>{const b=e.currentTarget;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Click again to clear everything';setTimeout(()=>{delete b.dataset.arm;b.textContent='Start over'},4000);return}delete b.dataset.arm;b.textContent='Start over';C=cEmpty();csel.clear();cRender();toast('Cleared')};
-$('cXl').onclick=async()=>{try{toast('Building the Excel file…');await load(CDN+'xlsx/0.18.5/xlsx.full.min.js');const wb=XLSX.utils.book_new();cWorkbook().forEach(sh=>XLSX.utils.book_append_sheet(wb,toSheet(sh),sh.name));
+$('cXl').onclick=async()=>{try{toast('Building the Excel file…');await load(XLIB);const wb=XLSX.utils.book_new();cWorkbook().forEach(sh=>XLSX.utils.book_append_sheet(wb,toSheet(sh),sh.name));
   await saveFile({filename:`Ledger reconciliation ${codesOf('A').join(' ')} vs ${codesOf('B').join(' ')} ${monName(C.mon)}.xlsx`.replace(/[\\/:*?"<>|]/g,' '),data:XLSX.write(wb,{type:'array',bookType:'xlsx'})});toast('Excel file saved')}
   catch(e){if(e&&e.code==='declined')return;toast('Could not make the Excel file')}};
 function renderHome(){
