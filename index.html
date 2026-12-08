@@ -231,6 +231,8 @@ tr.pick{cursor:pointer}tr.pick.on{background:var(--sel)}td.ck{width:2.2em}td.ck 
     <p class="note">Open items from the reconciliation before your first upload, such as last December's unpresented cheques. They stay on the schedules every month until they clear, and are kept out of the balances because the opening balances already include them.</p>
     <div class="tools"><select id="bfFrom" aria-label="Reconciliation to bring forward from"></select><button id="bfGet">Bring forward open items</button></div>
     <div class="tools"><input type="date" id="bfD" aria-label="Date"><input type="text" id="bfT" class="grow" placeholder="Details" aria-label="Details"><input type="text" id="bfA" inputmode="decimal" placeholder="Amount" aria-label="Amount" style="width:9em"><select id="bfS" aria-label="Schedule"></select><button id="bfAdd">Add item</button></div>
+    <div class="tools"><span class="note" style="margin:0">Or upload a list from Excel or CSV for</span><select id="bfUS" aria-label="Schedule the list is for"></select><button id="bfUp">Upload list</button><input type="file" id="bfFile" accept=".xlsx,.xls,.csv,.txt" hidden></div>
+    <p class="note" style="margin:0 0 10px">The list needs a date, details and amount column (headings such as Date, Description or Narration, Amount). Upload one list per schedule.</p>
     <div id="bfList"></div>
   </details>
   <p data-pg="files" class="note" id="odd" hidden style="border-left:4px solid var(--red);padding:8px 12px;background:var(--pale);color:var(--ink)"><span id="oddT"></span> <button id="oddX">Remove these lines</button></p>
@@ -1126,7 +1128,7 @@ $('oddX').onclick=()=>{const o=new Set([...farOff(S.book.filter(x=>!x.bf)),...fa
 function bfRender(){
   const L=lab(),bf=all().filter(x=>x.bf).sort((a,b)=>a.date<b.date?-1:1),c=x=>catOf(x);
   $('bfN').textContent=bf.length?`· ${bf.length} item${bf.length>1?'s':''}, ${bf.filter(x=>!x.g).length} still open`:'';
-  if(!$('bfS').options.length)$('bfS').innerHTML=[1,2,3,4,5].map(n=>`<option value="${n}">${esc(L[n])}</option>`).join('');
+  if(!$('bfS').options.length)$('bfS').innerHTML=$('bfUS').innerHTML=[1,2,3,4,5].map(n=>`<option value="${n}">${esc(L[n])}</option>`).join('');
   const others=WS.list.filter(w=>w.type==='brs'&&w.id!==curId);
   $('bfFrom').innerHTML=others.length?others.map(w=>`<option value="${esc(w.id)}">${esc((w.name||'Untitled')+(w.span?' · '+w.span:''))}</option>`).join(''):'<option value="">No other reconciliation saved</option>';
   $('bfFrom').disabled=$('bfGet').disabled=!others.length;
@@ -1156,6 +1158,45 @@ $('bfAdd').onclick=()=>{
   bfPut([{date:d,desc:t,amt:neg?-v:v,cat:n,side:n<=2?'book':'bank'}]);
   $('bfT').value='';$('bfA').value='';undo=[];reconcile(true);render();toast('Added');
 };
+// Brought forward list from Excel or CSV: every line goes to the schedule picked
+async function bfRows(f){
+  if(/\.xlsx?$/i.test(f.name)){await load(XLIB);const wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array',cellDates:true});
+    return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''})}
+  return parseCSV(await f.text());
+}
+function bfParse(rows,fallback){
+  const iso=d=>`${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}`;
+  const dateOf=v=>v instanceof Date?(isNaN(v)?null:iso(new Date(v.getTime()-v.getTimezoneOffset()*6e4))):typeof v==='number'?(v>20000&&v<80000?iso(new Date(Date.UTC(1899,11,30)+v*864e5)):null):toDate(String(v).trim(),true);
+  const amtOf=v=>typeof v==='number'?Math.round(v*100):/\d/.test(String(v))&&/^[\s₦N(+-]*[\d,]+(\.\d+)?\)?\s*(CR|DR)?$/i.test(String(v).trim())?toCents(v):null;
+  const T=r=>r.map(x=>String(x instanceof Date?'':x).trim().toLowerCase());
+  const hi=rows.slice(0,15).findIndex(r=>{const h=T(r);return h.some(x=>/amount|amt|debit|credit|value|naira|₦/.test(x))&&h.some(x=>/date|desc|detail|narr|particular|payee|remark|memo/.test(x))});
+  let ci={date:-1,amt:-1,dr:-1,cr:-1,desc:-1,ref:-1},start=0;
+  if(hi>=0){const h=T(rows[hi]),used=new Set(),find=re=>{const i=h.findIndex((x,j)=>!used.has(j)&&re.test(x));if(i>=0)used.add(i);return i};
+    ci={date:find(/date/),amt:find(/amount|amt|value|naira|₦/),dr:find(/debit/),cr:find(/credit/),ref:find(/ref|chq|cheque|pv|voucher|doc|receipt|no\.?$/),desc:find(/desc|detail|narr|particular|payee|remark|memo|name/)};start=hi+1}
+  const out=[];let skip=0;
+  for(const r of rows.slice(start)){
+    if(!r.some(x=>String(x).trim()))continue;
+    const txt=r.filter(x=>typeof x==='string'&&!dateOf(x)&&amtOf(x)===null).join(' ');
+    if(/\b(total|sub-?total|balance)\b/i.test(txt)){skip++;continue}
+    let d=ci.date>=0?dateOf(r[ci.date]):null,a=null,desc='';
+    if(ci.amt>=0)a=amtOf(r[ci.amt]);else if(ci.dr>=0||ci.cr>=0)a=(amtOf(r[ci.cr])||0)-(amtOf(r[ci.dr])||0)||null;
+    if(hi<0){for(const x of r){if(!d&&dateOf(x)){d=dateOf(x);continue}const v=amtOf(x);if(v)a=v}}
+    desc=ci.desc>=0?String(r[ci.desc]).trim():r.filter(x=>typeof x==='string'&&/[A-Za-z]{3}/.test(x)&&!dateOf(x)).sort((p,q)=>q.length-p.length)[0]||'';
+    if(!a){skip++;continue}
+    out.push({date:d||fallback,desc:desc||'Brought forward item',ref:ci.ref>=0?String(r[ci.ref]).trim():'',amt:a,nodate:!d});
+  }
+  return{out,skip};
+}
+$('bfUp').onclick=()=>{$('bfFile').value='';$('bfFile').click()};
+$('bfFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const n=+$('bfUS').value,L=lab();
+  try{const first=months()[0],fb=first?(()=>{const[y,m]=first.split('-').map(Number);const d=new Date(Date.UTC(y,m-1,0));return d.toISOString().slice(0,10)})():new Date().toISOString().slice(0,10);
+    const{out,skip}=bfParse(await bfRows(f),fb);
+    if(!out.length){toast('No items with an amount found in '+f.name+'. It needs a date, details and amount column.');return}
+    const neg=n===1||n===3||n===4,nd=out.filter(x=>x.nodate).length;
+    bfPut(out.map(x=>({date:x.date,desc:x.desc,ref:x.ref,amt:neg?-Math.abs(x.amt):Math.abs(x.amt),cat:n,side:n<=2?'book':'bank'})));
+    undo=[];reconcile(true);render();$('bfBox').open=true;
+    toast(`${out.length} item${out.length>1?'s':''} (${ab(out.reduce((s,x)=>s+Math.abs(x.amt),0))}) brought forward to ${L[n]}`+(skip?` · ${skip} row${skip>1?'s':''} without an amount or marked total skipped`:'')+(nd?` · ${nd} without a date dated ${fdy(fb)}`:''))}
+  catch(err){toast('Could not read '+f.name)}};
 $('bfList').addEventListener('click',e=>{const b=e.target.closest('[data-bfx]');if(!b)return;const x=all().find(r=>r.id===b.dataset.bfx);if(!x)return;
   if(x.g)unmatch(x.g);S.book=S.book.filter(r=>r!==x);S.bank=S.bank.filter(r=>r!==x);undo=[];render();toast('Removed')});
 $('mSel').onchange=e=>{S.mon=e.target.value;sel.clear();render()};
