@@ -800,7 +800,12 @@ const sameDoc=(a,b)=>{if(ltype(a)&&ltype(a)===ltype(b))return true;const r1=Stri
   const k=dkey(a.desc);return(!!k&&k===dkey(b.desc)&&/\d{3,}/.test(k))||REVW.test(a.desc||'')||REVW.test(b.desc||'')};
 const ADDC=[1,5],LESSC=[2,3,4],CHG=/\b(COMM(ISSION)?|VAT|EMTL|LEVY|SMS|CHARGES?|FEES?|STAMP DUTY|COT|MAINT(ENANCE)?|TOKEN|ALERT)\b/i;
 const inBook=x=>S.book.includes(x),isAdd=x=>inBook(x)?x.amt<0:x.amt>0;
-const autoCat=x=>inBook(x)?(x.amt<0?1:2):x.amt>0?5:CHG.test(x.desc||'')?4:3;
+// Bank charge: a charge word in the narration. A payment out of the account (NAPS, NIP, transfer, cheque) is a direct debit
+// even when it names VAT, stamp duty, a levy or a commission being remitted; only a fee or charge word makes it a charge.
+// Keystone's "Txn Amount - NGN... - - VAT -" footer on every line is ignored.
+const CHG_FEE=/\b(COMM|CHARGES?|FEES?|EMTL|TRANSFER LEVY|E-?LEVY|SMS|ALERT|MAINT(ENANCE)?|COT|TOKEN)\b/i,PAYT=/\b(NAPS|PAYABLE|NIP|NEFT|RTGS|TRF|TRANSFER|PAYMENT|PV|CHQ|CHEQUE|CLEARING)\b/i;
+const isChg=d=>{d=String(d||'').replace(/Txn Amount\s*-?\s*NGN[\d.,]*[\s-]*(VAT\s*-?)?/gi,' ');return CHG.test(d)&&(!PAYT.test(d)||CHG_FEE.test(d))};
+const autoCat=x=>inBook(x)?(x.amt<0?1:2):x.amt>0?5:isChg(x.desc)?4:3;
 const catSel=x=>{const c=catOf(x),L=lab();return`<select data-cat="${esc(x.id)}" aria-label="Schedule for this item" title="Move this item to another schedule">${(isAdd(x)?ADDC:LESSC).map(n=>`<option value="${n}"${n===c?' selected':''}>${esc(L[n])}</option>`).join('')}</select>${x.cat?'<small class="note"> by hand</small>':''}`};
 const catOf=x=>(isAdd(x)?ADDC:LESSC).includes(+x.cat)?+x.cat:autoCat(x);
 const lab=()=>{const o=Object.assign({},DEFLAB);for(const[k,v]of Object.entries((S&&S.labels)||{}))if(v)o[k]=v;return o};
