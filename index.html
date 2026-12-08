@@ -263,7 +263,7 @@ tr.pick{cursor:pointer}tr.pick.on{background:var(--sel)}td.ck{width:2.2em}td.ck 
 </div></section>
 
 <section class="band" style="border-top:1px solid var(--line)" id="secM"><div class="wrap">
-  <div class="sh"><h2>Check the matches</h2><span class="note">Click open lines on both sides, then Match. Batches can be any number of lines. To knock off a cashbook entry against its reversal, click both lines (they must net to zero), then Knock off.</span></div>
+  <div class="sh"><h2>Check the matches</h2><span class="note">Use By month to check one month at a time, or All months to see everything. Click open lines on both sides, then Match. Batches can be any number of lines. To knock off a cashbook entry against its reversal, click both lines (they must net to zero), then Knock off.</span></div>
   <details class="adv kob" id="koBox" hidden open><summary>Possible knock-offs <span id="koN"></span></summary>
     <p class="note">Open lines on the same side that cancel out: a debit and a credit of the same amount, or one lump entry against several lines that add up to it, such as receipts reversed by a correcting entry. They are not always knock-offs, so nothing here is done until you confirm it. A receipt on the credit side or a payment on the debit side of the cashbook is treated as a correcting entry and knocked off automatically, whether it reverses one line or a lump sum of several, as are pairs with the same reference or the same details including a receipt or PV number.</p>
     <div id="koList"></div>
@@ -272,6 +272,10 @@ tr.pick{cursor:pointer}tr.pick.on{background:var(--sel)}td.ck{width:2.2em}td.ck 
     <div class="seg" role="group" aria-label="Show">
       <button data-f="open" aria-pressed="true">Open</button><button data-f="done" aria-pressed="false">Matched</button><button data-f="all" aria-pressed="false">All</button>
     </div>
+    <div class="seg" role="group" aria-label="Period">
+      <button data-pm="month" aria-pressed="false">By month</button><button data-pm="all" aria-pressed="true">All months</button>
+    </div>
+    <select id="mSel" aria-label="Month to check" hidden></select>
     <input type="search" id="q" class="grow" placeholder="Search description, ref or amount" aria-label="Search">
     <button id="undo">Undo</button><button id="clr">Unmatch all</button>
   </div>
@@ -367,7 +371,7 @@ const SB=[["2026-08-05", "CASH DEPOSIT RECEIPT 60101", "DEP0805", 75000000], ["2
 const SL=[["2026-08-04", "Receiv Receipts 1136011201 Receipts Receipt No: 60101", "1136011201", 75000000], ["2026-08-11", "Receiv Receipts 1136011244 Receipts Receipt No: 60118", "1136011244", 100000000], ["2026-08-11", "Receiv Receipts 1136011245 Receipts Receipt No: 60118", "1136011245", 36750000], ["2026-08-20", "Payabl Payments 1136544120 Payments PV 12 TSA SWEEP", "1136544120", -300000000], ["2026-08-25", "Receiv Receipts 1136011302 Receipts Receipt No: 60140", "1136011302", 250000], ["2026-08-29", "Receiv Receipts 1136011318 Receipts Receipt No: 60151", "1136011318", 500000], ["2026-08-31", "Receiv Misc Rec 1136011320 Misc Rece Receipt No: BC AUG", "1136011320", -15000], ["2026-09-08", "Receiv Receipts 1136011377 Receipts Receipt No: 60177", "1136011377", 135000000], ["2026-09-15", "Receiv Receipts 1136011390 Receipts Receipt No: 60190", "1136011390", 2000000], ["2026-09-15", "Receiv Receipts 1136011391 Receipts Receipt No: 60191", "1136011391", 4000000], ["2026-09-26", "Receiv Receipts 1136011412 Receipts Receipt No: 60212", "1136011412", 1000000], ["2026-09-30", "Payabl Payments 1136544190 Payments PV 19 TSA SWEEP", "1136544190", -200000000], ["2026-10-06", "Receiv Receipts 1136011440 Receipts Receipt No: 60240", "1136011440", 50000000], ["2026-10-20", "Receiv Receipts 1136011466 Receipts Receipt No: 60266", "1136011466", 750000], ["2026-10-22", "Payabl Payments 1136544231 Payments Chq 000231 stationery", "1136544231", -4500000]];
 const mk=(a,p)=>a.map((r,i)=>({id:p+i,date:r[0],desc:r[1],ref:r[2],amt:r[3],g:0}));
 const sample=()=>({bank:mk(SB,'b'),book:mk(SL,'l').map(r=>(r.code='00000',r)),groups:{},next:1,tol:31,ob:351240000,codes:{'00000':{lb:351240000,name:'REVENUE COLLECTION ACCOUNT',acct:'Sample account',period:'Aug-26 To Oct-26',ends:{}}},cur:'NGN',bmeta:{},info:{org:'SAMPLE STATE GOVERNMENT',name:'REVENUE COLLECTION ACCOUNT',bank:'SAMPLE BANK',acct:'0000000000',code:'00000'},sample:true});
-let S,C,csel=new Set(),curType='brs',undo=[],sel=new Set(),filt='open',imp=null,parsed=null,src=null,curFile=null,dl=null,curId=null;
+let S,C,csel=new Set(),curType='brs',undo=[],sel=new Set(),filt='open',pmode='all',imp=null,parsed=null,src=null,curFile=null,dl=null,curId=null;
 const empty=()=>({bank:[],book:[],groups:{},next:1,tol:31,ob:0,codes:{},cur:'NGN',bmeta:{},info:{},sign:{},labv:2,sample:false});
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const codeOf=a=>a?String(a).split('-').pop():'';
@@ -800,11 +804,13 @@ function rowHTML(r){
   <span class="dt">${esc(fd(r.date))}</span><span class="ds"><div>${r.bf?'<span class="bft" title="Brought forward from the last reconciliation">B/F</span>':''}${esc(r.desc)}</div>${r.ref||(r.code!=null&&multi())?`<small>${r.code!=null&&multi()?'Code '+esc(r.code||'none')+(r.ref?' · ':''):''}${esc(r.ref)}</small>`:''}</span>
   <span class="am">${esc(mo(r.amt))}</span><span class="st">${st}</span></div>`;
 }
+const inPer=r=>pmode==='all'||r.date.slice(0,7)===curMon();
 function side(key){
   const q=$('q').value.trim().toLowerCase();
-  const rs=S[key].filter(r=>(filt==='all'||(filt==='open')===!r.g)&&(!q||(r.desc+' '+r.ref+' '+mo(r.amt)+' '+(r.amt/100)).toLowerCase().includes(q)))
+  const rs=S[key].filter(r=>inPer(r)&&(filt==='all'||(filt==='open')===!r.g)&&(!q||(r.desc+' '+r.ref+' '+mo(r.amt)+' '+(r.amt/100)).toLowerCase().includes(q)))
     .sort((a,b)=>a.g-b.g||(a.date<b.date?-1:a.date>b.date?1:0));
-  $(key).innerHTML=rs.length?rs.map(rowHTML).join(''):`<div class="empty">${S[key].length?(filt==='open'?'Every line is matched.':'No lines in this view.'):'Nothing uploaded yet.'}</div>`;
+  const inM=S[key].filter(inPer).length,per=pmode==='month'?' in '+monName(curMon()):'';
+  $(key).innerHTML=rs.length?rs.map(rowHTML).join(''):`<div class="empty">${!S[key].length?'Nothing uploaded yet.':!inM?'No lines dated'+per+'.':filt==='open'?'Every line'+per+' is matched.':'No lines in this view.'}</div>`;
 }
 function render(){
   const R=recon(),B=S.bmeta||{},tot=all().length,m=all().filter(r=>r.g).length,nb=Object.values(S.groups).filter(g=>g.how==='batch').length;
@@ -850,10 +856,13 @@ function render(){
     m.items.map(x=>`<tr><td class="d">${esc(fdy(x.date))}</td><td class="nar"${x.desc.length>140?` title="${esc(x.desc)}"`:''}>${x.code!=null&&multi()?`<span class="ctag">${esc(x.code||'No code')}</span>`:''}${esc(x.desc.length>140?x.desc.slice(0,137)+'…':x.desc)}</td><td class="cat">${catSel(x)}</td><td class="r">${esc(ab(x.amt))}</td></tr>`).join('')+
     `</tbody><tfoot><tr><td></td><td>Total ${esc(mname(m.k).toLowerCase().replace(/^./,c=>c.toUpperCase()))}</td><td></td><td class="r">${esc(ab(m.tot))}</td></tr></tfoot></table></div></details>`).join(''):'<p class="none">None</p>')+'</div>').join('');
   side('book');side('bank');bfRender();koRender();
-  $('hl').textContent=`${S.book.length} lines · ${S.book.filter(r=>!r.g).length} open`;
-  $('hb').textContent=`${S.bank.length} lines · ${S.bank.filter(r=>!r.g).length} open`;
+  const cnt=a=>{const v=a.filter(inPer);return`${v.length} line${v.length===1?'':'s'}${pmode==='month'?' in '+monName(curMon()):''} · ${v.filter(r=>!r.g).length} open`};
+  $('hl').textContent=cnt(S.book);$('hb').textContent=cnt(S.bank);
+  const mk=months().filter(k=>real().some(x=>x.date.slice(0,7)===k)),cm=curMon();if(!mk.includes(cm))mk.push(cm);mk.sort();
+  $('mSel').hidden=pmode!=='month';$('mSel').innerHTML=mk.map(k=>`<option value="${k}"${k===cm?' selected':''}>${esc(monName(k))}</option>`).join('');
+  document.querySelectorAll('[data-pm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pm===pmode));
   $('undo').disabled=!undo.length;
-  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===filt));
+  document.querySelectorAll('.seg [data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===filt));
   bar();save();
 }
 function bar(){
@@ -967,6 +976,7 @@ document.addEventListener('click',e=>{
   const row=e.target.closest('.row');
   if(row&&!row.classList.contains('m')){const id=row.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);render();return}
   const f=e.target.closest('[data-f]');if(f){filt=f.dataset.f;render();return}
+  const pm=e.target.closest('[data-pm]');if(pm){pmode=pm.dataset.pm;sel.clear();render();return}
   const mc=e.target.closest('[data-mon]');if(mc){S.mon=mc.dataset.mon;render();return}
   const im=e.target.closest('[data-imp]');
   if(im)openImport(im.dataset.imp);
@@ -1067,6 +1077,7 @@ $('bfAdd').onclick=()=>{
 };
 $('bfList').addEventListener('click',e=>{const b=e.target.closest('[data-bfx]');if(!b)return;const x=all().find(r=>r.id===b.dataset.bfx);if(!x)return;
   if(x.g)unmatch(x.g);S.book=S.book.filter(r=>r!==x);S.bank=S.bank.filter(r=>r!==x);undo=[];render();toast('Removed')});
+$('mSel').onchange=e=>{S.mon=e.target.value;sel.clear();render()};
 $('scheds').addEventListener('change',e=>{const t=e.target.closest('select[data-cat]');if(!t)return;const x=all().find(r=>r.id===t.dataset.cat);if(!x)return;
   const n=+t.value;if(n===autoCat(x))delete x.cat;else x.cat=n;render()});
 document.querySelectorAll('[data-lab]').forEach(x=>x.onchange=()=>{(S.labels=S.labels||{})[x.dataset.lab]=x.value.trim();render()});
