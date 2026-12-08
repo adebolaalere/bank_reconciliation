@@ -116,6 +116,8 @@ td.cat{white-space:nowrap;width:1%}td.cat select{font:inherit;font-size:13px;pad
 .chip{min-height:30px;padding:0 8px;font-size:13px;border:0;background:var(--sl);color:var(--bg);font-weight:600;border-radius:3px;white-space:nowrap}
 .chip.b{background:var(--ink)}
 .chip.l{background:var(--red)}
+.chip.k{background:#6b4fa0}
+.kob #koList table{width:100%;font-size:14px;border-collapse:collapse}.kob #koList td{padding:4px 6px;border-bottom:1px solid var(--pale);vertical-align:top}.kob #koList td.bt{white-space:nowrap;text-align:right}
 .bft{font-size:11px;background:var(--pale);border:1px solid var(--line,#ccc);padding:0 4px;border-radius:3px;margin-right:4px}
 .bfb #bfList table{width:100%;font-size:14px}.bfb #bfList td{padding:4px 6px;border-bottom:1px solid var(--pale)}.bfb .tools{flex-wrap:wrap}
 .dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--red);display:inline-block}
@@ -261,7 +263,11 @@ tr.pick{cursor:pointer}tr.pick.on{background:var(--sel)}td.ck{width:2.2em}td.ck 
 </div></section>
 
 <section class="band" style="border-top:1px solid var(--line)" id="secM"><div class="wrap">
-  <div class="sh"><h2>Check the matches</h2><span class="note">Click open lines on both sides, then Match. Batches can be any number of lines.</span></div>
+  <div class="sh"><h2>Check the matches</h2><span class="note">Click open lines on both sides, then Match. Batches can be any number of lines. To knock off a cashbook entry against its reversal, click both lines (they must net to zero), then Knock off.</span></div>
+  <details class="adv kob" id="koBox" hidden open><summary>Possible knock-offs <span id="koN"></span></summary>
+    <p class="note">Open lines on the same side with the same amount, one debit and one credit, such as a receipt and its reversal in Oracle. They are not always knock-offs, so nothing here is done until you confirm it. Lines whose details say REV, REVERSAL, CANCELLED or VOID are knocked off automatically.</p>
+    <div id="koList"></div>
+  </details>
   <div class="tools">
     <div class="seg" role="group" aria-label="Show">
       <button data-f="open" aria-pressed="true">Open</button><button data-f="done" aria-pressed="false">Matched</button><button data-f="all" aria-pressed="false">All</button>
@@ -660,7 +666,12 @@ function subset(target,c,limit){
 function reconcile(keepManual){
   snap();
   for(const g of Object.keys(S.groups))if(!keepManual||S.groups[g].how!=='manual')unmatch(+g);
-  const tol=S.tol,dd=(a,b)=>Math.abs(dn(a.date)-dn(b.date));let one=0,bat=0;
+  const tol=S.tol,dd=(a,b)=>Math.abs(dn(a.date)-dn(b.date));let one=0,bat=0,ko=0;
+  // A line whose details say it is a reversal knocks off the nearest earlier open line of the opposite sign on the same side
+  for(const key of['book','bank']){const A=S[key];
+    for(const r of A.filter(x=>!x.g&&REVW.test(x.desc||'')).sort((a,b)=>a.date<b.date?-1:1)){if(r.g)continue;
+      const o=A.filter(x=>!x.g&&x!==r&&x.amt===-r.amt&&x.date<=r.date&&dn(r.date)-dn(x.date)<=400).sort((a,b)=>a.date<b.date?1:-1)[0];
+      if(o){key==='book'?group([],[o,r],'rev'):group([o,r],[],'rev');ko++}}}
   const ob=S.bank.filter(r=>!r.g),ol=S.book.filter(r=>!r.g),c=[];
   for(const b of ob)for(const l of ol){
     if(b.amt!==l.amt)continue;const d=dd(b,l);if(d>tol)continue;
@@ -699,9 +710,9 @@ function reconcile(keepManual){
     let sc=-d;if(b.ref&&l.ref&&b.ref.toLowerCase()===l.ref.toLowerCase())sc+=1000;const w=words(l.desc);for(const x of words(b.desc))if(w.has(x))sc+=30;lt.push([sc,b,l,d])}
   lt.sort((a,b)=>b[0]-a[0]);
   for(const[,b,l,d]of lt)if(!b.g&&!l.g){const g=group([b],[l],'late');S.groups[g].days=d;late++}
-  return{one,bat,late};
+  return{one,bat,late,ko};
 }
-function runMatch(keep){const r=reconcile(keep);render();toast(`Matched ${r.one} one-to-one${r.bat?`, ${r.bat} batch${r.bat>1?'es':''}`:''}${r.late?` and ${r.late} item${r.late>1?'s':''} that cleared months later (marked Late: check them)`:''}`)}
+function runMatch(keep){const r=reconcile(keep);render();toast(`${r.ko?`Knocked off ${r.ko} reversal${r.ko>1?'s':''}. `:''}Matched ${r.one} one-to-one${r.bat?`, ${r.bat} batch${r.bat>1?'es':''}`:''}${r.late?` and ${r.late} item${r.late>1?'s':''} that cleared months later (marked Late: check them)`:''}`)}
 
 function months(){const ds=real().map(x=>x.date).sort();if(!ds.length)return[];const o=[];let[y,m]=ds[0].split('-').map(Number);const[ey,em]=ds[ds.length-1].split('-').map(Number);while(y<ey||y===ey&&m<=em){o.push(`${y}-${pad(m)}`);if(++m>12){m=1;y++}}return o}
 const monEnd=k=>{const[y,m]=k.split('-').map(Number);return`${k}-${pad(new Date(y,m,0).getDate())}`};
@@ -710,6 +721,7 @@ function curMon(){if(!/^\d{4}-\d{2}$/.test(S.mon||'')){const ms=months(),t=new D
 const shiftMon=(k,n)=>{let[y,m]=k.split('-').map(Number);m+=n;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return`${y}-${pad(m)}`};
 const DEFLAB={1:'Unpresented Lodgements',2:'Uncredited Lodgements',3:'Direct Debits',4:'Bank Charges',5:'Direct Credits'};
 // Each open item sits in one of five schedules. Add: 1 and 5. Less: 2, 3 and 4.
+const REVW=/\b(REV|RVSL|REVERSAL|REVERSED|REVERSE|CANCEL+ED|CANCELLATION|VOID|VOIDED)\b/i;
 const ADDC=[1,5],LESSC=[2,3,4],CHG=/\b(COMM(ISSION)?|VAT|EMTL|LEVY|SMS|CHARGES?|FEES?|STAMP DUTY|COT|MAINT(ENANCE)?|TOKEN|ALERT)\b/i;
 const inBook=x=>S.book.includes(x),isAdd=x=>inBook(x)?x.amt<0:x.amt>0;
 const autoCat=x=>inBook(x)?(x.amt<0?1:2):x.amt>0?5:CHG.test(x.desc||'')?4:3;
@@ -758,7 +770,7 @@ function stmtRows(R){
   o.forEach(r=>{if(r.a===undefined)r.a=null;if(r.b===undefined)r.b=null});return o;
 }
 function rowHTML(r){
-  const G=S.groups[r.g],st=r.g?`<button class="chip${G?.how==='batch'?' b':G?.how==='late'?' l':''}" data-un="${r.g}" title="${G?.how==='batch'?'Batch of '+G.n+' lines. ':G?.how==='late'?'Same amount, '+G.days+' days apart. Check that it is the same item. ':''}Click to unmatch">${G?.how==='batch'?'Batch ':G?.how==='late'?'Late ':''}M${r.g} ×</button>`:`<span class="dot" title="Open"></span>`;
+  const G=S.groups[r.g],st=r.g?`<button class="chip${G?.how==='batch'?' b':G?.how==='late'?' l':G?.how==='rev'||G?.ko?' k':''}" data-un="${r.g}" title="${G?.how==='batch'?'Batch of '+G.n+' lines. ':G?.how==='late'?'Same amount, '+G.days+' days apart. Check that it is the same item. ':G?.how==='rev'||G?.ko?'Knocked off against its reversal on the same side. ':''}Click to unmatch">${G?.how==='batch'?'Batch ':G?.how==='late'?'Late ':G?.how==='rev'||G?.ko?'K/O ':''}M${r.g} ×</button>`:`<span class="dot" title="Open"></span>`;
   return `<div class="row${r.g?' m':''}${sel.has(r.id)?' on':''}" data-id="${esc(r.id)}" data-g="${r.g}" ${r.g?'':'tabindex="0" role="button" aria-pressed="'+sel.has(r.id)+'"'}>
   <span class="dt">${esc(fd(r.date))}</span><span class="ds"><div>${r.bf?'<span class="bft" title="Brought forward from the last reconciliation">B/F</span>':''}${esc(r.desc)}</div>${r.ref||(r.code!=null&&multi())?`<small>${r.code!=null&&multi()?'Code '+esc(r.code||'none')+(r.ref?' · ':''):''}${esc(r.ref)}</small>`:''}</span>
   <span class="am">${esc(mo(r.amt))}</span><span class="st">${st}</span></div>`;
@@ -812,7 +824,7 @@ function render(){
     (sc.items.length?sc.months.map(m=>`<details class="mo"${m.items.length<=12?' open':''}><summary><span>SCHEDULE OF ${esc(sc.t.toUpperCase())} ${esc(mname(m.k))}</span><span class="note">${m.items.length} item${m.items.length>1?'s':''}</span><b class="r">${esc(ab(m.tot))}</b></summary><div class="scroll"><table><tbody>`+
     m.items.map(x=>`<tr><td class="d">${esc(fdy(x.date))}</td><td class="nar"${x.desc.length>140?` title="${esc(x.desc)}"`:''}>${x.code!=null&&multi()?`<span class="ctag">${esc(x.code||'No code')}</span>`:''}${esc(x.desc.length>140?x.desc.slice(0,137)+'…':x.desc)}</td><td class="cat">${catSel(x)}</td><td class="r">${esc(ab(x.amt))}</td></tr>`).join('')+
     `</tbody><tfoot><tr><td></td><td>Total ${esc(mname(m.k).toLowerCase().replace(/^./,c=>c.toUpperCase()))}</td><td></td><td class="r">${esc(ab(m.tot))}</td></tr></tfoot></table></div></details>`).join(''):'<p class="none">None</p>')+'</div>').join('');
-  side('book');side('bank');bfRender();
+  side('book');side('bank');bfRender();koRender();
   $('hl').textContent=`${S.book.length} lines · ${S.book.filter(r=>!r.g).length} open`;
   $('hb').textContent=`${S.bank.length} lines · ${S.bank.filter(r=>!r.g).length} open`;
   $('undo').disabled=!undo.length;
@@ -823,7 +835,9 @@ function bar(){
   const b=S.bank.filter(r=>sel.has(r.id)),l=S.book.filter(r=>sel.has(r.id)),d=sum(b)-sum(l);
   $('bar').classList.toggle('show',sel.size>0);
   $('sb').textContent=`${b.length} · ${mo(sum(b))}`;$('sl').textContent=`${l.length} · ${mo(sum(l))}`;$('sd').textContent=mo(d);
-  $('match').disabled=!b.length||!l.length;$('match').textContent=d?'Match anyway':'Match';
+  const one=(b.length?b:l),ko=(!b.length||!l.length)&&one.length>1&&!sum(one);
+  $('match').disabled=!ko&&(!b.length||!l.length);$('match').textContent=ko?'Knock off':d?'Match anyway':'Match';
+  $('match').title=(!b.length||!l.length)&&one.length&&!ko?'Lines on one side can be knocked off only when they net to zero':'';
 }
 const XS={bold:{font:{bold:true}},head:{font:{bold:true},alignment:{horizontal:'center'}},title:{font:{bold:true,underline:true,sz:13},alignment:{horizontal:'center'}},
   bd:(k,st='thin')=>({[k]:{style:st,color:{rgb:'000000'}}})};
@@ -880,7 +894,7 @@ function workbook(k,allMonths){
   }
   const hs={font:{bold:true},border:XS.bd('bottom')};
   const mt=[['Group','Type','Side','Date','Details','Reference','Amount'].map(h=>T(h,hs))];
-  Object.keys(S.groups).map(Number).sort((a,b)=>a-b).forEach(g=>{for(const[kk,n]of[['book','Cashbook'],['bank','Bank']])S[kk].filter(x=>x.g===g).forEach(x=>mt.push(['M'+g,S.groups[g].how==='batch'?'Batch':S.groups[g].how==='manual'?'Manual':'One-to-one',n,{t:'d',v:dn(x.date)+25569},kk==='book'?ctxt(x):x.desc,x.ref,{t:'n',v:x.amt/100}]))});
+  Object.keys(S.groups).map(Number).sort((a,b)=>a-b).forEach(g=>{for(const[kk,n]of[['book','Cashbook'],['bank','Bank']])S[kk].filter(x=>x.g===g).forEach(x=>mt.push(['M'+g,S.groups[g].how==='rev'||S.groups[g].ko?'Knock-off':S.groups[g].how==='batch'?'Batch':S.groups[g].how==='late'?'Late':S.groups[g].how==='manual'?'Manual':'One-to-one',n,{t:'d',v:dn(x.date)+25569},kk==='book'?ctxt(x):x.desc,x.ref,{t:'n',v:x.amt/100}]))});
   out.push({name:'MATCHED LINES',rows:mt,w:[8,11,10,13,70,16,18],font:{name:'Calibri',sz:11}});
   return out;
 }
@@ -948,7 +962,26 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape')$('ov').classList.remove('show');
 });
 document.addEventListener('mouseover',e=>{const c=e.target.closest('[data-un]');document.querySelectorAll('.row.hl').forEach(r=>r.classList.remove('hl'));if(c)document.querySelectorAll(`.row[data-g="${c.dataset.un}"]`).forEach(r=>r.classList.add('hl'))});
-$('match').onclick=()=>{const b=S.bank.filter(r=>sel.has(r.id)),l=S.book.filter(r=>sel.has(r.id));if(!b.length||!l.length)return;snap();const g=group(b,l,'manual');sel.clear();render();toast(`Matched as M${g}`)};
+$('match').onclick=()=>{const b=S.bank.filter(r=>sel.has(r.id)),l=S.book.filter(r=>sel.has(r.id)),ko=(!b.length||!l.length)&&(b.length+l.length>1)&&!sum(b.length?b:l);
+  if(!ko&&(!b.length||!l.length))return;snap();const g=group(b,l,'manual');if(ko)S.groups[g].ko=true;sel.clear();render();toast(ko?`Knocked off as M${g}`:`Matched as M${g}`)};
+function koPairs(){
+  const out=[],no=S.kono||{};
+  for(const key of['book','bank']){const A=S[key].filter(x=>!x.g&&x.amt),c=[];
+    for(const a of A)if(a.amt>0)for(const b of A)if(b.amt===-a.amt){const d=Math.abs(dn(a.date)-dn(b.date));if(d>400||no[a.id+'|'+b.id])continue;
+      let sc=-d;if(a.ref&&b.ref&&a.ref.toLowerCase()===b.ref.toLowerCase())sc+=1000;const w=words(a.desc);for(const x of words(b.desc))if(w.has(x))sc+=30;c.push([sc,a,b])}
+    c.sort((x,y)=>y[0]-x[0]);const used=new Set();
+    for(const[,a,b]of c)if(!used.has(a)&&!used.has(b)){used.add(a);used.add(b);out.push({key,a,b})}}
+  return out;
+}
+function koRender(){
+  const P=koPairs();$('koBox').hidden=!P.length;$('koN').textContent=P.length?`· ${P.length}`:'';
+  const ln=x=>`${esc(fdy(x.date))} · ${esc(x.desc)}${x.ref?' · '+esc(x.ref):''}<b style="float:right">${esc(mo(x.amt))}</b>`;
+  $('koList').innerHTML=P.length?`<table><tbody>${P.map(p=>`<tr><td>${p.key==='book'?'Cash book':'Bank'}</td><td>${ln(p.a)}<br>${ln(p.b)}</td><td class="bt"><button data-ko="${esc(p.a.id)}|${esc(p.b.id)}">Knock off</button> <button data-kono="${esc(p.a.id)}|${esc(p.b.id)}">Not a knock-off</button></td></tr>`).join('')}</tbody></table>`:'';
+}
+$('koList').addEventListener('click',e=>{const t=e.target.closest('[data-ko],[data-kono]');if(!t)return;
+  if(t.dataset.kono){(S.kono=S.kono||{})[t.dataset.kono]=1;render();return}
+  const[a,b]=t.dataset.ko.split('|').map(id=>all().find(r=>r.id===id));if(!a||!b||a.g||b.g)return;
+  snap();const bk=S.book.includes(a),g=bk?group([],[a,b],'manual'):group([a,b],[],'manual');S.groups[g].ko=true;render();toast(`Knocked off as M${g}`)});
 $('selClr').onclick=()=>{sel.clear();render()};
 $('rerun').onclick=()=>runMatch(true);
 $('tol').onchange=e=>{S.tol=+e.target.value;runMatch(true)};
