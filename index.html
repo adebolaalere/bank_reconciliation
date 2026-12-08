@@ -339,6 +339,7 @@ tr.pick{cursor:pointer}tr.pick.on{background:var(--sel)}td.ck{width:2.2em}td.ck 
   <div class="tools" id="bankRow" hidden><label class="ob" for="bankSel">Bank</label><select id="bankSel" class="grow"></select></div>
   <p class="note" id="bankNote" hidden style="margin:0"></p>
   <div class="tools"><input type="file" id="file" accept=".pdf,.csv,.txt,.tsv,.xlsx,.xls" aria-label="File to import"></div>
+  <p class="note" style="margin:0 0 10px">Or copy it straight from the report page: select everything (Ctrl+A), copy (Ctrl+C), then <button id="pasteBtn">Paste copied text</button></p>
   <div class="tools" id="pwRow" hidden><label class="ob" for="pw">Password</label><input type="text" id="pw" autocomplete="off" placeholder="PDF password"><button id="pwGo">Unlock</button></div>
   <p class="note" id="prev" aria-live="polite">Nothing read yet.</p>
   <div id="lay"></div><div id="pv"></div>
@@ -445,7 +446,15 @@ function parseCSV(t){
 const AMT=/(-?[\d,]+\.\d{2})\s*(CR|DR)?/i;
 const signed=(n,dc)=>toCents(n)*((dc||'').toUpperCase()==='CR'?-1:1);
 function oracle(t){
-  const L=t.split(/\r?\n/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean),meta={source:'Oracle GL'},out=[];let bad=0,n=0;
+  const raw=t.split(/\r?\n/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean),meta={source:'Oracle GL'},out=[];let bad=0,n=0;
+  // A report printed from the browser wraps: the amount drops to the line after the date, "Begin"/"End" and "Balance:"
+  // split, and the browser's page footer and address can sit in between. Join them back and drop the browser lines.
+  const junk=x=>/^https?:\/\//i.test(x)||/^\d+ of \d+(\s|$)/.test(x)&&/\d{1,2}[\/.]\d{1,2}[\/.]\d{2,4}|$/.test(x)&&!/[A-Za-z]{3,}/.test(x.replace(/\bof\b/,''));
+  const L=[];
+  for(let i=0;i<raw.length;i++){let x=raw[i];if(junk(x))continue;
+    if(/\b\d{1,2}-[A-Za-z]{3}-\d{2,4}$/.test(x)||/\b(Begin(ning)?|End(ing)?)$/i.test(x)){let j=i+1;while(j<raw.length&&j<=i+4&&junk(raw[j]))j++;
+      if(j<raw.length&&(/^-?[\d,]+\.\d{2}(\s|$)/.test(raw[j])||/^Balance\b/i.test(raw[j]))){x+=' '+raw[j];i=j}}
+    L.push(x)}
   const hd=(re,k)=>{const m=t.match(re);if(m)meta[k]=m[1].trim().replace(/\s+/g,' ')};
   hd(/Ledger:\s*(\S+)/,'ledger');hd(/Period:\s*(\S+(?:\s+To\s+\S+)?)/,'period');hd(/Currency:\s*([A-Z]{3})/,'cur');
   for(const x of L){
@@ -1107,7 +1116,11 @@ for(const[k,v]of[['pT','p'],['cT','c']])$(k).onchange=e=>{const SG=S.sign=S.sign
 $('monM').onchange=$('monY').onchange=()=>{S.mon=$('monY').value+'-'+$('monM').value;render()};
 $('mPrev').onclick=()=>{S.mon=shiftMon(curMon(),-1);render()};
 $('mNext').onclick=()=>{S.mon=shiftMon(curMon(),1);render()};
-$('paste').oninput=()=>{src=null;readImport()};$('dmy').onchange=$('flip').onchange=()=>{if(curBank&&BP[curBank]){BP[curBank].dmy=$('dmy').checked;BP[curBank].flip=$('flip').checked;saveBP()}readImport()};
+$('paste').oninput=()=>{src=null;readImport()};
+$('pasteBtn').onclick=async()=>{const box=$('paste'),open=()=>{box.closest('details').open=true;box.focus()};
+  try{const t=await navigator.clipboard.readText();if(!t.trim()){open();toast('Nothing copied yet: copy the report text first');return}
+    box.value=t;src=null;$('file').value='';box.closest('details').open=true;readImport()}
+  catch(e){open();toast('Press Ctrl+V to paste the copied text into the box')}};$('dmy').onchange=$('flip').onchange=()=>{if(curBank&&BP[curBank]){BP[curBank].dmy=$('dmy').checked;BP[curBank].flip=$('flip').checked;saveBP()}readImport()};
 $('bankSel').innerHTML='<option value="">Choose the bank…</option>'+BANKS.map(b=>`<option>${esc(b)}</option>`).join('');
 $('bankSel').onchange=e=>{curBank=e.target.value;applyBank();readImport()};
 $('lay').addEventListener('change',e=>{const i=+e.target.dataset.col;if(!parsed?.L)return;parsed.L.cols[i].role=e.target.value;layouts[parsed.L.sig]=parsed.L.cols.map(c=>c.role);if(curBank){const P=BP[curBank]=BP[curBank]||{layouts:{}};(P.layouts=P.layouts||{})[parsed.L.sig]=layouts[parsed.L.sig];saveBP()}try{localStorage.setItem('recon-layouts',JSON.stringify(layouts))}catch(x){}readImport()});
