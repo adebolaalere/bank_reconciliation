@@ -395,7 +395,11 @@ function persist(st,sm){if(!curId||st.sample)return;LS.set('recon-ws-'+curId,st)
   WS.cur=curId;LS.set('recon-ws',WS)}
 const save=()=>{if(curType==='brs')persist(S,all().length?summary():null)};
 const cEmpty=()=>({type:'clr',v:2,lines:[],codes:{},next:1,mon:'',tol:31,info:{},man:{},no:{},notes:{}});
-function loadWS(id){const st=LS.get('recon-ws-'+id);if(st&&st.type==='clr'){C=cMigrate(Object.assign(cEmpty(),st,{v:st.v||1}));curType='clr'}else{S=norm(st);curType='brs'}curId=id;WS.cur=id;LS.set('recon-ws',WS);undo=[];sel.clear();filt='open';return curType}
+// Matching rules version: a workspace matched by older rules is matched again once when opened (manual matches are kept)
+const MV=2;let rematched=null;
+function loadWS(id){const st=LS.get('recon-ws-'+id);if(st&&st.type==='clr'){C=cMigrate(Object.assign(cEmpty(),st,{v:st.v||1}));curType='clr'}else{S=norm(st);curType='brs'}curId=id;WS.cur=id;LS.set('recon-ws',WS);undo=[];sel.clear();filt='open';
+  if(curType==='brs'&&S.bank.length&&S.book.length&&(S.mv||0)<MV){const b=all().filter(x=>!x.g).length;reconcile(true);undo=[];rematched=b-all().filter(x=>!x.g).length;persist(S,summary());if(rematched>0){const n=rematched;setTimeout(()=>toast(`Matched again with the latest rules: ${n} more line${n>1?'s':''} matched`),400)}}
+  return curType}
 function newWS(type){
   for(const w of [WS.cur])if(w&&!WS.list.some(x=>x.id===w))LS.del('recon-ws-'+w);
   const lb=WS.list.find(w=>w.type!=='clr'),last=lb?LS.get('recon-ws-'+lb.id):null,L=(last&&last.info)||{};
@@ -664,6 +668,7 @@ function subset(target,c,limit){
   return go(0,t)?pick.map(j=>c[j]):null;
 }
 function reconcile(keepManual){
+  S.mv=MV;
   snap();
   for(const g of Object.keys(S.groups))if(!keepManual||S.groups[g].how!=='manual')unmatch(+g);
   const tol=S.tol,dd=(a,b)=>Math.abs(dn(a.date)-dn(b.date));let one=0,bat=0,ko=0;
@@ -716,7 +721,7 @@ function reconcile(keepManual){
   for(const[,b,l,d]of lt)if(!b.g&&!l.g){const g=group([b],[l],'late');S.groups[g].days=d;late++}
   return{one,bat,late,ko};
 }
-function runMatch(keep){const r=reconcile(keep);render();toast(`${r.ko?`Knocked off ${r.ko} reversal${r.ko>1?'s':''} or correcting entr${r.ko>1?'ies':'y'}. `:''}Matched ${r.one} one-to-one${r.bat?`, ${r.bat} batch${r.bat>1?'es':''}`:''}${r.late?` and ${r.late} item${r.late>1?'s':''} that cleared months later (marked Late: check them)`:''}`)}
+function runMatch(keep){const r=reconcile(keep);render();toast(`${r.ko?`Knocked off ${r.ko} reversal${r.ko>1?'s':''} or correcting entr${r.ko>1?'ies':'y'}. `:''}Matched ${r.one} one-to-one${r.bat?`, ${r.bat} batch${r.bat>1?'es':''}`:''}${r.late?` and ${r.late} pair${r.late>1?'s':''} further apart than the date window (marked Late: check them)`:''}`)}
 
 function months(){const ds=real().map(x=>x.date).sort();if(!ds.length)return[];const o=[];let[y,m]=ds[0].split('-').map(Number);const[ey,em]=ds[ds.length-1].split('-').map(Number);while(y<ey||y===ey&&m<=em){o.push(`${y}-${pad(m)}`);if(++m>12){m=1;y++}}return o}
 const monEnd=k=>{const[y,m]=k.split('-').map(Number);return`${k}-${pad(new Date(y,m,0).getDate())}`};
