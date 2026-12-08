@@ -388,6 +388,7 @@ function norm(x){
     x.book.forEach(r=>{if(r.code==null)r.code=c});delete x.meta;delete x.lb}
   x.book.forEach(r=>{if(r.code==null)r.code='';if(!r.bf&&!x.codes[r.code])x.codes[r.code]={lb:0,ends:{}}});
   if(x.win==null)x.win=x.tol>31?2:1;
+  {const cl=v=>typeof v==='string'?v.replace(/\s*-*\s*\(continued\)\s*$/i,'').trim():v;for(const C of Object.values(x.codes||{}))if(C)C.name=cl(C.name);if(x.info)x.info.name=cl(x.info.name)}
   if(!x.labv){const o=x.labels||{},n={};if(o[1])n[1]=o[1];if(o[2])n[2]=o[2];if(o[3])n[4]=o[3];if(o[4])n[5]=o[4];x.labels=n;x.labv=2}
   return x;
 }
@@ -466,7 +467,7 @@ function oracle(t){
     let m;
     if(m=x.match(/(?:Begin(?:ning)?|Opening) Balance:?\s*(-?[\d,]+\.\d{2})\s*(CR|DR)?/i)){if(meta.begin===undefined)meta.begin=signed(m[1],m[2]);continue}
     if(m=x.match(/(?:End(?:ing)?|Closing) Balance:?\s*(-?[\d,]+\.\d{2})\s*(CR|DR)?/i)){meta.end=signed(m[1],m[2]);const pm=x.match(/\b([A-Za-z]{3})-(\d{2})\b/);if(pm){const k=MN.findIndex(z=>z.toLowerCase()===pm[1].toLowerCase());if(k>=0)(meta.ends=meta.ends||{})[`20${pm[2]}-${pad(k+1)}`]=meta.end}continue}
-    if(m=x.match(/^(\d{2,3}(?:-[\dA-Z]+){3,})\s+(.*)$/)){meta.acct=m[1];meta.acctDesc=m[2];continue}
+    if(m=x.match(/^(\d{2,3}(?:-[\dA-Z]+){3,})\s+(.*)$/)){if(!meta.acct){meta.acct=m[1];meta.acctDesc=m[2].replace(/\s*-*\s*\(continued\)\s*$/i,'').trim()}continue}
     m=x.match(/^(.*?)\s(\d{1,2}-[A-Za-z]{3}-\d{2,4})\s+(-?[\d,]+\.\d{2})\s*(CR|DR)?(?:\s|$)/i);
     if(!m)continue;
     const d=toDate(m[2]);if(!d){bad++;continue}
@@ -822,9 +823,9 @@ function stmtRows(R){
   const L=lab(),o=[];
   if(R.cb.length>1){o.push({l:'Balance as per Cashbook',cls:'lb',role:'cbh'});R.cb.forEach((x,i)=>o.push({l:'Code '+(x.code||'(none)')+(x.name?' · '+x.name:''),a:x.bal,b:i===R.cb.length-1?R.lc:null,cls:'ind'+(i===R.cb.length-1?' subt':''),role:i===R.cb.length-1?'cb':'cbsub'}))}
   else o.push({l:'Balance as per Cashbook',b:R.lc,cls:'lb',role:'cb'});
-  // Schedules that total zero are left off the face of the statement; the last line shown in each section carries its total
+  // Unpresented and Uncredited Lodgements always show; the other schedules only when they are not zero; the last line shown in each section carries its total
   for(const[ns,head,tot,role]of[[[1,5],'Add:',R.add,'add'],[[2,3,4],'Less:',-R.less,'less']]){
-    const xs=ns.filter(n=>R.sch[n-1].tot);if(!xs.length)continue;o.push({l:head,cls:'hd',role:role+'h'});
+    const xs=ns.filter(n=>n<=2||R.sch[n-1].tot);if(!xs.length)continue;o.push({l:head,cls:'hd',role:role+'h'});
     xs.forEach((n,i)=>{const last=i===xs.length-1;o.push({l:`${L[n]} (Schedule ${n})`,a:R.sch[n-1].tot,b:last?tot:undefined,n,cls:'ind'+(last?' subt':''),role:last?role+'t':role,k:xs.length})})}
   o.push({l:'Balance as per Bank Statement',b:R.calc,cls:'fin lb',role:'fin'});
   o.forEach(r=>{if(r.a===undefined)r.a=null;if(r.b===undefined)r.b=null});return o;
