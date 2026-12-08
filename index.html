@@ -265,7 +265,7 @@ tr.pick{cursor:pointer}tr.pick.on{background:var(--sel)}td.ck{width:2.2em}td.ck 
 <section class="band" style="border-top:1px solid var(--line)" id="secM"><div class="wrap">
   <div class="sh"><h2>Check the matches</h2><span class="note">Click open lines on both sides, then Match. Batches can be any number of lines. To knock off a cashbook entry against its reversal, click both lines (they must net to zero), then Knock off.</span></div>
   <details class="adv kob" id="koBox" hidden open><summary>Possible knock-offs <span id="koN"></span></summary>
-    <p class="note">Open lines on the same side with the same amount, one debit and one credit, such as a receipt and its reversal in Oracle. They are not always knock-offs, so nothing here is done until you confirm it. Pairs with the same reference, or the same details including a receipt or PV number, are knocked off automatically.</p>
+    <p class="note">Open lines on the same side with the same amount, one debit and one credit, such as a receipt and its reversal in Oracle. They are not always knock-offs, so nothing here is done until you confirm it. A receipt on the credit side or a payment on the debit side of the cashbook is treated as a reversal and knocked off automatically, as are pairs with the same reference or the same details including a receipt or PV number.</p>
     <div id="koList"></div>
   </details>
   <div class="tools">
@@ -670,7 +670,7 @@ function reconcile(keepManual){
   // Knock off an entry against its reversal on the same side: same amount, opposite sign, and the same
   // reference or the same details carrying a document number (or details that say reversal/cancelled/void)
   for(const key of['book','bank']){const A=S[key].filter(x=>!x.g&&x.amt),c=[];
-    for(const a of A)if(a.amt>0)for(const b of A)if(b.amt===-a.amt&&sameDoc(a,b)){const d=Math.abs(dn(a.date)-dn(b.date));if(d<=400)c.push([d,a,b])}
+    for(const a of A)if(a.amt>0)for(const b of A)if(b.amt===-a.amt&&sameDoc(a,b)){const d=Math.abs(dn(a.date)-dn(b.date));if(d>400)continue;const w=words(dkey(a.desc));let sh=0;for(const x of words(dkey(b.desc)))if(w.has(x))sh++;const nd=x=>dkey(x.desc).replace(/\b\d{7,}\b/g,'').replace(/\s+/g,' ');if(nd(a)===nd(b))sh+=100;c.push([d*1000-sh,a,b])}
     c.sort((x,y)=>x[0]-y[0]);
     for(const[,a,b]of c)if(!a.g&&!b.g){key==='book'?group([],[a,b],'rev'):group([a,b],[],'rev');ko++}}
   const ob=S.bank.filter(r=>!r.g),ol=S.book.filter(r=>!r.g),c=[];
@@ -724,7 +724,10 @@ const DEFLAB={1:'Unpresented Lodgements',2:'Uncredited Lodgements',3:'Direct Deb
 // Each open item sits in one of five schedules. Add: 1 and 5. Less: 2, 3 and 4.
 const REVW=/\b(REV|RVSL|REVERSAL|REVERSED|REVERSE|CANCEL+ED|CANCELLATION|VOID|VOIDED)\b/i;
 const dkey=s=>String(s||'').toUpperCase().replace(/\b(REV|RVSL|REVERSAL|REVERSED|REVERSE|CANCEL+ED|CANCELLATION|VOID|VOIDED|OF)\b/g,' ').replace(/[^A-Z0-9]+/g,' ').trim();
-const sameDoc=(a,b)=>{const r1=String(a.ref||'').trim().toLowerCase(),r2=String(b.ref||'').trim().toLowerCase();if(r1&&r1===r2)return true;
+// Oracle line type from its source: a receipt normally debits the cashbook and a payment credits it,
+// so a receipt on the credit side or a payment on the debit side is a reversal even when nothing says so
+const ltype=x=>/^\s*rece(iv|ipt)/i.test(x.desc||'')?'R':/^\s*(payab|payment)/i.test(x.desc||'')?'P':'';
+const sameDoc=(a,b)=>{if(ltype(a)&&ltype(a)===ltype(b))return true;const r1=String(a.ref||'').trim().toLowerCase(),r2=String(b.ref||'').trim().toLowerCase();if(r1&&r1===r2)return true;
   const k=dkey(a.desc);return(!!k&&k===dkey(b.desc)&&/\d{3,}/.test(k))||REVW.test(a.desc||'')||REVW.test(b.desc||'')};
 const ADDC=[1,5],LESSC=[2,3,4],CHG=/\b(COMM(ISSION)?|VAT|EMTL|LEVY|SMS|CHARGES?|FEES?|STAMP DUTY|COT|MAINT(ENANCE)?|TOKEN|ALERT)\b/i;
 const inBook=x=>S.book.includes(x),isAdd=x=>inBook(x)?x.amt<0:x.amt>0;
