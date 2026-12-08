@@ -122,6 +122,11 @@ td.cat{white-space:nowrap;width:1%}td.ck{width:1%;padding-right:0}td.ck input{wi
 .bfb #bfList table{width:100%;font-size:14px}.bfb #bfList td{padding:4px 6px;border-bottom:1px solid var(--pale)}.bfb .tools{flex-wrap:wrap}
 .dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--red);display:inline-block}
 .empty{padding:20px;text-align:center;color:var(--mute)}
+.pgoff{display:none!important}
+.ptabs{position:sticky;top:0;z-index:4;display:flex;gap:4px;flex-wrap:wrap;background:var(--bg);padding:8px 0;margin-top:10px;border-bottom:1px solid var(--line)}
+.ptabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;font-weight:600;padding:8px 14px}
+.ptabs button[aria-pressed=true]{border-bottom-color:currentColor}
+.ptabs button small{font-weight:400;opacity:.75;margin-left:4px}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--bg);padding:10px max(4vw,16px);display:none;z-index:5}
 .bar.show{display:block}
 .bar .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
@@ -197,7 +202,8 @@ tr.pick{cursor:pointer}tr.pick.on{background:var(--sel)}td.ck{width:2.2em}td.ck 
   <span class="tab">Month-end close</span>
   <h1>Bank reconciliation</h1>
   <p class="sub" id="msg"></p>
-  <div class="steps">
+  <nav class="ptabs" id="ptabs" aria-label="Pages"><button data-page="files">Files</button><button data-page="statement">Statement</button><button data-page="schedules">Schedules</button><button data-page="matching">Matching</button></nav>
+  <div data-pg="files" class="steps">
     <div class="step" data-drop="book">
       <span class="n">1 · Cashbook from Oracle</span>
       <span class="big" id="bkBal"></span>
@@ -221,29 +227,30 @@ tr.pick{cursor:pointer}tr.pick.on{background:var(--sel)}td.ck{width:2.2em}td.ck 
       <div class="row2"><button id="rerun" data-has>Match again</button><button id="smpB">Try with sample data</button><button id="reset" data-has>Start over</button></div>
     </div>
   </div>
-  <details class="adv bfb" id="bfBox"><summary>Brought forward items <span id="bfN"></span></summary>
+  <details data-pg="files" class="adv bfb" id="bfBox"><summary>Brought forward items <span id="bfN"></span></summary>
     <p class="note">Open items from the reconciliation before your first upload, such as last December's unpresented cheques. They stay on the schedules every month until they clear, and are kept out of the balances because the opening balances already include them.</p>
     <div class="tools"><select id="bfFrom" aria-label="Reconciliation to bring forward from"></select><button id="bfGet">Bring forward open items</button></div>
     <div class="tools"><input type="date" id="bfD" aria-label="Date"><input type="text" id="bfT" class="grow" placeholder="Details" aria-label="Details"><input type="text" id="bfA" inputmode="decimal" placeholder="Amount" aria-label="Amount" style="width:9em"><select id="bfS" aria-label="Schedule"></select><button id="bfAdd">Add item</button></div>
     <div id="bfList"></div>
   </details>
-  <p class="note" id="odd" hidden style="border-left:4px solid var(--red);padding:8px 12px;background:var(--pale);color:var(--ink)"><span id="oddT"></span> <button id="oddX">Remove these lines</button></p>
-  <p class="note" id="smp" hidden>You are looking at sample data for August to October 2026. Upload your own files to replace it, or press Start over.</p>
+  <p data-pg="files" class="note" id="odd" hidden style="border-left:4px solid var(--red);padding:8px 12px;background:var(--pale);color:var(--ink)"><span id="oddT"></span> <button id="oddX">Remove these lines</button></p>
+  <p data-pg="files" class="note" id="smp" hidden>You are looking at sample data for August to October 2026. Upload your own files to replace it, or press Start over.</p>
 </div></section>
 
 <section class="band" style="padding-top:0" id="secSt"><div class="wrap paper">
-  <div class="sh"><h2>Reconciliation statement</h2>
+  <div data-pg="statement" class="sh"><h2>Reconciliation statement</h2>
     <div class="tools" style="padding:0"><button class="pri" id="xl">Download this month</button><button id="xlAll">Download all months</button><button id="cpS">Copy for Excel</button></div></div>
-  <div class="tools" style="padding:4px 0 0"><button id="mPrev" aria-label="Previous month">‹</button><select id="monM" aria-label="Month"></select><select id="monY" aria-label="Year"></select><button id="mNext" aria-label="Next month">›</button><span class="note">One statement per month, as at the last day of the month.</span></div>
-  <div class="mstrip" id="months"></div>
-  <div class="info">
+  <div class="sh" data-pg="schedules"><h2>Schedules</h2><div class="tools" style="padding:0"><button class="pri" data-xl="1">Download this month</button></div></div>
+  <div data-pg="statement schedules" class="tools" style="padding:4px 0 0"><button id="mPrev" aria-label="Previous month">‹</button><select id="monM" aria-label="Month"></select><select id="monY" aria-label="Year"></select><button id="mNext" aria-label="Next month">›</button><span class="note">One statement per month, as at the last day of the month.</span></div>
+  <div data-pg="statement schedules" class="mstrip" id="months"></div>
+  <div data-pg="statement" class="info">
     <label class="f">Heading<input type="text" id="iOrg" placeholder="e.g. state government"></label>
     <label class="f">Account name<input type="text" id="iName"></label>
     <label class="f">Bank<input type="text" id="iBank" placeholder="Bank name"></label>
     <label class="f">Account number<input type="text" id="iAcct"></label>
     <label class="f">Code<input type="text" id="iCode" inputmode="numeric"></label>
   </div>
-  <details class="adv"><summary>Change the wording of the statement lines</summary>
+  <details data-pg="statement" class="adv"><summary>Change the wording of the statement lines</summary>
     <div class="info">
       <label class="f">Add, schedule 1<input type="text" data-lab="1"></label>
       <label class="f">Add, schedule 5<input type="text" data-lab="5"></label>
@@ -252,22 +259,22 @@ tr.pick{cursor:pointer}tr.pick.on{background:var(--sel)}td.ck{width:2.2em}td.ck 
       <label class="f">Less, schedule 4<input type="text" data-lab="4"></label>
     </div>
   </details>
-  <div class="ttl"><div id="stSub"></div><h3 id="stTitle"></h3></div>
-  <div class="scroll"><table class="rs" id="rs"></table></div>
-  <p class="note" id="chk"></p>
-  <div class="sign">
+  <div data-pg="statement" class="ttl"><div id="stSub"></div><h3 id="stTitle"></h3></div>
+  <div data-pg="statement" class="scroll"><table class="rs" id="rs"></table></div>
+  <p data-pg="statement" class="note" id="chk"></p>
+  <div data-pg="statement" class="sign">
     <div><h3>Prepared by</h3><label class="f">Name<input type="text" id="pN" autocomplete="name"></label><label class="f">Designation<input type="text" id="pD"></label><label class="f">Date<input type="date" id="pT"></label><div class="sigl">Signature</div></div>
     <div><h3>Checked by</h3><label class="f">Name<input type="text" id="cN"></label><label class="f">Designation<input type="text" id="cD"></label><label class="f">Date<input type="date" id="cT"></label><div class="sigl">Signature</div></div>
   </div>
-  <details class="adv kob" id="cmBox" hidden open><summary>Possible matches <span id="cmN"></span></summary>
+  <details data-pg="schedules" class="adv kob" id="cmBox" hidden open><summary>Possible matches <span id="cmN"></span></summary>
     <p class="note">A cashbook line that equals a bank line plus or minus one or two smaller lines in the same period, such as a receipt booked net of bank commission and VAT. Nothing is matched until you confirm it.</p>
     <div id="cmList"></div>
   </details>
-  <p class="note" id="schTip">Tick items in the schedules below that belong together, from any schedule, then press Match in the bar at the bottom. The bar shows the cashbook and bank totals of what you have ticked.</p>
-  <div class="scheds" id="scheds"></div>
+  <p data-pg="schedules" class="note" id="schTip">Tick items in the schedules below that belong together, from any schedule, then press Match in the bar at the bottom. The bar shows the cashbook and bank totals of what you have ticked.</p>
+  <div data-pg="schedules" class="scheds" id="scheds"></div>
 </div></section>
 
-<section class="band" style="border-top:1px solid var(--line)" id="secM"><div class="wrap">
+<section data-pg="matching" class="band" style="border-top:1px solid var(--line)" id="secM"><div class="wrap">
   <div class="sh"><h2>Check the matches</h2><span class="note">Use By month to check one month at a time, or All months to see everything. Click open lines on both sides, then Match. Batches can be any number of lines. To knock off a cashbook entry against its reversal, click both lines (they must net to zero), then Knock off.</span></div>
   <details class="adv kob" id="koBox" hidden open><summary>Possible knock-offs <span id="koN"></span></summary>
     <p class="note">Open lines on the same side that cancel out: a debit and a credit of the same amount, or one lump entry against several lines that add up to it, such as receipts reversed by a correcting entry. They are not always knock-offs, so nothing here is done until you confirm it. A receipt on the credit side or a payment on the debit side of the cashbook is treated as a correcting entry and knocked off automatically, whether it reverses one line or a lump sum of several, as are pairs with the same reference or the same details including a receipt or PV number.</p>
@@ -377,7 +384,7 @@ const SB=[["2026-08-05", "CASH DEPOSIT RECEIPT 60101", "DEP0805", 75000000], ["2
 const SL=[["2026-08-04", "Receiv Receipts 1136011201 Receipts Receipt No: 60101", "1136011201", 75000000], ["2026-08-11", "Receiv Receipts 1136011244 Receipts Receipt No: 60118", "1136011244", 100000000], ["2026-08-11", "Receiv Receipts 1136011245 Receipts Receipt No: 60118", "1136011245", 36750000], ["2026-08-20", "Payabl Payments 1136544120 Payments PV 12 TSA SWEEP", "1136544120", -300000000], ["2026-08-25", "Receiv Receipts 1136011302 Receipts Receipt No: 60140", "1136011302", 250000], ["2026-08-29", "Receiv Receipts 1136011318 Receipts Receipt No: 60151", "1136011318", 500000], ["2026-08-31", "Receiv Misc Rec 1136011320 Misc Rece Receipt No: BC AUG", "1136011320", -15000], ["2026-09-08", "Receiv Receipts 1136011377 Receipts Receipt No: 60177", "1136011377", 135000000], ["2026-09-15", "Receiv Receipts 1136011390 Receipts Receipt No: 60190", "1136011390", 2000000], ["2026-09-15", "Receiv Receipts 1136011391 Receipts Receipt No: 60191", "1136011391", 4000000], ["2026-09-26", "Receiv Receipts 1136011412 Receipts Receipt No: 60212", "1136011412", 1000000], ["2026-09-30", "Payabl Payments 1136544190 Payments PV 19 TSA SWEEP", "1136544190", -200000000], ["2026-10-06", "Receiv Receipts 1136011440 Receipts Receipt No: 60240", "1136011440", 50000000], ["2026-10-20", "Receiv Receipts 1136011466 Receipts Receipt No: 60266", "1136011466", 750000], ["2026-10-22", "Payabl Payments 1136544231 Payments Chq 000231 stationery", "1136544231", -4500000]];
 const mk=(a,p)=>a.map((r,i)=>({id:p+i,date:r[0],desc:r[1],ref:r[2],amt:r[3],g:0}));
 const sample=()=>({bank:mk(SB,'b'),book:mk(SL,'l').map(r=>(r.code='00000',r)),groups:{},next:1,tol:31,win:1,ob:351240000,codes:{'00000':{lb:351240000,name:'REVENUE COLLECTION ACCOUNT',acct:'Sample account',period:'Aug-26 To Oct-26',ends:{}}},cur:'NGN',bmeta:{},info:{org:'SAMPLE STATE GOVERNMENT',name:'REVENUE COLLECTION ACCOUNT',bank:'SAMPLE BANK',acct:'0000000000',code:'00000'},sample:true});
-let S,C,csel=new Set(),curType='brs',undo=[],sel=new Set(),filt='open',pmode='all',imp=null,parsed=null,src=null,curFile=null,dl=null,curId=null;
+let S,C,csel=new Set(),curType='brs',undo=[],sel=new Set(),filt='open',pmode='all',page='files',imp=null,parsed=null,src=null,curFile=null,dl=null,curId=null;
 const empty=()=>({bank:[],book:[],groups:{},next:1,tol:31,win:1,ob:0,codes:{},cur:'NGN',bmeta:{},info:{},sign:{},labv:2,sample:false});
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const codeOf=a=>a?String(a).split('-').pop():'';
@@ -411,11 +418,12 @@ const cEmpty=()=>({type:'clr',v:2,lines:[],codes:{},next:1,mon:'',tol:31,info:{}
 const MV=4;let rematched=null;
 function loadWS(id){const st=LS.get('recon-ws-'+id);if(st&&st.type==='clr'){C=cMigrate(Object.assign(cEmpty(),st,{v:st.v||1}));curType='clr'}else{S=norm(st);curType='brs'}curId=id;WS.cur=id;LS.set('recon-ws',WS);undo=[];sel.clear();filt='open';
   if(curType==='brs'&&S.bank.length&&S.book.length&&(S.mv||0)<MV){const b=all().filter(x=>!x.g).length;reconcile(true);undo=[];rematched=b-all().filter(x=>!x.g).length;persist(S,summary());if(rematched>0){const n=rematched;setTimeout(()=>toast(`Matched again with the latest rules: ${n} more line${n>1?'s':''} matched`),400)}}
+  page=curType==='brs'&&all().length?'statement':'files';
   return curType}
 function newWS(type){
   for(const w of [WS.cur])if(w&&!WS.list.some(x=>x.id===w))LS.del('recon-ws-'+w);
   const lb=WS.list.find(w=>w.type!=='clr'),last=lb?LS.get('recon-ws-'+lb.id):null,L=(last&&last.info)||{};
-  curType=type||'brs';
+  curType=type||'brs';page='files';
   if(curType==='clr')C=cEmpty();else{S=empty();S.info={org:L.org||'',pn:L.pn||'',pd:L.pd||'',cn:L.cn||'',cd:L.cd||''}}
   curId='w'+Date.now().toString(36);WS.cur=curId;LS.set('recon-ws',WS);undo=[];sel.clear();filt='open';
 }
@@ -887,7 +895,13 @@ function render(){
     (sc.items.length?sc.months.map(m=>`<details class="mo"${m.items.length<=12?' open':''}><summary><span>SCHEDULE OF ${esc(sc.t.toUpperCase())} ${esc(mname(m.k))}</span><span class="note">${m.items.length} item${m.items.length>1?'s':''}</span><b class="r">${esc(ab(m.tot))}</b></summary><div class="scroll"><table><tbody>`+
     m.items.map(x=>`<tr${sel.has(x.id)?' class="on"':''}><td class="ck">${x.g?'':`<input type="checkbox" data-sel="${esc(x.id)}"${sel.has(x.id)?' checked':''} aria-label="Tick to match">`}</td><td class="d">${esc(fdy(x.date))}</td><td class="nar"${x.desc.length>140?` title="${esc(x.desc)}"`:''}>${x.code!=null&&multi()?`<span class="ctag">${esc(x.code||'No code')}</span>`:''}${esc(x.desc.length>140?x.desc.slice(0,137)+'…':x.desc)}${x.g?`<small class="note" style="white-space:nowrap"> · cleared ${esc(fdy(all().filter(r=>r.g===x.g).map(r=>r.date).sort().pop()))}</small>`:''}</td><td class="cat">${catSel(x)}</td><td class="r">${esc(ab(x.amt))}</td></tr>`).join('')+
     `</tbody><tfoot><tr><td></td><td></td><td>Total ${esc(mname(m.k).toLowerCase().replace(/^./,c=>c.toUpperCase()))}</td><td></td><td class="r">${esc(ab(m.tot))}</td></tr></tfoot></table></div></details>`).join(''):'<p class="none">None</p>')+'</div>').join('');
-  side('book');side('bank');bfRender();koRender();cmRender();$('schTip').hidden=!R.sch.some(sc=>sc.items.some(x=>!x.g));
+  side('book');side('bank');bfRender();koRender();cmRender();
+  {const has=all().length>0,openN=R.sch.reduce((t,sc)=>t+sc.items.length,0),ol=all().filter(r=>!r.g).length;
+    if(!has)page='files';
+    const lbl={files:`Files<small>${has?S.book.length+S.bank.length+' lines':''}</small>`,statement:`Statement<small>${has&&R.k?(R.diff?'differs':'agrees'):''}</small>`,schedules:`Schedules<small>${has?openN+' item'+(openN===1?'':'s'):''}</small>`,matching:`Matching<small>${has?ol+' open':''}</small>`};
+    document.querySelectorAll('#ptabs [data-page]').forEach(b=>{b.innerHTML=lbl[b.dataset.page];b.setAttribute('aria-pressed',b.dataset.page===page);b.disabled=!has&&b.dataset.page!=='files'});
+    document.querySelectorAll('[data-pg]').forEach(el=>el.classList.toggle('pgoff',!el.dataset.pg.split(' ').includes(page)));
+    $('secSt').classList.toggle('pgoff',page!=='statement'&&page!=='schedules')}$('schTip').hidden=!R.sch.some(sc=>sc.items.some(x=>!x.g));
   const cnt=a=>{const v=a.filter(inPer);return`${v.length} line${v.length===1?'':'s'}${pmode==='month'?' in '+monName(curMon()):''} · ${v.filter(r=>!r.g).length} open`};
   $('hl').textContent=cnt(S.book);$('hb').textContent=cnt(S.bank);
   const mk=months().filter(k=>real().some(x=>x.date.slice(0,7)===k)),cm=curMon();if(!mk.includes(cm))mk.push(cm);mk.sort();
@@ -1095,7 +1109,7 @@ $('tol').onchange=e=>{S.win=+e.target.value;runMatch(true)};
 $('q').oninput=()=>{side('bank');side('book')};
 $('undo').onclick=()=>{const u=undo.pop();if(!u)return;const o=JSON.parse(u);all().forEach((r,i)=>r.g=o.g[i]);S.groups=o.groups;S.next=o.next;render();toast('Undone')};
 $('clr').onclick=()=>{snap();all().forEach(r=>r.g=0);S.groups={};render();toast('All matches removed · Undo to restore')};
-$('smpB').onclick=()=>{S=sample();reconcile(false);undo=[];sel.clear();render();toast('Sample loaded')};
+$('smpB').onclick=()=>{S=sample();reconcile(false);undo=[];sel.clear();page='statement';render();toast('Sample loaded')};
 $('reset').onclick=e=>{const b=e.currentTarget;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Click again to clear everything';setTimeout(()=>{delete b.dataset.arm;b.textContent='Start over'},4000);return}
   const keep=S.sample?{}:{org:S.info?.org,bank:S.info?.bank,pn:S.info?.pn,pd:S.info?.pd,cn:S.info?.cn,cd:S.info?.cd};S=empty();S.info=keep;undo=[];sel.clear();delete b.dataset.arm;b.textContent='Start over';render();toast('Cleared. Upload new files to begin.')};
 $('ob').onchange=e=>{const v=toCents(e.target.value);if(v!==null)S.ob=v;render()};
@@ -1104,6 +1118,8 @@ for(const[k,v]of[['iOrg','org'],['iName','name'],['iBank','bank'],['iAcct','acct
 $('cpS').onclick=()=>{const cell=v=>v==null||v===''?'':typeof v!=='object'?String(v):!v.t?String(v.v):v.t==='d'?fdy(new Date((v.v-25569)*864e5).toISOString().slice(0,10)):v.t==='n'?Number(v.v).toFixed(2):String(v.v);
   const t=workbook(curMon(),false).filter(sh=>sh.name!=='MATCHED LINES').flatMap(sh=>[...sh.rows,[],[]]).map(r=>r.map(cell).join('\t')).join('\n');copy(t,'Statement and schedules copied. Paste into Excel.')};
 $('xl').onclick=()=>excel(false);
+document.querySelectorAll('[data-xl]').forEach(b=>b.onclick=()=>excel(false));
+$('ptabs').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(!b||b.disabled)return;page=b.dataset.page;render();window.scrollTo({top:$('ptabs').offsetTop-4})});
 $('oddX').onclick=()=>{const o=new Set([...farOff(S.book.filter(x=>!x.bf)),...farOff(S.bank.filter(x=>!x.bf))]);if(!o.size)return;S.book=S.book.filter(x=>!o.has(x));S.bank=S.bank.filter(x=>!o.has(x));S.mon='';reconcile(true);undo=[];render();toast(o.size+' lines removed and matching run again')};
 function bfRender(){
   const L=lab(),bf=all().filter(x=>x.bf).sort((a,b)=>a.date<b.date?-1:1),c=x=>catOf(x);
