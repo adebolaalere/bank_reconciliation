@@ -450,8 +450,8 @@ function oracle(t){
   hd(/Ledger:\s*(\S+)/,'ledger');hd(/Period:\s*(\S+(?:\s+To\s+\S+)?)/,'period');hd(/Currency:\s*([A-Z]{3})/,'cur');
   for(const x of L){
     let m;
-    if(m=x.match(/Begin Balance:?\s*(-?[\d,]+\.\d{2})\s*(CR|DR)?/i)){if(meta.begin===undefined)meta.begin=signed(m[1],m[2]);continue}
-    if(m=x.match(/End Balance:?\s*(-?[\d,]+\.\d{2})\s*(CR|DR)?/i)){meta.end=signed(m[1],m[2]);const pm=x.match(/\b([A-Za-z]{3})-(\d{2})\b/);if(pm){const k=MN.findIndex(z=>z.toLowerCase()===pm[1].toLowerCase());if(k>=0)(meta.ends=meta.ends||{})[`20${pm[2]}-${pad(k+1)}`]=meta.end}continue}
+    if(m=x.match(/(?:Begin(?:ning)?|Opening) Balance:?\s*(-?[\d,]+\.\d{2})\s*(CR|DR)?/i)){if(meta.begin===undefined)meta.begin=signed(m[1],m[2]);continue}
+    if(m=x.match(/(?:End(?:ing)?|Closing) Balance:?\s*(-?[\d,]+\.\d{2})\s*(CR|DR)?/i)){meta.end=signed(m[1],m[2]);const pm=x.match(/\b([A-Za-z]{3})-(\d{2})\b/);if(pm){const k=MN.findIndex(z=>z.toLowerCase()===pm[1].toLowerCase());if(k>=0)(meta.ends=meta.ends||{})[`20${pm[2]}-${pad(k+1)}`]=meta.end}continue}
     if(m=x.match(/^(\d{2,3}(?:-[\dA-Z]+){3,})\s+(.*)$/)){meta.acct=m[1];meta.acctDesc=m[2];continue}
     m=x.match(/^(.*?)\s(\d{1,2}-[A-Za-z]{3}-\d{2,4})\s+(-?[\d,]+\.\d{2})\s*(CR|DR)?(?:\s|$)/i);
     if(!m)continue;
@@ -593,11 +593,14 @@ function readImport(){
   const t=src?.text??$('paste').value;
   if(!t.trim()){$('prev').textContent=src?.n===0?'This PDF has no text in it (a scanned image), so it cannot be read here. Ask the bank for the e-statement PDF or an Excel export.':'Nothing read yet.';return}
   const fl=$('flip').checked?-1:1;let res,info='';DY=guessYear(t);
-  if(/Begin\s+Balance|End\s+Balance|General\s+Ledger/i.test(t)){
-    res=oracle(t);const M=res.meta;
-    info=`Oracle General Ledger report${M.acct?', account '+M.acct:''}${M.period?', period '+M.period:''}${M.cur?', '+M.cur:''}.`+
+  // A cashbook upload always tries the Oracle line reader (lines like "... 21-JAN-26 6,352,479.15 CR"), whatever the report is titled
+  const isOra=/Begin(?:ning)?\s+Balance|End(?:ing)?\s+Balance|General\s+Ledger/i.test(t),ora=isOra||imp!=='bank'?oracle(t):null;
+  if(ora&&(isOra||ora.out.length)){
+    res=ora;const M=res.meta;
+    info=`Oracle ${isOra?'General Ledger report':'cashbook lines'}${M.acct?', account '+M.acct:''}${M.period?', period '+M.period:''}${M.cur?', '+M.cur:''}.`+
       (M.begin!==undefined?` Begin balance ${mo(M.begin)}`:'')+(M.end!==undefined?`, end balance ${mo(M.end)}`:'')+
-      (M.begin!==undefined&&M.end!==undefined?(M.begin+sum(res.out)===M.end?' (lines tie to the end balance).':` (lines do not tie: off by ${mo(M.end-M.begin-sum(res.out))}).`):'.');
+      (M.begin!==undefined&&M.end!==undefined?(M.begin+sum(res.out)===M.end?' (lines tie to the end balance).':` (lines do not tie: off by ${mo(M.end-M.begin-sum(res.out))}).`):M.begin!==undefined||M.end!==undefined?'.':'')+
+      (M.begin===undefined?' No begin balance found in the report: type the cashbook opening balance under step 1 after using these lines.':'');
   }else if(imp==='clr'){$('prev').textContent='This does not look like an Oracle General Ledger report. Upload the GL report for the account (PDF or text from the report page).';return}else{
     res=!src?.pages&&/[,\t;]/.test(t.split('\n')[0])?table(parseCSV(t)):null;
     if(res){info=res.cols;if(imp==='bank'&&res.out.some(x=>x.bal!=null)){const k=balFix(res.out,null);if(k.rev)res.out.reverse();res.meta={open:k.open,close:res.out[res.out.length-1].bal};info+=` Running balance check: ${k.ok} of ${k.n} lines agree.`+(k.open!=null?` Opening ${mo(k.open)}.`:'')}}
