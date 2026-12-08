@@ -1216,8 +1216,10 @@ function useLines(addTo){if(!parsed)return;
     if(pm.period)C.period=!newC&&C.period&&C.period!==pm.period?(earlier?pm.period.split(/\s+To\s+/i)[0]+' To '+C.period.split(/\s+To\s+/i).pop():C.period.split(/\s+To\s+/i)[0]+' To '+pm.period.split(/\s+To\s+/i).pop()):pm.period;
     if(pm.cur)S.cur=pm.cur}
   afterImport();if(pickedBank)(S.info=S.info||{}).bank=pickedBank;undo=[];sel.clear();$('ov').classList.remove('show');
+  // Show the newest month that has both files, so lines added for another month are seen straight away
+  const ms0=S.mon;S.mon='';const nm=curMon(),ms=months(),span=ms.length>1?` · months now ${monName(ms[0])} to ${monName(ms[ms.length-1])}`:'';
   const r=S.bank.length&&S.book.length?reconcile(addTo):null;undo=[];render();
-  toast(`${parsed.out.length} lines added`+(imp==='book'&&multi()?` to code ${code||'(none)'}`:'')+(r?` · matched ${r.one} one-to-one and ${r.bat} batch${r.bat===1?'':'es'}`:` · now upload the ${imp==='bank'?'Oracle cash book':'bank statement'}`));
+  toast(`${parsed.out.length} lines added`+span+(addTo&&ms0&&nm!==ms0?` · showing ${monName(nm)}`:'')+``+(imp==='book'&&multi()?` to code ${code||'(none)'}`:'')+(r?` · matched ${r.one} one-to-one and ${r.bat} batch${r.bat===1?'':'es'}`:` · now upload the ${imp==='bank'?'Oracle cash book':'bank statement'}`));
 }
 // ===== Ledger reconciliation (code against code) =====
 C=cEmpty();
