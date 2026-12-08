@@ -606,7 +606,7 @@ async function pdfRead(f,pw){
   const doc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer()),password:pw||undefined}).promise,pages=[],lines=[];let n=0;
   for(let p=1;p<=doc.numPages;p++){
     $('prev').textContent=`Reading page ${p} of ${doc.numPages}…`;
-    const its=(await (await doc.getPage(p)).getTextContent()).items.filter(i=>i.str.trim()).map(i=>({x0:i.transform[4],x1:i.transform[4]+i.width,y:i.transform[5],h:Math.abs(i.transform[3])||Math.abs(i.transform[0])||8,s:i.str}));
+    const its=(await (await doc.getPage(p)).getTextContent()).items.filter(i=>i.str.trim()&&!(/\bPage\s+\d+(\s+of\s+\d+)?\s*$/i.test(i.str)&&i.str.length<140)).map(i=>({x0:i.transform[4],x1:i.transform[4]+i.width,y:i.transform[5],h:Math.abs(i.transform[3])||Math.abs(i.transform[0])||8,s:i.str}));
     n+=its.length;const rows=[];
     for(const it of its){let r=rows.find(r=>Math.abs(r.y-it.y)<Math.min(it.h*.45,3.5));if(!r)rows.push(r={y:it.y,items:[]});r.items.push(it)}
     for(const r of rows){
@@ -615,7 +615,13 @@ async function pdfRead(f,pw){
         if(c&&it.x0-c.x1<it.h*.45&&!atom(c.s)&&!atom(it.s)){c.s+=(it.x0-c.x1>.8&&!/\s$/.test(c.s)?' ':'')+it.s;c.x1=Math.max(c.x1,it.x1)}
         else r.cells.push({x0:it.x0,x1:it.x1,h:it.h,s:it.s})}
     }
-    rows.sort((a,b)=>b.y-a.y);pages.push(rows);rows.forEach(r=>lines.push(r.cells.map(c=>c.s.trim()).join('  ')));
+    rows.sort((a,b)=>b.y-a.y);
+    for(let i=0;i<rows.length-1;i++){const nx=rows[i+1];
+      for(const c of rows[i].cells){if(!/^\d{1,2}[-\/. ](?:\d{1,2}|[A-Za-z]{3,9})[-\/. ,]$/.test(c.s.trim()))continue;
+        const j=nx.cells.findIndex(d=>/^\d{2,4}$/.test(d.s.trim())&&Math.abs(d.x0-c.x0)<c.h*2.5);
+        if(j>=0&&rows[i].y-nx.y<c.h*2.6){c.s=c.s.trim()+nx.cells[j].s.trim();c.x1=Math.max(c.x1,nx.cells[j].x1);nx.cells.splice(j,1)}}}
+    for(let i=rows.length-1;i>=0;i--)if(!rows[i].cells.length)rows.splice(i,1);
+    pages.push(rows);rows.forEach(r=>lines.push(r.cells.map(c=>c.s.trim()).join('  ')));
   }
   return{pages,text:lines.join('\n'),n};
 }
