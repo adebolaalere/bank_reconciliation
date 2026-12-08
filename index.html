@@ -400,7 +400,7 @@ function persist(st,sm){if(!curId||st.sample)return;LS.set('recon-ws-'+curId,st)
 const save=()=>{if(curType==='brs')persist(S,all().length?summary():null)};
 const cEmpty=()=>({type:'clr',v:2,lines:[],codes:{},next:1,mon:'',tol:31,info:{},man:{},no:{},notes:{}});
 // Matching rules version: a workspace matched by older rules is matched again once when opened (manual matches are kept)
-const MV=2;let rematched=null;
+const MV=3;let rematched=null;
 function loadWS(id){const st=LS.get('recon-ws-'+id);if(st&&st.type==='clr'){C=cMigrate(Object.assign(cEmpty(),st,{v:st.v||1}));curType='clr'}else{S=norm(st);curType='brs'}curId=id;WS.cur=id;LS.set('recon-ws',WS);undo=[];sel.clear();filt='open';
   if(curType==='brs'&&S.bank.length&&S.book.length&&(S.mv||0)<MV){const b=all().filter(x=>!x.g).length;reconcile(true);undo=[];rematched=b-all().filter(x=>!x.g).length;persist(S,summary());if(rematched>0){const n=rematched;setTimeout(()=>toast(`Matched again with the latest rules: ${n} more line${n>1?'s':''} matched`),400)}}
   return curType}
@@ -671,6 +671,30 @@ function subset(target,c,limit){
   };
   return go(0,t)?pick.map(j=>c[j]):null;
 }
+// One-to-one pairs of open lines with the same amount. Lines with the same reference pair first; the rest of
+// each amount are paired in date order (first credit with first receipt, and so on), the most pairs within
+// the window and then the closest dates, so recurring amounts do not cross into the wrong months.
+function pairByDate(bank,book,win){
+  const dd=(a,b)=>Math.abs(dn(a.date)-dn(b.date)),out=[],B={},rk=x=>String(x.ref||'').trim().toLowerCase();
+  for(const x of bank)if(!x.g&&x.amt)(B[x.amt]=B[x.amt]||{b:[],l:[]}).b.push(x);
+  for(const x of book)if(!x.g&&x.amt&&B[x.amt])B[x.amt].l.push(x);
+  for(const k in B){let{b,l}=B[k];if(!l.length)continue;
+    const c=[];for(const x of b)for(const y of l)if(rk(x)&&rk(x)===rk(y)&&dd(x,y)<=win)c.push([dd(x,y),x,y]);
+    c.sort((p,q)=>p[0]-q[0]);const used=new Set();for(const[,x,y]of c)if(!used.has(x)&&!used.has(y)){used.add(x);used.add(y);out.push([x,y])}
+    b=b.filter(x=>!used.has(x)).sort((p,q)=>p.date<q.date?-1:p.date>q.date?1:0);l=l.filter(x=>!used.has(x)).sort((p,q)=>p.date<q.date?-1:p.date>q.date?1:0);
+    const n=b.length,m=l.length;if(!n||!m)continue;
+    if(n*m>400000){const cc=[];for(const x of b)for(const y of l){const d=dd(x,y);if(d<=win)cc.push([d,x,y])}cc.sort((p,q)=>p[0]-q[0]);
+      for(const[,x,y]of cc)if(!used.has(x)&&!used.has(y)){used.add(x);used.add(y);out.push([x,y])}continue}
+    const cost=(x,y)=>{let v=dd(x,y)*10;const w=words(y.desc);for(const t of words(x.desc))if(w.has(t))v-=1;return v};
+    const N=new Int32Array((n+1)*(m+1)),Cs=new Float64Array((n+1)*(m+1)),W=new Uint8Array((n+1)*(m+1)),ix=(i,j)=>i*(m+1)+j;
+    for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){if(!i||!j)continue;const a=ix(i-1,j),c2=ix(i,j-1);
+      let bn=N[a],bc=Cs[a],bw=1;if(N[c2]>bn||N[c2]===bn&&Cs[c2]<bc){bn=N[c2];bc=Cs[c2];bw=2}
+      if(dd(b[i-1],l[j-1])<=win){const d=ix(i-1,j-1),pn=N[d]+1,pc=Cs[d]+cost(b[i-1],l[j-1]);if(pn>bn||pn===bn&&pc<bc){bn=pn;bc=pc;bw=3}}
+      N[ix(i,j)]=bn;Cs[ix(i,j)]=bc;W[ix(i,j)]=bw}
+    for(let i=n,j=m;i&&j;){const w=W[ix(i,j)];if(w===3){out.push([b[i-1],l[j-1]]);i--;j--}else if(w===1)i--;else j--}
+  }
+  return out;
+}
 function reconcile(keepManual){
   S.mv=MV;
   snap();
@@ -682,14 +706,7 @@ function reconcile(keepManual){
     for(const a of A)if(a.amt>0)for(const b of A)if(b.amt===-a.amt&&sameDoc(a,b)){const d=Math.abs(dn(a.date)-dn(b.date));if(d>400)continue;const w=words(dkey(a.desc));let sh=0;for(const x of words(dkey(b.desc)))if(w.has(x))sh++;const nd=x=>dkey(x.desc).replace(/\b\d{7,}\b/g,'').replace(/\s+/g,' ');if(nd(a)===nd(b))sh+=100;c.push([d*1000-sh,a,b])}
     c.sort((x,y)=>x[0]-y[0]);
     for(const[,a,b]of c)if(!a.g&&!b.g){key==='book'?group([],[a,b],'rev'):group([a,b],[],'rev');ko++}}
-  const ob=S.bank.filter(r=>!r.g),ol=S.book.filter(r=>!r.g),c=[];
-  for(const b of ob)for(const l of ol){
-    if(b.amt!==l.amt)continue;const d=dd(b,l);if(d>tol)continue;
-    let sc=1000-d*5;if(b.ref&&l.ref&&b.ref.toLowerCase()===l.ref.toLowerCase())sc+=200;
-    const w=words(l.desc);for(const x of words(b.desc))if(w.has(x))sc+=10;c.push([sc,b,l]);
-  }
-  c.sort((a,b)=>b[0]-a[0]);
-  for(const[,b,l]of c)if(!b.g&&!l.g){group([b],[l],'auto');one++}
+  for(const[b,l]of pairByDate(S.bank,S.book,tol)){group([b],[l],'auto');one++}
   const cands=(x,many)=>many.filter(r=>!r.g&&Math.sign(r.amt)===Math.sign(x.amt)&&Math.abs(r.amt)<Math.abs(x.amt)&&dd(r,x)<=tol);
   for(const[oneS,manyS,isBank]of[[S.bank,S.book,true],[S.book,S.bank,false]]){
     for(const x of oneS.filter(r=>!r.g)){
@@ -718,11 +735,8 @@ function reconcile(keepManual){
   for(const key of['book','bank'])for(const x of S[key].filter(r=>!r.g&&isCorr(r)).sort((a,b)=>Math.abs(b.amt)-Math.abs(a.amt))){
     if(x.g)continue;const hit=lumpFor(x,S[key],true);if(hit){key==='book'?group([],[x,...hit],'rev'):group([x,...hit],[],'rev');ko++}}
   // Items that stay open for months (a January cheque presented in June, last year's lodgement credited in January)
-  let late=0;const lt=[];
-  for(const b of S.bank)if(!b.g)for(const l of S.book)if(!l.g&&b.amt===l.amt){const d=dd(b,l);if(d>400)continue;
-    let sc=-d;if(b.ref&&l.ref&&b.ref.toLowerCase()===l.ref.toLowerCase())sc+=1000;const w=words(l.desc);for(const x of words(b.desc))if(w.has(x))sc+=30;lt.push([sc,b,l,d])}
-  lt.sort((a,b)=>b[0]-a[0]);
-  for(const[,b,l,d]of lt)if(!b.g&&!l.g){const g=group([b],[l],'late');S.groups[g].days=d;late++}
+  let late=0;
+  for(const[b,l]of pairByDate(S.bank,S.book,400)){const g=group([b],[l],'late');S.groups[g].days=dd(b,l);late++}
   return{one,bat,late,ko};
 }
 function runMatch(keep){const r=reconcile(keep);render();toast(`${r.ko?`Knocked off ${r.ko} reversal${r.ko>1?'s':''} or correcting entr${r.ko>1?'ies':'y'}. `:''}Matched ${r.one} one-to-one${r.bat?`, ${r.bat} batch${r.bat>1?'es':''}`:''}${r.late?` and ${r.late} pair${r.late>1?'s':''} further apart than the date window (marked Late: check them)`:''}`)}
@@ -853,7 +867,7 @@ function render(){
   const mname=k=>{const[y,m]=k.split('-');return MF[+m-1].toUpperCase()+' '+y};
   $('scheds').innerHTML=R.sch.map(sc=>`<div class="sc"><div class="sh"><h3>Schedule ${sc.n}: ${esc(sc.t)}</h3><b class="r">${esc(ab(sc.tot))}</b></div><p class="note" style="margin:0 0 6px">${esc(sc.d)}</p>`+
     (sc.items.length?sc.months.map(m=>`<details class="mo"${m.items.length<=12?' open':''}><summary><span>SCHEDULE OF ${esc(sc.t.toUpperCase())} ${esc(mname(m.k))}</span><span class="note">${m.items.length} item${m.items.length>1?'s':''}</span><b class="r">${esc(ab(m.tot))}</b></summary><div class="scroll"><table><tbody>`+
-    m.items.map(x=>`<tr><td class="d">${esc(fdy(x.date))}</td><td class="nar"${x.desc.length>140?` title="${esc(x.desc)}"`:''}>${x.code!=null&&multi()?`<span class="ctag">${esc(x.code||'No code')}</span>`:''}${esc(x.desc.length>140?x.desc.slice(0,137)+'…':x.desc)}</td><td class="cat">${catSel(x)}</td><td class="r">${esc(ab(x.amt))}</td></tr>`).join('')+
+    m.items.map(x=>`<tr><td class="d">${esc(fdy(x.date))}</td><td class="nar"${x.desc.length>140?` title="${esc(x.desc)}"`:''}>${x.code!=null&&multi()?`<span class="ctag">${esc(x.code||'No code')}</span>`:''}${esc(x.desc.length>140?x.desc.slice(0,137)+'…':x.desc)}${x.g?`<small class="note" style="white-space:nowrap"> · cleared ${esc(fdy(all().filter(r=>r.g===x.g).map(r=>r.date).sort().pop()))}</small>`:''}</td><td class="cat">${catSel(x)}</td><td class="r">${esc(ab(x.amt))}</td></tr>`).join('')+
     `</tbody><tfoot><tr><td></td><td>Total ${esc(mname(m.k).toLowerCase().replace(/^./,c=>c.toUpperCase()))}</td><td></td><td class="r">${esc(ab(m.tot))}</td></tr></tfoot></table></div></details>`).join(''):'<p class="none">None</p>')+'</div>').join('');
   side('book');side('bank');bfRender();koRender();
   const cnt=a=>{const v=a.filter(inPer);return`${v.length} line${v.length===1?'':'s'}${pmode==='month'?' in '+monName(curMon()):''} · ${v.filter(r=>!r.g).length} open`};
