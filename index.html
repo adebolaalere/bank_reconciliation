@@ -115,6 +115,9 @@ td.cat{white-space:nowrap;width:1%}td.cat select{font:inherit;font-size:13px;pad
 .st{justify-self:end}
 .chip{min-height:30px;padding:0 8px;font-size:13px;border:0;background:var(--sl);color:var(--bg);font-weight:600;border-radius:3px;white-space:nowrap}
 .chip.b{background:var(--ink)}
+.chip.l{background:var(--red)}
+.bft{font-size:11px;background:var(--pale);border:1px solid var(--line,#ccc);padding:0 4px;border-radius:3px;margin-right:4px}
+.bfb #bfList table{width:100%;font-size:14px}.bfb #bfList td{padding:4px 6px;border-bottom:1px solid var(--pale)}.bfb .tools{flex-wrap:wrap}
 .dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--red);display:inline-block}
 .empty{padding:20px;text-align:center;color:var(--mute)}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--bg);padding:10px max(4vw,16px);display:none;z-index:5}
@@ -216,6 +219,12 @@ tr.pick{cursor:pointer}tr.pick.on{background:var(--sel)}td.ck{width:2.2em}td.ck 
       <div class="row2"><button id="rerun" data-has>Match again</button><button id="smpB">Try with sample data</button><button id="reset" data-has>Start over</button></div>
     </div>
   </div>
+  <details class="adv bfb" id="bfBox"><summary>Brought forward items <span id="bfN"></span></summary>
+    <p class="note">Open items from the reconciliation before your first upload, such as last December's unpresented cheques. They stay on the schedules every month until they clear, and are kept out of the balances because the opening balances already include them.</p>
+    <div class="tools"><select id="bfFrom" aria-label="Reconciliation to bring forward from"></select><button id="bfGet">Bring forward open items</button></div>
+    <div class="tools"><input type="date" id="bfD" aria-label="Date"><input type="text" id="bfT" class="grow" placeholder="Details" aria-label="Details"><input type="text" id="bfA" inputmode="decimal" placeholder="Amount" aria-label="Amount" style="width:9em"><select id="bfS" aria-label="Schedule"></select><button id="bfAdd">Add item</button></div>
+    <div id="bfList"></div>
+  </details>
   <p class="note" id="odd" hidden style="border-left:4px solid var(--red);padding:8px 12px;background:var(--pale);color:var(--ink)"><span id="oddT"></span> <button id="oddX">Remove these lines</button></p>
   <p class="note" id="smp" hidden>You are looking at sample data for August to October 2026. Upload your own files to replace it, or press Start over.</p>
 </div></section>
@@ -361,7 +370,7 @@ function norm(x){
   if(!x.codes){const c=(x.info&&x.info.code)||codeOf(x.meta&&x.meta.acct),M=x.meta||{};x.codes={};
     if(x.book.length||x.lb)x.codes[c]={lb:x.lb||0,name:M.acctDesc||'',acct:M.acct||'',ends:M.ends||{},period:M.period||'',begin:M.begin,end:M.end};
     x.book.forEach(r=>{if(r.code==null)r.code=c});delete x.meta;delete x.lb}
-  x.book.forEach(r=>{if(r.code==null)r.code='';if(!x.codes[r.code])x.codes[r.code]={lb:0,ends:{}}});
+  x.book.forEach(r=>{if(r.code==null)r.code='';if(!r.bf&&!x.codes[r.code])x.codes[r.code]={lb:0,ends:{}}});
   if(!x.labv){const o=x.labels||{},n={};if(o[1])n[1]=o[1];if(o[2])n[2]=o[2];if(o[3])n[4]=o[3];if(o[4])n[5]=o[4];x.labels=n;x.labv=2}
   return x;
 }
@@ -370,7 +379,7 @@ let WS=LS.get('recon-ws')||{list:[],cur:null};
 S=empty();
 function summary(){
   const I=S.info||{},ms=months(),hb=S.book.length>0,hn=S.bank.length>0,cs=Object.keys(S.codes||{}).filter(Boolean);
-  const both=ms.filter(k=>all().some(x=>x.date.slice(0,7)===k)&&cover(k).bank&&cover(k).book),off=hb&&hn?both.filter(k=>recon(k).diff).length:0,mN=both.length;
+  const both=ms.filter(k=>real().some(x=>x.date.slice(0,7)===k)&&cover(k).bank&&cover(k).book),off=hb&&hn?both.filter(k=>recon(k).diff).length:0,mN=both.length;
   return{name:I.name||(S.codes[cs[0]]||{}).name||'Untitled reconciliation',bank:I.bank||'',acct:I.acct||'',codes:cs,span:ms.length?(ms.length>1?monName(ms[0])+' to '+monName(ms[ms.length-1]):monName(ms[0])):'',
     status:!(hb&&hn)?(hb?'Needs bank statement':'Needs cashbook'):off?off+' of '+mN+' month'+(mN>1?'s':'')+' off':'Reconciled',ok:hb&&hn&&!off};
 }
@@ -388,7 +397,7 @@ function newWS(type){
   if(curType==='clr')C=cEmpty();else{S=empty();S.info={org:L.org||'',pn:L.pn||'',pd:L.pd||'',cn:L.cn||'',cd:L.cd||''}}
   curId='w'+Date.now().toString(36);WS.cur=curId;LS.set('recon-ws',WS);undo=[];sel.clear();filt='open';
 }
-const all=()=>[...S.bank,...S.book];
+const all=()=>[...S.bank,...S.book],real=()=>all().filter(x=>!x.bf);
 const snap=()=>{undo.push(JSON.stringify({g:all().map(r=>r.g),groups:S.groups,next:S.next}));if(undo.length>50)undo.shift()};
 const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)};
 
@@ -684,11 +693,17 @@ function reconcile(keepManual){
       if(hit){isBank?group([x],hit,'batch'):group(hit,[x],'batch');bat++}
     }
   }
-  return{one,bat};
+  // Items that stay open for months (a January cheque presented in June, last year's lodgement credited in January)
+  let late=0;const lt=[];
+  for(const b of S.bank)if(!b.g)for(const l of S.book)if(!l.g&&b.amt===l.amt){const d=dd(b,l);if(d>400)continue;
+    let sc=-d;if(b.ref&&l.ref&&b.ref.toLowerCase()===l.ref.toLowerCase())sc+=1000;const w=words(l.desc);for(const x of words(b.desc))if(w.has(x))sc+=30;lt.push([sc,b,l,d])}
+  lt.sort((a,b)=>b[0]-a[0]);
+  for(const[,b,l,d]of lt)if(!b.g&&!l.g){const g=group([b],[l],'late');S.groups[g].days=d;late++}
+  return{one,bat,late};
 }
-function runMatch(keep){const r=reconcile(keep);render();toast(`Matched ${r.one} one-to-one${r.bat?` and ${r.bat} batch${r.bat>1?'es':''}`:''}`)}
+function runMatch(keep){const r=reconcile(keep);render();toast(`Matched ${r.one} one-to-one${r.bat?`, ${r.bat} batch${r.bat>1?'es':''}`:''}${r.late?` and ${r.late} item${r.late>1?'s':''} that cleared months later (marked Late: check them)`:''}`)}
 
-function months(){const ds=all().map(x=>x.date).sort();if(!ds.length)return[];const o=[];let[y,m]=ds[0].split('-').map(Number);const[ey,em]=ds[ds.length-1].split('-').map(Number);while(y<ey||y===ey&&m<=em){o.push(`${y}-${pad(m)}`);if(++m>12){m=1;y++}}return o}
+function months(){const ds=real().map(x=>x.date).sort();if(!ds.length)return[];const o=[];let[y,m]=ds[0].split('-').map(Number);const[ey,em]=ds[ds.length-1].split('-').map(Number);while(y<ey||y===ey&&m<=em){o.push(`${y}-${pad(m)}`);if(++m>12){m=1;y++}}return o}
 const monEnd=k=>{const[y,m]=k.split('-').map(Number);return`${k}-${pad(new Date(y,m,0).getDate())}`};
 const monName=k=>{const[y,m]=k.split('-');return MF[+m-1]+' '+y};
 function curMon(){if(!/^\d{4}-\d{2}$/.test(S.mon||'')){const ms=months(),t=new Date(),both=S.bank.length&&S.book.length?ms.filter(k=>cover(k).bank&&cover(k).book):[];S.mon=both[both.length-1]||ms[ms.length-1]||`${t.getFullYear()}-${pad(t.getMonth()+1)}`}return S.mon}
@@ -701,7 +716,7 @@ const autoCat=x=>inBook(x)?(x.amt<0?1:2):x.amt>0?5:CHG.test(x.desc||'')?4:3;
 const catSel=x=>{const c=catOf(x),L=lab();return`<select data-cat="${esc(x.id)}" aria-label="Schedule for this item" title="Move this item to another schedule">${(isAdd(x)?ADDC:LESSC).map(n=>`<option value="${n}"${n===c?' selected':''}>${esc(L[n])}</option>`).join('')}</select>${x.cat?'<small class="note"> by hand</small>':''}`};
 const catOf=x=>(isAdd(x)?ADDC:LESSC).includes(+x.cat)?+x.cat:autoCat(x);
 const lab=()=>{const o=Object.assign({},DEFLAB);for(const[k,v]of Object.entries((S&&S.labels)||{}))if(v)o[k]=v;return o};
-const span=a=>{const d=a.map(x=>x.date).sort();return d.length?[d[0].slice(0,7),d[d.length-1].slice(0,7)]:null};
+const span=a=>{const d=a.filter(x=>!x.bf).map(x=>x.date).sort();return d.length?[d[0].slice(0,7),d[d.length-1].slice(0,7)]:null};
 function cover(k){const b=span(S.bank),l=span(S.book);return{bank:!!b&&k>=b[0]&&k<=b[1],book:!!l&&k>=l[0]&&k<=l[1]}}
 function recon(kk){
   const k=kk||curMon(),E=k?monEnd(k):'9999-12-31',gmax={};
@@ -709,9 +724,9 @@ function recon(kk){
   const open=x=>!x.g||gmax[x.g]>E;
   const bk=S.book.filter(x=>x.date<=E),bn=S.bank.filter(x=>x.date<=E);
   const sb=span(S.bank),sl=span(S.book),cB=sb?sb[0]+'-01':'',cL=sl?sl[0]+'-01':'';
-  const preL=bk.filter(x=>open(x)&&cB&&x.date<cB),preB=bn.filter(x=>open(x)&&cL&&x.date<cL),uL=bk.filter(x=>open(x)&&!(cB&&x.date<cB)),uB=bn.filter(x=>open(x)&&!(cL&&x.date<cL));
-  const cb=Object.entries(S.codes||{}).map(([code,C])=>({code,name:C.name||'',bal:(C.lb||0)+sum(bk.filter(x=>x.code===code)),end:(C.ends||{})[k]}));
-  const lc=cb.reduce((a,x)=>a+x.bal,0),bc=S.ob+sum(bn);
+  const preL=bk.filter(x=>!x.bf&&open(x)&&cB&&x.date<cB),preB=bn.filter(x=>!x.bf&&open(x)&&cL&&x.date<cL),uL=bk.filter(x=>open(x)&&(x.bf||!(cB&&x.date<cB))),uB=bn.filter(x=>open(x)&&(x.bf||!(cL&&x.date<cL)));
+  const cb=Object.entries(S.codes||{}).map(([code,C])=>({code,name:C.name||'',bal:(C.lb||0)+sum(bk.filter(x=>!x.bf&&x.code===code)),end:(C.ends||{})[k]}));
+  const lc=cb.reduce((a,x)=>a+x.bal,0),bc=S.ob+sum(bn.filter(x=>!x.bf));
   let printed=null;for(const x of bn)if(x.bal!=null)printed=x.bal;
   const L=lab(),D={1:'Payments in the cashbook not yet presented at the bank',2:'Receipts in the cashbook not yet credited by the bank',3:'Debits by the bank not yet in the cashbook (transfers, deductions, shares)',4:'Bank charges not yet in the cashbook (COMM, VAT, EMTL, SMS alerts, COT, stamp duty)',5:'Credits in the bank not yet receipted in the cashbook'};
   const op=[...uL,...uB].filter(x=>x.amt);
@@ -743,9 +758,9 @@ function stmtRows(R){
   o.forEach(r=>{if(r.a===undefined)r.a=null;if(r.b===undefined)r.b=null});return o;
 }
 function rowHTML(r){
-  const G=S.groups[r.g],st=r.g?`<button class="chip${G?.how==='batch'?' b':''}" data-un="${r.g}" title="${G?.how==='batch'?'Batch of '+G.n+' lines. ':''}Click to unmatch">${G?.how==='batch'?'Batch ':''}M${r.g} ×</button>`:`<span class="dot" title="Open"></span>`;
+  const G=S.groups[r.g],st=r.g?`<button class="chip${G?.how==='batch'?' b':G?.how==='late'?' l':''}" data-un="${r.g}" title="${G?.how==='batch'?'Batch of '+G.n+' lines. ':G?.how==='late'?'Same amount, '+G.days+' days apart. Check that it is the same item. ':''}Click to unmatch">${G?.how==='batch'?'Batch ':G?.how==='late'?'Late ':''}M${r.g} ×</button>`:`<span class="dot" title="Open"></span>`;
   return `<div class="row${r.g?' m':''}${sel.has(r.id)?' on':''}" data-id="${esc(r.id)}" data-g="${r.g}" ${r.g?'':'tabindex="0" role="button" aria-pressed="'+sel.has(r.id)+'"'}>
-  <span class="dt">${esc(fd(r.date))}</span><span class="ds"><div>${esc(r.desc)}</div>${r.ref||(r.code!=null&&multi())?`<small>${r.code!=null&&multi()?'Code '+esc(r.code||'none')+(r.ref?' · ':''):''}${esc(r.ref)}</small>`:''}</span>
+  <span class="dt">${esc(fd(r.date))}</span><span class="ds"><div>${r.bf?'<span class="bft" title="Brought forward from the last reconciliation">B/F</span>':''}${esc(r.desc)}</div>${r.ref||(r.code!=null&&multi())?`<small>${r.code!=null&&multi()?'Code '+esc(r.code||'none')+(r.ref?' · ':''):''}${esc(r.ref)}</small>`:''}</span>
   <span class="am">${esc(mo(r.amt))}</span><span class="st">${st}</span></div>`;
 }
 function side(key){
@@ -760,16 +775,16 @@ function render(){
   $('secSt').hidden=$('secM').hidden=!(hb||hn);
   document.querySelectorAll('[data-has]').forEach(x=>x.hidden=!has);$('smpB').hidden=has;
   $('upBook').textContent=hb?'Add or replace Oracle report':'Upload Oracle report';$('upBank').textContent=hn?'Add or replace bank statement':'Upload bank statement';
-  const msL=ms0.filter(k=>k===R.k||all().some(x=>x.date.slice(0,7)===k));
-  $('months').innerHTML=msL.length>1?msL.map(k=>{const Q=recon(k),n=all().some(x=>x.date.slice(0,7)===k),cv=cover(k),need=!cv.bank?'Needs bank statement':!cv.book?'Needs cashbook':'';return`<button class="mchip" data-mon="${k}" aria-pressed="${k===R.k}"><b>${esc(MN[+k.slice(5)-1]+' '+k.slice(0,4))}</b><span class="${need||!n?'nl':Q.diff?'bad':'ok'}">${need||(!n?'No lines':Q.diff?'Off by '+esc(mo(Q.diff)):'Reconciled')}</span></button>`}).join(''):'';
+  const msL=ms0.filter(k=>k===R.k||real().some(x=>x.date.slice(0,7)===k));
+  $('months').innerHTML=msL.length>1?msL.map(k=>{const Q=recon(k),n=real().some(x=>x.date.slice(0,7)===k),cv=cover(k),need=!cv.bank?'Needs bank statement':!cv.book?'Needs cashbook':'';return`<button class="mchip" data-mon="${k}" aria-pressed="${k===R.k}"><b>${esc(MN[+k.slice(5)-1]+' '+k.slice(0,4))}</b><span class="${need||!n?'nl':Q.diff?'bad':'ok'}">${need||(!n?'No lines':Q.diff?'Off by '+esc(mo(Q.diff)):'Reconciled')}</span></button>`}).join(''):'';
   const ml=R.k?monName(R.k):'';
   $('bkBal').textContent=hb?mo(R.lc):'Not uploaded';$('bkBal').classList.toggle('none',!hb);
   $('bnBal').textContent=hn?mo(R.actual):'Not uploaded';$('bnBal').classList.toggle('none',!hn);
   const cbE=R.cb.filter(x=>x.end!=null),cbOff=cbE.filter(x=>x.end!==x.bal),one=R.cb.length===1?S.codes[R.cb[0].code]:null;
   $('bkInfo').textContent=hb?`At ${longDate(R.E)} · ${S.book.length} lines`+(R.cb.length>1?` · ${R.cb.length} codes: `+R.cb.map(x=>(x.code||'none')+' '+mo(x.bal)).join(', '):one?.period?' · '+one.period:'')+(cbE.length?(cbOff.length?' · Oracle end balance differs for '+(R.cb.length>1?'code '+cbOff.map(x=>(x.code||'none')+' ('+mo(x.end)+')').join(', '):mo(cbOff[0].end)):' · agrees with Oracle end balance'+(cbE.length>1?'s':'')):''):'General Ledger report for the bank account, PDF or text. A month or a whole year. Drop it here or click Upload.';
   $('bnInfo').textContent=S.bank.length?`At ${longDate(R.E)} · ${S.bank.length} lines${R.printed!=null&&R.printed!==R.bc?' · lines add up to '+mo(R.bc)+', check the opening balance':''}`:'PDF (even password-protected), Excel or CSV for the same account and period. Drop it here or click Upload.';
-  const msD=ms0.filter(k=>all().some(x=>x.date.slice(0,7)===k)&&cover(k).bank&&cover(k).book),offs=msD.filter(k=>recon(k).diff).length;
-  const oddL=[...farOff(S.book),...farOff(S.bank)];$('odd').hidden=!oddL.length;
+  const msD=ms0.filter(k=>real().some(x=>x.date.slice(0,7)===k)&&cover(k).bank&&cover(k).book),offs=msD.filter(k=>recon(k).diff).length;
+  const oddL=[...farOff(S.book.filter(x=>!x.bf)),...farOff(S.bank.filter(x=>!x.bf))];$('odd').hidden=!oddL.length;
   if(oddL.length){const ys=[...new Set(oddL.map(x=>x.date.slice(0,4)))].sort();$('oddT').textContent=`${oddL.length} uploaded line${oddL.length>1?'s have':' has'} a date far from the rest (${ys[0]}${ys.length>1?' to '+ys[ys.length-1]:''}). These dates were misread from the file and are why months you did not upload appear. Remove them, or upload the file again to replace it.`}
   $('res').textContent=!(hb&&hn)?'Waiting for files':msD.length>1?(offs?offs+' of '+msD.length+' months off':msD.length+' months reconciled'):(R.diff?mo(R.diff):'Reconciled');$('res').className='big '+(!(hb&&hn)?'none':(msD.length>1?offs:R.diff)?'bad':'ok');
   $('resInfo').textContent=!(hb&&hn)?'Upload both files for the same bank account. Monthly or yearly files are split into one statement per month.':`${ml}: ${R.diff?'difference still to explain.':R.uB.length+R.uL.length+' open items in the schedules.'} ${m} of ${tot} lines matched overall${nb?`, ${nb} as batches`:''}.`;
@@ -788,16 +803,16 @@ function render(){
   const ms=months(),ty=new Date().getFullYear(),cy=+R.k.slice(0,4),dy=ms.map(k=>+k.slice(0,4)),y0=Math.min(2015,cy,...dy),y1=Math.max(ty+2,cy,...dy);
   $('monM').innerHTML=MF.map((n,i)=>`<option value="${pad(i+1)}"${pad(i+1)===R.k.slice(5)?' selected':''}>${n}</option>`).join('');
   $('monY').innerHTML=Array.from({length:y1-y0+1},(_,i)=>y1-i).map(y=>`<option${y===cy?' selected':''}>${y}</option>`).join('');
-  const inData=all().filter(x=>x.date.slice(0,7)===R.k).length,first=ms[0];
+  const inData=real().filter(x=>x.date.slice(0,7)===R.k).length,first=ms[0];
   const c=S.cur==='NGN'||!S.cur?'₦':esc(S.cur),f=v=>v==null?'':v<0?'('+esc(ab(v))+')':esc(ab(v));
   $('rs').innerHTML=`<thead><tr><th></th><th class="r">${c}</th><th class="r">${c}</th></tr></thead><tbody>`+stmtRows(R).map(({l,a,b,cls:cl})=>`<tr class="${cl}"><td class="${cl.includes('lb')?'lb':''}${cl.includes('ind')?' ind':''}">${esc(l)}</td><td class="r">${a!=null?esc(ab(a)):''}</td><td class="r">${f(b)}</td></tr>`).join('')+'</tbody>';
-  $('chk').innerHTML=(R.preL.length||R.preB.length?`<span style="display:block;margin-bottom:6px">${R.preL.length?`${R.preL.length} cashbook line${R.preL.length>1?'s':''} (net ${esc(mo(sum(R.preL)))}) dated before the bank statement starts`:''}${R.preL.length&&R.preB.length?' and ':''}${R.preB.length?`${R.preB.length} bank line${R.preB.length>1?'s':''} dated before the cashbook starts`:''} are left out of the schedules: they are already in the opening balance. Upload the earlier statement, or enter the open items from the last reconciliation, to bring them in.</span>`:'')+(!all().length?'':!inData?`<b>No lines dated in ${esc(monName(R.k))}.</b> ${first&&R.k<first?'This is before the first uploaded month, so only the opening balances show. ':''}Upload that month's Oracle report and bank statement, or pick another month. `+(ms.length?`Uploaded data covers ${esc(monName(ms[0]))} to ${esc(monName(ms[ms.length-1]))}.`:''):R.k?`Balance on the bank statement at ${esc(longDate(R.E))}: <b>${esc(mo(R.actual))}</b>${R.printed!=null?' (printed running balance)':''} · `+(R.diff?`<b class="bad">differs by ${esc(mo(R.diff))}</b>`:'<b class="ok">agrees</b>'):'');
+  $('chk').innerHTML=(R.preL.length||R.preB.length?`<span style="display:block;margin-bottom:6px">${R.preL.length?`${R.preL.length} cashbook line${R.preL.length>1?'s':''} (net ${esc(mo(sum(R.preL)))}) dated before the bank statement starts`:''}${R.preL.length&&R.preB.length?' and ':''}${R.preB.length?`${R.preB.length} bank line${R.preB.length>1?'s':''} dated before the cashbook starts`:''} are left out of the schedules: they are already in the opening balance. Upload the earlier statement, or enter the open items from the last reconciliation under Brought forward items, to bring them in.</span>`:'')+(!all().length?'':!inData?`<b>No lines dated in ${esc(monName(R.k))}.</b> ${first&&R.k<first?'This is before the first uploaded month, so only the opening balances show. ':''}Upload that month's Oracle report and bank statement, or pick another month. `+(ms.length?`Uploaded data covers ${esc(monName(ms[0]))} to ${esc(monName(ms[ms.length-1]))}.`:''):R.k?`Balance on the bank statement at ${esc(longDate(R.E))}: <b>${esc(mo(R.actual))}</b>${R.printed!=null?' (printed running balance)':''} · `+(R.diff?`<b class="bad">differs by ${esc(mo(R.diff))}</b>`:'<b class="ok">agrees</b>'):'');
   const mname=k=>{const[y,m]=k.split('-');return MF[+m-1].toUpperCase()+' '+y};
   $('scheds').innerHTML=R.sch.map(sc=>`<div class="sc"><div class="sh"><h3>Schedule ${sc.n}: ${esc(sc.t)}</h3><b class="r">${esc(ab(sc.tot))}</b></div><p class="note" style="margin:0 0 6px">${esc(sc.d)}</p>`+
     (sc.items.length?sc.months.map(m=>`<details class="mo"${m.items.length<=12?' open':''}><summary><span>SCHEDULE OF ${esc(sc.t.toUpperCase())} ${esc(mname(m.k))}</span><span class="note">${m.items.length} item${m.items.length>1?'s':''}</span><b class="r">${esc(ab(m.tot))}</b></summary><div class="scroll"><table><tbody>`+
     m.items.map(x=>`<tr><td class="d">${esc(fdy(x.date))}</td><td class="nar"${x.desc.length>140?` title="${esc(x.desc)}"`:''}>${x.code!=null&&multi()?`<span class="ctag">${esc(x.code||'No code')}</span>`:''}${esc(x.desc.length>140?x.desc.slice(0,137)+'…':x.desc)}</td><td class="cat">${catSel(x)}</td><td class="r">${esc(ab(x.amt))}</td></tr>`).join('')+
     `</tbody><tfoot><tr><td></td><td>Total ${esc(mname(m.k).toLowerCase().replace(/^./,c=>c.toUpperCase()))}</td><td></td><td class="r">${esc(ab(m.tot))}</td></tr></tfoot></table></div></details>`).join(''):'<p class="none">None</p>')+'</div>').join('');
-  side('book');side('bank');
+  side('book');side('bank');bfRender();
   $('hl').textContent=`${S.book.length} lines · ${S.book.filter(r=>!r.g).length} open`;
   $('hb').textContent=`${S.bank.length} lines · ${S.bank.filter(r=>!r.g).length} open`;
   $('undo').disabled=!undo.length;
@@ -949,7 +964,42 @@ for(const[k,v]of[['iOrg','org'],['iName','name'],['iBank','bank'],['iAcct','acct
 $('cpS').onclick=()=>{const cell=v=>v==null||v===''?'':typeof v!=='object'?String(v):!v.t?String(v.v):v.t==='d'?fdy(new Date((v.v-25569)*864e5).toISOString().slice(0,10)):v.t==='n'?Number(v.v).toFixed(2):String(v.v);
   const t=workbook(curMon(),false).filter(sh=>sh.name!=='MATCHED LINES').flatMap(sh=>[...sh.rows,[],[]]).map(r=>r.map(cell).join('\t')).join('\n');copy(t,'Statement and schedules copied. Paste into Excel.')};
 $('xl').onclick=()=>excel(false);
-$('oddX').onclick=()=>{const o=new Set([...farOff(S.book),...farOff(S.bank)]);if(!o.size)return;S.book=S.book.filter(x=>!o.has(x));S.bank=S.bank.filter(x=>!o.has(x));S.mon='';reconcile(true);undo=[];render();toast(o.size+' lines removed and matching run again')};
+$('oddX').onclick=()=>{const o=new Set([...farOff(S.book.filter(x=>!x.bf)),...farOff(S.bank.filter(x=>!x.bf))]);if(!o.size)return;S.book=S.book.filter(x=>!o.has(x));S.bank=S.bank.filter(x=>!o.has(x));S.mon='';reconcile(true);undo=[];render();toast(o.size+' lines removed and matching run again')};
+function bfRender(){
+  const L=lab(),bf=all().filter(x=>x.bf).sort((a,b)=>a.date<b.date?-1:1),c=x=>catOf(x);
+  $('bfN').textContent=bf.length?`· ${bf.length} item${bf.length>1?'s':''}, ${bf.filter(x=>!x.g).length} still open`:'';
+  if(!$('bfS').options.length)$('bfS').innerHTML=[1,2,3,4,5].map(n=>`<option value="${n}">${esc(L[n])}</option>`).join('');
+  const others=WS.list.filter(w=>w.type==='brs'&&w.id!==curId);
+  $('bfFrom').innerHTML=others.length?others.map(w=>`<option value="${esc(w.id)}">${esc((w.name||'Untitled')+(w.span?' · '+w.span:''))}</option>`).join(''):'<option value="">No other reconciliation saved</option>';
+  $('bfFrom').disabled=$('bfGet').disabled=!others.length;
+  $('bfList').innerHTML=bf.length?`<table><tbody>${bf.map(x=>`<tr><td>${esc(fdy(x.date))}</td><td>${esc(x.desc)}</td><td>${esc(L[c(x)])}</td><td class="r">${esc(ab(x.amt))}</td><td>${x.g?`Cleared ${esc(monName(all().filter(r=>r.g===x.g).map(r=>r.date).sort().pop().slice(0,7)))}`:'Open'}</td><td><button data-bfx="${esc(x.id)}" aria-label="Remove">×</button></td></tr>`).join('')}</tbody></table>`:'';
+}
+let bfSeq=0;const bfId=()=>'f'+Date.now().toString(36)+(bfSeq++);
+function bfPut(items){
+  const firstCode=Object.keys(S.codes||{})[0]||'';
+  for(const it of items){const x={id:bfId(),date:it.date,desc:it.desc,ref:it.ref||'',amt:it.amt,g:0,bf:true};if(it.cat)x.cat=it.cat;
+    if(it.side==='book'){x.code=it.code!=null&&S.codes[it.code]?it.code:firstCode;S.book.push(x)}else S.bank.push(x)}
+}
+$('bfGet').onclick=()=>{
+  const id=$('bfFrom').value,st=LS.get('recon-ws-'+id);if(!st||st.type==='clr')return;
+  const first=months()[0],target=first?shiftMon(first,-1):null,keep=S,ms0=S.mon;let got=null,k=null,name='';
+  try{S=norm(st);name=(S.info&&S.info.name)||'';const ms=months().filter(m=>!target||m<=target);k=ms[ms.length-1];
+    if(k){const R=recon(k);got=R.sch.flatMap(sc=>sc.items.map(x=>({date:x.date,desc:x.desc,ref:x.ref,amt:x.amt,cat:sc.n,code:x.code,side:inBook(x)?'book':'bank'})))}}
+  finally{S=keep;S.mon=ms0}
+  if(!k){toast(target?`That reconciliation has no month before ${monName(first)}`:'That reconciliation has no data');return}
+  const old=new Set(all().filter(x=>x.bf).map(x=>x.g).filter(Boolean));old.forEach(g=>unmatch(g));
+  S.book=S.book.filter(x=>!x.bf);S.bank=S.bank.filter(x=>!x.bf);bfPut(got);undo=[];reconcile(true);render();
+  toast(`Brought forward ${got.length} item${got.length===1?'':'s'} open at the end of ${monName(k)}${name?' from '+name:''}`);
+};
+$('bfAdd').onclick=()=>{
+  const d=$('bfD').value,t=$('bfT').value.trim(),a=toCents($('bfA').value),n=+$('bfS').value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!t||!a){toast('Enter a date, details and an amount');return}
+  const v=Math.abs(a),neg=n===1||n===3||n===4;
+  bfPut([{date:d,desc:t,amt:neg?-v:v,cat:n,side:n<=2?'book':'bank'}]);
+  $('bfT').value='';$('bfA').value='';undo=[];reconcile(true);render();toast('Added');
+};
+$('bfList').addEventListener('click',e=>{const b=e.target.closest('[data-bfx]');if(!b)return;const x=all().find(r=>r.id===b.dataset.bfx);if(!x)return;
+  if(x.g)unmatch(x.g);S.book=S.book.filter(r=>r!==x);S.bank=S.bank.filter(r=>r!==x);undo=[];render();toast('Removed')});
 $('scheds').addEventListener('change',e=>{const t=e.target.closest('select[data-cat]');if(!t)return;const x=all().find(r=>r.id===t.dataset.cat);if(!x)return;
   const n=+t.value;if(n===autoCat(x))delete x.cat;else x.cat=n;render()});
 document.querySelectorAll('[data-lab]').forEach(x=>x.onchange=()=>{(S.labels=S.labels||{})[x.dataset.lab]=x.value.trim();render()});
@@ -986,16 +1036,16 @@ function useLines(addTo){if(!parsed)return;
   if(S.sample){const I=S.info;S=empty();S.info={};S.sample=false}
   const pm=parsed.meta||{},code=imp==='book'?pCode():null;
   if(imp==='book')parsed.out.forEach(x=>x.code=code);
-  const fresh=imp==='book'&&!(code in S.codes),same=imp==='book'?S.book.filter(x=>x.code===code):S.bank;
-  const old=imp==='book'?same:S.bank,key=x=>x.date+'|'+x.amt+'|'+x.desc;
+  const fresh=imp==='book'&&!(code in S.codes),same=imp==='book'?S.book.filter(x=>!x.bf&&x.code===code):S.bank.filter(x=>!x.bf);
+  const old=same,key=x=>x.date+'|'+x.amt+'|'+x.desc;
   if(addTo&&old.length){const have=new Set(old.map(key));if(parsed.out.every(x=>have.has(key(x)))){$('prev').textContent='Every line in this file is already uploaded, so nothing was added.';return}}
   const lo=d=>d.map(x=>x.date).sort()[0],hi=d=>d.map(x=>x.date).sort().pop(),earlier=addTo&&old.length&&lo(parsed.out)<lo(old),later=!addTo||!old.length||hi(parsed.out)>=hi(old);
   if(!addTo){all().forEach(x=>x.g=0);S.groups={}}
-  if(imp==='bank'){S.bank=addTo?S.bank.concat(parsed.out):parsed.out;const B=S.bmeta=addTo?S.bmeta||{}:{};if(pm.open!=null&&(!addTo||earlier)){B.open=pm.open;S.ob=pm.open}if(pm.close!=null&&later)B.close=pm.close}
+  if(imp==='bank'){S.bank=addTo?S.bank.concat(parsed.out):S.bank.filter(x=>x.bf).concat(parsed.out);const B=S.bmeta=addTo?S.bmeta||{}:{};if(pm.open!=null&&(!addTo||earlier)){B.open=pm.open;S.ob=pm.open}if(pm.close!=null&&later)B.close=pm.close}
   if(imp==='book'){
     const replAll=!addTo&&(fresh||!multi());
-    if(replAll){S.book=parsed.out;S.codes={}}
-    else S.book=addTo?S.book.concat(parsed.out):S.book.filter(x=>x.code!==code).concat(parsed.out);
+    if(replAll){S.book=S.book.filter(x=>x.bf).concat(parsed.out);S.codes={}}
+    else S.book=addTo?S.book.concat(parsed.out):S.book.filter(x=>x.bf||x.code!==code).concat(parsed.out);
     const C=(!addTo||!S.codes[code])?(S.codes[code]={lb:0,ends:{}}):S.codes[code],newC=!old.length||!addTo;
     for(const k of['acct','acctDesc','cur'])if(pm[k])C[k==='acctDesc'?'name':k]=pm[k];
     if(pm.ends)C.ends=Object.assign(C.ends||{},pm.ends);
