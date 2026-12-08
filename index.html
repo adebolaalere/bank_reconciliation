@@ -260,7 +260,7 @@ tr.pick{cursor:pointer}tr.pick.on{background:var(--sel)}td.ck{width:2.2em}td.ck 
     <div><h3>Checked by</h3><label class="f">Name<input type="text" id="cN"></label><label class="f">Designation<input type="text" id="cD"></label><label class="f">Date<input type="date" id="cT"></label><div class="sigl">Signature</div></div>
   </div>
   <details class="adv kob" id="cmBox" hidden open><summary>Possible matches <span id="cmN"></span></summary>
-    <p class="note">A cashbook line that equals a bank line plus or minus one or two others in the same period, such as a receipt booked net of a bank charge. Nothing is matched until you confirm it.</p>
+    <p class="note">A cashbook line that equals a bank line plus or minus one or two smaller lines in the same period, such as a receipt booked net of bank commission and VAT. Nothing is matched until you confirm it.</p>
     <div id="cmList"></div>
   </details>
   <p class="note" id="schTip">Tick items in the schedules below that belong together, from any schedule, then press Match in the bar at the bottom. The bar shows the cashbook and bank totals of what you have ticked.</p>
@@ -1049,20 +1049,24 @@ function koPairs(){
 }
 // A cashbook line equal to one bank line (same direction, larger) plus or minus one or two smaller bank lines
 // of the other direction in the same period, e.g. a gross credit less a charge against a net receipt; and the same with the sides swapped
+let cmCache=null;
 function comboSugs(){
-  const win=S.win??1,no=S.mno||{},out=[],used=new Set();
+  const win=S.win??1,no=S.mno||{},sig=win+'|'+Object.keys(no).length+'|'+all().filter(r=>!r.g).map(r=>r.id).join(',');
+  if(cmCache&&cmCache.sig===sig&&cmCache.S===S)return cmCache.out;
+  const out=[],used=new Set();
   for(const[one,many,key]of[[S.book,S.bank,'book'],[S.bank,S.book,'bank']]){
-    const A=many.filter(r=>!r.g&&r.amt);
+    const BM={};for(const r of many)if(!r.g&&r.amt)(BM[mi(r.date)]=BM[mi(r.date)]||[]).push(r);
     for(const x of one.filter(r=>!r.g&&r.amt).sort((a,b)=>Math.abs(b.amt)-Math.abs(a.amt))){if(used.has(x))continue;
-      const near=A.filter(r=>!used.has(r)&&mdiff(r,x)<=win),main=near.filter(r=>Math.sign(r.amt)===Math.sign(x.amt)),adj=near.filter(r=>Math.sign(r.amt)!==Math.sign(x.amt)).slice(0,80);
-      let hit=null;
-      for(const m of main){const rem=x.amt-m.amt;if(!rem||Math.sign(rem)===Math.sign(x.amt))continue;
-        const a1=adj.find(r=>r.amt===rem);if(a1){hit=[m,a1];break}
-        for(let i=0;i<adj.length&&!hit;i++)for(let j=i+1;j<adj.length;j++)if(adj[i].amt+adj[j].amt===rem){hit=[m,adj[i],adj[j]];break}
+      const k0=mi(x.date),near=[];for(let k=k0-win;k<=k0+win;k++)for(const r of BM[k]||[])if(!used.has(r))near.push(r);const main=near.filter(r=>Math.sign(r.amt)===Math.sign(x.amt)),adj=near.filter(r=>Math.sign(r.amt)!==Math.sign(x.amt)&&Math.abs(r.amt)*10<=Math.abs(x.amt)).slice(0,80);
+      let hit=null;const M=new Map();for(const r of adj)(M.get(r.amt)||M.set(r.amt,[]).get(r.amt)).push(r);
+      const top=adj.map(r=>Math.abs(r.amt)).sort((p,q)=>q-p),cap=(top[0]||0)+(top[1]||0);
+      for(const m of main){const rem=x.amt-m.amt;if(!rem||Math.sign(rem)===Math.sign(x.amt)||Math.abs(rem)>cap)continue;
+        const a1=M.get(rem);if(a1){hit=[m,a1[0]];break}
+        for(const r of adj){const o=(M.get(rem-r.amt)||[]).find(q=>q!==r);if(o){hit=[m,r,o];break}}
         if(hit)break}
       if(!hit)continue;const ids=[x,...hit].map(r=>r.id).join('|');if(no[ids])continue;
       used.add(x);hit.forEach(r=>used.add(r));out.push(key==='book'?{l:[x],b:hit,ids}:{l:hit,b:[x],ids})}}
-  return out;
+  cmCache={sig,S,out};return out;
 }
 function cmRender(){
   const P=comboSugs();$('cmBox').hidden=!P.length;$('cmN').textContent=P.length?`· ${P.length}`:'';
