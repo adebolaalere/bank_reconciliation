@@ -265,7 +265,7 @@ tr.pick{cursor:pointer}tr.pick.on{background:var(--sel)}td.ck{width:2.2em}td.ck 
 <section class="band" style="border-top:1px solid var(--line)" id="secM"><div class="wrap">
   <div class="sh"><h2>Check the matches</h2><span class="note">Click open lines on both sides, then Match. Batches can be any number of lines. To knock off a cashbook entry against its reversal, click both lines (they must net to zero), then Knock off.</span></div>
   <details class="adv kob" id="koBox" hidden open><summary>Possible knock-offs <span id="koN"></span></summary>
-    <p class="note">Open lines on the same side with the same amount, one debit and one credit, such as a receipt and its reversal in Oracle. They are not always knock-offs, so nothing here is done until you confirm it. A receipt on the credit side or a payment on the debit side of the cashbook is treated as a reversal and knocked off automatically, as are pairs with the same reference or the same details including a receipt or PV number.</p>
+    <p class="note">Open lines on the same side that cancel out: a debit and a credit of the same amount, or one lump entry against several lines that add up to it, such as receipts reversed by a correcting entry. They are not always knock-offs, so nothing here is done until you confirm it. A receipt on the credit side or a payment on the debit side of the cashbook is treated as a correcting entry and knocked off automatically, whether it reverses one line or a lump sum of several, as are pairs with the same reference or the same details including a receipt or PV number.</p>
     <div id="koList"></div>
   </details>
   <div class="tools">
@@ -705,6 +705,9 @@ function reconcile(keepManual){
       if(hit){isBank?group([x],hit,'batch'):group(hit,[x],'batch');bat++}
     }
   }
+  // A lump correction (a receipt on the credit side or a payment on the debit side) reversing several entries
+  for(const key of['book','bank'])for(const x of S[key].filter(r=>!r.g&&isCorr(r)).sort((a,b)=>Math.abs(b.amt)-Math.abs(a.amt))){
+    if(x.g)continue;const hit=lumpFor(x,S[key],true);if(hit){key==='book'?group([],[x,...hit],'rev'):group([x,...hit],[],'rev');ko++}}
   // Items that stay open for months (a January cheque presented in June, last year's lodgement credited in January)
   let late=0;const lt=[];
   for(const b of S.bank)if(!b.g)for(const l of S.book)if(!l.g&&b.amt===l.amt){const d=dd(b,l);if(d>400)continue;
@@ -713,7 +716,7 @@ function reconcile(keepManual){
   for(const[,b,l,d]of lt)if(!b.g&&!l.g){const g=group([b],[l],'late');S.groups[g].days=d;late++}
   return{one,bat,late,ko};
 }
-function runMatch(keep){const r=reconcile(keep);render();toast(`${r.ko?`Knocked off ${r.ko} entr${r.ko>1?'ies':'y'} against ${r.ko>1?'their':'its'} reversal. `:''}Matched ${r.one} one-to-one${r.bat?`, ${r.bat} batch${r.bat>1?'es':''}`:''}${r.late?` and ${r.late} item${r.late>1?'s':''} that cleared months later (marked Late: check them)`:''}`)}
+function runMatch(keep){const r=reconcile(keep);render();toast(`${r.ko?`Knocked off ${r.ko} reversal${r.ko>1?'s':''} or correcting entr${r.ko>1?'ies':'y'}. `:''}Matched ${r.one} one-to-one${r.bat?`, ${r.bat} batch${r.bat>1?'es':''}`:''}${r.late?` and ${r.late} item${r.late>1?'s':''} that cleared months later (marked Late: check them)`:''}`)}
 
 function months(){const ds=real().map(x=>x.date).sort();if(!ds.length)return[];const o=[];let[y,m]=ds[0].split('-').map(Number);const[ey,em]=ds[ds.length-1].split('-').map(Number);while(y<ey||y===ey&&m<=em){o.push(`${y}-${pad(m)}`);if(++m>12){m=1;y++}}return o}
 const monEnd=k=>{const[y,m]=k.split('-').map(Number);return`${k}-${pad(new Date(y,m,0).getDate())}`};
@@ -727,6 +730,16 @@ const dkey=s=>String(s||'').toUpperCase().replace(/\b(REV|RVSL|REVERSAL|REVERSED
 // Oracle line type from its source: a receipt normally debits the cashbook and a payment credits it,
 // so a receipt on the credit side or a payment on the debit side is a reversal even when nothing says so
 const ltype=x=>/^\s*rece(iv|ipt)/i.test(x.desc||'')?'R':/^\s*(payab|payment)/i.test(x.desc||'')?'P':'';
+const isCorr=x=>ltype(x)==='R'?x.amt<0:ltype(x)==='P'?x.amt>0:false;
+// Lines on the same side that one lump entry reverses: opposite sign, smaller, adding up exactly to it
+function lumpFor(x,A,strict){
+  const kw=words(dkey(x.desc).replace(/\b\d{7,}\b/g,'')),dx=dn(x.date);
+  const cs=A.filter(r=>!r.g&&r!==x&&r.amt&&Math.sign(r.amt)===-Math.sign(x.amt)&&Math.abs(r.amt)<Math.abs(x.amt)&&Math.abs(dn(r.date)-dx)<=400&&
+    (ltype(x)?ltype(r)===ltype(x):!strict&&[...words(dkey(r.desc).replace(/\b\d{7,}\b/g,''))].filter(w=>kw.has(w)).length>=2))
+    .sort((a,b)=>((dn(a.date)>dx)-(dn(b.date)>dx))||Math.abs(dn(a.date)-dx)-Math.abs(dn(b.date)-dx)).slice(0,40).sort((a,b)=>Math.abs(b.amt)-Math.abs(a.amt));
+  if(cs.length<2||cs.reduce((t,r)=>t+Math.abs(r.amt),0)<Math.abs(x.amt))return null;
+  const hit=subset(x.amt,cs,strict?150000:20000);return hit&&hit.length>1?hit:null;
+}
 const sameDoc=(a,b)=>{if(ltype(a)&&ltype(a)===ltype(b))return true;const r1=String(a.ref||'').trim().toLowerCase(),r2=String(b.ref||'').trim().toLowerCase();if(r1&&r1===r2)return true;
   const k=dkey(a.desc);return(!!k&&k===dkey(b.desc)&&/\d{3,}/.test(k))||REVW.test(a.desc||'')||REVW.test(b.desc||'')};
 const ADDC=[1,5],LESSC=[2,3,4],CHG=/\b(COMM(ISSION)?|VAT|EMTL|LEVY|SMS|CHARGES?|FEES?|STAMP DUTY|COT|MAINT(ENANCE)?|TOKEN|ALERT)\b/i;
@@ -971,24 +984,33 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('mouseover',e=>{const c=e.target.closest('[data-un]');document.querySelectorAll('.row.hl').forEach(r=>r.classList.remove('hl'));if(c)document.querySelectorAll(`.row[data-g="${c.dataset.un}"]`).forEach(r=>r.classList.add('hl'))});
 $('match').onclick=()=>{const b=S.bank.filter(r=>sel.has(r.id)),l=S.book.filter(r=>sel.has(r.id)),ko=(!b.length||!l.length)&&(b.length+l.length>1)&&!sum(b.length?b:l);
   if(!ko&&(!b.length||!l.length))return;snap();const g=group(b,l,'manual');if(ko)S.groups[g].ko=true;sel.clear();render();toast(ko?`Knocked off as M${g}`:`Matched as M${g}`)};
+const koCache={};
 function koPairs(){
   const out=[],no=S.kono||{};
   for(const key of['book','bank']){const A=S[key].filter(x=>!x.g&&x.amt),c=[];
     for(const a of A)if(a.amt>0)for(const b of A)if(b.amt===-a.amt){const d=Math.abs(dn(a.date)-dn(b.date));if(d>400||no[a.id+'|'+b.id])continue;
       let sc=-d;if(a.ref&&b.ref&&a.ref.toLowerCase()===b.ref.toLowerCase())sc+=1000;const w=words(a.desc);for(const x of words(b.desc))if(w.has(x))sc+=30;c.push([sc,a,b])}
     c.sort((x,y)=>y[0]-x[0]);const used=new Set();
-    for(const[,a,b]of c)if(!used.has(a)&&!used.has(b)){used.add(a);used.add(b);out.push({key,a,b})}}
+    for(const[,a,b]of c)if(!used.has(a)&&!used.has(b)){used.add(a);used.add(b);out.push({key,a,list:[b]})}
+    const rest=A.filter(x=>!used.has(x)),sig=key+rest.map(x=>x.id).join(',')+'|'+Object.keys(no).length;
+    if(koCache[key]?.sig!==sig){const L=[];
+      for(const x of [...rest].sort((a,b)=>Math.abs(b.amt)-Math.abs(a.amt))){if(used.has(x))continue;
+        const hit=lumpFor(x,rest.filter(r=>!used.has(r)),false);if(!hit||no[[x,...hit].map(r=>r.id).join('|')])continue;
+        used.add(x);hit.forEach(r=>used.add(r));L.push({key,a:x,list:hit})}
+      koCache[key]={sig,L}}
+    out.push(...koCache[key].L)}
   return out;
 }
 function koRender(){
   const P=koPairs();$('koBox').hidden=!P.length;$('koN').textContent=P.length?`· ${P.length}`:'';
   const ln=x=>`${esc(fdy(x.date))} · ${esc(x.desc)}${x.ref?' · '+esc(x.ref):''}<b style="float:right">${esc(mo(x.amt))}</b>`;
-  $('koList').innerHTML=P.length?`<table><tbody>${P.map(p=>`<tr><td>${p.key==='book'?'Cash book':'Bank'}</td><td>${ln(p.a)}<br>${ln(p.b)}</td><td class="bt"><button data-ko="${esc(p.a.id)}|${esc(p.b.id)}">Knock off</button> <button data-kono="${esc(p.a.id)}|${esc(p.b.id)}">Not a knock-off</button></td></tr>`).join('')}</tbody></table>`:'';
+  $('koList').innerHTML=P.length?`<table><tbody>${P.map(p=>{const ids=esc([p.a,...p.list].map(r=>r.id).join('|')),more=p.list.length>4;
+    return`<tr><td>${p.key==='book'?'Cash book':'Bank'}${p.list.length>1?`<br><small class="note">Lump sum against ${p.list.length} lines</small>`:''}</td><td>${ln(p.a)}<br>${(more?p.list.slice(0,3):p.list).map(ln).join('<br>')}${more?`<br><small class="note">and ${p.list.length-3} more lines totalling ${esc(mo(sum(p.list.slice(3))))}</small>`:''}</td><td class="bt"><button data-ko="${ids}">Knock off</button> <button data-kono="${ids}">Not a knock-off</button></td></tr>`}).join('')}</tbody></table>`:'';
 }
 $('koList').addEventListener('click',e=>{const t=e.target.closest('[data-ko],[data-kono]');if(!t)return;
   if(t.dataset.kono){(S.kono=S.kono||{})[t.dataset.kono]=1;render();return}
-  const[a,b]=t.dataset.ko.split('|').map(id=>all().find(r=>r.id===id));if(!a||!b||a.g||b.g)return;
-  snap();const bk=S.book.includes(a),g=bk?group([],[a,b],'manual'):group([a,b],[],'manual');S.groups[g].ko=true;render();toast(`Knocked off as M${g}`)});
+  const L=t.dataset.ko.split('|').map(id=>all().find(r=>r.id===id));if(L.some(r=>!r||r.g)||sum(L))return;
+  snap();const bk=S.book.includes(L[0]),g=bk?group([],L,'manual'):group(L,[],'manual');S.groups[g].ko=true;render();toast(`Knocked off as M${g}`)});
 $('selClr').onclick=()=>{sel.clear();render()};
 $('rerun').onclick=()=>runMatch(true);
 $('tol').onchange=e=>{S.tol=+e.target.value;runMatch(true)};
