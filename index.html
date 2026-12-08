@@ -315,6 +315,8 @@ tr.pick{cursor:pointer}tr.pick.on{background:var(--sel)}td.ck{width:2.2em}td.ck 
 <div class="ov" id="ov"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="impT">
   <h2 id="impT">Import</h2>
   <p class="note" id="impH"></p>
+  <div class="tools" id="bankRow" hidden><label class="ob" for="bankSel">Bank</label><select id="bankSel" class="grow"></select></div>
+  <p class="note" id="bankNote" hidden style="margin:0"></p>
   <div class="tools"><input type="file" id="file" accept=".pdf,.csv,.txt,.tsv,.xlsx,.xls" aria-label="File to import"></div>
   <div class="tools" id="pwRow" hidden><label class="ob" for="pw">Password</label><input type="text" id="pw" autocomplete="off" placeholder="PDF password"><button id="pwGo">Unlock</button></div>
   <p class="note" id="prev" aria-live="polite">Nothing read yet.</p>
@@ -460,8 +462,15 @@ const guess=l=>{l=l.toLowerCase();return/value/.test(l)?'vdate':/date|posted/.te
 const isHead=r=>r.cells.length>=3&&r.cells.some(c=>/date|posted/i.test(c.s))&&r.cells.filter(c=>/debit|credit|withdraw|lodg|deposit|balance|amount|payment/i.test(c.s)).length>=2;
 const OPEN_RE=/opening balance|balance b\/?f|brought forward|balance forward|previous balance|start balance/i,CLOSE_RE=/closing balance|balance c\/?f|carried forward|^total|total debits?|total credits?|available balance|ledger balance|end balance/i;
 let layouts={};try{layouts=JSON.parse(localStorage.getItem('recon-layouts'))||{}}catch(e){}
+const BANKS=['Access Bank','Citibank Nigeria','Ecobank Nigeria','Fidelity Bank','First Bank of Nigeria','First City Monument Bank','Globus Bank','Guaranty Trust Bank','Jaiz Bank','Keystone Bank','Lotus Bank','Optimus Bank','Parallex Bank','Polaris Bank','PremiumTrust Bank','Providus Bank','Signature Bank','Stanbic IBTC Bank','Standard Chartered Bank','Sterling Bank','SunTrust Bank','TAJBank','Titan Trust Bank','Union Bank of Nigeria','United Bank for Africa','Unity Bank','Wema Bank','Zenith Bank','Other bank'];
+let BP={};try{BP=JSON.parse(localStorage.getItem('recon-banks'))||{}}catch(e){}
+let curBank='';
+const saveBP=()=>{try{localStorage.setItem('recon-banks',JSON.stringify(BP))}catch(e){}};
+const bankOf=x=>{x=String(x||'').trim().toLowerCase();if(!x)return'';return BANKS.find(b=>b.toLowerCase()===x)||BANKS.find(b=>b!=='Other bank'&&b.toLowerCase().split(' ')[0]===x.split(' ')[0])||''};
+function applyBank(){const P=BP[curBank];$('dmy').checked=P?P.dmy!==false:true;$('flip').checked=!!(P&&P.flip);
+  $('bankNote').hidden=!curBank;$('bankNote').textContent=!curBank?'':P?`Using the layout saved for ${curBank}.`:`First upload for ${curBank}: check the columns found below. Once you use the lines, this layout is kept for ${curBank}.`}
 function mkCols(h){
-  const sig=h.cells.map(c=>c.s.toLowerCase().replace(/\s+/g,' ').trim()).join('|'),saved=layouts[sig];
+  const sig=h.cells.map(c=>c.s.toLowerCase().replace(/\s+/g,' ').trim()).join('|'),saved=curBank?BP[curBank]?.layouts?.[sig]:layouts[sig];
   const cols=h.cells.map((c,i)=>({label:c.s.trim(),x0:c.x0,x1:c.x1,role:saved?.[i]||guess(c.s)}));
   cols.forEach((k,i)=>{k.b0=i?(cols[i-1].x1+k.x0)/2:-1e9;k.b1=i<cols.length-1?(k.x1+cols[i+1].x0)/2:1e9});
   return{cols,sig,saved:!!saved};
@@ -700,7 +709,7 @@ function recon(kk){
 }
 const asAt=(k=S.mon)=>k?monEnd(k):'';
 const longDate=d=>{if(!d)return'';const[y,m,x]=d.split('-');return`${+x} ${MF[+m-1]} ${y}`};
-const headLines=()=>{const I=S.info||{};return[I.org,I.name,[I.bank&&(/bank$/i.test(I.bank.trim())?I.bank.trim():I.bank.trim()+' BANK'),I.acct?'NO. '+I.acct:''].filter(Boolean).join(' '),I.code||codeList().join(' / ')].filter(Boolean).map(x=>String(x).toUpperCase())};
+const headLines=()=>{const I=S.info||{};return[I.org,I.name,[I.bank&&(/bank/i.test(I.bank.trim())?I.bank.trim():I.bank.trim()+' BANK'),I.acct?'NO. '+I.acct:''].filter(Boolean).join(' '),I.code||codeList().join(' / ')].filter(Boolean).map(x=>String(x).toUpperCase())};
 const stTitle=k=>{const d=asAt(k);if(!d)return'BANK RECONCILIATION STATEMENT';const[y,m,x]=d.split('-');return`BANK RECONCILIATION STATEMENT AS AT ${+x} ${MN[+m-1].toUpperCase()}, ${y}`};
 const codeList=()=>Object.keys(S.codes||{}).filter(Boolean);
 const multi=()=>Object.keys(S.codes||{}).length>1;
@@ -896,7 +905,9 @@ document.addEventListener('click',e=>{
 function openImport(side){imp=side;{
     $('impT').textContent=imp==='bank'?'Upload bank statement':imp==='clr'?'Upload Oracle General Ledger report':'Upload Oracle cash book';
     $('impH').textContent=imp==='bank'?'PDF (password-protected ones too), Excel or CSV from any bank. Columns such as trans date, narration, debits, credits and balance are found by their headings, and every line is checked against the running balance.':imp==='clr'?'One report per code, PDF or text from the report page. The code is read from the account line, and uploading the same code again for other months adds to it. You choose Ledger A or Ledger B for each code after upload.':'The Oracle General Ledger report for the bank account, as PDF or as text copied from the report page. Lines marked CR are payments; the rest are receipts. The begin balance becomes the opening balance.';
-    $('paste').value='';$('file').value='';src=null;curFile=null;$('pwRow').hidden=true;impButtons();readImport();$('ov').classList.add('show');$('file').focus()}}
+    $('paste').value='';$('file').value='';src=null;curFile=null;$('pwRow').hidden=true;
+    $('bankRow').hidden=imp!=='bank';if(imp==='bank'){curBank=bankOf((S.info||{}).bank);$('bankSel').value=curBank;applyBank()}else{curBank='';$('bankNote').hidden=true;$('dmy').checked=true;$('flip').checked=false}
+    impButtons();readImport();$('ov').classList.add('show');$('file').focus()}}
 for(const el of document.querySelectorAll('[data-drop]')){
   el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('drag')});
   el.addEventListener('dragleave',()=>el.classList.remove('drag'));
@@ -931,8 +942,10 @@ for(const[k,v]of[['pT','p'],['cT','c']])$(k).onchange=e=>{const SG=S.sign=S.sign
 $('monM').onchange=$('monY').onchange=()=>{S.mon=$('monY').value+'-'+$('monM').value;render()};
 $('mPrev').onclick=()=>{S.mon=shiftMon(curMon(),-1);render()};
 $('mNext').onclick=()=>{S.mon=shiftMon(curMon(),1);render()};
-$('paste').oninput=()=>{src=null;readImport()};$('dmy').onchange=readImport;$('flip').onchange=readImport;
-$('lay').addEventListener('change',e=>{const i=+e.target.dataset.col;if(!parsed?.L)return;parsed.L.cols[i].role=e.target.value;layouts[parsed.L.sig]=parsed.L.cols.map(c=>c.role);try{localStorage.setItem('recon-layouts',JSON.stringify(layouts))}catch(x){}readImport()});
+$('paste').oninput=()=>{src=null;readImport()};$('dmy').onchange=$('flip').onchange=()=>{if(curBank&&BP[curBank]){BP[curBank].dmy=$('dmy').checked;BP[curBank].flip=$('flip').checked;saveBP()}readImport()};
+$('bankSel').innerHTML='<option value="">Choose the bank…</option>'+BANKS.map(b=>`<option>${esc(b)}</option>`).join('');
+$('bankSel').onchange=e=>{curBank=e.target.value;applyBank();readImport()};
+$('lay').addEventListener('change',e=>{const i=+e.target.dataset.col;if(!parsed?.L)return;parsed.L.cols[i].role=e.target.value;layouts[parsed.L.sig]=parsed.L.cols.map(c=>c.role);if(curBank){const P=BP[curBank]=BP[curBank]||{layouts:{}};(P.layouts=P.layouts||{})[parsed.L.sig]=layouts[parsed.L.sig];saveBP()}try{localStorage.setItem('recon-layouts',JSON.stringify(layouts))}catch(x){}readImport()});
 async function openFile(f,pw){
   $('prev').textContent='Reading '+f.name+'…';src=null;
   try{const x=f.name.toLowerCase();
@@ -951,6 +964,8 @@ $('impGo').onclick=()=>useLines(false);
 $('impAdd').onclick=()=>useLines(true);
 function useLines(addTo){if(!parsed)return;
   if(imp==='clr'){clrAdd();return}
+  if(imp==='bank'&&curBank){const P=BP[curBank]=BP[curBank]||{layouts:{}};P.layouts=P.layouts||{};P.dmy=$('dmy').checked;P.flip=$('flip').checked;if(parsed.L)P.layouts[parsed.L.sig]=parsed.L.cols.map(c=>c.role);saveBP()}
+  const pickedBank=imp==='bank'&&curBank&&curBank!=='Other bank'?curBank:'';
   if(S.sample){const I=S.info;S=empty();S.info={};S.sample=false}
   const pm=parsed.meta||{},code=imp==='book'?pCode():null;
   if(imp==='book')parsed.out.forEach(x=>x.code=code);
@@ -970,7 +985,7 @@ function useLines(addTo){if(!parsed)return;
     if(pm.begin!==undefined&&(newC||earlier)){C.begin=pm.begin;C.lb=pm.begin}if(pm.end!==undefined&&later)C.end=pm.end;
     if(pm.period)C.period=!newC&&C.period&&C.period!==pm.period?(earlier?pm.period.split(/\s+To\s+/i)[0]+' To '+C.period.split(/\s+To\s+/i).pop():C.period.split(/\s+To\s+/i)[0]+' To '+pm.period.split(/\s+To\s+/i).pop()):pm.period;
     if(pm.cur)S.cur=pm.cur}
-  afterImport();undo=[];sel.clear();$('ov').classList.remove('show');
+  afterImport();if(pickedBank)(S.info=S.info||{}).bank=pickedBank;undo=[];sel.clear();$('ov').classList.remove('show');
   const r=S.bank.length&&S.book.length?reconcile(addTo):null;undo=[];render();
   toast(`${parsed.out.length} lines added`+(imp==='book'&&multi()?` to code ${code||'(none)'}`:'')+(r?` · matched ${r.one} one-to-one and ${r.bat} batch${r.bat===1?'':'es'}`:` · now upload the ${imp==='bank'?'Oracle cash book':'bank statement'}`));
 }
