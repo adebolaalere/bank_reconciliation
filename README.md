@@ -14,11 +14,12 @@ A monthly bank reconciliation tool for an Oracle cash book against a bank statem
 - Pages: the reconciliation is split into Files (uploads and brought-forward items), Statement, Schedules and Matching tabs, each with a count; the month picker is shared.
 - Matching from the schedules: tick open items in any schedule and match them from the bar at the bottom. Possible matches lists a cashbook line that equals a bank line plus or minus one or two others in the same period, such as a receipt booked net of bank charges.
 - Knock-offs: a cashbook entry and its reversal (same amount, one debit and one credit) can be knocked off against each other so they leave the schedules. A receipt on the credit side or a payment on the debit side of the cashbook (as Oracle shows a reversal) is knocked off automatically against a matching entry, or against several entries when it is a lump sum, as are pairs with the same reference or the same details including a receipt or PV number; other likely pairs are listed under Possible knock-offs for you to confirm or dismiss; any lines on one side that net to zero can be selected and knocked off by hand.
+- Large files: up to about 500,000 lines in one reconciliation. Matching uses indexes instead of comparing every line with every other, only the first few hundred lines of a list are drawn on screen (search or pick a month for the rest), and suggestions stop after a few seconds rather than freeze the page.
 - Ledger reconciliation: upload Oracle GL reports for any codes, put the codes being reconciled in Ledger A and the codes they post against in Ledger B (for example 20223 against 10299 and the cashbook). Every debit in A should be a credit in B and the reverse. Lines are matched automatically (one-to-one and batches), with hand matching for amounts that do not agree, notes on each match, a trace search across all codes, four lists of unmatched items by month, and an Excel download.
 
 ## How it runs
 
-It is a single static page (`index.html`) with no server and no build step. Files are read in the browser, and nothing is uploaded anywhere. Work is saved in the browser's local storage, so it stays on the computer where it was entered.
+It is a single static page (`index.html`) with no server and no build step. Files are read in the browser, and nothing is uploaded anywhere. Work is saved in the browser's own database (IndexedDB, which holds hundreds of megabytes; work saved by older versions in local storage is moved across when opened), so it stays on the computer where it was entered.
 
 PDF reading uses pdf.js 3.11.174 and Excel uses SheetJS 0.18.5, both loaded from cdnjs when first needed.
 

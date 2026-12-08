@@ -375,12 +375,15 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const NF=new Intl.NumberFormat('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2});
 const mo=c=>(c<0?'−':'')+NF.format(Math.abs(c)/100);
 const ab=c=>NF.format(Math.abs(c)/100);
-const dn=d=>{const[y,m,x]=d.split('-').map(Number);return Date.UTC(y,m-1,x)/864e5};
+const DN=new Map(),dn=d=>{let v=DN.get(d);if(v===undefined){const[y,m,x]=d.split('-').map(Number);v=Date.UTC(y,m-1,x)/864e5;DN.set(d,v)}return v};
 const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const MF=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const fd=d=>{const[,m,x]=d.split('-');return +x+' '+MN[+m-1]};
 const fdy=d=>{const[y,m,x]=d.split('-');return pad(+x)+'-'+MN[+m-1]+'-'+y};
 const words=s=>new Set(String(s).toLowerCase().match(/[a-z0-9]{3,}/g)||[]);
+// Per-line caches of the word sets and keys worked out from the details (large files compare lines many times)
+const LCW=new WeakMap(),lc=x=>{let c=LCW.get(x);if(!c||c.d!==x.desc){c={d:x.desc};LCW.set(x,c)}return c};
+const wOf=x=>{const c=lc(x);return c.w||(c.w=words(x.desc))};
 const sum=a=>a.reduce((s,r)=>s+r.amt,0);
 const SB=[["2026-08-05", "CASH DEPOSIT RECEIPT 60101", "DEP0805", 75000000], ["2026-08-07", "ELECTRONIC MONEY TRANSFER LEVY(EMTL) N750000 TXN AS AT 05-AUG-2026", "", -5000], ["2026-08-12", "CASH DEPOSIT RECEIPT 60118", "DEP0812", 136750000], ["2026-08-14", "ELECTRONIC MONEY TRANSFER LEVY(EMTL) N1367500 TXN AS AT 12-AUG-2026", "", -5000], ["2026-08-18", "QX7PL2M9TBC4RZ1Y8KD|164|5100231|01|SAMPLE|1875|4106161-8812345-130|WEBGUID|0052199|C- 410616|1,875.00|0000000000|SAMPLE REVENUE CENTRE|4570171|QX7PL2M9TBC4RZ1Y8KD", "", 187500], ["2026-08-21", "TRF TO TSA SWEEP PV 12", "TSA0821", -300000000], ["2026-08-22", "ELECTRONIC MONEY TRANSFER LEVY(EMTL) N3000000 TXN AS AT 21-AUG-2026", "", -5000], ["2026-08-27", "CDP BY 3RD PARTY SAMPLE TRAINING CENTRE /M/", "", 2500000], ["2026-09-09", "CASH DEPOSIT RECEIPT 60177", "DEP0909", 135000000], ["2026-09-10", "ELECTRONIC MONEY TRANSFER LEVY(EMTL) N1350000 TXN AS AT 09-SEP-2026", "", -5000], ["2026-09-12", "CDP BY 3RD PARTY SAMPLE MINISTRY OF PLANNING /M/", "", 3500000], ["2026-09-16", "NIP TRF SAMPLE COLLECTIONS RECEIPTS 60190 60191", "NIP0916", 6000000], ["2026-09-17", "ELECTRONIC MONEY TRANSFER LEVY(EMTL) N60000 TXN AS AT 16-SEP-2026", "", -5000], ["2026-09-30", "SMS ALERT CHARGES SEP 2026", "", -20000], ["2026-10-02", "TRF TO TSA SWEEP PV 19", "TSA1002", -200000000], ["2026-10-06", "CASH DEPOSIT RECEIPT 60240", "DEP1006", 50000000], ["2026-10-06", "ELECTRONIC MONEY TRANSFER LEVY(EMTL) N2000000 TXN AS AT 02-OCT-2026", "", -5000], ["2026-10-15", "H2KD8WQ3NZ5TLA0PXV7E|318|5130988|01|SAMPLE|1875|4394271-6611093-194|WEBGUID|0041977|C- 439427|1,875.00|0000000000|SAMPLE LICENCE OFFICE|4570190|H2KD8WQ3NZ5TLA0PXV7E", "", 187500], ["2026-10-28", "Settlement -10/27/2026", "", 250000]];
 const SL=[["2026-08-04", "Receiv Receipts 1136011201 Receipts Receipt No: 60101", "1136011201", 75000000], ["2026-08-11", "Receiv Receipts 1136011244 Receipts Receipt No: 60118", "1136011244", 100000000], ["2026-08-11", "Receiv Receipts 1136011245 Receipts Receipt No: 60118", "1136011245", 36750000], ["2026-08-20", "Payabl Payments 1136544120 Payments PV 12 TSA SWEEP", "1136544120", -300000000], ["2026-08-25", "Receiv Receipts 1136011302 Receipts Receipt No: 60140", "1136011302", 250000], ["2026-08-29", "Receiv Receipts 1136011318 Receipts Receipt No: 60151", "1136011318", 500000], ["2026-08-31", "Receiv Misc Rec 1136011320 Misc Rece Receipt No: BC AUG", "1136011320", -15000], ["2026-09-08", "Receiv Receipts 1136011377 Receipts Receipt No: 60177", "1136011377", 135000000], ["2026-09-15", "Receiv Receipts 1136011390 Receipts Receipt No: 60190", "1136011390", 2000000], ["2026-09-15", "Receiv Receipts 1136011391 Receipts Receipt No: 60191", "1136011391", 4000000], ["2026-09-26", "Receiv Receipts 1136011412 Receipts Receipt No: 60212", "1136011412", 1000000], ["2026-09-30", "Payabl Payments 1136544190 Payments PV 19 TSA SWEEP", "1136544190", -200000000], ["2026-10-06", "Receiv Receipts 1136011440 Receipts Receipt No: 60240", "1136011440", 50000000], ["2026-10-20", "Receiv Receipts 1136011466 Receipts Receipt No: 60266", "1136011466", 750000], ["2026-10-22", "Payabl Payments 1136544231 Payments Chq 000231 stationery", "1136544231", -4500000]];
@@ -404,15 +407,35 @@ function norm(x){
   return x;
 }
 let WS=LS.get('recon-ws')||{list:[],cur:null};
-{const old=LS.get('recon-v3');if(old&&Array.isArray(old.bank)&&!old.sample&&old.bank.length+old.book.length){const id='w'+Date.now().toString(36);if(LS.set('recon-ws-'+id,norm(old))){WS.list.unshift({id,type:'brs'});WS.cur=id;LS.set('recon-ws',WS);LS.del('recon-v3');setTimeout(()=>{const keep=[S,curId,curType];loadWS(id);save();[S,curId,curType]=keep;if(!$('home').hidden)renderHome()})}}else if(old)LS.del('recon-v3')}
+// Saved reconciliations are kept in the browser's IndexedDB, which holds hundreds of megabytes (localStorage holds
+// about 5 MB, or some 80,000 lines). localStorage keeps only the list. One saved in localStorage by an older
+// version is moved across the first time it is opened.
+const DB=(()=>{let dbp=null;
+  const open=()=>dbp||(dbp=new Promise((ok,no)=>{if(!window.indexedDB)return no(new Error('none'));const r=indexedDB.open('recon',1);r.onupgradeneeded=()=>r.result.createObjectStore('ws');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
+  const tx=(mode,f)=>open().then(db=>new Promise((ok,no)=>{const t=db.transaction('ws',mode),q=f(t.objectStore('ws'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)}));
+  return{get:id=>tx('readonly',st=>st.get(id)),put:(id,v)=>tx('readwrite',st=>st.put(v,id)),del:id=>tx('readwrite',st=>st.delete(id))}})();
+async function wsGet(id){
+  if(saveQ&&saveQ.id===id)return saveQ.st;
+  // A copy in localStorage is the newer one: it is only left there when the database could not be written
+  const old=LS.get('recon-ws-'+id);if(old){try{await DB.put(id,old);LS.del('recon-ws-'+id)}catch(e){}return old}
+  try{return await DB.get(id)}catch(e){return null}}
+const wsDel=id=>{if(saveQ&&saveQ.id===id)saveQ=null;LS.del('recon-ws-'+id);DB.del(id).catch(()=>{})};
+// Saving a large reconciliation takes a moment, so a change is written shortly after the last click, and at once when the page is hidden
+let saveQ=null,saveT=null;
+function wsPut(id,st){saveQ={id,st};clearTimeout(saveT);saveT=setTimeout(flushSave,400)}
+function flushSave(){clearTimeout(saveT);const q=saveQ;saveQ=null;if(!q)return;
+  DB.put(q.id,q.st).then(()=>LS.del('recon-ws-'+q.id)).catch(()=>{if(!LS.set('recon-ws-'+q.id,q.st))toast('Could not save: the browser storage is full. Delete old reconciliations on the home page.')})}
+addEventListener('pagehide',flushSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSave()});
+{const old=LS.get('recon-v3');if(old&&Array.isArray(old.bank)&&!old.sample&&old.bank.length+old.book.length){const id='w'+Date.now().toString(36);if(LS.set('recon-ws-'+id,norm(old))){WS.list.unshift({id,type:'brs'});WS.cur=id;LS.set('recon-ws',WS);LS.del('recon-v3');setTimeout(async()=>{const keep=[S,curId,curType];await loadWS(id);save();flushSave();[S,curId,curType]=keep;if(!$('home').hidden)renderHome()})}}else if(old)LS.del('recon-v3')}
 S=empty();
 function summary(){
   const I=S.info||{},ms=months(),hb=S.book.length>0,hn=S.bank.length>0,cs=Object.keys(S.codes||{}).filter(Boolean);
-  const both=ms.filter(k=>real().some(x=>x.date.slice(0,7)===k)&&cover(k).bank&&cover(k).book),off=hb&&hn?both.filter(k=>recon(k).diff).length:0,mN=both.length;
+  const LM=lineMonths(),both=ms.filter(k=>LM.has(k)&&cover(k).bank&&cover(k).book),off=hb&&hn?both.filter(k=>recon(k).diff).length:0,mN=both.length;
   return{name:I.name||(S.codes[cs[0]]||{}).name||'Untitled reconciliation',bank:I.bank||'',acct:I.acct||'',codes:cs,span:ms.length?(ms.length>1?monName(ms[0])+' to '+monName(ms[ms.length-1]):monName(ms[0])):'',
     status:!(hb&&hn)?(hb?'Needs bank statement':'Needs cashbook'):off?off+' of '+mN+' month'+(mN>1?'s':'')+' off':'Reconciled',ok:hb&&hn&&!off};
 }
-function persist(st,sm){if(!curId||st.sample)return;LS.set('recon-ws-'+curId,st);
+function persist(st,sm){if(!curId||st.sample)return;wsPut(curId,st);
+  if(st.info&&st.type!=='clr'){const I=st.info;LS.set('recon-last-info',{org:I.org||'',pn:I.pn||'',pd:I.pd||'',cn:I.cn||'',cd:I.cd||''})}
   const i=WS.list.findIndex(w=>w.id===curId);if(i>=0)WS.list.splice(i,1);
   if(sm)WS.list.unshift(Object.assign(sm,{id:curId,type:curType,upd:new Date().toISOString()}));
   WS.cur=curId;LS.set('recon-ws',WS)}
@@ -420,19 +443,21 @@ const save=()=>{if(curType==='brs')persist(S,all().length?summary():null)};
 const cEmpty=()=>({type:'clr',v:2,lines:[],codes:{},next:1,mon:'',tol:31,info:{},man:{},no:{},notes:{}});
 // Matching rules version: a workspace matched by older rules is matched again once when opened (manual matches are kept)
 const MV=5;let rematched=null;
-function loadWS(id){const st=LS.get('recon-ws-'+id);if(st&&st.type==='clr'){C=cMigrate(Object.assign(cEmpty(),st,{v:st.v||1}));curType='clr'}else{S=norm(st);curType='brs'}curId=id;WS.cur=id;LS.set('recon-ws',WS);undo=[];sel.clear();filt='open';
+async function loadWS(id){flushSave();const st=await wsGet(id);if(st&&st.type==='clr'){C=cMigrate(Object.assign(cEmpty(),st,{v:st.v||1}));curType='clr'}else{S=norm(st);curType='brs'}curId=id;WS.cur=id;LS.set('recon-ws',WS);undo=[];sel.clear();filt='open';
   if(curType==='brs'&&S.bank.length&&S.book.length&&(S.mv||0)<MV){const b=all().filter(x=>!x.g).length;reconcile(true);undo=[];rematched=b-all().filter(x=>!x.g).length;persist(S,summary());if(rematched>0){const n=rematched;setTimeout(()=>toast(`Matched again with the latest rules: ${n} more line${n>1?'s':''} matched`),400)}}
   page=curType==='brs'&&all().length?'statement':'files';
   return curType}
+window.loadWS=loadWS;window.wsGet=wsGet;
 function newWS(type){
-  for(const w of [WS.cur])if(w&&!WS.list.some(x=>x.id===w))LS.del('recon-ws-'+w);
-  const lb=WS.list.find(w=>w.type!=='clr'),last=lb?LS.get('recon-ws-'+lb.id):null,L=(last&&last.info)||{};
+  flushSave();for(const w of [WS.cur])if(w&&!WS.list.some(x=>x.id===w))wsDel(w);
+  const L=LS.get('recon-last-info')||{};
   curType=type||'brs';page='files';
   if(curType==='clr')C=cEmpty();else{S=empty();S.info={org:L.org||'',pn:L.pn||'',pd:L.pd||'',cn:L.cn||'',cd:L.cd||''}}
   curId='w'+Date.now().toString(36);WS.cur=curId;LS.set('recon-ws',WS);undo=[];sel.clear();filt='open';
 }
 const all=()=>[...S.bank,...S.book],real=()=>all().filter(x=>!x.bf);
-const snap=()=>{undo.push(JSON.stringify({g:all().map(r=>r.g),groups:S.groups,next:S.next}));if(undo.length>50)undo.shift()};
+// Undo keeps the match number of every line in a compact array (a few MB for 500,000 lines), the last 20 steps
+const snap=()=>{undo.push({g:Int32Array.from(all(),r=>r.g||0),groups:JSON.stringify(S.groups),next:S.next});if(undo.length>20)undo.shift()};
 const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)};
 
 const toCents=s=>{s=String(s??'').trim();if(!s)return null;const neg=/^\(.*\)$/.test(s)||/^-|-$|−/.test(s)||/\bDR\b/i.test(s);const n=parseFloat(s.replace(/[^0-9.]/g,''));return isNaN(n)?null:Math.round(n*100)*(neg?-1:1)};
@@ -451,7 +476,8 @@ let DY=new Date().getFullYear();
 function guessYear(t){const n={};for(const m of String(t).matchAll(/\b(20\d{2})\b/g))n[m[1]]=(n[m[1]]||0)+1;for(const m of String(t).matchAll(/\b\d{1,2}-[A-Za-z]{3}-(\d{2})\b/g))n['20'+m[1]]=(n['20'+m[1]]||0)+1;
   const y=Object.entries(n).filter(([k])=>+k<=new Date().getFullYear()+1).sort((a,b)=>b[1]-a[1])[0];return y?+y[0]:new Date().getFullYear()}
 const dayN=d=>Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))/864e5;
-function farOff(lines){if(lines.length<3)return[];const ds=lines.map(x=>dayN(x.date)).sort((a,b)=>a-b),med=ds[ds.length>>1];return lines.filter(x=>Math.abs(dayN(x.date)-med)>550)}
+function farOff(lines){if(lines.length<3)return[];return memoA(lines,'far',()=>farOff0(lines))}
+function farOff0(lines){const ds=lines.map(x=>dayN(x.date)).sort((a,b)=>a-b),med=ds[ds.length>>1];return lines.filter(x=>Math.abs(dayN(x.date)-med)>550)}
 function parseCSV(t){
   const first=t.split(/\r?\n/)[0]||'',dl=[',','\t',';'].sort((a,b)=>first.split(b).length-first.split(a).length)[0];
   const rows=[];let r=[],f='',q=false;
@@ -682,7 +708,12 @@ async function pdfRead(f,pw){
   }
   return{pages,text:lines.join('\n'),n};
 }
-async function sheetText(f){await load(XLIB);const wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array',cellDates:false,raw:false});return XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]],{rawNumbers:false})}
+async function sheetText(f){await load(XLIB);const wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array',cellDates:false,cellNF:true,raw:false});
+  // A date cell is written out as 2026-01-02, whatever its display format: Excel's default short date (1/2/26) is
+  // month first, and would otherwise be read day first as 1 February
+  const ws=wb.Sheets[wb.SheetNames[0]];
+  for(const a in ws){if(a[0]==='!')continue;const c=ws[a];if(c&&c.t==='n'&&c.z&&XLSX.SSF.is_date(c.z)){const o=XLSX.SSF.parse_date_code(c.v);if(o&&o.y>1900)c.w=`${o.y}-${pad(o.m)}-${pad(o.d)}`}}
+  return XLSX.utils.sheet_to_csv(ws,{rawNumbers:false})}
 
 
 function group(b,l,how){const g=S.next++;S.groups[g]={how,n:b.length+l.length};[...b,...l].forEach(r=>r.g=g);return g}
@@ -718,7 +749,7 @@ function pairByDate(bank,book,win){
     const n=b.length,m=l.length;if(!n||!m)continue;
     if(n*m>400000){const cc=[];for(const x of b)for(const y of l){const d=dd(x,y);if(d<=win)cc.push([d,x,y])}cc.sort((p,q)=>p[0]-q[0]);
       for(const[,x,y]of cc)if(!used.has(x)&&!used.has(y)){used.add(x);used.add(y);out.push([x,y])}continue}
-    const cost=(x,y)=>{let v=dd(x,y)*10;const w=words(y.desc);for(const t of words(x.desc))if(w.has(t))v-=1;return v};
+    const cost=(x,y)=>{let v=dd(x,y)*10;const w=wOf(y);for(const t of wOf(x))if(w.has(t))v-=1;return v};
     const N=new Int32Array((n+1)*(m+1)),Cs=new Float64Array((n+1)*(m+1)),W=new Uint8Array((n+1)*(m+1)),ix=(i,j)=>i*(m+1)+j;
     for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){if(!i||!j)continue;const a=ix(i-1,j),c2=ix(i,j-1);
       let bn=N[a],bc=Cs[a],bw=1;if(N[c2]>bn||N[c2]===bn&&Cs[c2]<bc){bn=N[c2];bc=Cs[c2];bw=2}
@@ -736,31 +767,53 @@ function reconcile(keepManual){
   // Knock off an entry against its reversal on the same side: same amount, opposite sign, and the same
   // reference or the same details carrying a document number (or details that say reversal/cancelled/void)
   for(const key of['book','bank']){const A=S[key].filter(x=>!x.g&&x.amt),c=[];
-    for(const a of A)if(a.amt>0)for(const b of A)if(b.amt===-a.amt&&sameDoc(a,b)){const d=Math.abs(dn(a.date)-dn(b.date));if(d>400)continue;const w=words(dkey(a.desc));let sh=0;for(const x of words(dkey(b.desc)))if(w.has(x))sh++;const nd=x=>dkey(x.desc).replace(/\b\d{7,}\b/g,'').replace(/\s+/g,' ');if(nd(a)===nd(b))sh+=100;c.push([d*1000-sh,a,b])}
+    const neg=new Map();for(const b of A)if(b.amt<0){const k=-b.amt;neg.has(k)?neg.get(k).push(b):neg.set(k,[b])}
+    for(const a of A)if(a.amt>0)for(const b of neg.get(a.amt)||[])if(sameDoc(a,b)){const d=Math.abs(dn(a.date)-dn(b.date));if(d>400)continue;const w=words(dkOf(a));let sh=0;for(const x of words(dkOf(b)))if(w.has(x))sh++;if(ndOf(a)===ndOf(b))sh+=100;c.push([d*1000-sh,a,b])}
     c.sort((x,y)=>x[0]-y[0]);
     for(const[,a,b]of c)if(!a.g&&!b.g){key==='book'?group([],[a,b],'rev'):group([a,b],[],'rev');ko++}}
   for(const[b,l]of pairByDate(S.bank,S.book,tol)){group([b],[l],'auto');one++}
-  const cands=(x,many)=>many.filter(r=>!r.g&&Math.sign(r.amt)===Math.sign(x.amt)&&Math.abs(r.amt)<Math.abs(x.amt)&&dd(r,x)<=tol);
+  // Batches: one line on one side against several smaller lines of the same direction on the other, within the window.
+  // Pass 1: all the candidates on one day add up to it. Pass 2: all the candidates in one month, or in one month with
+  // the same first words, add up to it. Pass 3: some of the 40 nearest candidates add up to it.
+  // Groups of candidates are indexed by the sums of their smallest lines, so each line looks up its own amount.
+  const ax=x=>Math.abs(x.amt);
+  function sumIndex(many,keyOf){
+    const K=new Map(),idx=new Map();
+    for(const r of many)if(!r.g&&r.amt)for(const k of keyOf(r)){const kk=Math.sign(r.amt)+'|'+k;K.has(kk)?K.get(kk).push(r):K.set(kk,[r])}
+    const build=kk=>{const a=K.get(kk).filter(r=>!r.g).sort((p,q)=>ax(p)-ax(q));K.set(kk,a);let t=0;
+      a.forEach((r,i)=>{t+=ax(r);if(i>=1&&(i===a.length-1||ax(a[i+1])>=t)){const e=Math.sign(r.amt)+'|'+t;idx.has(e)?idx.get(e).push(kk):idx.set(e,[kk])}})};
+    for(const kk of K.keys())build(kk);
+    return{find(x,okKey){const out=[];for(const kk of idx.get(Math.sign(x.amt)+'|'+ax(x))||[]){if(!okKey(kk))continue;
+        const a=K.get(kk).filter(r=>!r.g&&ax(r)<ax(x));if(a.length>1&&sum(a)===x.amt)out.push([kk,a])}return out},
+      dirty(rs,keyOf){const ks=new Set();for(const r of rs)for(const k of keyOf(r))ks.add(Math.sign(r.amt)+'|'+k);ks.forEach(kk=>{if(K.has(kk))build(kk)})}};
+  }
+  const kOf=kk=>kk.slice(kk.indexOf('|')+1),inWin=(x,k)=>Math.abs(mi(x.date)-mi(k.slice(0,7)+'-01'))<=tol;
   for(const[oneS,manyS,isBank]of[[S.bank,S.book,true],[S.book,S.bank,false]]){
+    const dayK=r=>[r.date],I=sumIndex(manyS,dayK);
     for(const x of oneS.filter(r=>!r.g)){
-      const days={};for(const r of cands(x,manyS))(days[r.date]=days[r.date]||[]).push(r);
-      const hit=Object.values(days).find(a=>a.length>1&&sum(a)===x.amt);
-      if(hit){isBank?group([x],hit,'batch'):group(hit,[x],'batch');bat++}
-    }
+      const hs=I.find(x,kk=>inWin(x,kOf(kk)));if(!hs.length)continue;hs.sort((p,q)=>p[0]<q[0]?-1:1);const hit=hs[0][1];
+      isBank?group([x],hit,'batch'):group(hit,[x],'batch');bat++;I.dirty(hit,dayK)}
   }
   for(const[oneS,manyS,isBank]of[[S.bank,S.book,true],[S.book,S.bank,false]]){
+    const monK=r=>{const m=r.date.slice(0,7),w=String(r.desc).toUpperCase().match(/[A-Z]{2,}/g)||[];return[m,m+'|'+w.slice(0,3).join(' ')]},I=sumIndex(manyS,monK);
     for(const x of oneS.filter(r=>!r.g)){
-      const mk=x.date.slice(0,7),G={};
-      for(const r of cands(x,manyS)){const m=r.date.slice(0,7),w=String(r.desc).toUpperCase().match(/[A-Z]{2,}/g)||[];for(const k of[m,m+'|'+w.slice(0,3).join(' ')])(G[k]=G[k]||[]).push(r)}
-      const hit=Object.keys(G).sort((a,b)=>(b.startsWith(mk)?1:0)-(a.startsWith(mk)?1:0)).map(k=>G[k]).find(a=>a.length>1&&sum(a)===x.amt);
-      if(hit){isBank?group([x],hit,'batch'):group(hit,[x],'batch');bat++}
-    }
+      const mk=x.date.slice(0,7),hs=I.find(x,kk=>inWin(x,kOf(kk)));if(!hs.length)continue;
+      hs.sort((p,q)=>(kOf(q[0]).startsWith(mk)?1:0)-(kOf(p[0]).startsWith(mk)?1:0)||(kOf(p[0])<kOf(q[0])?-1:1));const hit=hs[0][1];
+      isBank?group([x],hit,'batch'):group(hit,[x],'batch');bat++;I.dirty(hit,monK)}
   }
   for(const[oneS,manyS,isBank]of[[S.bank,S.book,true],[S.book,S.bank,false]]){
-    for(const x of oneS.filter(r=>!r.g).sort((a,b)=>Math.abs(b.amt)-Math.abs(a.amt))){
-      if(x.g)continue;
-      const cs=cands(x,manyS).sort((a,b)=>dd(a,x)-dd(b,x)).slice(0,40).sort((a,b)=>Math.abs(b.amt)-Math.abs(a.amt));
-      const hit=cs.length>1&&subset(x.amt,cs,150000);
+    // Open lines of the other side by direction and month, in file order, with a copy sorted by size
+    const M=new Map(),pos=new Map();manyS.forEach((r,i)=>{if(r.g||!r.amt)return;pos.set(r,i);const k=Math.sign(r.amt)+'|'+mi(r.date);M.has(k)?M.get(k).push(r):M.set(k,[r])});
+    const S2=new Map();for(const[k,a]of M)S2.set(k,[...a].sort((p,q)=>ax(p)-ax(q)));
+    const xs=oneS.filter(r=>!r.g).sort((a,b)=>ax(b)-ax(a)),lim=Math.max(2000,Math.min(150000,Math.floor(3e7/Math.max(1,xs.length))));
+    const take=(k,x,need)=>{const a=M.get(k);if(!a)return[];const srt=S2.get(k);let lo=0,hi=srt.length;while(lo<hi){const m=(lo+hi)>>1;ax(srt[m])<ax(x)?lo=m+1:hi=m}
+      if(!lo)return[];if(lo<=need)return srt.slice(0,lo).filter(r=>!r.g).sort((p,q)=>pos.get(p)-pos.get(q));
+      const o=[];for(const r of a){if(!r.g&&ax(r)<ax(x)){o.push(r);if(o.length>=need)break}}return o};
+    for(const x of xs){
+      if(x.g)continue;const sg=Math.sign(x.amt),m0=mi(x.date);let cs=[];
+      for(let d=0;d<=tol&&cs.length<40;d++){const lvl=d?[...take(sg+'|'+(m0-d),x,40-cs.length),...take(sg+'|'+(m0+d),x,40-cs.length)].sort((p,q)=>pos.get(p)-pos.get(q)):take(sg+'|'+m0,x,40);cs.push(...lvl)}
+      cs=cs.slice(0,40).sort((a,b)=>ax(b)-ax(a));
+      const hit=cs.length>1&&subset(x.amt,cs,lim);
       if(hit){isBank?group([x],hit,'batch'):group(hit,[x],'batch');bat++}
     }
   }
@@ -774,7 +827,7 @@ function reconcile(keepManual){
 }
 function runMatch(keep){const r=reconcile(keep);render();toast(`${r.ko?`Knocked off ${r.ko} reversal${r.ko>1?'s':''} or correcting entr${r.ko>1?'ies':'y'}. `:''}Matched ${r.one} one-to-one${r.bat?`, ${r.bat} batch${r.bat>1?'es':''}`:''}${r.late?` and ${r.late} pair${r.late>1?'s':''} further apart than the month window (marked Late: check them)`:''}`)}
 
-function months(){const ds=real().map(x=>x.date).sort();if(!ds.length)return[];const o=[];let[y,m]=ds[0].split('-').map(Number);const[ey,em]=ds[ds.length-1].split('-').map(Number);while(y<ey||y===ey&&m<=em){o.push(`${y}-${pad(m)}`);if(++m>12){m=1;y++}}return o}
+function months(){const ds=[...lineMonths()].sort();if(!ds.length)return[];const o=[];let[y,m]=ds[0].split('-').map(Number);const[ey,em]=ds[ds.length-1].split('-').map(Number);while(y<ey||y===ey&&m<=em){o.push(`${y}-${pad(m)}`);if(++m>12){m=1;y++}}return o}
 const monEnd=k=>{const[y,m]=k.split('-').map(Number);return`${k}-${pad(new Date(y,m,0).getDate())}`};
 const monName=k=>{const[y,m]=k.split('-');return MF[+m-1]+' '+y};
 function curMon(){if(!/^\d{4}-\d{2}$/.test(S.mon||'')){const ms=months(),t=new Date(),both=S.bank.length&&S.book.length?ms.filter(k=>cover(k).bank&&cover(k).book):[];S.mon=both[both.length-1]||ms[ms.length-1]||`${t.getFullYear()}-${pad(t.getMonth()+1)}`}return S.mon}
@@ -785,49 +838,78 @@ const REVW=/\b(REV|RVSL|REVERSAL|REVERSED|REVERSE|CANCEL+ED|CANCELLATION|VOID|VO
 const dkey=s=>String(s||'').toUpperCase().replace(/\b(REV|RVSL|REVERSAL|REVERSED|REVERSE|CANCEL+ED|CANCELLATION|VOID|VOIDED|OF)\b/g,' ').replace(/[^A-Z0-9]+/g,' ').trim();
 // Oracle line type from its source: a receipt normally debits the cashbook and a payment credits it,
 // so a receipt on the credit side or a payment on the debit side is a reversal even when nothing says so
-const ltype=x=>/^\s*rece(iv|ipt)/i.test(x.desc||'')?'R':/^\s*(payab|payment)/i.test(x.desc||'')?'P':'';
+const ltype=x=>{const c=lc(x);return c.t??(c.t=/^\s*rece(iv|ipt)/i.test(x.desc||'')?'R':/^\s*(payab|payment)/i.test(x.desc||'')?'P':'')};
+const dkOf=x=>{const c=lc(x);return c.k??(c.k=dkey(x.desc))};
+const kwOf=x=>{const c=lc(x);return c.kw||(c.kw=words(dkOf(x).replace(/\b\d{7,}\b/g,'')))};
+const ndOf=x=>{const c=lc(x);return c.nd??(c.nd=dkOf(x).replace(/\b\d{7,}\b/g,'').replace(/\s+/g,' '))};
 const isCorr=x=>ltype(x)==='R'?x.amt<0:ltype(x)==='P'?x.amt>0:false;
 // Lines on the same side that one lump entry reverses: opposite sign, smaller, adding up exactly to it
-function lumpFor(x,A,strict){
-  const kw=words(dkey(x.desc).replace(/\b\d{7,}\b/g,'')),dx=dn(x.date);
-  const cs=A.filter(r=>!r.g&&r!==x&&r.amt&&Math.sign(r.amt)===-Math.sign(x.amt)&&Math.abs(r.amt)<Math.abs(x.amt)&&Math.abs(dn(r.date)-dx)<=400&&
-    (ltype(x)?ltype(r)===ltype(x):!strict&&[...words(dkey(r.desc).replace(/\b\d{7,}\b/g,''))].filter(w=>kw.has(w)).length>=2))
-    .sort((a,b)=>((dn(a.date)>dx)-(dn(b.date)>dx))||Math.abs(dn(a.date)-dx)-Math.abs(dn(b.date)-dx)).slice(0,40).sort((a,b)=>Math.abs(b.amt)-Math.abs(a.amt));
-  if(cs.length<2||cs.reduce((t,r)=>t+Math.abs(r.amt),0)<Math.abs(x.amt))return null;
+// Lines on the same side that one lump entry reverses: opposite sign, smaller, adding up exactly to it.
+// Candidates are the 40 nearest by date (on or before the lump first); pools by sign and line type are kept per list.
+const LPOOL=new WeakMap();
+function lumpPool(A){
+  let P=LPOOL.get(A);if(P&&P.n===A.length)return P;P={n:A.length,k:{}};
+  const add=(k,r,i)=>(P.k[k]=P.k[k]||[]).push(r);
+  A.forEach((r,i)=>{if(!r.amt)return;const sg=Math.sign(r.amt);add(sg+'|'+ltype(r),r);add(sg+'|*',r)});
+  for(const k in P.k){const a=P.k[k].map((r,i)=>[dn(r.date),i,r]).sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const D=[],G=[];
+    for(const[d,,r]of a){if(D[D.length-1]!==d){D.push(d);G.push([])}G[G.length-1].push(r)}P.k[k]={D,G}}
+  LPOOL.set(A,P);return P;
+}
+function lumpFor(x,A,strict,skip){
+  const lt=ltype(x);if(strict&&!lt)return null;
+  const pool=lumpPool(A).k[(-Math.sign(x.amt))+'|'+(lt||'*')];if(!pool)return null;
+  const kw=kwOf(x),dx=dn(x.date),ax=Math.abs(x.amt),cs=[];let steps=0;
+  const ok=r=>!r.g&&r!==x&&Math.abs(r.amt)<ax&&(lt||[...kwOf(r)].filter(w=>kw.has(w)).length>=2)&&!(skip&&skip(r));
+  const{D,G}=pool;let lo=0,hi=D.length;while(lo<hi){const m=(lo+hi)>>1;D[m]<=dx?lo=m+1:hi=m}
+  for(let i=lo-1;i>=0&&cs.length<40&&dx-D[i]<=400&&steps<20000;i--)for(const r of G[i]){steps++;if(ok(r)){cs.push(r);if(cs.length>=40)break}}
+  for(let i=lo;i<D.length&&cs.length<40&&D[i]-dx<=400&&steps<20000;i++)for(const r of G[i]){steps++;if(ok(r)){cs.push(r);if(cs.length>=40)break}}
+  cs.sort((a,b)=>Math.abs(b.amt)-Math.abs(a.amt));
+  if(cs.length<2||cs.reduce((t,r)=>t+Math.abs(r.amt),0)<ax)return null;
   const hit=subset(x.amt,cs,strict?150000:20000);return hit&&hit.length>1?hit:null;
 }
 const sameDoc=(a,b)=>{if(ltype(a)&&ltype(a)===ltype(b))return true;const r1=String(a.ref||'').trim().toLowerCase(),r2=String(b.ref||'').trim().toLowerCase();if(r1&&r1===r2)return true;
-  const k=dkey(a.desc);return(!!k&&k===dkey(b.desc)&&/\d{3,}/.test(k))||REVW.test(a.desc||'')||REVW.test(b.desc||'')};
+  const k=dkOf(a);return(!!k&&k===dkOf(b)&&/\d{3,}/.test(k))||REVW.test(a.desc||'')||REVW.test(b.desc||'')};
 const ADDC=[1,5],LESSC=[2,3,4],CHG=/\b(COMM(ISSION)?|VAT|EMTL|LEVY|SMS|CHARGES?|FEES?|STAMP DUTY|COT|MAINT(ENANCE)?|TOKEN|ALERT)\b/i;
-const inBook=x=>S.book.includes(x),isAdd=x=>inBook(x)?x.amt<0:x.amt>0;
+let IBa=null,IBn=-1,IBs=null;const inBook=x=>{if(IBa!==S.book||IBn!==S.book.length){IBa=S.book;IBn=S.book.length;IBs=new Set(S.book)}return IBs.has(x)},isAdd=x=>inBook(x)?x.amt<0:x.amt>0;
 // Bank charge: a charge word in the narration. A payment out of the account (NAPS, NIP, transfer, cheque) is a direct debit
 // even when it names VAT, stamp duty, a levy or a commission being remitted; only a fee or charge word makes it a charge.
 // Keystone's "Txn Amount - NGN... - - VAT -" footer on every line is ignored.
 const CHG_FEE=/\b(COMM|CHARGES?|FEES?|EMTL|TRANSFER LEVY|E-?LEVY|SMS|ALERT|MAINT(ENANCE)?|COT|TOKEN)\b/i,PAYT=/\b(NAPS|PAYABLE|NIP|NEFT|RTGS|TRF|TRANSFER|PAYMENT|PV|CHQ|CHEQUE|CLEARING)\b/i;
 const isChg=d=>{d=String(d||'').replace(/Txn Amount\s*-?\s*NGN[\d.,]*[\s-]*(VAT\s*-?)?/gi,' ');return CHG.test(d)&&(!PAYT.test(d)||CHG_FEE.test(d))};
-const autoCat=x=>inBook(x)?(x.amt<0?1:2):x.amt>0?5:isChg(x.desc)?4:3;
+const chgOf=x=>{const c=lc(x);return c.c??(c.c=isChg(x.desc))};
+// The side is passed when it is already known (the monthly statement), which saves looking it up for every open item
+const autoCatS=(x,bk)=>bk?(x.amt<0?1:2):x.amt>0?5:chgOf(x)?4:3,catOfS=(x,bk)=>((bk?x.amt<0:x.amt>0)?ADDC:LESSC).includes(+x.cat)?+x.cat:autoCatS(x,bk);
+const autoCat=x=>autoCatS(x,inBook(x));
 const catSel=x=>{const c=catOf(x),L=lab();return`<select data-cat="${esc(x.id)}" aria-label="Schedule for this item" title="Move this item to another schedule">${(isAdd(x)?ADDC:LESSC).map(n=>`<option value="${n}"${n===c?' selected':''}>${esc(L[n])}</option>`).join('')}</select>${x.cat?'<small class="note"> by hand</small>':''}`};
-const catOf=x=>(isAdd(x)?ADDC:LESSC).includes(+x.cat)?+x.cat:autoCat(x);
+const catOf=x=>catOfS(x,inBook(x));
 const lab=()=>{const o=Object.assign({},DEFLAB);for(const[k,v]of Object.entries((S&&S.labels)||{}))if(v)o[k]=v;return o};
-const span=a=>{const d=a.filter(x=>!x.bf).map(x=>x.date).sort();return d.length?[d[0].slice(0,7),d[d.length-1].slice(0,7)]:null};
+// Cached per list and its length: large files would otherwise sort every date on each refresh
+const AMEMO=new WeakMap(),memoA=(a,tag,f)=>{let m=AMEMO.get(a);if(!m||m.n!==a.length){m={n:a.length};AMEMO.set(a,m)}return tag in m?m[tag]:(m[tag]=f())};
+const span=a=>memoA(a,'span',()=>{let lo=null,hi=null;for(const x of a)if(!x.bf){if(lo===null||x.date<lo)lo=x.date;if(hi===null||x.date>hi)hi=x.date}return lo?[lo.slice(0,7),hi.slice(0,7)]:null});
+// Months that have uploaded lines (brought forward items left out)
+const lineMonths=()=>{const f=()=>{const o=new Set();for(const x of S.bank)if(!x.bf)o.add(x.date.slice(0,7));for(const x of S.book)if(!x.bf)o.add(x.date.slice(0,7));return o};return memoA(S.bank,'lm|'+S.book.length,()=>memoA(S.book,'lm|'+S.bank.length,f))};
 function cover(k){const b=span(S.bank),l=span(S.book);return{bank:!!b&&k>=b[0]&&k<=b[1],book:!!l&&k>=l[0]&&k<=l[1]}}
-function recon(kk){
-  const k=kk||curMon(),E=k?monEnd(k):'9999-12-31',gmax={};
-  for(const x of all())if(x.g&&!(gmax[x.g]>=x.date))gmax[x.g]=x.date;
+let RC=null;
+// The latest date in each matched group, which is when its items cleared; worked out once per refresh
+function gMax(){if(RC&&RC.$g)return RC.$g;const g={};for(const a of[S.bank,S.book])for(const x of a)if(x.g&&!(g[x.g]>=x.date))g[x.g]=x.date;if(RC)RC.$g=g;return g}const SCAP=300,schAll=new Set();
+function recon(kk){const k0=kk||curMon();if(RC&&RC[k0])return RC[k0];const R=recon0(k0);if(RC)RC[k0]=R;return R}
+function recon0(kk){
+  const k=kk||curMon(),E=k?monEnd(k):'9999-12-31',gmax=gMax();
   const open=x=>!x.g||gmax[x.g]>E;
-  const bk=S.book.filter(x=>x.date<=E),bn=S.bank.filter(x=>x.date<=E);
   const sb=span(S.bank),sl=span(S.book),cB=sb?sb[0]+'-01':'',cL=sl?sl[0]+'-01':'';
-  const preL=bk.filter(x=>!x.bf&&open(x)&&cB&&x.date<cB),preB=bn.filter(x=>!x.bf&&open(x)&&cL&&x.date<cL),uL=bk.filter(x=>open(x)&&(x.bf||!(cB&&x.date<cB))),uB=bn.filter(x=>open(x)&&(x.bf||!(cL&&x.date<cL)));
-  const cb=Object.entries(S.codes||{}).map(([code,C])=>({code,name:C.name||'',bal:(C.lb||0)+sum(bk.filter(x=>!x.bf&&x.code===code)),end:(C.ends||{})[k]}));
-  const lc=cb.reduce((a,x)=>a+x.bal,0),bc=S.ob+sum(bn.filter(x=>!x.bf));
-  let printed=null;for(const x of bn)if(x.bal!=null)printed=x.bal;
+  // One pass over each side up to the month end: balances, and the open items (before or after the other file starts)
+  const preL=[],preB=[],uL=[],uB=[],cbal={};let bsum=0,printed=null;
+  for(const x of S.book){if(x.date>E)continue;if(!x.bf)cbal[x.code]=(cbal[x.code]||0)+x.amt;if(open(x)){if(!x.bf&&cB&&x.date<cB)preL.push(x);else uL.push(x)}}
+  for(const x of S.bank){if(x.date>E)continue;if(!x.bf)bsum+=x.amt;if(x.bal!=null)printed=x.bal;if(open(x)){if(!x.bf&&cL&&x.date<cL)preB.push(x);else uB.push(x)}}
+  const cb=Object.entries(S.codes||{}).map(([code,C])=>({code,name:C.name||'',bal:(C.lb||0)+(cbal[code]||0),end:(C.ends||{})[k]}));
+  const lc=cb.reduce((a,x)=>a+x.bal,0),bc=S.ob+bsum;
   const L=lab(),D={1:'Payments in the cashbook not yet presented at the bank',2:'Receipts in the cashbook not yet credited by the bank',3:'Debits by the bank not yet in the cashbook (transfers, deductions, shares)',4:'Bank charges not yet in the cashbook (COMM, VAT, EMTL, SMS alerts, COT, stamp duty)',5:'Credits in the bank not yet receipted in the cashbook'};
-  const op=[...uL,...uB].filter(x=>x.amt);
-  const sch=[1,2,3,4,5].map(n=>({n,t:L[n],d:D[n],add:ADDC.includes(n),items:op.filter(x=>catOf(x)===n)}));
+  const sch=[1,2,3,4,5].map(n=>({n,t:L[n],d:D[n],add:ADDC.includes(n),items:[]}));
+  for(const x of uL)if(x.amt)sch[catOfS(x,true)-1].items.push(x);for(const x of uB)if(x.amt)sch[catOfS(x,false)-1].items.push(x);
   const abs=a=>a.reduce((s,r)=>s+Math.abs(r.amt),0);
   sch.forEach(sc=>{sc.tot=abs(sc.items);sc.items.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);sc.months=[];for(const x of sc.items){const mk=x.date.slice(0,7);let m=sc.months[sc.months.length-1];if(!m||m.k!==mk)sc.months.push(m={k:mk,items:[]});m.items.push(x)}sc.months.forEach(m=>m.tot=abs(m.items))});
   const add=sch[0].tot+sch[4].tot,less=sch[1].tot+sch[2].tot+sch[3].tot,calc=lc+add-less,actual=printed??bc;
-  return{k,E,uB,uL,preL,preB,bc,lc,cb,sch,add,less,calc,actual,printed,diff:actual-calc};
+  return{k,E,gmax,uB,uL,preL,preB,bc,lc,cb,sch,add,less,calc,actual,printed,diff:actual-calc};
 }
 const asAt=(k=S.mon)=>k?monEnd(k):'';
 const longDate=d=>{if(!d)return'';const[y,m,x]=d.split('-');return`${+x} ${MF[+m-1]} ${y}`};
@@ -859,24 +941,28 @@ function side(key){
   const rs=S[key].filter(r=>inPer(r)&&(filt==='all'||(filt==='open')===!r.g)&&(!q||(r.desc+' '+r.ref+' '+mo(r.amt)+' '+(r.amt/100)).toLowerCase().includes(q)))
     .sort((a,b)=>a.g-b.g||(a.date<b.date?-1:a.date>b.date?1:0));
   const inM=S[key].filter(inPer).length,per=pmode==='month'?' in '+monName(curMon()):'';
-  $(key).innerHTML=rs.length?rs.map(rowHTML).join(''):`<div class="empty">${!S[key].length?'Nothing uploaded yet.':!inM?'No lines dated'+per+'.':filt==='open'?'Every line'+per+' is matched.':'No lines in this view.'}</div>`;
+  // Draw at most 400 lines: a page with hundreds of thousands of rows would freeze the browser
+  const CAP=400;
+  $(key).innerHTML=rs.length?rs.slice(0,CAP).map(rowHTML).join('')+(rs.length>CAP?`<div class="empty">Showing the first ${CAP} of ${rs.length.toLocaleString()} lines. Search above, or pick Month, to find the rest.</div>`:''):`<div class="empty">${!S[key].length?'Nothing uploaded yet.':!inM?'No lines dated'+per+'.':filt==='open'?'Every line'+per+' is matched.':'No lines in this view.'}</div>`;
 }
-function render(){
-  const R=recon(),B=S.bmeta||{},tot=all().length,m=all().filter(r=>r.g).length,nb=Object.values(S.groups).filter(g=>g.how==='batch').length;
-  const has=all().length>0,hb=S.book.length>0,hn=S.bank.length>0,ms0=months();
+// render(true): only the view changed (a tab, a tick, a filter), so nothing needs saving
+let QUIET=false;function render(q){RC={};QUIET=!!q;try{render0()}finally{RC=null;QUIET=false}}
+function render0(){
+  const R=recon(),B=S.bmeta||{},tot=S.bank.length+S.book.length;let m=0;for(const a of[S.bank,S.book])for(const r of a)if(r.g)m++;const nb=Object.values(S.groups).filter(g=>g.how==='batch').length;
+  const has=tot>0,hb=S.book.length>0,hn=S.bank.length>0,ms0=months();
   $('secSt').hidden=$('secM').hidden=!(hb||hn);
   document.querySelectorAll('[data-has]').forEach(x=>x.hidden=!has);$('smpB').hidden=has;
   $('upBook').textContent=hb?'Add or replace Oracle report':'Upload Oracle report';$('upBank').textContent=hn?'Add or replace bank statement':'Upload bank statement';
-  const msL=ms0.filter(k=>k===R.k||real().some(x=>x.date.slice(0,7)===k));
-  $('months').innerHTML=msL.length>1?msL.map(k=>{const Q=recon(k),n=real().some(x=>x.date.slice(0,7)===k),cv=cover(k),need=!cv.bank?'Needs bank statement':!cv.book?'Needs cashbook':'';return`<button class="mchip" data-mon="${k}" aria-pressed="${k===R.k}"><b>${esc(MN[+k.slice(5)-1]+' '+k.slice(0,4))}</b><span class="${need||!n?'nl':Q.diff?'bad':'ok'}">${need||(!n?'No lines':Q.diff?'Off by '+esc(mo(Q.diff)):'Reconciled')}</span></button>`}).join(''):'';
+  const LM=lineMonths(),msL=ms0.filter(k=>k===R.k||LM.has(k));
+  $('months').innerHTML=msL.length>1?msL.map(k=>{const Q=recon(k),n=LM.has(k),cv=cover(k),need=!cv.bank?'Needs bank statement':!cv.book?'Needs cashbook':'';return`<button class="mchip" data-mon="${k}" aria-pressed="${k===R.k}"><b>${esc(MN[+k.slice(5)-1]+' '+k.slice(0,4))}</b><span class="${need||!n?'nl':Q.diff?'bad':'ok'}">${need||(!n?'No lines':Q.diff?'Off by '+esc(mo(Q.diff)):'Reconciled')}</span></button>`}).join(''):'';
   const ml=R.k?monName(R.k):'';
   $('bkBal').textContent=hb?mo(R.lc):'Not uploaded';$('bkBal').classList.toggle('none',!hb);
   $('bnBal').textContent=hn?mo(R.actual):'Not uploaded';$('bnBal').classList.toggle('none',!hn);
   const cbE=R.cb.filter(x=>x.end!=null),cbOff=cbE.filter(x=>x.end!==x.bal),one=R.cb.length===1?S.codes[R.cb[0].code]:null;
   $('bkInfo').textContent=hb?`At ${longDate(R.E)} · ${S.book.length} lines`+(R.cb.length>1?` · ${R.cb.length} codes: `+R.cb.map(x=>(x.code||'none')+' '+mo(x.bal)).join(', '):one?.period?' · '+one.period:'')+(cbE.length?(cbOff.length?' · Oracle end balance differs for '+(R.cb.length>1?'code '+cbOff.map(x=>(x.code||'none')+' ('+mo(x.end)+')').join(', '):mo(cbOff[0].end)):' · agrees with Oracle end balance'+(cbE.length>1?'s':'')):''):'General Ledger report for the bank account, PDF or text. A month or a whole year. Drop it here or click Upload.';
   $('bnInfo').textContent=S.bank.length?`At ${longDate(R.E)} · ${S.bank.length} lines${R.printed!=null&&R.printed!==R.bc?' · lines add up to '+mo(R.bc)+', check the opening balance':''}`:'PDF (even password-protected), Excel or CSV for the same account and period. Drop it here or click Upload.';
-  const msD=ms0.filter(k=>real().some(x=>x.date.slice(0,7)===k)&&cover(k).bank&&cover(k).book),offs=msD.filter(k=>recon(k).diff).length;
-  const oddL=[...farOff(S.book.filter(x=>!x.bf)),...farOff(S.bank.filter(x=>!x.bf))];$('odd').hidden=!oddL.length;
+  const msD=ms0.filter(k=>LM.has(k)&&cover(k).bank&&cover(k).book),offs=msD.filter(k=>recon(k).diff).length;
+  const oddL=[...memoA(S.book,'far',()=>farOff(S.book.filter(x=>!x.bf))),...memoA(S.bank,'far',()=>farOff(S.bank.filter(x=>!x.bf)))];$('odd').hidden=!oddL.length;
   if(oddL.length){const ys=[...new Set(oddL.map(x=>x.date.slice(0,4)))].sort();$('oddT').textContent=`${oddL.length} uploaded line${oddL.length>1?'s have':' has'} a date far from the rest (${ys[0]}${ys.length>1?' to '+ys[ys.length-1]:''}). These dates were misread from the file and are why months you did not upload appear. Remove them, or upload the file again to replace it.`}
   $('res').textContent=!(hb&&hn)?'Waiting for files':msD.length>1?(offs?offs+' of '+msD.length+' months off':msD.length+' months reconciled'):(R.diff?mo(R.diff):'Reconciled');$('res').className='big '+(!(hb&&hn)?'none':(msD.length>1?offs:R.diff)?'bad':'ok');
   $('resInfo').textContent=!(hb&&hn)?'Upload both files for the same bank account. Monthly or yearly files are split into one statement per month.':`${ml}: ${R.diff?'difference still to explain.':R.uB.length+R.uL.length+' open items in the schedules.'} ${m} of ${tot} lines matched overall${nb?`, ${nb} as batches`:''}.`;
@@ -895,17 +981,18 @@ function render(){
   const ms=months(),ty=new Date().getFullYear(),cy=+R.k.slice(0,4),dy=ms.map(k=>+k.slice(0,4)),y0=Math.min(2015,cy,...dy),y1=Math.max(ty+2,cy,...dy);
   $('monM').innerHTML=MF.map((n,i)=>`<option value="${pad(i+1)}"${pad(i+1)===R.k.slice(5)?' selected':''}>${n}</option>`).join('');
   $('monY').innerHTML=Array.from({length:y1-y0+1},(_,i)=>y1-i).map(y=>`<option${y===cy?' selected':''}>${y}</option>`).join('');
-  const inData=real().filter(x=>x.date.slice(0,7)===R.k).length,first=ms[0];
+  const inData=LM.has(R.k)?1:0,first=ms[0];
   const c=S.cur==='NGN'||!S.cur?'₦':esc(S.cur),f=v=>v==null?'':v<0?'('+esc(ab(v))+')':esc(ab(v));
   $('rs').innerHTML=`<thead><tr><th></th><th class="r">${c}</th><th class="r">${c}</th></tr></thead><tbody>`+stmtRows(R).map(({l,a,b,cls:cl})=>`<tr class="${cl}"><td class="${cl.includes('lb')?'lb':''}${cl.includes('ind')?' ind':''}">${esc(l)}</td><td class="r">${a!=null?esc(ab(a)):''}</td><td class="r">${f(b)}</td></tr>`).join('')+'</tbody>';
   $('chk').innerHTML=(R.preL.length||R.preB.length?`<span style="display:block;margin-bottom:6px">${R.preL.length?`${R.preL.length} cashbook line${R.preL.length>1?'s':''} (net ${esc(mo(sum(R.preL)))}) dated before the bank statement starts`:''}${R.preL.length&&R.preB.length?' and ':''}${R.preB.length?`${R.preB.length} bank line${R.preB.length>1?'s':''} dated before the cashbook starts`:''} are left out of the schedules: they are already in the opening balance. Upload the earlier statement, or enter the open items from the last reconciliation under Brought forward items, to bring them in.</span>`:'')+(!all().length?'':!inData?`<b>No lines dated in ${esc(monName(R.k))}.</b> ${first&&R.k<first?'This is before the first uploaded month, so only the opening balances show. ':''}Upload that month's Oracle report and bank statement, or pick another month. `+(ms.length?`Uploaded data covers ${esc(monName(ms[0]))} to ${esc(monName(ms[ms.length-1]))}.`:''):R.k?`Balance on the bank statement at ${esc(longDate(R.E))}: <b>${esc(mo(R.actual))}</b>${R.printed!=null?' (printed running balance)':''} · `+(R.diff?`<b class="bad">differs by ${esc(mo(R.diff))}</b>`:'<b class="ok">agrees</b>'):'');
   const mname=k=>{const[y,m]=k.split('-');return MF[+m-1].toUpperCase()+' '+y};
   $('scheds').innerHTML=(R.sch.some(sc=>sc.items.length)?'':'<p class="none">No open items this month, so there are no schedules.</p>')+R.sch.filter(sc=>sc.items.length).map(sc=>`<div class="sc"><div class="sh"><h3>Schedule ${sc.n}: ${esc(sc.t)}</h3><b class="r">${esc(ab(sc.tot))}</b></div><p class="note" style="margin:0 0 6px">${esc(sc.d)}</p>`+
     (sc.items.length?sc.months.map(m=>`<details class="mo"${m.items.length<=12?' open':''}><summary><span>SCHEDULE OF ${esc(sc.t.toUpperCase())} ${esc(mname(m.k))}</span><span class="note">${m.items.length} item${m.items.length>1?'s':''}</span><b class="r">${esc(ab(m.tot))}</b></summary><div class="scroll"><table><tbody>`+
-    m.items.map(x=>`<tr${sel.has(x.id)?' class="on"':''}><td class="ck">${x.g?'':`<input type="checkbox" data-sel="${esc(x.id)}"${sel.has(x.id)?' checked':''} aria-label="Tick to match">`}</td><td class="d">${esc(fdy(x.date))}</td><td class="nar"${x.desc.length>140?` title="${esc(x.desc)}"`:''}>${x.code!=null&&multi()?`<span class="ctag">${esc(x.code||'No code')}</span>`:''}${esc(x.desc.length>140?x.desc.slice(0,137)+'…':x.desc)}${x.g?`<small class="note" style="white-space:nowrap"> · cleared ${esc(fdy(all().filter(r=>r.g===x.g).map(r=>r.date).sort().pop()))}</small>`:''}</td><td class="cat">${catSel(x)}</td><td class="r">${esc(ab(x.amt))}</td></tr>`).join('')+
+    (schAll.has(sc.n+'|'+m.k)?m.items:m.items.slice(0,SCAP)).map(x=>`<tr${sel.has(x.id)?' class="on"':''}><td class="ck">${x.g?'':`<input type="checkbox" data-sel="${esc(x.id)}"${sel.has(x.id)?' checked':''} aria-label="Tick to match">`}</td><td class="d">${esc(fdy(x.date))}</td><td class="nar"${x.desc.length>140?` title="${esc(x.desc)}"`:''}>${x.code!=null&&multi()?`<span class="ctag">${esc(x.code||'No code')}</span>`:''}${esc(x.desc.length>140?x.desc.slice(0,137)+'…':x.desc)}${x.g?`<small class="note" style="white-space:nowrap"> · cleared ${esc(fdy(R.gmax[x.g]))}</small>`:''}</td><td class="cat">${catSel(x)}</td><td class="r">${esc(ab(x.amt))}</td></tr>`).join('')+
+    (m.items.length>SCAP&&!schAll.has(sc.n+'|'+m.k)?`<tr><td></td><td colspan="4"><button data-schall="${sc.n}|${m.k}">Show all ${m.items.length.toLocaleString()} items</button> <span class="note">The first ${SCAP} are shown. The total and the Excel download include every item.</span></td></tr>`:'')+
     `</tbody><tfoot><tr><td></td><td></td><td>Total ${esc(mname(m.k).toLowerCase().replace(/^./,c=>c.toUpperCase()))}</td><td></td><td class="r">${esc(ab(m.tot))}</td></tr></tfoot></table></div></details>`).join(''):'<p class="none">None</p>')+'</div>').join('');
   side('book');side('bank');bfRender();koRender();cmRender();
-  {const has=all().length>0,openN=R.sch.reduce((t,sc)=>t+sc.items.length,0),ol=all().filter(r=>!r.g).length;
+  {const has=tot>0,openN=R.sch.reduce((t,sc)=>t+sc.items.length,0),ol=tot-m;
     if(!has)page='files';
     const lbl={files:`Files<small>${has?S.book.length+S.bank.length+' lines':''}</small>`,statement:`Statement<small>${has&&R.k?(R.diff?'differs':'agrees'):''}</small>`,schedules:`Schedules<small>${has?openN+' item'+(openN===1?'':'s'):''}</small>`,matching:`Matching<small>${has?ol+' open':''}</small>`};
     document.querySelectorAll('#ptabs [data-page]').forEach(b=>{b.innerHTML=lbl[b.dataset.page];b.setAttribute('aria-pressed',b.dataset.page===page);b.disabled=!has&&b.dataset.page!=='files'});
@@ -913,12 +1000,12 @@ function render(){
     $('secSt').classList.toggle('pgoff',page!=='statement'&&page!=='schedules')}$('schTip').hidden=!R.sch.some(sc=>sc.items.some(x=>!x.g));
   const cnt=a=>{const v=a.filter(inPer);return`${v.length} line${v.length===1?'':'s'}${pmode==='month'?' in '+monName(curMon()):''} · ${v.filter(r=>!r.g).length} open`};
   $('hl').textContent=cnt(S.book);$('hb').textContent=cnt(S.bank);
-  const mk=months().filter(k=>real().some(x=>x.date.slice(0,7)===k)),cm=curMon();if(!mk.includes(cm))mk.push(cm);mk.sort();
+  const mk=months().filter(k=>LM.has(k)),cm=curMon();if(!mk.includes(cm))mk.push(cm);mk.sort();
   $('mSel').hidden=pmode!=='month';$('mSel').innerHTML=mk.map(k=>`<option value="${k}"${k===cm?' selected':''}>${esc(monName(k))}</option>`).join('');
   document.querySelectorAll('[data-pm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pm===pmode));
   $('undo').disabled=!undo.length;
   document.querySelectorAll('.seg [data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===filt));
-  bar();save();
+  bar();if(!QUIET)save();
 }
 function bar(){
   const b=S.bank.filter(r=>sel.has(r.id)),l=S.book.filter(r=>sel.has(r.id)),d=sum(b)-sum(l);
@@ -983,8 +1070,10 @@ function workbook(k,allMonths){
   }
   const hs={font:{bold:true},border:XS.bd('bottom')};
   const mt=[['Group','Type','Side','Date','Details','Reference','Amount'].map(h=>T(h,hs))];
-  Object.keys(S.groups).map(Number).sort((a,b)=>a-b).forEach(g=>{for(const[kk,n]of[['book','Cashbook'],['bank','Bank']])S[kk].filter(x=>x.g===g).forEach(x=>mt.push(['M'+g,S.groups[g].how==='rev'||S.groups[g].ko?'Knock-off':S.groups[g].how==='batch'?'Batch':S.groups[g].how==='late'?'Late':S.groups[g].how==='manual'?'Manual':'One-to-one',n,{t:'d',v:dn(x.date)+25569},kk==='book'?ctxt(x):x.desc,x.ref,{t:'n',v:x.amt/100}]))});
-  out.push({name:'MATCHED LINES',rows:mt,w:[8,11,10,13,70,16,18],font:{name:'Calibri',sz:11}});
+  // Lines of each group, gathered in one pass (looking each group up in every line takes hours on a large file)
+  const GL={};for(const kk of['book','bank'])for(const x of S[kk])if(x.g)(GL[x.g]=GL[x.g]||{book:[],bank:[]})[kk].push(x);
+  Object.keys(S.groups).map(Number).sort((a,b)=>a-b).forEach(g=>{for(const[kk,n]of[['book','Cashbook'],['bank','Bank']])((GL[g]||{})[kk]||[]).forEach(x=>mt.push(['M'+g,S.groups[g].how==='rev'||S.groups[g].ko?'Knock-off':S.groups[g].how==='batch'?'Batch':S.groups[g].how==='late'?'Late':S.groups[g].how==='manual'?'Manual':'One-to-one',n,{t:'d',v:dn(x.date)+25569},kk==='book'?ctxt(x):x.desc,x.ref,{t:'n',v:x.amt/100}]))});
+  out.push({name:'MATCHED LINES',rows:mt,w:[8,11,10,13,70,16,18],font:{name:'Calibri',sz:11},plain:mt.length>20000});
   return out;
 }
 function toSheet(sh){
@@ -995,6 +1084,8 @@ function toSheet(sh){
     if(c.t==='d')ws[a]={t:'n',v:c.v,z:'dd-mmm-yyyy'};
     else if(c.t==='n')ws[a]={t:'n',v:c.v,z:'#,##0.00;(#,##0.00)',...(c.f?{f:c.f}:{})};
     else ws[a]=typeof c.v==='number'?{t:'n',v:c.v}:{t:'s',v:String(c.v)};
+    // A very long sheet is written without a style on every cell, which keeps the file small and quick to make
+    if(sh.plain&&ri>0){mr=Math.max(mr,ri);mc=Math.max(mc,ci);return}
     const st=c.s||{},al=st.alignment||(ci===0&&wide.has(ri)?{horizontal:'center'}:{});
     ws[a].s={font:{...F,...(ci===0&&wide.has(ri)&&!st.font?{bold:true}:{}),...(st.font||{})},alignment:{vertical:'top',...al},...(st.border?{border:st.border}:{})};
     mr=Math.max(mr,ri);mc=Math.max(mc,ci)}));
@@ -1010,9 +1101,9 @@ async function saveFile(o){
 async function excel(allMonths){
   if(!all().length){toast('Upload files first');return}
   try{
-    toast('Building the Excel file…');await load(XLIB);
+    toast('Building the Excel file…');await load(XLIB);await new Promise(r=>setTimeout(r,60));
     const wb=XLSX.utils.book_new();workbook(curMon(),allMonths).forEach(sh=>XLSX.utils.book_append_sheet(wb,toSheet(sh),sh.name));
-    const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'}),I=S.info||{},ms=months();
+    const buf=XLSX.write(wb,{type:'array',bookType:'xlsx',compression:true}),I=S.info||{},ms=months();
     const when=allMonths?`${monName(ms[0])} to ${monName(ms[ms.length-1])}`:monName(curMon());
     await saveFile({filename:`BRS ${I.name||I.bank||'bank account'} ${when}.xlsx`.replace(/[\\/:*?"<>|]/g,' '),data:buf});toast('Excel file saved');
   }catch(e){if(e&&e.code==='declined')return;toast(e&&e.code==='host_unavailable'?'This app cannot save files. Open it in a browser.':'Could not make the Excel file. Use Copy for Excel instead.')}
@@ -1029,9 +1120,10 @@ document.addEventListener('click',e=>{
   const un=e.target.closest('[data-un]');
   if(un){snap();unmatch(+un.dataset.un);render();toast('Unmatched');return}
   const row=e.target.closest('.row');
-  if(row&&!row.classList.contains('m')){const id=row.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);render();return}
-  const f=e.target.closest('[data-f]');if(f){filt=f.dataset.f;render();return}
-  const pm=e.target.closest('[data-pm]');if(pm){pmode=pm.dataset.pm;sel.clear();render();return}
+  if(row&&!row.classList.contains('m')){const id=row.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);render(true);return}
+  const f=e.target.closest('[data-f]');if(f){filt=f.dataset.f;render(true);return}
+  const pm=e.target.closest('[data-pm]');if(pm){pmode=pm.dataset.pm;sel.clear();render(true);return}
+  const sa=e.target.closest('[data-schall]');if(sa){schAll.add(sa.dataset.schall);render(true);return}
   const mc=e.target.closest('[data-mon]');if(mc){S.mon=mc.dataset.mon;render();return}
   const im=e.target.closest('[data-imp]');
   if(im)openImport(im.dataset.imp);
@@ -1058,14 +1150,16 @@ const koCache={};
 function koPairs(){
   const out=[],no=S.kono||{};
   for(const key of['book','bank']){const A=S[key].filter(x=>!x.g&&x.amt),c=[];
-    for(const a of A)if(a.amt>0)for(const b of A)if(b.amt===-a.amt){const d=Math.abs(dn(a.date)-dn(b.date));if(d>400||no[a.id+'|'+b.id])continue;
-      let sc=-d;if(a.ref&&b.ref&&a.ref.toLowerCase()===b.ref.toLowerCase())sc+=1000;const w=words(a.desc);for(const x of words(b.desc))if(w.has(x))sc+=30;c.push([sc,a,b])}
+    const neg=new Map();for(const b of A)if(b.amt<0){const k=-b.amt;neg.has(k)?neg.get(k).push(b):neg.set(k,[b])}
+    for(const a of A)if(a.amt>0)for(const b of neg.get(a.amt)||[]){const d=Math.abs(dn(a.date)-dn(b.date));if(d>400||no[a.id+'|'+b.id])continue;
+      let sc=-d;if(a.ref&&b.ref&&a.ref.toLowerCase()===b.ref.toLowerCase())sc+=1000;const w=wOf(a);for(const x of wOf(b))if(w.has(x))sc+=30;c.push([sc,a,b])}
     c.sort((x,y)=>y[0]-x[0]);const used=new Set();
     for(const[,a,b]of c)if(!used.has(a)&&!used.has(b)){used.add(a);used.add(b);out.push({key,a,list:[b]})}
     const rest=A.filter(x=>!used.has(x)),sig=key+rest.map(x=>x.id).join(',')+'|'+Object.keys(no).length;
-    if(koCache[key]?.sig!==sig){const L=[];
-      for(const x of [...rest].sort((a,b)=>Math.abs(b.amt)-Math.abs(a.amt))){if(used.has(x))continue;
-        const hit=lumpFor(x,rest.filter(r=>!used.has(r)),false);if(!hit||no[[x,...hit].map(r=>r.id).join('|')])continue;
+    if(koCache[key]?.sig!==sig){const L=[],t0=performance.now();
+      // Very large files: stop looking for lump suggestions after a second and a half rather than freeze the page
+      for(const x of [...rest].sort((a,b)=>Math.abs(b.amt)-Math.abs(a.amt))){if(used.has(x))continue;if(performance.now()-t0>1500)break;
+        const hit=lumpFor(x,rest,false,r=>used.has(r));if(!hit||no[[x,...hit].map(r=>r.id).join('|')])continue;
         used.add(x);hit.forEach(r=>used.add(r));L.push({key,a:x,list:hit})}
       koCache[key]={sig,L}}
     out.push(...koCache[key].L)}
@@ -1077,14 +1171,27 @@ let cmCache=null;
 function comboSugs(){
   const win=S.win??6,no=S.mno||{},sig=win+'|'+Object.keys(no).length+'|'+all().filter(r=>!r.g).map(r=>r.id).join(',');
   if(cmCache&&cmCache.sig===sig&&cmCache.S===S)return cmCache.out;
-  const out=[],used=new Set();
+  const out=[],used=new Set(),ab1=r=>Math.abs(r.amt),t0=performance.now();
   for(const[one,many,key]of[[S.book,S.bank,'book'],[S.bank,S.book,'bank']]){
-    const BM={};for(const r of many)if(!r.g&&r.amt)(BM[mi(r.date)]=BM[mi(r.date)]||[]).push(r);
-    for(const x of one.filter(r=>!r.g&&r.amt).sort((a,b)=>Math.abs(b.amt)-Math.abs(a.amt))){if(used.has(x))continue;
-      const k0=mi(x.date),near=[];for(let k=k0-win;k<=k0+win;k++)for(const r of BM[k]||[])if(!used.has(r))near.push(r);const main=near.filter(r=>Math.sign(r.amt)===Math.sign(x.amt)),adj=near.filter(r=>Math.sign(r.amt)!==Math.sign(x.amt)&&Math.abs(r.amt)*10<=Math.abs(x.amt)).slice(0,80);
+    // Open lines of the other side by direction and month (file order), each also sorted by size, plus one list
+    // of all of a direction sorted by size: a line is looked up by amount instead of being compared with every other
+    const BM=new Map(),pos=new Map(),ALL={1:[],'-1':[]};
+    const ok=new Map();many.forEach((r,i)=>{if(r.g||!r.amt)return;const mm=mi(r.date);pos.set(r,i);ok.set(r,mm*1e7+i);const k=Math.sign(r.amt)+'|'+mm;BM.has(k)?BM.get(k).push(r):BM.set(k,[r]);ALL[Math.sign(r.amt)].push(r)});
+    const BS=new Map();for(const[k,a]of BM)BS.set(k,[...a].sort((p,q)=>ab1(p)-ab1(q)));for(const k in ALL)ALL[k].sort((p,q)=>ab1(p)-ab1(q));
+    const lower=(a,v)=>{let lo=0,hi=a.length;while(lo<hi){const m=(lo+hi)>>1;ab1(a[m])<v?lo=m+1:hi=m}return lo};
+    const order=(p,q)=>ok.get(p)-ok.get(q);
+    for(const x of one.filter(r=>!r.g&&r.amt).sort((a,b)=>ab1(b)-ab1(a))){if(used.has(x))continue;
+      // Large files: stop after a few seconds rather than freeze the page
+      if(performance.now()-t0>2500)break;
+      const k0=mi(x.date),sg=Math.sign(x.amt),inW=r=>Math.abs(Math.floor(ok.get(r)/1e7)-k0)<=win&&!used.has(r);
+      // Adjustments: the first 80 smaller lines of the other direction (no more than a tenth of it), month by month
+      const adj=[];for(let k=k0-win;k<=k0+win&&adj.length<80;k++){const srt=BS.get(-sg+'|'+k);if(!srt)continue;const c=lower(srt,ab1(x)/10+1e-9);if(!c)continue;
+        const lst=c<=80-adj.length?srt.slice(0,c).filter(r=>!used.has(r)).sort(order):BM.get(-sg+'|'+k).filter(r=>!used.has(r)&&ab1(r)*10<=ab1(x));adj.push(...lst.slice(0,80-adj.length))}
       let hit=null;const M=new Map();for(const r of adj)(M.get(r.amt)||M.set(r.amt,[]).get(r.amt)).push(r);
-      const top=adj.map(r=>Math.abs(r.amt)).sort((p,q)=>q-p),cap=(top[0]||0)+(top[1]||0);
-      for(const m of main){const rem=x.amt-m.amt;if(!rem||Math.sign(rem)===Math.sign(x.amt)||Math.abs(rem)>cap)continue;
+      const top=adj.map(ab1).sort((p,q)=>q-p),cap=(top[0]||0)+(top[1]||0);if(!cap)continue;
+      // Main line: same direction, larger than it by no more than the two largest adjustments
+      const A=ALL[sg],from=lower(A,ab1(x)+1),to=lower(A,ab1(x)+cap+1),main=A.slice(from,to).filter(inW).sort(order);
+      for(const m of main){const rem=x.amt-m.amt;
         const a1=M.get(rem);if(a1){hit=[m,a1[0]];break}
         for(const r of adj){const o=(M.get(rem-r.amt)||[]).find(q=>q!==r);if(o){hit=[m,r,o];break}}
         if(hit)break}
@@ -1095,7 +1202,7 @@ function comboSugs(){
 function cmRender(){
   const P=comboSugs();$('cmBox').hidden=!P.length;$('cmN').textContent=P.length?`· ${P.length}`:'';
   const ln=x=>`${esc(fdy(x.date))} · ${esc(x.desc)}<b style="float:right">${esc(mo(x.amt))}</b>`;
-  $('cmList').innerHTML=P.length?`<table><tbody>${P.map(p=>`<tr><td><small class="note">Cash book</small><br>${p.l.map(ln).join('<br>')}<br><small class="note">Bank</small><br>${p.b.map(ln).join('<br>')}</td><td class="bt"><button data-cm="${esc(p.ids)}">Match</button> <button data-cmno="${esc(p.ids)}">Not a match</button></td></tr>`).join('')}</tbody></table>`:'';
+  $('cmList').innerHTML=P.length?`<table><tbody>${P.slice(0,200).map(p=>`<tr><td><small class="note">Cash book</small><br>${p.l.map(ln).join('<br>')}<br><small class="note">Bank</small><br>${p.b.map(ln).join('<br>')}</td><td class="bt"><button data-cm="${esc(p.ids)}">Match</button> <button data-cmno="${esc(p.ids)}">Not a match</button></td></tr>`).join('')}</tbody></table>${P.length>200?`<p class="note">Showing the first 200 of ${P.length.toLocaleString()}. Deal with these and the next ones appear.</p>`:''}`:'';
 }
 $('cmList').addEventListener('click',e=>{const t=e.target.closest('[data-cm],[data-cmno]');if(!t)return;
   if(t.dataset.cmno){(S.mno=S.mno||{})[t.dataset.cmno]=1;render();return}
@@ -1116,7 +1223,7 @@ $('selClr').onclick=()=>{sel.clear();render()};
 $('rerun').onclick=()=>runMatch(true);
 $('tol').onchange=e=>{S.win=+e.target.value;runMatch(true)};
 $('q').oninput=()=>{side('bank');side('book')};
-$('undo').onclick=()=>{const u=undo.pop();if(!u)return;const o=JSON.parse(u);all().forEach((r,i)=>r.g=o.g[i]);S.groups=o.groups;S.next=o.next;render();toast('Undone')};
+$('undo').onclick=()=>{const o=undo.pop();if(!o)return;all().forEach((r,i)=>r.g=o.g[i]);S.groups=JSON.parse(o.groups);S.next=o.next;render();toast('Undone')};
 $('clr').onclick=()=>{snap();all().forEach(r=>r.g=0);S.groups={};render();toast('All matches removed · Undo to restore')};
 $('smpB').onclick=()=>{S=sample();reconcile(false);undo=[];sel.clear();page='statement';render();toast('Sample loaded')};
 $('reset').onclick=e=>{const b=e.currentTarget;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Click again to clear everything';setTimeout(()=>{delete b.dataset.arm;b.textContent='Start over'},4000);return}
@@ -1128,7 +1235,7 @@ $('cpS').onclick=()=>{const cell=v=>v==null||v===''?'':typeof v!=='object'?Strin
   const t=workbook(curMon(),false).filter(sh=>sh.name!=='MATCHED LINES').flatMap(sh=>[...sh.rows,[],[]]).map(r=>r.map(cell).join('\t')).join('\n');copy(t,'Statement and schedules copied. Paste into Excel.')};
 $('xl').onclick=()=>excel(false);
 document.querySelectorAll('[data-xl]').forEach(b=>b.onclick=()=>excel(false));
-$('ptabs').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(!b||b.disabled)return;page=b.dataset.page;render();window.scrollTo({top:$('ptabs').offsetTop-4})});
+$('ptabs').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(!b||b.disabled)return;page=b.dataset.page;render(true);window.scrollTo({top:$('ptabs').offsetTop-4})});
 $('oddX').onclick=()=>{const o=new Set([...farOff(S.book.filter(x=>!x.bf)),...farOff(S.bank.filter(x=>!x.bf))]);if(!o.size)return;S.book=S.book.filter(x=>!o.has(x));S.bank=S.bank.filter(x=>!o.has(x));S.mon='';reconcile(true);undo=[];render();toast(o.size+' lines removed and matching run again')};
 function bfRender(){
   const L=lab(),bf=all().filter(x=>x.bf).sort((a,b)=>a.date<b.date?-1:1),c=x=>catOf(x);
@@ -1145,8 +1252,8 @@ function bfPut(items){
   for(const it of items){const x={id:bfId(),date:it.date,desc:it.desc,ref:it.ref||'',amt:it.amt,g:0,bf:true};if(it.cat)x.cat=it.cat;
     if(it.side==='book'){x.code=it.code!=null&&S.codes[it.code]?it.code:firstCode;S.book.push(x)}else S.bank.push(x)}
 }
-$('bfGet').onclick=()=>{
-  const id=$('bfFrom').value,st=LS.get('recon-ws-'+id);if(!st||st.type==='clr')return;
+$('bfGet').onclick=async()=>{
+  const id=$('bfFrom').value;flushSave();const st0=await wsGet(id);if(!st0||st0.type==='clr')return;const st=structuredClone(st0);
   const first=months()[0],target=first?shiftMon(first,-1):null,keep=S,ms0=S.mon;let got=null,k=null,name='';
   try{S=norm(st);name=(S.info&&S.info.name)||'';const ms=months().filter(m=>!target||m<=target);k=ms[ms.length-1];
     if(k){const R=recon(k);got=R.sch.flatMap(sc=>sc.items.map(x=>({date:x.date,desc:x.desc,ref:x.ref,amt:x.amt,cat:sc.n,code:x.code,side:inBook(x)?'book':'bank'})))}}
@@ -1205,7 +1312,7 @@ $('bfFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const n=+$
 $('bfList').addEventListener('click',e=>{const b=e.target.closest('[data-bfx]');if(!b)return;const x=all().find(r=>r.id===b.dataset.bfx);if(!x)return;
   if(x.g)unmatch(x.g);S.book=S.book.filter(r=>r!==x);S.bank=S.bank.filter(r=>r!==x);undo=[];render();toast('Removed')});
 $('mSel').onchange=e=>{S.mon=e.target.value;sel.clear();render()};
-$('scheds').addEventListener('change',e=>{const ck=e.target.closest('input[data-sel]');if(ck){const id=ck.dataset.sel;ck.checked?sel.add(id):sel.delete(id);render();return}const t=e.target.closest('select[data-cat]');if(!t)return;const x=all().find(r=>r.id===t.dataset.cat);if(!x)return;
+$('scheds').addEventListener('change',e=>{const ck=e.target.closest('input[data-sel]');if(ck){const id=ck.dataset.sel;ck.checked?sel.add(id):sel.delete(id);render(true);return}const t=e.target.closest('select[data-cat]');if(!t)return;const x=all().find(r=>r.id===t.dataset.cat);if(!x)return;
   const n=+t.value;if(n===autoCat(x))delete x.cat;else x.cat=n;render()});
 document.querySelectorAll('[data-lab]').forEach(x=>x.onchange=()=>{(S.labels=S.labels||{})[x.dataset.lab]=x.value.trim();render()});
 $('xlAll').onclick=()=>excel(true);
@@ -1464,14 +1571,13 @@ const go=h=>{if(location.hash===h)route();else location.hash=h};
 $('goBrs').onclick=()=>{newWS('brs');go('#brs')};
 $('goClr').onclick=()=>{newWS('clr');go('#ledgers')};
 $('wsList').addEventListener('click',e=>{
-  const o=e.target.closest('[data-open]');if(o){go(loadWS(o.dataset.open)==='clr'?'#ledgers':'#brs');return}
+  const o=e.target.closest('[data-open]');if(o){loadWS(o.dataset.open).then(t=>go(t==='clr'?'#ledgers':'#brs'));return}
   const d=e.target.closest('[data-del]');if(!d)return;
   if(!d.dataset.arm){d.dataset.arm=1;d.textContent='Click again to delete';setTimeout(()=>{if(d.isConnected){delete d.dataset.arm;d.textContent='Delete'}},4000);return}
-  const id=d.dataset.del;WS.list=WS.list.filter(w=>w.id!==id);LS.del('recon-ws-'+id);if(WS.cur===id){WS.cur=null;if(curId===id){curId=null;S=empty();C=cEmpty()}}LS.set('recon-ws',WS);renderHome();toast('Deleted');
+  const id=d.dataset.del;WS.list=WS.list.filter(w=>w.id!==id);wsDel(id);if(WS.cur===id){WS.cur=null;if(curId===id){curId=null;S=empty();C=cEmpty()}}LS.set('recon-ws',WS);renderHome();toast('Deleted');
 });
 window.addEventListener('hashchange',route);
-if(/^#(brs|ledgers|payables)$/.test(location.hash)&&WS.cur)loadWS(WS.cur);
-route();
+(async()=>{if(/^#(brs|ledgers|payables)$/.test(location.hash)&&WS.cur)await loadWS(WS.cur);route()})();
 window.claude?.use?.('downloads').then(d=>{dl=d}).catch(()=>{});
 }
 </script>
