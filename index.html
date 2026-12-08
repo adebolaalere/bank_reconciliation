@@ -216,8 +216,8 @@ tr.pick{cursor:pointer}tr.pick.on{background:var(--sel)}td.ck{width:2.2em}td.ck 
       <span class="n">3 · Monthly statements</span>
       <span class="big" id="res"></span>
       <span class="note" id="resInfo"></span>
-      <label class="ob" for="tol" data-has>Dates may differ by up to
-        <select id="tol"><option value="3">3 days</option><option value="7">7 days</option><option value="14">14 days</option><option value="31">31 days</option><option value="62">2 months</option></select></label>
+      <label class="ob" for="tol" data-has title="Matching looks at the month and year only, not the day, because cashbook dates are often the posting date">Match within
+        <select id="tol"><option value="0">the same month</option><option value="1">1 month either side</option><option value="2">2 months either side</option><option value="3">3 months either side</option></select></label>
       <div class="row2"><button id="rerun" data-has>Match again</button><button id="smpB">Try with sample data</button><button id="reset" data-has>Start over</button></div>
     </div>
   </div>
@@ -370,9 +370,9 @@ const sum=a=>a.reduce((s,r)=>s+r.amt,0);
 const SB=[["2026-08-05", "CASH DEPOSIT RECEIPT 60101", "DEP0805", 75000000], ["2026-08-07", "ELECTRONIC MONEY TRANSFER LEVY(EMTL) N750000 TXN AS AT 05-AUG-2026", "", -5000], ["2026-08-12", "CASH DEPOSIT RECEIPT 60118", "DEP0812", 136750000], ["2026-08-14", "ELECTRONIC MONEY TRANSFER LEVY(EMTL) N1367500 TXN AS AT 12-AUG-2026", "", -5000], ["2026-08-18", "QX7PL2M9TBC4RZ1Y8KD|164|5100231|01|SAMPLE|1875|4106161-8812345-130|WEBGUID|0052199|C- 410616|1,875.00|0000000000|SAMPLE REVENUE CENTRE|4570171|QX7PL2M9TBC4RZ1Y8KD", "", 187500], ["2026-08-21", "TRF TO TSA SWEEP PV 12", "TSA0821", -300000000], ["2026-08-22", "ELECTRONIC MONEY TRANSFER LEVY(EMTL) N3000000 TXN AS AT 21-AUG-2026", "", -5000], ["2026-08-27", "CDP BY 3RD PARTY SAMPLE TRAINING CENTRE /M/", "", 2500000], ["2026-09-09", "CASH DEPOSIT RECEIPT 60177", "DEP0909", 135000000], ["2026-09-10", "ELECTRONIC MONEY TRANSFER LEVY(EMTL) N1350000 TXN AS AT 09-SEP-2026", "", -5000], ["2026-09-12", "CDP BY 3RD PARTY SAMPLE MINISTRY OF PLANNING /M/", "", 3500000], ["2026-09-16", "NIP TRF SAMPLE COLLECTIONS RECEIPTS 60190 60191", "NIP0916", 6000000], ["2026-09-17", "ELECTRONIC MONEY TRANSFER LEVY(EMTL) N60000 TXN AS AT 16-SEP-2026", "", -5000], ["2026-09-30", "SMS ALERT CHARGES SEP 2026", "", -20000], ["2026-10-02", "TRF TO TSA SWEEP PV 19", "TSA1002", -200000000], ["2026-10-06", "CASH DEPOSIT RECEIPT 60240", "DEP1006", 50000000], ["2026-10-06", "ELECTRONIC MONEY TRANSFER LEVY(EMTL) N2000000 TXN AS AT 02-OCT-2026", "", -5000], ["2026-10-15", "H2KD8WQ3NZ5TLA0PXV7E|318|5130988|01|SAMPLE|1875|4394271-6611093-194|WEBGUID|0041977|C- 439427|1,875.00|0000000000|SAMPLE LICENCE OFFICE|4570190|H2KD8WQ3NZ5TLA0PXV7E", "", 187500], ["2026-10-28", "Settlement -10/27/2026", "", 250000]];
 const SL=[["2026-08-04", "Receiv Receipts 1136011201 Receipts Receipt No: 60101", "1136011201", 75000000], ["2026-08-11", "Receiv Receipts 1136011244 Receipts Receipt No: 60118", "1136011244", 100000000], ["2026-08-11", "Receiv Receipts 1136011245 Receipts Receipt No: 60118", "1136011245", 36750000], ["2026-08-20", "Payabl Payments 1136544120 Payments PV 12 TSA SWEEP", "1136544120", -300000000], ["2026-08-25", "Receiv Receipts 1136011302 Receipts Receipt No: 60140", "1136011302", 250000], ["2026-08-29", "Receiv Receipts 1136011318 Receipts Receipt No: 60151", "1136011318", 500000], ["2026-08-31", "Receiv Misc Rec 1136011320 Misc Rece Receipt No: BC AUG", "1136011320", -15000], ["2026-09-08", "Receiv Receipts 1136011377 Receipts Receipt No: 60177", "1136011377", 135000000], ["2026-09-15", "Receiv Receipts 1136011390 Receipts Receipt No: 60190", "1136011390", 2000000], ["2026-09-15", "Receiv Receipts 1136011391 Receipts Receipt No: 60191", "1136011391", 4000000], ["2026-09-26", "Receiv Receipts 1136011412 Receipts Receipt No: 60212", "1136011412", 1000000], ["2026-09-30", "Payabl Payments 1136544190 Payments PV 19 TSA SWEEP", "1136544190", -200000000], ["2026-10-06", "Receiv Receipts 1136011440 Receipts Receipt No: 60240", "1136011440", 50000000], ["2026-10-20", "Receiv Receipts 1136011466 Receipts Receipt No: 60266", "1136011466", 750000], ["2026-10-22", "Payabl Payments 1136544231 Payments Chq 000231 stationery", "1136544231", -4500000]];
 const mk=(a,p)=>a.map((r,i)=>({id:p+i,date:r[0],desc:r[1],ref:r[2],amt:r[3],g:0}));
-const sample=()=>({bank:mk(SB,'b'),book:mk(SL,'l').map(r=>(r.code='00000',r)),groups:{},next:1,tol:31,ob:351240000,codes:{'00000':{lb:351240000,name:'REVENUE COLLECTION ACCOUNT',acct:'Sample account',period:'Aug-26 To Oct-26',ends:{}}},cur:'NGN',bmeta:{},info:{org:'SAMPLE STATE GOVERNMENT',name:'REVENUE COLLECTION ACCOUNT',bank:'SAMPLE BANK',acct:'0000000000',code:'00000'},sample:true});
+const sample=()=>({bank:mk(SB,'b'),book:mk(SL,'l').map(r=>(r.code='00000',r)),groups:{},next:1,tol:31,win:1,ob:351240000,codes:{'00000':{lb:351240000,name:'REVENUE COLLECTION ACCOUNT',acct:'Sample account',period:'Aug-26 To Oct-26',ends:{}}},cur:'NGN',bmeta:{},info:{org:'SAMPLE STATE GOVERNMENT',name:'REVENUE COLLECTION ACCOUNT',bank:'SAMPLE BANK',acct:'0000000000',code:'00000'},sample:true});
 let S,C,csel=new Set(),curType='brs',undo=[],sel=new Set(),filt='open',pmode='all',imp=null,parsed=null,src=null,curFile=null,dl=null,curId=null;
-const empty=()=>({bank:[],book:[],groups:{},next:1,tol:31,ob:0,codes:{},cur:'NGN',bmeta:{},info:{},sign:{},labv:2,sample:false});
+const empty=()=>({bank:[],book:[],groups:{},next:1,tol:31,win:1,ob:0,codes:{},cur:'NGN',bmeta:{},info:{},sign:{},labv:2,sample:false});
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const codeOf=a=>a?String(a).split('-').pop():'';
 function norm(x){
@@ -381,6 +381,7 @@ function norm(x){
     if(x.book.length||x.lb)x.codes[c]={lb:x.lb||0,name:M.acctDesc||'',acct:M.acct||'',ends:M.ends||{},period:M.period||'',begin:M.begin,end:M.end};
     x.book.forEach(r=>{if(r.code==null)r.code=c});delete x.meta;delete x.lb}
   x.book.forEach(r=>{if(r.code==null)r.code='';if(!r.bf&&!x.codes[r.code])x.codes[r.code]={lb:0,ends:{}}});
+  if(x.win==null)x.win=x.tol>31?2:1;
   if(!x.labv){const o=x.labels||{},n={};if(o[1])n[1]=o[1];if(o[2])n[2]=o[2];if(o[3])n[4]=o[3];if(o[4])n[5]=o[4];x.labels=n;x.labv=2}
   return x;
 }
@@ -400,7 +401,7 @@ function persist(st,sm){if(!curId||st.sample)return;LS.set('recon-ws-'+curId,st)
 const save=()=>{if(curType==='brs')persist(S,all().length?summary():null)};
 const cEmpty=()=>({type:'clr',v:2,lines:[],codes:{},next:1,mon:'',tol:31,info:{},man:{},no:{},notes:{}});
 // Matching rules version: a workspace matched by older rules is matched again once when opened (manual matches are kept)
-const MV=3;let rematched=null;
+const MV=4;let rematched=null;
 function loadWS(id){const st=LS.get('recon-ws-'+id);if(st&&st.type==='clr'){C=cMigrate(Object.assign(cEmpty(),st,{v:st.v||1}));curType='clr'}else{S=norm(st);curType='brs'}curId=id;WS.cur=id;LS.set('recon-ws',WS);undo=[];sel.clear();filt='open';
   if(curType==='brs'&&S.bank.length&&S.book.length&&(S.mv||0)<MV){const b=all().filter(x=>!x.g).length;reconcile(true);undo=[];rematched=b-all().filter(x=>!x.g).length;persist(S,summary());if(rematched>0){const n=rematched;setTimeout(()=>toast(`Matched again with the latest rules: ${n} more line${n>1?'s':''} matched`),400)}}
   return curType}
@@ -674,14 +675,16 @@ function subset(target,c,limit){
 // One-to-one pairs of open lines with the same amount. Lines with the same reference pair first; the rest of
 // each amount are paired in date order (first credit with first receipt, and so on), the most pairs within
 // the window and then the closest dates, so recurring amounts do not cross into the wrong months.
+// Months apart, by month and year only: cashbook dates are often the day an entry was posted, not when the money moved
+const mi=d=>+d.slice(0,4)*12+ +d.slice(5,7),mdiff=(a,b)=>Math.abs(mi(a.date)-mi(b.date));
 function pairByDate(bank,book,win){
-  const dd=(a,b)=>Math.abs(dn(a.date)-dn(b.date)),out=[],B={},rk=x=>String(x.ref||'').trim().toLowerCase();
+  const dd=mdiff,out=[],B={},rk=x=>String(x.ref||'').trim().toLowerCase();
   for(const x of bank)if(!x.g&&x.amt)(B[x.amt]=B[x.amt]||{b:[],l:[]}).b.push(x);
   for(const x of book)if(!x.g&&x.amt&&B[x.amt])B[x.amt].l.push(x);
   for(const k in B){let{b,l}=B[k];if(!l.length)continue;
     const c=[];for(const x of b)for(const y of l)if(rk(x)&&rk(x)===rk(y)&&dd(x,y)<=win)c.push([dd(x,y),x,y]);
     c.sort((p,q)=>p[0]-q[0]);const used=new Set();for(const[,x,y]of c)if(!used.has(x)&&!used.has(y)){used.add(x);used.add(y);out.push([x,y])}
-    b=b.filter(x=>!used.has(x)).sort((p,q)=>p.date<q.date?-1:p.date>q.date?1:0);l=l.filter(x=>!used.has(x)).sort((p,q)=>p.date<q.date?-1:p.date>q.date?1:0);
+    b=b.filter(x=>!used.has(x)).sort((p,q)=>mi(p.date)-mi(q.date)||(p.date<q.date?-1:p.date>q.date?1:0));l=l.filter(x=>!used.has(x)).sort((p,q)=>mi(p.date)-mi(q.date)||(p.date<q.date?-1:p.date>q.date?1:0));
     const n=b.length,m=l.length;if(!n||!m)continue;
     if(n*m>400000){const cc=[];for(const x of b)for(const y of l){const d=dd(x,y);if(d<=win)cc.push([d,x,y])}cc.sort((p,q)=>p[0]-q[0]);
       for(const[,x,y]of cc)if(!used.has(x)&&!used.has(y)){used.add(x);used.add(y);out.push([x,y])}continue}
@@ -699,7 +702,7 @@ function reconcile(keepManual){
   S.mv=MV;
   snap();
   for(const g of Object.keys(S.groups))if(!keepManual||S.groups[g].how!=='manual')unmatch(+g);
-  const tol=S.tol,dd=(a,b)=>Math.abs(dn(a.date)-dn(b.date));let one=0,bat=0,ko=0;
+  const tol=S.win??1,dd=mdiff;let one=0,bat=0,ko=0;
   // Knock off an entry against its reversal on the same side: same amount, opposite sign, and the same
   // reference or the same details carrying a document number (or details that say reversal/cancelled/void)
   for(const key of['book','bank']){const A=S[key].filter(x=>!x.g&&x.amt),c=[];
@@ -736,10 +739,10 @@ function reconcile(keepManual){
     if(x.g)continue;const hit=lumpFor(x,S[key],true);if(hit){key==='book'?group([],[x,...hit],'rev'):group([x,...hit],[],'rev');ko++}}
   // Items that stay open for months (a January cheque presented in June, last year's lodgement credited in January)
   let late=0;
-  for(const[b,l]of pairByDate(S.bank,S.book,400)){const g=group([b],[l],'late');S.groups[g].days=dd(b,l);late++}
+  for(const[b,l]of pairByDate(S.bank,S.book,12)){const g=group([b],[l],'late');S.groups[g].mons=dd(b,l);late++}
   return{one,bat,late,ko};
 }
-function runMatch(keep){const r=reconcile(keep);render();toast(`${r.ko?`Knocked off ${r.ko} reversal${r.ko>1?'s':''} or correcting entr${r.ko>1?'ies':'y'}. `:''}Matched ${r.one} one-to-one${r.bat?`, ${r.bat} batch${r.bat>1?'es':''}`:''}${r.late?` and ${r.late} pair${r.late>1?'s':''} further apart than the date window (marked Late: check them)`:''}`)}
+function runMatch(keep){const r=reconcile(keep);render();toast(`${r.ko?`Knocked off ${r.ko} reversal${r.ko>1?'s':''} or correcting entr${r.ko>1?'ies':'y'}. `:''}Matched ${r.one} one-to-one${r.bat?`, ${r.bat} batch${r.bat>1?'es':''}`:''}${r.late?` and ${r.late} pair${r.late>1?'s':''} further apart than the month window (marked Late: check them)`:''}`)}
 
 function months(){const ds=real().map(x=>x.date).sort();if(!ds.length)return[];const o=[];let[y,m]=ds[0].split('-').map(Number);const[ey,em]=ds[ds.length-1].split('-').map(Number);while(y<ey||y===ey&&m<=em){o.push(`${y}-${pad(m)}`);if(++m>12){m=1;y++}}return o}
 const monEnd=k=>{const[y,m]=k.split('-').map(Number);return`${k}-${pad(new Date(y,m,0).getDate())}`};
@@ -813,7 +816,7 @@ function stmtRows(R){
   o.forEach(r=>{if(r.a===undefined)r.a=null;if(r.b===undefined)r.b=null});return o;
 }
 function rowHTML(r){
-  const G=S.groups[r.g],st=r.g?`<button class="chip${G?.how==='batch'?' b':G?.how==='late'?' l':G?.how==='rev'||G?.ko?' k':''}" data-un="${r.g}" title="${G?.how==='batch'?'Batch of '+G.n+' lines. ':G?.how==='late'?'Same amount, '+G.days+' days apart. Check that it is the same item. ':G?.how==='rev'||G?.ko?'Knocked off against its reversal on the same side. ':''}Click to unmatch">${G?.how==='batch'?'Batch ':G?.how==='late'?'Late ':G?.how==='rev'||G?.ko?'K/O ':''}M${r.g} ×</button>`:`<span class="dot" title="Open"></span>`;
+  const G=S.groups[r.g],st=r.g?`<button class="chip${G?.how==='batch'?' b':G?.how==='late'?' l':G?.how==='rev'||G?.ko?' k':''}" data-un="${r.g}" title="${G?.how==='batch'?'Batch of '+G.n+' lines. ':G?.how==='late'?'Same amount, '+(G.mons!=null?G.mons+' month'+(G.mons>1?'s':''):G.days+' days')+' apart. Check that it is the same item. ':G?.how==='rev'||G?.ko?'Knocked off against its reversal on the same side. ':''}Click to unmatch">${G?.how==='batch'?'Batch ':G?.how==='late'?'Late ':G?.how==='rev'||G?.ko?'K/O ':''}M${r.g} ×</button>`:`<span class="dot" title="Open"></span>`;
   return `<div class="row${r.g?' m':''}${sel.has(r.id)?' on':''}" data-id="${esc(r.id)}" data-g="${r.g}" ${r.g?'':'tabindex="0" role="button" aria-pressed="'+sel.has(r.id)+'"'}>
   <span class="dt">${esc(fd(r.date))}</span><span class="ds"><div>${r.bf?'<span class="bft" title="Brought forward from the last reconciliation">B/F</span>':''}${esc(r.desc)}</div>${r.ref||(r.code!=null&&multi())?`<small>${r.code!=null&&multi()?'Code '+esc(r.code||'none')+(r.ref?' · ':''):''}${esc(r.ref)}</small>`:''}</span>
   <span class="am">${esc(mo(r.amt))}</span><span class="st">${st}</span></div>`;
@@ -852,7 +855,7 @@ function render(){
   const I=S.info||{};for(const[k,v]of[['iOrg','org'],['iName','name'],['iBank','bank'],['iAcct','acct'],['iCode','code']])if(document.activeElement!==$(k))$(k).value=I[v]||'';
   $('iCode').placeholder=codeList().join(' / ');
   document.querySelectorAll('[data-lab]').forEach(x=>{if(document.activeElement!==x){x.value=(S.labels||{})[x.dataset.lab]||'';x.placeholder=DEFLAB[x.dataset.lab]}});
-  $('tol').value=S.tol;
+  $('tol').value=S.win??1;
   const SG=(S.sign=S.sign||{}),SD=SG[S.mon]||{};
   for(const[k,v]of[['pN',I.pn],['pD',I.pd],['cN',I.cn],['cD',I.cd],['pT',SD.p],['cT',SD.c]])if(document.activeElement!==$(k))$(k).value=v||'';
   $('stTitle').textContent=stTitle();
@@ -1042,7 +1045,7 @@ $('koList').addEventListener('click',e=>{const t=e.target.closest('[data-ko],[da
   snap();const bk=S.book.includes(L[0]),g=bk?group([],L,'manual'):group(L,[],'manual');S.groups[g].ko=true;render();toast(`Knocked off as M${g}`)});
 $('selClr').onclick=()=>{sel.clear();render()};
 $('rerun').onclick=()=>runMatch(true);
-$('tol').onchange=e=>{S.tol=+e.target.value;runMatch(true)};
+$('tol').onchange=e=>{S.win=+e.target.value;runMatch(true)};
 $('q').oninput=()=>{side('bank');side('book')};
 $('undo').onclick=()=>{const u=undo.pop();if(!u)return;const o=JSON.parse(u);all().forEach((r,i)=>r.g=o.g[i]);S.groups=o.groups;S.next=o.next;render();toast('Undone')};
 $('clr').onclick=()=>{snap();all().forEach(r=>r.g=0);S.groups={};render();toast('All matches removed · Undo to restore')};
