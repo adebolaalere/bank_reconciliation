@@ -94,6 +94,7 @@ th{font-size:14px;color:var(--mute);font-weight:600}
 .mo table{margin-bottom:10px}
 td.d{white-space:nowrap;width:8.5em}
 td.nar{overflow-wrap:anywhere}
+td.cat{white-space:nowrap;width:1%}td.cat select{font:inherit;font-size:13px;padding:2px 4px;height:auto;min-height:0;max-width:12em}td.cat small{display:block;font-size:11px}
 .sc h3{margin-bottom:4px}
 .sc table{font-size:15px}
 .sc tfoot td{font-weight:600;border-top:2px solid var(--ink);border-bottom:0}
@@ -234,9 +235,10 @@ tr.pick{cursor:pointer}tr.pick.on{background:var(--sel)}td.ck{width:2.2em}td.ck 
   <details class="adv"><summary>Change the wording of the statement lines</summary>
     <div class="info">
       <label class="f">Add, schedule 1<input type="text" data-lab="1"></label>
-      <label class="f">Add, schedule 4<input type="text" data-lab="4"></label>
+      <label class="f">Add, schedule 5<input type="text" data-lab="5"></label>
       <label class="f">Less, schedule 2<input type="text" data-lab="2"></label>
       <label class="f">Less, schedule 3<input type="text" data-lab="3"></label>
+      <label class="f">Less, schedule 4<input type="text" data-lab="4"></label>
     </div>
   </details>
   <div class="ttl"><div id="stSub"></div><h3 id="stTitle"></h3></div>
@@ -351,7 +353,7 @@ const SL=[["2026-08-04", "Receiv Receipts 1136011201 Receipts Receipt No: 60101"
 const mk=(a,p)=>a.map((r,i)=>({id:p+i,date:r[0],desc:r[1],ref:r[2],amt:r[3],g:0}));
 const sample=()=>({bank:mk(SB,'b'),book:mk(SL,'l').map(r=>(r.code='00000',r)),groups:{},next:1,tol:31,ob:351240000,codes:{'00000':{lb:351240000,name:'REVENUE COLLECTION ACCOUNT',acct:'Sample account',period:'Aug-26 To Oct-26',ends:{}}},cur:'NGN',bmeta:{},info:{org:'SAMPLE STATE GOVERNMENT',name:'REVENUE COLLECTION ACCOUNT',bank:'SAMPLE BANK',acct:'0000000000',code:'00000'},sample:true});
 let S,C,csel=new Set(),curType='brs',undo=[],sel=new Set(),filt='open',imp=null,parsed=null,src=null,curFile=null,dl=null,curId=null;
-const empty=()=>({bank:[],book:[],groups:{},next:1,tol:31,ob:0,codes:{},cur:'NGN',bmeta:{},info:{},sign:{},sample:false});
+const empty=()=>({bank:[],book:[],groups:{},next:1,tol:31,ob:0,codes:{},cur:'NGN',bmeta:{},info:{},sign:{},labv:2,sample:false});
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const codeOf=a=>a?String(a).split('-').pop():'';
 function norm(x){
@@ -360,6 +362,7 @@ function norm(x){
     if(x.book.length||x.lb)x.codes[c]={lb:x.lb||0,name:M.acctDesc||'',acct:M.acct||'',ends:M.ends||{},period:M.period||'',begin:M.begin,end:M.end};
     x.book.forEach(r=>{if(r.code==null)r.code=c});delete x.meta;delete x.lb}
   x.book.forEach(r=>{if(r.code==null)r.code='';if(!x.codes[r.code])x.codes[r.code]={lb:0,ends:{}}});
+  if(!x.labv){const o=x.labels||{},n={};if(o[1])n[1]=o[1];if(o[2])n[2]=o[2];if(o[3])n[4]=o[3];if(o[4])n[5]=o[4];x.labels=n;x.labv=2}
   return x;
 }
 let WS=LS.get('recon-ws')||{list:[],cur:null};
@@ -690,7 +693,13 @@ const monEnd=k=>{const[y,m]=k.split('-').map(Number);return`${k}-${pad(new Date(
 const monName=k=>{const[y,m]=k.split('-');return MF[+m-1]+' '+y};
 function curMon(){if(!/^\d{4}-\d{2}$/.test(S.mon||'')){const ms=months(),t=new Date(),both=S.bank.length&&S.book.length?ms.filter(k=>cover(k).bank&&cover(k).book):[];S.mon=both[both.length-1]||ms[ms.length-1]||`${t.getFullYear()}-${pad(t.getMonth()+1)}`}return S.mon}
 const shiftMon=(k,n)=>{let[y,m]=k.split('-').map(Number);m+=n;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return`${y}-${pad(m)}`};
-const DEFLAB={1:'Unpresented Cheques',2:'Uncredited Lodgements',3:'Bank Charges',4:'Unposted Inflows'};
+const DEFLAB={1:'Unpresented Lodgements',2:'Uncredited Lodgements',3:'Direct Debits',4:'Bank Charges',5:'Direct Credits'};
+// Each open item sits in one of five schedules. Add: 1 and 5. Less: 2, 3 and 4.
+const ADDC=[1,5],LESSC=[2,3,4],CHG=/\b(COMM(ISSION)?|VAT|EMTL|LEVY|SMS|CHARGES?|FEES?|STAMP DUTY|COT|MAINT(ENANCE)?|TOKEN|ALERT)\b/i;
+const inBook=x=>S.book.includes(x),isAdd=x=>inBook(x)?x.amt<0:x.amt>0;
+const autoCat=x=>inBook(x)?(x.amt<0?1:2):x.amt>0?5:CHG.test(x.desc||'')?4:3;
+const catSel=x=>{const c=catOf(x),L=lab();return`<select data-cat="${esc(x.id)}" aria-label="Schedule for this item" title="Move this item to another schedule">${(isAdd(x)?ADDC:LESSC).map(n=>`<option value="${n}"${n===c?' selected':''}>${esc(L[n])}</option>`).join('')}</select>${x.cat?'<small class="note"> by hand</small>':''}`};
+const catOf=x=>(isAdd(x)?ADDC:LESSC).includes(+x.cat)?+x.cat:autoCat(x);
 const lab=()=>{const o=Object.assign({},DEFLAB);for(const[k,v]of Object.entries((S&&S.labels)||{}))if(v)o[k]=v;return o};
 const span=a=>{const d=a.map(x=>x.date).sort();return d.length?[d[0].slice(0,7),d[d.length-1].slice(0,7)]:null};
 function cover(k){const b=span(S.bank),l=span(S.book);return{bank:!!b&&k>=b[0]&&k<=b[1],book:!!l&&k>=l[0]&&k<=l[1]}}
@@ -704,13 +713,12 @@ function recon(kk){
   const cb=Object.entries(S.codes||{}).map(([code,C])=>({code,name:C.name||'',bal:(C.lb||0)+sum(bk.filter(x=>x.code===code)),end:(C.ends||{})[k]}));
   const lc=cb.reduce((a,x)=>a+x.bal,0),bc=S.ob+sum(bn);
   let printed=null;for(const x of bn)if(x.bal!=null)printed=x.bal;
-  const sch=[
-    {n:1,t:lab()[1],d:'Payments in the cashbook not yet through the bank',items:uL.filter(x=>x.amt<0)},
-    {n:2,t:lab()[2],d:'Receipts in the cashbook not yet credited by the bank',items:uL.filter(x=>x.amt>0)},
-    {n:3,t:lab()[3],d:'Charges and other debits by the bank not yet in the cashbook (EMTL, SMS alerts, COT, stamp duty)',items:uB.filter(x=>x.amt<0)},
-    {n:4,t:lab()[4],d:'Credits in the bank not yet receipted in the cashbook',items:uB.filter(x=>x.amt>0)}];
-  sch.forEach(sc=>{sc.tot=Math.abs(sum(sc.items));sc.items.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);sc.months=[];for(const x of sc.items){const mk=x.date.slice(0,7);let m=sc.months[sc.months.length-1];if(!m||m.k!==mk)sc.months.push(m={k:mk,items:[]});m.items.push(x)}sc.months.forEach(m=>m.tot=Math.abs(sum(m.items)))});
-  const add=sch[0].tot+sch[3].tot,less=sch[1].tot+sch[2].tot,calc=lc+add-less,actual=printed??bc;
+  const L=lab(),D={1:'Payments in the cashbook not yet presented at the bank',2:'Receipts in the cashbook not yet credited by the bank',3:'Debits by the bank not yet in the cashbook (transfers, deductions, shares)',4:'Bank charges not yet in the cashbook (COMM, VAT, EMTL, SMS alerts, COT, stamp duty)',5:'Credits in the bank not yet receipted in the cashbook'};
+  const op=[...uL,...uB].filter(x=>x.amt);
+  const sch=[1,2,3,4,5].map(n=>({n,t:L[n],d:D[n],add:ADDC.includes(n),items:op.filter(x=>catOf(x)===n)}));
+  const abs=a=>a.reduce((s,r)=>s+Math.abs(r.amt),0);
+  sch.forEach(sc=>{sc.tot=abs(sc.items);sc.items.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);sc.months=[];for(const x of sc.items){const mk=x.date.slice(0,7);let m=sc.months[sc.months.length-1];if(!m||m.k!==mk)sc.months.push(m={k:mk,items:[]});m.items.push(x)}sc.months.forEach(m=>m.tot=abs(m.items))});
+  const add=sch[0].tot+sch[4].tot,less=sch[1].tot+sch[2].tot+sch[3].tot,calc=lc+add-less,actual=printed??bc;
   return{k,E,uB,uL,preL,preB,bc,lc,cb,sch,add,less,calc,actual,printed,diff:actual-calc};
 }
 const asAt=(k=S.mon)=>k?monEnd(k):'';
@@ -726,10 +734,11 @@ function stmtRows(R){
   else o.push({l:'Balance as per Cashbook',b:R.lc,cls:'lb',role:'cb'});
   o.push({l:'Add:',cls:'hd',role:'addh'},
     {l:`${L[1]} (Schedule 1)`,a:R.sch[0].tot,n:1,cls:'ind',role:'a1'},
-    {l:`${L[4]} (Schedule 4)`,a:R.sch[3].tot,b:R.add,cls:'ind subt',n:4,role:'a2'},
+    {l:`${L[5]} (Schedule 5)`,a:R.sch[4].tot,b:R.add,cls:'ind subt',n:5,role:'a2'},
     {l:'Less:',cls:'hd',role:'lessh'},
     {l:`${L[2]} (Schedule 2)`,a:R.sch[1].tot,n:2,cls:'ind',role:'l1'},
-    {l:`${L[3]} (Schedule 3)`,a:R.sch[2].tot,b:-R.less,cls:'ind subt',n:3,role:'l2'},
+    {l:`${L[3]} (Schedule 3)`,a:R.sch[2].tot,n:3,cls:'ind',role:'l2'},
+    {l:`${L[4]} (Schedule 4)`,a:R.sch[3].tot,b:-R.less,cls:'ind subt',n:4,role:'l3'},
     {l:'Balance as per Bank Statement',b:R.calc,cls:'fin lb',role:'fin'});
   o.forEach(r=>{if(r.a===undefined)r.a=null;if(r.b===undefined)r.b=null});return o;
 }
@@ -786,8 +795,8 @@ function render(){
   const mname=k=>{const[y,m]=k.split('-');return MF[+m-1].toUpperCase()+' '+y};
   $('scheds').innerHTML=R.sch.map(sc=>`<div class="sc"><div class="sh"><h3>Schedule ${sc.n}: ${esc(sc.t)}</h3><b class="r">${esc(ab(sc.tot))}</b></div><p class="note" style="margin:0 0 6px">${esc(sc.d)}</p>`+
     (sc.items.length?sc.months.map(m=>`<details class="mo"${m.items.length<=12?' open':''}><summary><span>SCHEDULE OF ${esc(sc.t.toUpperCase())} ${esc(mname(m.k))}</span><span class="note">${m.items.length} item${m.items.length>1?'s':''}</span><b class="r">${esc(ab(m.tot))}</b></summary><div class="scroll"><table><tbody>`+
-    m.items.map(x=>`<tr><td class="d">${esc(fdy(x.date))}</td><td class="nar"${x.desc.length>140?` title="${esc(x.desc)}"`:''}>${x.code!=null&&multi()?`<span class="ctag">${esc(x.code||'No code')}</span>`:''}${esc(x.desc.length>140?x.desc.slice(0,137)+'…':x.desc)}</td><td class="r">${esc(ab(x.amt))}</td></tr>`).join('')+
-    `</tbody><tfoot><tr><td></td><td>Total ${esc(mname(m.k).toLowerCase().replace(/^./,c=>c.toUpperCase()))}</td><td class="r">${esc(ab(m.tot))}</td></tr></tfoot></table></div></details>`).join(''):'<p class="none">None</p>')+'</div>').join('');
+    m.items.map(x=>`<tr><td class="d">${esc(fdy(x.date))}</td><td class="nar"${x.desc.length>140?` title="${esc(x.desc)}"`:''}>${x.code!=null&&multi()?`<span class="ctag">${esc(x.code||'No code')}</span>`:''}${esc(x.desc.length>140?x.desc.slice(0,137)+'…':x.desc)}</td><td class="cat">${catSel(x)}</td><td class="r">${esc(ab(x.amt))}</td></tr>`).join('')+
+    `</tbody><tfoot><tr><td></td><td>Total ${esc(mname(m.k).toLowerCase().replace(/^./,c=>c.toUpperCase()))}</td><td></td><td class="r">${esc(ab(m.tot))}</td></tr></tfoot></table></div></details>`).join(''):'<p class="none">None</p>')+'</div>').join('');
   side('book');side('bank');
   $('hl').textContent=`${S.book.length} lines · ${S.book.filter(r=>!r.g).length} open`;
   $('hb').textContent=`${S.bank.length} lines · ${S.bank.filter(r=>!r.g).length} open`;
@@ -836,15 +845,15 @@ function workbook(k,allMonths){
     const at=role=>r0+L.findIndex(x=>x.role===role),subs=L.filter(x=>x.role==='cbsub').length;
     L.forEach(({l,a,b,n,role,cls},i)=>{
       const rr=r0+i,ind=/ind/.test(cls),bold=/lb|hd/.test(cls);let B='',C='';
-      const lastIn=role==='a2'||role==='l2'||(role==='cb'&&subs);
+      const lastIn=role==='a2'||role==='l3'||(role==='cb'&&subs);
       const bs=lastIn?{border:XS.bd('bottom')}:undefined;
       if(n)B=NUM(a/100,tot[n],bs);
       if(role==='cbsub')B=NUM(a/100);
       if(role==='cb')C=subs?NUM(b/100,`SUM(B${rr-subs}:B${rr})`,{font:{bold:true}}):NUM(b/100,null,{font:{bold:true}});
       if(role==='cb'&&subs)B=NUM(a/100,null,bs);
       if(role==='a2')C=NUM(b/100,`B${rr-1}+B${rr}`);
-      if(role==='l2')C=NUM(b/100,`-(B${rr-1}+B${rr})`);
-      if(role==='fin')C=NUM(b/100,`C${at('cb')}+C${at('a2')}+C${at('l2')}`,{font:{bold:true},border:{...XS.bd('top'),...XS.bd('bottom','double')}});
+      if(role==='l3')C=NUM(b/100,`-(B${rr-2}+B${rr-1}+B${rr})`);
+      if(role==='fin')C=NUM(b/100,`C${at('cb')}+C${at('a2')}+C${at('l3')}`,{font:{bold:true},border:{...XS.bd('top'),...XS.bd('bottom','double')}});
       st.push([T(l,{...(bold?{font:{bold:true}}:{}),...(ind?{alignment:{indent:2}}:{})}),B,C]);
     });
     const it={font:{italic:true,sz:11}};
@@ -941,6 +950,8 @@ $('cpS').onclick=()=>{const cell=v=>v==null||v===''?'':typeof v!=='object'?Strin
   const t=workbook(curMon(),false).filter(sh=>sh.name!=='MATCHED LINES').flatMap(sh=>[...sh.rows,[],[]]).map(r=>r.map(cell).join('\t')).join('\n');copy(t,'Statement and schedules copied. Paste into Excel.')};
 $('xl').onclick=()=>excel(false);
 $('oddX').onclick=()=>{const o=new Set([...farOff(S.book),...farOff(S.bank)]);if(!o.size)return;S.book=S.book.filter(x=>!o.has(x));S.bank=S.bank.filter(x=>!o.has(x));S.mon='';reconcile(true);undo=[];render();toast(o.size+' lines removed and matching run again')};
+$('scheds').addEventListener('change',e=>{const t=e.target.closest('select[data-cat]');if(!t)return;const x=all().find(r=>r.id===t.dataset.cat);if(!x)return;
+  const n=+t.value;if(n===autoCat(x))delete x.cat;else x.cat=n;render()});
 document.querySelectorAll('[data-lab]').forEach(x=>x.onchange=()=>{(S.labels=S.labels||{})[x.dataset.lab]=x.value.trim();render()});
 $('xlAll').onclick=()=>excel(true);
 for(const[k,v]of[['pN','pn'],['pD','pd'],['cN','cn'],['cD','cd']])$(k).onchange=e=>{(S.info=S.info||{})[v]=e.target.value.trim();render()};
