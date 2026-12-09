@@ -655,7 +655,7 @@ function readImport(){
       (M.begin!==undefined&&M.end!==undefined?(M.begin+sum(res.out)===M.end?' (lines tie to the end balance).':` (lines do not tie: off by ${mo(M.end-M.begin-sum(res.out))}).`):M.begin!==undefined||M.end!==undefined?'.':'')+
       (M.begin===undefined?' No begin balance found in the report: type the cashbook opening balance under step 1 after using these lines.':'');
   }else if(imp==='clr'){$('prev').textContent='This does not look like an Oracle General Ledger report. Upload the GL report for the account (PDF or text from the report page).';return}else{
-    res=!src?.pages&&/[,\t;]/.test(t.split('\n')[0])?table(parseCSV(t)):null;
+    res=!src?.pdf&&/[,\t;]/.test(t.split('\n')[0])?table(parseCSV(t)):null;
     if(res){info=res.cols;if(imp==='bank'&&res.out.some(x=>x.bal!=null)){const k=balFix(res.out,null);if(k.rev)res.out.reverse();res.meta={open:k.open,close:res.out[res.out.length-1].bal};info+=` Running balance check: ${k.ok} of ${k.n} lines agree.`+(k.open!=null?` Opening ${mo(k.open)}.`:'')}}
     else{
       res=bankRead(src?.pages,t);
@@ -683,13 +683,16 @@ function readImport(){
 }
 const load=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>no(new Error('load'));document.head.appendChild(e)});
 const CDN='https://cdnjs.cloudflare.com/ajax/libs/',XLIB='vendor/xlsx-js-style.min.js';
-async function pdfRead(f,pw){
+// The page layout (for reading columns) is kept for bank statements and shorter reports; a long Oracle report is read from its text
+async function pdfRead(f,pw){let keepPages=true;
   await load(CDN+'pdf.js/3.11.174/pdf.min.js');await load(CDN+'pdf.js/3.11.174/pdf.worker.min.js');
   pdfjsLib.GlobalWorkerOptions.workerSrc=CDN+'pdf.js/3.11.174/pdf.worker.min.js';
-  const doc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer()),password:pw||undefined}).promise,pages=[],lines=[];let n=0;
+  const doc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer()),password:pw||undefined}).promise,pages=[],lines=[];let n=0;keepPages=imp==='bank'||doc.numPages<=1500;
   for(let p=1;p<=doc.numPages;p++){
-    $('prev').textContent=`Reading page ${p} of ${doc.numPages}…`;
-    const its=(await (await doc.getPage(p)).getTextContent()).items.filter(i=>i.str.trim()&&!(/\bPage\s+\d+(\s+of\s+\d+)?\s*$/i.test(i.str)&&i.str.length<140)).map(i=>({x0:i.transform[4],x1:i.transform[4]+i.width,y:i.transform[5],h:Math.abs(i.transform[3])||Math.abs(i.transform[0])||8,s:i.str}));
+    if(p===1||p%20===0)$('prev').textContent=`Reading page ${p.toLocaleString()} of ${doc.numPages.toLocaleString()}…`+(doc.numPages>500?' A long report takes a few minutes; keep this tab open.':'');
+    // Each page is released once its text is read: a report of thousands of pages would otherwise fill the browser's memory
+    const pg=await doc.getPage(p),tc=await pg.getTextContent();pg.cleanup();
+    const its=tc.items.filter(i=>i.str.trim()&&!(/\bPage\s+\d+(\s+of\s+\d+)?\s*$/i.test(i.str)&&i.str.length<140)).map(i=>({x0:i.transform[4],x1:i.transform[4]+i.width,y:i.transform[5],h:Math.abs(i.transform[3])||Math.abs(i.transform[0])||8,s:i.str}));
     n+=its.length;const rows=[];
     for(const it of its){let r=rows.find(r=>Math.abs(r.y-it.y)<Math.min(it.h*.45,3.5));if(!r)rows.push(r={y:it.y,items:[]});r.items.push(it)}
     for(const r of rows){
@@ -704,9 +707,9 @@ async function pdfRead(f,pw){
         const j=nx.cells.findIndex(d=>/^\d{2,4}$/.test(d.s.trim())&&Math.abs(d.x0-c.x0)<c.h*2.5);
         if(j>=0&&rows[i].y-nx.y<c.h*2.6){c.s=c.s.trim()+nx.cells[j].s.trim();c.x1=Math.max(c.x1,nx.cells[j].x1);nx.cells.splice(j,1)}}}
     for(let i=rows.length-1;i>=0;i--)if(!rows[i].cells.length)rows.splice(i,1);
-    pages.push(rows);rows.forEach(r=>lines.push(r.cells.map(c=>c.s.trim()).join('  ')));
+    if(keepPages)pages.push(rows);rows.forEach(r=>lines.push(r.cells.map(c=>c.s.trim()).join('  ')));
   }
-  return{pages,text:lines.join('\n'),n};
+  doc.destroy();return{pdf:true,pages:keepPages?pages:null,text:lines.join('\n'),n};
 }
 async function sheetText(f){await load(XLIB);const wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array',cellDates:false,cellNF:true,raw:false});
   // A date cell is written out as 2026-01-02, whatever its display format: Excel's default short date (1/2/26) is
