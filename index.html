@@ -1356,9 +1356,19 @@ function useLines(addTo){if(!parsed)return;
   const pm=parsed.meta||{},code=imp==='book'?pCode():null;
   if(imp==='book')parsed.out.forEach(x=>x.code=code);
   const fresh=imp==='book'&&!(code in S.codes),same=imp==='book'?S.book.filter(x=>!x.bf&&x.code===code):S.bank.filter(x=>!x.bf);
-  const old=same,key=x=>x.date+'|'+x.amt+'|'+x.desc;
-  if(addTo&&old.length){const have=new Set(old.map(key));if(parsed.out.every(x=>have.has(key(x)))){$('prev').textContent='Every line in this file is already uploaded, so nothing was added.';return}}
-  const lo=d=>d.map(x=>x.date).sort()[0],hi=d=>d.map(x=>x.date).sort().pop(),earlier=addTo&&old.length&&lo(parsed.out)<lo(old),later=!addTo||!old.length||hi(parsed.out)>=hi(old);
+  const old=same;
+  const lo=d=>{let v=null;for(const x of d)if(v===null||x.date<v)v=x.date;return v},hi=d=>{let v=null;for(const x of d)if(v===null||x.date>v)v=x.date;return v};
+  // Files that overlap (Jul 1 to Nov 11, then Nov 1 to Dec 31): on the dates both files cover, a line already uploaded
+  // is skipped. Lines are counted, so two genuine identical lines on one day (two SMS charges) are both kept.
+  let dupN=0,ovl=null;
+  if(addTo&&old.length){
+    const a=lo(parsed.out)>lo(old)?lo(parsed.out):lo(old),b=hi(parsed.out)<hi(old)?hi(parsed.out):hi(old);
+    if(a<=b){ovl=[a,b];const k2=x=>x.date+'|'+x.amt+'|'+String(x.desc||'').replace(/\s+/g,' ').trim().toUpperCase(),cnt=new Map();
+      for(const x of old)if(x.date>=a&&x.date<=b){const k=k2(x);cnt.set(k,(cnt.get(k)||0)+1)}
+      const keep=[];for(const x of parsed.out){const k=k2(x),c=x.date>=a&&x.date<=b?cnt.get(k)||0:0;if(c){cnt.set(k,c-1);dupN++}else keep.push(x)}
+      if(!keep.length){$('prev').textContent='Every line in this file is already uploaded, so nothing was added.';return}
+      parsed.out=keep}}
+  const earlier=addTo&&old.length&&lo(parsed.out)<lo(old),later=!addTo||!old.length||hi(parsed.out)>=hi(old);
   if(!addTo){all().forEach(x=>x.g=0);S.groups={}}
   if(imp==='bank'){S.bank=addTo?S.bank.concat(parsed.out):S.bank.filter(x=>x.bf).concat(parsed.out);const B=S.bmeta=addTo?S.bmeta||{}:{};if(pm.open!=null&&(!addTo||earlier)){B.open=pm.open;S.ob=pm.open}if(pm.close!=null&&later)B.close=pm.close}
   if(imp==='book'){
@@ -1371,11 +1381,13 @@ function useLines(addTo){if(!parsed)return;
     if(pm.begin!==undefined&&(newC||earlier)){C.begin=pm.begin;C.lb=pm.begin}if(pm.end!==undefined&&later)C.end=pm.end;
     if(pm.period)C.period=!newC&&C.period&&C.period!==pm.period?(earlier?pm.period.split(/\s+To\s+/i)[0]+' To '+C.period.split(/\s+To\s+/i).pop():C.period.split(/\s+To\s+/i)[0]+' To '+pm.period.split(/\s+To\s+/i).pop()):pm.period;
     if(pm.cur)S.cur=pm.cur}
+  // Lines are kept in date order (files added in any order); lines on the same date keep their order in the file
+  if(addTo){const byDate=a=>a.map((x,i)=>[x,i]).sort((p,q)=>p[0].date<q[0].date?-1:p[0].date>q[0].date?1:p[1]-q[1]).map(p=>p[0]);if(imp==='bank')S.bank=byDate(S.bank);else S.book=byDate(S.book)}
   afterImport();if(pickedBank)(S.info=S.info||{}).bank=pickedBank;undo=[];sel.clear();$('ov').classList.remove('show');
   // Show the newest month that has both files, so lines added for another month are seen straight away
   const ms0=S.mon;S.mon='';const nm=curMon(),ms=months(),span=ms.length>1?` · months now ${monName(ms[0])} to ${monName(ms[ms.length-1])}`:'';
   const r=S.bank.length&&S.book.length?reconcile(addTo):null;undo=[];render();
-  toast(`${parsed.out.length} lines added`+span+(addTo&&ms0&&nm!==ms0?` · showing ${monName(nm)}`:'')+``+(imp==='book'&&multi()?` to code ${code||'(none)'}`:'')+(r?` · matched ${r.one} one-to-one and ${r.bat} batch${r.bat===1?'':'es'}`:` · now upload the ${imp==='bank'?'Oracle cash book':'bank statement'}`));
+  toast(`${parsed.out.length} lines added`+(dupN?` · ${dupN} already uploaded skipped (the files overlap ${fdy(ovl[0])} to ${fdy(ovl[1])})`:'')+span+(addTo&&ms0&&nm!==ms0?` · showing ${monName(nm)}`:'')+``+(imp==='book'&&multi()?` to code ${code||'(none)'}`:'')+(r?` · matched ${r.one} one-to-one and ${r.bat} batch${r.bat===1?'':'es'}`:` · now upload the ${imp==='bank'?'Oracle cash book':'bank statement'}`));
 }
 // ===== Ledger reconciliation (code against code) =====
 C=cEmpty();
