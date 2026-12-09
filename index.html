@@ -466,7 +466,7 @@ function toDate(s,dmy){
   s=String(s??'').trim();let m;
   if(m=s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/))return`${m[1]}-${pad(m[2])}-${pad(m[3])}`;
   if(m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/)){let[a,b,y]=[+m[1],+m[2],+m[3]];if(y<100)y+=2000;if(dmy||a>12)[a,b]=[b,a];return`${y}-${pad(a)}-${pad(b)}`}
-  if(m=s.match(/^(\d{1,2})[-\s]?([A-Za-z]{3})[A-Za-z]*[-\s,]*(\d{4}|\d{2})(?!\d)/)){const k=MN.findIndex(x=>x.toLowerCase()===m[2].toLowerCase());let y=+m[3];if(y<100)y+=2000;if(k>=0)return`${y}-${pad(k+1)}-${pad(m[1])}`}
+  if(m=s.match(/^(\d{1,2})[-\s\/.]?([A-Za-z]{3})[A-Za-z]*[-\s\/.,]*(\d{4}|\d{2})(?!\d)/)){const k=MN.findIndex(x=>x.toLowerCase()===m[2].toLowerCase());let y=+m[3];if(y<100)y+=2000;if(k>=0)return`${y}-${pad(k+1)}-${pad(m[1])}`}
   const mi=x=>MN.findIndex(z=>z.toLowerCase()===x.slice(0,3).toLowerCase());
   if((m=s.match(/^([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})\b/))&&mi(m[1])>=0)return`${m[3]}-${pad(mi(m[1])+1)}-${pad(m[2])}`;
   if((m=s.match(/^(\d{1,2})[-\s]([A-Za-z]{3,9})\.?$/))&&mi(m[2])>=0)return`${DY}-${pad(mi(m[2])+1)}-${pad(m[1])}`;
@@ -569,6 +569,8 @@ function assign(cells,cols){
   for(const k of['date','vdate'])if(f[k]){const m=f[k].match(DATE0);if(m&&f[k].length>m[0].length+1){f.desc=(f[k].slice(m[0].length).trim()+' '+(f.desc||'')).trim();f[k]=m[0]}}
   return f;
 }
+const MONRE=/(?<![\w.,])\(?-?\d{1,3}(?:,\d{3})*\.\d{2}\)?(?:\s?(?:CR|DR)\b)?/gi;
+const moneyAfter=(t,re)=>{const m=t.match(re);if(!m)return'';const r=t.slice(m.index+m[0].length).match(MONRE);return r?r[0]:''};
 const lastMoney=t=>{const m=t.match(/\(?-?\d{1,3}(?:,\d{3})*\.\d{2}\)?(?:\s?(?:CR|DR)\b)?/gi);return m?m[m.length-1]:''};
 function balFix(out,open){
   const F=[],R=[];let oF=0,oR=0,nF=0,nR=0;
@@ -593,8 +595,8 @@ function bankCols(pages,dmy){
       const f=assign(r.cells,L.cols),t=r.cells.map(c=>c.s).join(' '),h=r.cells[0].h||8;
       const near=py!==null&&py-r.y<h*3.2;py=r.y;
       const mon=k=>f[k]&&MONEY.test(f[k].split(' ').pop())?f[k].split(' ').pop():'';
-      if(OPEN_RE.test(t)){const v=bankAmt(mon('bal')||lastMoney(t));if(v!==null&&open===undefined)open=v;cur=null;continue}
-      if(CLOSE_RE.test(t)){if(/closing|c\/?f|carried|end bal/i.test(t)){const v=bankAmt(mon('bal')||lastMoney(t));if(v!==null)close=v}cur=null;continue}
+      if(OPEN_RE.test(t)){const v=bankAmt(moneyAfter(t,OPEN_RE)||mon('bal')||lastMoney(t));if(v!==null&&open===undefined)open=v;cur=null;continue}
+      if(CLOSE_RE.test(t)){if(/closing|c\/?f|carried|end bal/i.test(t)){const v=bankAmt(moneyAfter(t,/closing balance|balance c\/?f|carried forward|end balance/i)||mon('bal')||lastMoney(t));if(v!==null)close=v}cur=null;continue}
       const d=toDate((f.date||f.vdate||'').match(DATE0)?.[0]||'',dmy),has=mon('dr')||mon('cr')||mon('amt');
       if(has&&(d||last)){
         const a=mon('amt')?bankAmt(mon('amt')):Math.abs(toCents(mon('cr'))||0)-Math.abs(toCents(mon('dr'))||0);
@@ -610,13 +612,13 @@ function bankLines(text,dmy){
   for(const raw of text.split(/\r?\n/)){
     const x=raw.replace(/\s+/g,' ').trim();if(!x)continue;
     const mon=x.match(/(?<![\w.,])\(?-?\d{1,3}(?:,\d{3})*\.\d{2}\)?(?:\s?(?:CR|DR)\b)?/gi)||[];
-    if(OPEN_RE.test(x)){if(mon.length&&open===undefined)open=bankAmt(mon[mon.length-1]);cur=null;continue}
-    if(CLOSE_RE.test(x)){if(mon.length&&/closing|c\/?f|carried|end bal/i.test(x))close=bankAmt(mon[mon.length-1]);cur=null;continue}
+    if(OPEN_RE.test(x)){if(mon.length&&open===undefined)open=bankAmt(moneyAfter(x,OPEN_RE)||mon[mon.length-1]);cur=null;continue}
+    if(CLOSE_RE.test(x)){if(mon.length&&/closing|c\/?f|carried|end bal/i.test(x))close=bankAmt(moneyAfter(x,/closing balance|balance c\/?f|carried forward|end balance/i)||mon[mon.length-1]);cur=null;continue}
     const dm=x.match(DATE0),d=dm&&toDate(dm[0],dmy);
     if(d&&mon.length){
       let rest=x.slice(dm[0].length).trim();const v2=rest.match(DATE0);if(v2)rest=rest.slice(v2[0].length).trim();
-      const i=rest.indexOf(mon[0]);let desc=(i>=0?rest.slice(0,i):rest).trim(),ref='';
-      const rm=desc.match(/^(\d{6,})([A-Za-z].*)$/)||desc.match(/^([A-Z0-9\/-]*\d[A-Z0-9\/-]{3,})\s+(.*)$/);if(rm){ref=rm[1];desc=rm[2]}
+      const i=rest.indexOf(mon[0]);let desc=(i>=0?rest.slice(0,i):rest).trim().replace(/(?:\s+-)+$/,''),ref='';
+      const rm=desc.match(/^(\d{6,})([A-Za-z].*)$/)||desc.match(/^([A-Z0-9\/-]*\d[A-Z0-9\/-]{3,})\s+(.*)$/);if(rm){ref=rm[1];desc=rm[2]}desc=desc.replace(/^(?:-\s+)+/,'');
       const bal=mon.length>1?bankAmt(mon[mon.length-1]):null,cand=(mon.length>1?mon.slice(0,-1):mon).map(toCents).filter(v=>v);
       if(!cand.length)continue;
       cur={id:nid(),date:d,desc,ref,amt:Math.abs(cand[cand.length-1]),bal,g:0};last=d;out.push(cur);
