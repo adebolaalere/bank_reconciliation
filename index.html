@@ -810,16 +810,28 @@ function reconcile(keepManual){
     // Open lines of the other side by direction and month, in file order, with a copy sorted by size
     const M=new Map(),pos=new Map();manyS.forEach((r,i)=>{if(r.g||!r.amt)return;pos.set(r,i);const k=Math.sign(r.amt)+'|'+mi(r.date);M.has(k)?M.get(k).push(r):M.set(k,[r])});
     const S2=new Map();for(const[k,a]of M)S2.set(k,[...a].sort((p,q)=>ax(p)-ax(q)));
-    const xs=oneS.filter(r=>!r.g).sort((a,b)=>ax(b)-ax(a)),lim=Math.max(2000,Math.min(150000,Math.floor(3e7/Math.max(1,xs.length))));
-    const take=(k,x,need)=>{const a=M.get(k);if(!a)return[];const srt=S2.get(k);let lo=0,hi=srt.length;while(lo<hi){const m=(lo+hi)>>1;ax(srt[m])<ax(x)?lo=m+1:hi=m}
-      if(!lo)return[];if(lo<=need)return srt.slice(0,lo).filter(r=>!r.g).sort((p,q)=>pos.get(p)-pos.get(q));
-      const o=[];for(const r of a){if(!r.g&&ax(r)<ax(x)){o.push(r);if(o.length>=need)break}}return o};
+    const xs=oneS.filter(r=>!r.g).sort((a,b)=>ax(b)-ax(a)),lim=Math.min(150000,Math.max(xs.length>15000?100:2000,Math.floor(3e7/Math.max(1,xs.length))));
+    // (very large files: the search is shared out so the whole pass stays within the same total effort)
+    // Lines are taken largest first, so "smaller than this line" only narrows: each month's list (file order) drops a
+    // line for good once the amounts reach its size, and drops matched lines as it goes. Each lookup is then about 40 steps.
+    const top=new Map(),gone=new Set(),st=new Map(),dead=new Map();
+    // Very large files: look for a batch of two or three lines directly before the general search
+    const big=xs.length>15000,small=(t,c)=>{const at=new Map();c.forEach((r,i)=>{const v=ax(r);at.has(v)||at.set(v,i)});
+      for(let i=0;i<c.length;i++){const r=t-ax(c[i]),j=at.get(r);if(j!==undefined&&j!==i)return[c[i],c[j]]}
+      for(let i=0;i<c.length;i++)for(let j=i+1;j<c.length;j++){const r=t-ax(c[i])-ax(c[j]);if(r<=0)continue;for(let q=j+1;q<c.length;q++)if(ax(c[q])===r)return[c[i],c[j],c[q]]}
+      return null};
+    const tidy=k=>{const n=(dead.get(k)||0)+1,a=M.get(k);if(n*4>a.length){M.set(k,a.filter(r=>!r.g&&!gone.has(r)));st.set(k,0);dead.set(k,0)}else dead.set(k,n)};
+    const take=(k,x,need)=>{if(!M.has(k))return[];const srt=S2.get(k);let h=top.has(k)?top.get(k):srt.length;
+      while(h>0&&ax(srt[h-1])>=ax(x)){h--;if(!srt[h].g){gone.add(srt[h]);tidy(k)}}top.set(k,h);
+      const a=M.get(k);let i0=st.get(k)||0;while(i0<a.length&&(a[i0].g||gone.has(a[i0])))i0++;st.set(k,i0);
+      const o=[];for(let i=i0;i<a.length;i++){const r=a[i];if(!r.g&&!gone.has(r)){o.push(r);if(o.length>=need)break}}return o};
     for(const x of xs){
       if(x.g)continue;const sg=Math.sign(x.amt),m0=mi(x.date);let cs=[];
       for(let d=0;d<=tol&&cs.length<40;d++){const lvl=d?[...take(sg+'|'+(m0-d),x,40-cs.length),...take(sg+'|'+(m0+d),x,40-cs.length)].sort((p,q)=>pos.get(p)-pos.get(q)):take(sg+'|'+m0,x,40);cs.push(...lvl)}
       cs=cs.slice(0,40).sort((a,b)=>ax(b)-ax(a));
-      const hit=cs.length>1&&subset(x.amt,cs,lim);
-      if(hit){isBank?group([x],hit,'batch'):group(hit,[x],'batch');bat++}
+      const hit=cs.length>1&&(big&&small(Math.abs(x.amt),cs)||subset(x.amt,cs,lim));
+      if(hit){isBank?group([x],hit,'batch'):group(hit,[x],'batch');bat++;
+        for(const r of hit)if(!gone.has(r))tidy(Math.sign(r.amt)+'|'+mi(r.date))}
     }
   }
   // A lump correction (a receipt on the credit side or a payment on the debit side) reversing several entries
@@ -951,7 +963,9 @@ function side(key){
   $(key).innerHTML=rs.length?rs.slice(0,CAP).map(rowHTML).join('')+(rs.length>CAP?`<div class="empty">Showing the first ${CAP} of ${rs.length.toLocaleString()} lines. Search above, or pick Month, to find the rest.</div>`:''):`<div class="empty">${!S[key].length?'Nothing uploaded yet.':!inM?'No lines dated'+per+'.':filt==='open'?'Every line'+per+' is matched.':'No lines in this view.'}</div>`;
 }
 // render(true): only the view changed (a tab, a tick, a filter), so nothing needs saving
-let QUIET=false;function render(q){RC={};QUIET=!!q;try{render0()}finally{RC=null;QUIET=false}}
+// A view-only refresh reuses the figures worked out at the last refresh (nothing they depend on has changed);
+// any other refresh works them out again
+let QUIET=false,RCkeep=null;function render(q){RC=q&&RCkeep?RCkeep:{};QUIET=!!q;try{render0()}finally{RCkeep=RC;RC=null;QUIET=false}}
 function render0(){
   const R=recon(),B=S.bmeta||{},tot=S.bank.length+S.book.length;let m=0;for(const a of[S.bank,S.book])for(const r of a)if(r.g)m++;const nb=Object.values(S.groups).filter(g=>g.how==='batch').length;
   const has=tot>0,hb=S.book.length>0,hn=S.bank.length>0,ms0=months();
@@ -1348,8 +1362,12 @@ $('pwGo').onclick=()=>{if(curFile)openFile(curFile,$('pw').value)};
 $('pw').onkeydown=e=>{if(e.key==='Enter')$('pwGo').click()};
 $('file').onchange=e=>{curFile=e.target.files[0];$('pw').value='';if(curFile)openFile(curFile)};
 $('impX').onclick=()=>$('ov').classList.remove('show');
-$('impGo').onclick=()=>useLines(false);
-$('impAdd').onclick=()=>useLines(true);
+// Large files take a while to match: say so on screen first, so the page does not look stuck
+function useSoon(addTo){if(!parsed)return;const n=parsed.out.length+S.bank.length+S.book.length;if(n<50000)return useLines(addTo);
+  $('impGo').disabled=$('impAdd').disabled=true;$('prev').textContent=`Matching ${n.toLocaleString()} lines… this can take up to a minute for a file this size. Please keep this page open.`;
+  requestAnimationFrame(()=>setTimeout(()=>{try{useLines(addTo)}finally{$('impGo').disabled=$('impAdd').disabled=!parsed}},30))}
+$('impGo').onclick=()=>useSoon(false);
+$('impAdd').onclick=()=>useSoon(true);
 function useLines(addTo){if(!parsed)return;
   if(imp==='clr'){clrAdd();return}
   if(imp==='bank'&&curBank){const P=BP[curBank]=BP[curBank]||{layouts:{}};P.layouts=P.layouts||{};P.dmy=$('dmy').checked;P.flip=$('flip').checked;if(parsed.L)P.layouts[parsed.L.sig]=parsed.L.cols.map(c=>c.role);saveBP()}
