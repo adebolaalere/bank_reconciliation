@@ -539,7 +539,7 @@ const bankAmt=s=>{const v=toCents(String(s||'').replace(/\s?CR$/i,''));return v=
 const atom=s=>MONEY.test(s.trim())||DATE0.test(s.trim())&&s.trim().length<=12;
 const ROLES=[['date','Date'],['vdate','Value date'],['desc','Description'],['ref','Reference'],['dr','Money out (debit)'],['cr','Money in (credit)'],['amt','Amount'],['bal','Balance'],['skip','Ignore']];
 const guess=l=>{l=l.toLowerCase();return/value/.test(l)?'vdate':/date|posted/.test(l)?'date':/balance/.test(l)?'bal':/debit|withdraw|payment|money out|^dr$/.test(l)?'dr':/credit|lodg|deposit|money in|^cr$/.test(l)?'cr':/amount/.test(l)?'amt':/narr|desc|detail|remark|particular|transaction|memo|payee/.test(l)?'desc':/ref|chq|cheque|check|instrument|doc/.test(l)?'ref':'skip'};
-const isHead=r=>r.cells.length>=3&&r.cells.some(c=>/date|posted/i.test(c.s))&&r.cells.filter(c=>/debit|credit|withdraw|lodg|deposit|balance|amount|payment/i.test(c.s)).length>=2;
+const isHead=r=>r.cells.length>=3&&r.cells.some(c=>/date|posted/i.test(c.s))&&r.cells.filter(c=>/debit|credit|withdraw|lodg|deposit|balance|amount|payment|money in|money out/i.test(c.s)).length>=2;
 const OPEN_RE=/opening balance|balance b\/?f|brought forward|balance forward|previous balance|start balance/i,CLOSE_RE=/closing balance|balance c\/?f|carried forward|^total|total debits?|total credits?|available balance|ledger balance|end balance/i;
 let layouts={};try{layouts=JSON.parse(localStorage.getItem('recon-layouts'))||{}}catch(e){}
 const BANKS=['Access Bank','Citibank Nigeria','Ecobank Nigeria','Fidelity Bank','First Bank of Nigeria','First City Monument Bank','Globus Bank','Guaranty Trust Bank','Jaiz Bank','Keystone Bank','Lotus Bank','Optimus Bank','Parallex Bank','Polaris Bank','PremiumTrust Bank','Providus Bank','Signature Bank','Stanbic IBTC Bank','Standard Chartered Bank','Sterling Bank','SunTrust Bank','TAJBank','Titan Trust Bank','Union Bank of Nigeria','United Bank for Africa','Unity Bank','Wema Bank','Zenith Bank','Other bank'];
@@ -622,7 +622,7 @@ function bankLines(text,dmy){
       const bal=mon.length>1?bankAmt(mon[mon.length-1]):null,cand=(mon.length>1?mon.slice(0,-1):mon).map(toCents).filter(v=>v);
       if(!cand.length)continue;
       cur={id:nid(),date:d,desc,ref,amt:Math.abs(cand[cand.length-1]),bal,g:0};last=d;out.push(cur);
-    }else if(cur&&!mon.length&&!d&&cur.desc.length<160&&!/page \d|printed|thank you/i.test(x))cur.desc=(cur.desc+' '+x).trim();
+    }else if(cur&&!mon.length&&!d&&cur.desc.length<400&&!/page \d|printed|thank you/i.test(x))cur.desc=(cur.desc+' '+x).trim();
     else cur=null;
   }
   return{out,open,close,mode:'lines'};
@@ -818,7 +818,8 @@ function reconcile(keepManual){
     // Very large files: look for a batch of two or three lines directly before the general search
     const big=xs.length>15000,small=(t,c)=>{const at=new Map();c.forEach((r,i)=>{const v=ax(r);at.has(v)||at.set(v,i)});
       for(let i=0;i<c.length;i++){const r=t-ax(c[i]),j=at.get(r);if(j!==undefined&&j!==i)return[c[i],c[j]]}
-      for(let i=0;i<c.length;i++)for(let j=i+1;j<c.length;j++){const r=t-ax(c[i])-ax(c[j]);if(r<=0)continue;for(let q=j+1;q<c.length;q++)if(ax(c[q])===r)return[c[i],c[j],c[q]]}
+      const ix=new Map();c.forEach((r,i)=>{const v=ax(r);ix.has(v)?ix.get(v).push(i):ix.set(v,[i])});
+      for(let i=0;i<c.length;i++)for(let j=i+1;j<c.length;j++){const r=t-ax(c[i])-ax(c[j]);if(r<=0)continue;const q=(ix.get(r)||[]).find(q=>q>j);if(q!==undefined)return[c[i],c[j],c[q]]}
       return null};
     const tidy=k=>{const n=(dead.get(k)||0)+1,a=M.get(k);if(n*4>a.length){M.set(k,a.filter(r=>!r.g&&!gone.has(r)));st.set(k,0);dead.set(k,0)}else dead.set(k,n)};
     const take=(k,x,need)=>{if(!M.has(k))return[];const srt=S2.get(k);let h=top.has(k)?top.get(k):srt.length;
@@ -1365,7 +1366,7 @@ $('impX').onclick=()=>$('ov').classList.remove('show');
 // Large files take a while to match: say so on screen first, so the page does not look stuck
 function useSoon(addTo){if(!parsed)return;const n=parsed.out.length+S.bank.length+S.book.length;if(n<50000)return useLines(addTo);
   $('impGo').disabled=$('impAdd').disabled=true;$('prev').textContent=`Matching ${n.toLocaleString()} lines… this can take up to a minute for a file this size. Please keep this page open.`;
-  requestAnimationFrame(()=>setTimeout(()=>{try{useLines(addTo)}finally{$('impGo').disabled=$('impAdd').disabled=!parsed}},30))}
+  setTimeout(()=>{try{useLines(addTo)}catch(e){console.error(e);$('prev').textContent='Matching stopped with an error ('+(e&&e.message||e)+'). Nothing was changed: try again, or upload the file in smaller parts.'}finally{$('impGo').disabled=$('impAdd').disabled=!parsed}},60)}
 $('impGo').onclick=()=>useSoon(false);
 $('impAdd').onclick=()=>useSoon(true);
 function useLines(addTo){if(!parsed)return;
@@ -1383,9 +1384,14 @@ function useLines(addTo){if(!parsed)return;
   let dupN=0,ovl=null;
   if(addTo&&old.length){
     const a=lo(parsed.out)>lo(old)?lo(parsed.out):lo(old),b=hi(parsed.out)<hi(old)?hi(parsed.out):hi(old);
-    if(a<=b){ovl=[a,b];const k2=x=>x.date+'|'+x.amt+'|'+String(x.desc||'').replace(/\s+/g,' ').trim().toUpperCase(),cnt=new Map();
-      for(const x of old)if(x.date>=a&&x.date<=b){const k=k2(x);cnt.set(k,(cnt.get(k)||0)+1)}
-      const keep=[];for(const x of parsed.out){const k=k2(x),c=x.date>=a&&x.date<=b?cnt.get(k)||0:0;if(c){cnt.set(k,c-1);dupN++}else keep.push(x)}
+    if(a<=b){ovl=[a,b];
+      // The same line: same date, amount and details; or, for a line exported another way (PDF then Excel) whose details
+      // read differently, the same date and amount with the same reference or the same running balance.
+      // Each line already uploaded stands for one line only, so two genuine identical lines on one day are both kept.
+      const keys=x=>[x.date+'|'+x.amt+'|'+String(x.desc||'').replace(/\s+/g,' ').trim().toUpperCase(),String(x.ref||'').trim()?'r|'+x.date+'|'+x.amt+'|'+String(x.ref).trim():null,x.bal!=null?'b|'+x.date+'|'+x.amt+'|'+x.bal:null];
+      const at=new Map(),used=new Set();for(const x of old)if(x.date>=a&&x.date<=b)for(const k of keys(x))if(k)at.has(k)?at.get(k).push(x):at.set(k,[x]);
+      const keep=[];for(const x of parsed.out){let hit=null;if(x.date>=a&&x.date<=b)for(const k of keys(x)){if(!k)continue;hit=(at.get(k)||[]).find(o=>!used.has(o));if(hit)break}
+        if(hit){used.add(hit);dupN++}else keep.push(x)}
       if(!keep.length){$('prev').textContent='Every line in this file is already uploaded, so nothing was added.';return}
       parsed.out=keep}}
   const earlier=addTo&&old.length&&lo(parsed.out)<lo(old),later=!addTo||!old.length||hi(parsed.out)>=hi(old);
