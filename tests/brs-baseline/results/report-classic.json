@@ -1,0 +1,942 @@
+{
+ "meta": {
+  "generated": "2026-12-10T22:16:14.301Z",
+  "app": {
+   "sha256": "137fba62ef6b4d73048aa0a9f9e2fa7c9ae57b47b63168a7cd2d30cad837d61d",
+   "commit": "c3c241b",
+   "indexHtmlEdited": false
+  }
+ },
+ "engines": [
+  {
+   "name": "classic",
+   "scores": [
+    {
+     "id": "S01-date-differences",
+     "category": "Different bank and Oracle posting dates",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B01+L01",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Receipt 28 Jan credited 2 Feb, same receipt number",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B02+L02",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Cheque 2201 presented 4 days after posting",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B03+L03",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Receipt 26 Feb credited 3 Mar",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "L01",
+       "month": "2026-01",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": "Uncredited at 31 Jan, cleared in February"
+      },
+      {
+       "id": "L03",
+       "month": "2026-02",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": "Uncredited at 28 Feb, cleared in March"
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-03",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "summary": {
+      "expectedGroups": 4,
+      "correct": 4,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 2,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0
+     }
+    },
+    {
+     "id": "S02-month-end-bulk",
+     "category": "Month-end bulk cash book postings",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B01+B02+B03+L01",
+       "kind": "one-to-many",
+       "policy": "confirm",
+       "note": "Three POS settlements summarised in one receipt",
+       "status": "correct",
+       "how": "batch"
+      },
+      {
+       "lines": "B04+B05+L02",
+       "kind": "one-to-many",
+       "policy": "confirm",
+       "note": "Two salary batches against one payment voucher",
+       "status": "correct",
+       "how": "batch"
+      }
+     ],
+     "unexpected": [],
+     "policy": [
+      {
+       "lines": "B01+B02+B03+L01",
+       "note": "Three POS settlements summarised in one receipt",
+       "how": "batch",
+       "issue": "Made final automatically; officer confirmation required"
+      },
+      {
+       "lines": "B04+B05+L02",
+       "note": "Two salary batches against one payment voucher",
+       "how": "batch",
+       "issue": "Made final automatically; officer confirmation required"
+      }
+     ],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "summary": {
+      "expectedGroups": 3,
+      "correct": 3,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "policyBreaches": 2,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0
+     }
+    },
+    {
+     "id": "S03-references",
+     "category": "Missing and inconsistent references",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B01+L01",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Same reference apart from leading zeros",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B02+L02",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "No reference on either side; amount and dates only",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B03+L03",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "RRR number appears in both narrations in different forms",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [
+      {
+       "lines": "B02+L02",
+       "note": "No reference on either side; amount and dates only",
+       "how": "auto",
+       "issue": "Made final automatically; officer confirmation required"
+      }
+     ],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "summary": {
+      "expectedGroups": 4,
+      "correct": 4,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "policyBreaches": 1,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0
+     }
+    },
+    {
+     "id": "S04-descriptions",
+     "category": "Different transaction descriptions",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B01+L01",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Same day and amount, narrations share no words",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [
+      {
+       "lines": "B02+L02",
+       "how": "auto"
+      }
+     ],
+     "policy": [
+      {
+       "lines": "B01+L01",
+       "note": "Same day and amount, narrations share no words",
+       "how": "auto",
+       "issue": "Made final automatically; officer confirmation required"
+      }
+     ],
+     "mustNot": [
+      {
+       "lines": "B02+L02",
+       "how": "auto",
+       "issue": "Unrelated transactions matched automatically"
+      }
+     ],
+     "open": [
+      {
+       "id": "L02",
+       "month": "2026-01",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": "Not credited by the bank in the period"
+      },
+      {
+       "id": "L02",
+       "month": "2026-02",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": "Not credited by the bank in the period"
+      },
+      {
+       "id": "L02",
+       "month": "2026-03",
+       "expected": 2,
+       "actual": "matched",
+       "ok": false,
+       "note": "Not credited by the bank in the period"
+      },
+      {
+       "id": "B02",
+       "month": "2026-03",
+       "expected": 5,
+       "actual": "matched",
+       "ok": false,
+       "note": "Unrelated FAAC credit two months later: must not be matched automatically"
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-03",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "summary": {
+      "expectedGroups": 2,
+      "correct": 2,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 1,
+      "policyBreaches": 2,
+      "openItemChecks": 4,
+      "openItemFailures": 2,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0
+     }
+    },
+    {
+     "id": "S05-identical-amounts",
+     "category": "Identical transaction amounts",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B01+L02",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "LIRS credit 31 Jan belongs to the LIRS receipt posted 1 Feb",
+       "status": "wrong",
+       "how": "auto"
+      },
+      {
+       "lines": "B04+L03",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Teller number 4471 on both sides",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B05+L04",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Teller number 4472 on both sides",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [
+      {
+       "lines": "B01+L01",
+       "how": "auto"
+      }
+     ],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "L01",
+       "month": "2026-01",
+       "expected": 2,
+       "actual": "matched",
+       "ok": false,
+       "note": "Ministry of Works receipt not credited"
+      },
+      {
+       "id": "L01",
+       "month": "2026-02",
+       "expected": 2,
+       "actual": "matched",
+       "ok": false,
+       "note": "Ministry of Works receipt not credited"
+      },
+      {
+       "id": "B02",
+       "month": "2026-01",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": "Genuine SMS charge"
+      },
+      {
+       "id": "B02",
+       "month": "2026-02",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": "Genuine SMS charge"
+      },
+      {
+       "id": "B03",
+       "month": "2026-01",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": "Second genuine SMS charge, same day"
+      },
+      {
+       "id": "B03",
+       "month": "2026-02",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": "Second genuine SMS charge, same day"
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "summary": {
+      "expectedGroups": 4,
+      "correct": 3,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 1,
+      "unexpectedMatches": 1,
+      "policyBreaches": 0,
+      "openItemChecks": 6,
+      "openItemFailures": 2,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0
+     }
+    },
+    {
+     "id": "S06-one-to-many",
+     "category": "One-to-many and many-to-one",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B01+L01+L02+L03",
+       "kind": "many-to-one",
+       "policy": "auto",
+       "note": "Lodgement narration names receipts 601 to 603",
+       "status": "correct",
+       "how": "batch"
+      },
+      {
+       "lines": "B02+B03+L04",
+       "kind": "one-to-many",
+       "policy": "confirm",
+       "note": "Salary paid in two batches",
+       "status": "correct",
+       "how": "batch"
+      }
+     ],
+     "unexpected": [
+      {
+       "lines": "B04+L05+L06",
+       "how": "batch"
+      }
+     ],
+     "policy": [
+      {
+       "lines": "B02+B03+L04",
+       "note": "Salary paid in two batches",
+       "how": "batch",
+       "issue": "Made final automatically; officer confirmation required"
+      }
+     ],
+     "mustNot": [
+      {
+       "lines": "B04+L05+L06",
+       "how": "batch",
+       "issue": "Unrelated transactions matched automatically"
+      }
+     ],
+     "open": [
+      {
+       "id": "L05",
+       "month": "2026-03",
+       "expected": 2,
+       "actual": "matched",
+       "ok": false,
+       "note": "Uncredited"
+      },
+      {
+       "id": "L06",
+       "month": "2026-03",
+       "expected": 2,
+       "actual": "matched",
+       "ok": false,
+       "note": "Uncredited"
+      },
+      {
+       "id": "B04",
+       "month": "2026-03",
+       "expected": 5,
+       "actual": "matched",
+       "ok": false,
+       "note": "FAAC credit is not the two receipts, although they add up to it"
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-03",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "summary": {
+      "expectedGroups": 3,
+      "correct": 3,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 1,
+      "policyBreaches": 2,
+      "openItemChecks": 3,
+      "openItemFailures": 3,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0
+     }
+    },
+    {
+     "id": "S07-reversals",
+     "category": "Reversals and correcting entries",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "L01+L02",
+       "kind": "reversal",
+       "policy": "auto",
+       "note": "Receipt reversed two days later, same reference",
+       "status": "correct",
+       "how": "rev"
+      },
+      {
+       "lines": "B01+B02",
+       "kind": "reversal",
+       "policy": "auto",
+       "note": "Failed transfer reversed by the bank",
+       "status": "correct",
+       "how": "rev"
+      },
+      {
+       "lines": "L03+L04+L05",
+       "kind": "reversal",
+       "policy": "confirm",
+       "note": "One correcting entry reverses two receipts",
+       "status": "correct",
+       "how": "rev"
+      }
+     ],
+     "unexpected": [],
+     "policy": [
+      {
+       "lines": "L03+L04+L05",
+       "note": "One correcting entry reverses two receipts",
+       "how": "rev",
+       "issue": "Made final automatically; officer confirmation required"
+      }
+     ],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "summary": {
+      "expectedGroups": 4,
+      "correct": 4,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "policyBreaches": 1,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0
+     }
+    },
+    {
+     "id": "S08-charges-net",
+     "category": "Bank charges and net-of-charge transactions",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B05+L01",
+       "kind": "net-of-charge",
+       "policy": "confirm",
+       "note": "Credited net of a N50 charge with no separate charge line",
+       "status": "missed",
+       "how": ""
+      },
+      {
+       "lines": "B06+B07+L02",
+       "kind": "net-of-charge",
+       "policy": "confirm",
+       "note": "Gross credit less a separate charge equals the receipt",
+       "status": "missed",
+       "how": ""
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "B01",
+       "month": "2026-01",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": "Bank charge"
+      },
+      {
+       "id": "B01",
+       "month": "2026-02",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": "Bank charge"
+      },
+      {
+       "id": "B02",
+       "month": "2026-01",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": "Bank charge"
+      },
+      {
+       "id": "B02",
+       "month": "2026-02",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": "Bank charge"
+      },
+      {
+       "id": "B03",
+       "month": "2026-01",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": "Bank charge (levy)"
+      },
+      {
+       "id": "B03",
+       "month": "2026-02",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": "Bank charge (levy)"
+      },
+      {
+       "id": "B04",
+       "month": "2026-01",
+       "expected": 3,
+       "actual": 3,
+       "ok": true,
+       "note": "Direct debit: a VAT remittance is a payment, not a bank charge"
+      },
+      {
+       "id": "B04",
+       "month": "2026-02",
+       "expected": 3,
+       "actual": 3,
+       "ok": true,
+       "note": "Direct debit: a VAT remittance is a payment, not a bank charge"
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "summary": {
+      "expectedGroups": 3,
+      "correct": 1,
+      "partial": 0,
+      "missed": 2,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 8,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0
+     }
+    },
+    {
+     "id": "S09-cleared-later",
+     "category": "Outstanding items cleared in later months",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B01+L01",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Cheque 4411 presented in March",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B02+L02",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Receipt credited next day",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B03+F01",
+       "kind": "brought-forward",
+       "policy": "auto",
+       "note": "Last year's unpresented cheque 1999 presented in January",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "L01",
+       "month": "2026-01",
+       "expected": 1,
+       "actual": 1,
+       "ok": true,
+       "note": "Unpresented until March"
+      },
+      {
+       "id": "L01",
+       "month": "2026-02",
+       "expected": 1,
+       "actual": 1,
+       "ok": true,
+       "note": "Unpresented until March"
+      },
+      {
+       "id": "L02",
+       "month": "2026-01",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": "Uncredited at 31 Jan"
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-03",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "summary": {
+      "expectedGroups": 4,
+      "correct": 4,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 3,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0
+     }
+    },
+    {
+     "id": "S10-duplicate-brought-forward",
+     "category": "Duplicate brought-forward transactions",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B01+F01",
+       "kind": "brought-forward",
+       "policy": "auto",
+       "note": "Cheque 1777 presented in January",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [
+      {
+       "lines": "F01 / F01-again",
+       "prevented": false
+      },
+      {
+       "lines": "F02 / L01",
+       "prevented": true
+      }
+     ],
+     "balance": [
+      {
+       "month": "2025-12",
+       "difference": -4000000,
+       "ok": false
+      },
+      {
+       "month": "2026-01",
+       "difference": -4000000,
+       "ok": false
+      }
+     ],
+     "summary": {
+      "expectedGroups": 2,
+      "correct": 2,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 1,
+      "monthsNotBalancing": 2
+     }
+    }
+   ]
+  }
+ ]
+}

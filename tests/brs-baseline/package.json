@@ -1,0 +1,14 @@
+{
+  "name": "brs-baseline",
+  "private": true,
+  "description": "Baseline and comparison tests for the Bank Reconciliation Statement matching engine",
+  "scripts": {
+    "record": "node run.js record",
+    "check": "node run.js check",
+    "report": "node run.js report",
+    "real": "node run.js real"
+  },
+  "devDependencies": {
+    "playwright": "^1.47.0"
+  }
+}

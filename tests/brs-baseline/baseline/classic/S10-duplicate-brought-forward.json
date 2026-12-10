@@ -1,0 +1,155 @@
+{
+ "counts": {
+  "bank": 2,
+  "book": 5,
+  "broughtForward": 3,
+  "matchedBank": 2,
+  "matchedBook": 2,
+  "groups": 2
+ },
+ "groups": [
+  {
+   "how": "auto",
+   "bank": [
+    "B00"
+   ],
+   "book": [
+    "L00"
+   ]
+  },
+  {
+   "how": "auto",
+   "bank": [
+    "B01"
+   ],
+   "book": [
+    "F01"
+   ]
+  }
+ ],
+ "months": [
+  {
+   "month": "2025-12",
+   "cashbookBalance": 1000000000,
+   "bankBalance": 1010000000,
+   "bankFromLines": 1010000000,
+   "bankPrinted": null,
+   "add": 14000000,
+   "less": 0,
+   "adjustedCashbook": 1014000000,
+   "difference": -4000000,
+   "schedules": [
+    {
+     "n": 1,
+     "label": "Unpresented Lodgements",
+     "total": 14000000,
+     "items": [
+      "F01",
+      "F01-again",
+      "F02"
+     ]
+    },
+    {
+     "n": 2,
+     "label": "Uncredited Lodgements",
+     "total": 0,
+     "items": []
+    },
+    {
+     "n": 3,
+     "label": "Direct Debits",
+     "total": 0,
+     "items": []
+    },
+    {
+     "n": 4,
+     "label": "Bank Charges",
+     "total": 0,
+     "items": []
+    },
+    {
+     "n": 5,
+     "label": "Direct Credits",
+     "total": 0,
+     "items": []
+    }
+   ],
+   "excludedBeforeOtherFileStarts": {
+    "book": [
+     "L01"
+    ],
+    "bank": []
+   },
+   "cashbookOpening": 1006000000,
+   "bankOpening": 1010000000
+  },
+  {
+   "month": "2026-01",
+   "cashbookBalance": 1000100000,
+   "bankBalance": 1006100000,
+   "bankFromLines": 1006100000,
+   "bankPrinted": null,
+   "add": 10000000,
+   "less": 0,
+   "adjustedCashbook": 1010100000,
+   "difference": -4000000,
+   "schedules": [
+    {
+     "n": 1,
+     "label": "Unpresented Lodgements",
+     "total": 10000000,
+     "items": [
+      "F01-again",
+      "F02"
+     ]
+    },
+    {
+     "n": 2,
+     "label": "Uncredited Lodgements",
+     "total": 0,
+     "items": []
+    },
+    {
+     "n": 3,
+     "label": "Direct Debits",
+     "total": 0,
+     "items": []
+    },
+    {
+     "n": 4,
+     "label": "Bank Charges",
+     "total": 0,
+     "items": []
+    },
+    {
+     "n": 5,
+     "label": "Direct Credits",
+     "total": 0,
+     "items": []
+    }
+   ],
+   "excludedBeforeOtherFileStarts": {
+    "book": [
+     "L01"
+    ],
+    "bank": []
+   },
+   "cashbookOpening": 1000000000,
+   "bankOpening": 1010000000
+  }
+ ],
+ "settings": {
+  "windowMonths": 6,
+  "bankOpening": 1010000000,
+  "cashbookOpening": 1006000000,
+  "codes": [
+   "C1"
+  ]
+ },
+ "engineSummary": {
+  "one": 2,
+  "bat": 0,
+  "late": 0,
+  "ko": 0
+ }
+}

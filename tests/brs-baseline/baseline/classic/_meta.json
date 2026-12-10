@@ -1,0 +1,21 @@
+{
+ "generated": "2026-12-10T22:09:17.302Z",
+ "app": {
+  "sha256": "137fba62ef6b4d73048aa0a9f9e2fa7c9ae57b47b63168a7cd2d30cad837d61d",
+  "commit": "c3c241b",
+  "indexHtmlEdited": false
+ },
+ "engine": "classic",
+ "scenarios": [
+  "S01-date-differences",
+  "S02-month-end-bulk",
+  "S03-references",
+  "S04-descriptions",
+  "S05-identical-amounts",
+  "S06-one-to-many",
+  "S07-reversals",
+  "S08-charges-net",
+  "S09-cleared-later",
+  "S10-duplicate-brought-forward"
+ ]
+}

@@ -1,0 +1,4 @@
+# Real MDA files and anything produced from them never go into this public repository
+data/
+results/real/
+node_modules/
