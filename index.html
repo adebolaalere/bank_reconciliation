@@ -28,7 +28,7 @@ h2{font-size:clamp(22px,2.6vw,28px)}
 h3{font-size:19px}
 .sub{color:var(--mute);margin:6px 0 0;max-width:70ch}
 .note{color:var(--mute);font-size:14px}
-.lnk{background:none;border:0;padding:0;margin-left:4px;font:inherit;color:var(--sl);font-size:14px;text-decoration:underline;cursor:pointer}
+.lnk{background:none;border:0;padding:0;margin-left:4px;font:inherit;color:var(--sl);font-size:14px;text-decoration:underline;cursor:pointer;min-height:0;height:auto;line-height:inherit;vertical-align:baseline}
 @media print{.lnk{display:none}}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
 .step{background:var(--pale);padding:16px;display:flex;flex-direction:column;gap:8px}
@@ -1072,7 +1072,7 @@ function sDecide(id,o,yes){
   if(!yes){const keys=s.options?(o&&o.option!=null?[s.options[o.option]]:s.options).filter(Boolean).map(p=>idKey([...p.bank,...p.book])):[idKey([...s.bank,...s.book])];
     const R=S.rej=S.rej||{};keys.forEach(k=>R[k]=1);
     S.sugs=S.sugs.filter(z=>z!==s);if(s.options&&o&&o.option!=null){const left=s.options.filter((p,i)=>i!==o.option);if(left.length)S.sugs.push(Object.assign({},s,{options:left}))}
-    logAdd({act:'reject',by,kind:s.kind,lines:keys.join(' / '),score:s.score,reason});return{ok:true}}
+    logAdd({act:'reject',by,kind:s.kind,lines:keys.join(' / '),score:s.score,reason,u:{t:'rej',keys}});return{ok:true}}
   let bank=s.bank,book=s.book,score=s.score;
   if(s.options){const p=s.options[o&&o.option!=null?o.option:-1];if(!p)return{ok:false,why:'Choose one of the options'};bank=p.bank;book=p.book;score=p.score}
   const b=bank.map(byId),l=book.map(byId);if([...b,...l].some(x=>!x||x.g))return{ok:false,why:'A line in it has been matched since'};
@@ -1083,7 +1083,7 @@ function sDecide(id,o,yes){
     split={id:x.id,amt:x.amt,rid:r.id};x.amt=s.split.part;arr.splice(arr.indexOf(x)+1,0,r);BYI=null;undo=[]}
   const g=group(b,l,'confirmed');Object.assign(S.groups[g],{kind:s.kind,st:'ok',by,at:new Date().toISOString(),sc:score},split?{split}:{},reason?{reason}:{});
   S.sugs=S.sugs.filter(z=>z!==s);
-  logAdd({act:'confirm',by,kind:s.kind,lines:idKey([...bank,...book]),score,reason,group:g,...(split?{split:`${split.id} ${ab(split.amt)} split: ${ab(s.split.part)} matched, ${ab(split.amt-s.split.part)} left as ${split.rid}`}:{})});
+  logAdd({act:'confirm',by,kind:s.kind,lines:idKey([...bank,...book]),score,reason,group:g,u:{t:'grp',g,ids:[...bank,...book]},...(split?{split:`${split.id} ${ab(split.amt)} split: ${ab(s.split.part)} matched, ${ab(split.amt-s.split.part)} left as ${split.rid}`}:{})});
   return{ok:true,group:g}}
 function unclassified(){
   const sb=span(S.bank),sl=span(S.book),cB=sb?sb[0]+'-01':'',cL=sl?sl[0]+'-01':'',P=pendSet(),out=[];
@@ -1091,13 +1091,14 @@ function unclassified(){
   return out}
 function classify(id,cls,o){const x=byId(id);if(!x)return{ok:false,why:'No such line'};if(x.g)return{ok:false,why:'The line is matched'};
   const bk=inBook(x),by=String((o&&o.by)||officer()),reason=String((o&&o.reason)||'').trim();
-  if(cls==null||cls===''){delete x.cls;delete x.cat;logAdd({act:'unclassify',by,lines:id,reason});return{ok:true}}
+  if(cls==null||cls===''){const was0=x.cls;delete x.cls;delete x.cat;logAdd({act:'unclassify',by,lines:id,reason,u:{t:'cls',id,was:was0}});return{ok:true}}
   const n=+cls;if(!(cls==='err'||cls==='hold'||allowedOf(x,bk).includes(n)))return{ok:false,why:'That treatment does not suit a '+(bk?(x.amt<0?'cashbook payment':'cashbook receipt'):(x.amt<0?'bank debit':'bank credit'))};
   const was=x.cls;x.cls=typeof cls==='string'&&!/^\d$/.test(cls)?cls:n;if(typeof x.cls==='number'){if(x.cls===autoCatS(x,bk))delete x.cat;else x.cat=x.cls}else delete x.cat;delete x.legacy;
-  logAdd({act:'classify',by,lines:id,to:typeof x.cls==='number'?'Schedule '+x.cls:CLSL[x.cls],...(was!=null?{from:typeof was==='number'?'Schedule '+was:CLSL[was]}:{}),reason});return{ok:true}}
+  logAdd({act:'classify',by,lines:id,to:typeof x.cls==='number'?'Schedule '+x.cls:CLSL[x.cls],...(was!=null?{from:typeof was==='number'?'Schedule '+was:CLSL[was]}:{}),reason,u:{t:'cls',id,was}});return{ok:true}}
 const BRSAPI={
   manualToCheck:()=>badManual().map(m=>({group:m.g,bank:m.bank.map(x=>x.id),book:m.book.map(x=>x.id),opposite:m.opp,keep:m.keep?{bank:m.keep.bank.map(x=>x.id),book:m.keep.book.map(x=>x.id)}:null})),
   fixManual:(g,act,why)=>manFix(g,act,why),
+  undoDecision:i=>logUndo(i),
   suggestions:()=>liveSugs().map(s=>({id:s.id,kind:s.kind,bank:[...s.bank],book:[...s.book],score:s.score,why:[...s.why],...(s.split?{split:{...s.split}}:{}),...(s.options?{options:s.options.map(o=>({bank:[...o.bank],book:[...o.book],score:o.score,why:[...o.why]}))}:{})})),
   confirm:(id,o)=>sDecide(id,o||{},true),
   reject:(id,o)=>sDecide(id,o||{},false),
@@ -1163,7 +1164,7 @@ const chgOf=x=>{const c=lc(x);return c.c??(c.c=isChg(x.desc))};
 // a bank charge, a bank credit a direct credit
 const autoCatS=(x,bk)=>bk?(x.amt<0?1:x.fee?4:2):x.amt>0?5:chgOf(x)?4:3,catOfS=(x,bk)=>allowedOf(x,bk).includes(+x.cat)?+x.cat:autoCatS(x,bk);
 const autoCat=x=>autoCatS(x,inBook(x));
-const catSel=x=>{const c=catOf(x),L=lab(),bk=inBook(x);return`<select data-cat="${esc(x.id)}" aria-label="Schedule for this item" title="Treatment of this item">${allowedOf(x,bk).map(n=>`<option value="${n}"${n===c?' selected':''}>${esc(L[n])}</option>`).join('')}${x.g?'':`<option value="err">${CLSL.err}</option><option value="hold">${CLSL.hold}</option>`}</select>${x.cat?'<small class="note"> by hand</small>':x.legacy?'<small class="note"> earlier treatment</small>':''}`};
+const catSel=x=>{const c=catOf(x),L=lab(),bk=inBook(x);return`<select data-cat="${esc(x.id)}" aria-label="Schedule for this item" title="Treatment of this item">${allowedOf(x,bk).map(n=>`<option value="${n}"${n===c?' selected':''}>${esc(L[n])}</option>`).join('')}${x.g?'':`<option value="err">${CLSL.err}</option><option value="hold">${CLSL.hold}</option>${typeof x.cls==='number'?'<option value="">Not classified</option>':''}`}</select>${x.cat?'<small class="note"> by hand</small>':x.legacy?'<small class="note"> earlier treatment</small>':''}`};
 const catOf=x=>catOfS(x,inBook(x));
 const lab=()=>{const o=Object.assign({},DEFLAB);for(const[k,v]of Object.entries((S&&S.labels)||{}))if(v)o[k]=v;return o};
 // Cached per list and its length: large files would otherwise sort every date on each refresh
@@ -1424,10 +1425,10 @@ function afterImport(){
 
 document.addEventListener('click',e=>{
   const un=e.target.closest('[data-un]');
-  if(un){snap();const g=+un.dataset.un,G=S.groups[g],ids=all().filter(r=>r.g===g).map(r=>r.id);unmatch(g);
+  if(un){snap();const g=+un.dataset.un,G=S.groups[g],G0=G&&JSON.parse(JSON.stringify(G)),ids=all().filter(r=>r.g===g).map(r=>r.id);unmatch(g);
     // An automatic match the officer breaks is not made again when Match is pressed
     if(G&&!/^(manual|confirmed)/.test(G.how)&&G.st!=='ok'&&ids.length)(S.rej=S.rej||{})[idKey(ids)]=1;
-    logAdd({act:'unmatch',kind:G&&(G.kind||G.how),lines:'M'+g+(ids.length?' ('+ids.join('+')+')':'')});render();toast(`Unmatched M${g}. Its lines are open again: pair them on the Matching page, or press Match to see suggestions.`,6000);return}
+    logAdd({act:'unmatch',kind:G&&(G.kind||G.how),lines:'M'+g+(ids.length?' ('+ids.join('+')+')':''),...(G0&&ids.length?{u:{t:'regroup',g,ids,G:G0}}:{})});render();toast(`Unmatched M${g}. Its lines are open again: pair them on the Matching page, or press Match to see suggestions.`,6000);return}
   const row=e.target.closest('.row');
   if(row&&!row.classList.contains('m')){const id=row.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);render(true);return}
   const f=e.target.closest('[data-f]');if(f){filt=f.dataset.f;render(true);return}
@@ -1461,7 +1462,7 @@ $('match').onclick=()=>{const b=S.bank.filter(r=>sel.has(r.id)&&!r.g),l=S.book.f
   const reason=$('mReason').value.trim();
   if(!ko&&sb!==sl&&!reason){toast(`The totals differ by ${mo(sb-sl)}. Enter the reason in the bar, then press Match with reason.`,5000);$('mReason').hidden=false;$('mReason').focus();return}
   snap();const g=group(b,l,'manual');Object.assign(S.groups[g],{by:officer(),at:new Date().toISOString()},ko?{ko:true}:{},sb!==sl&&!ko?{reason}:{});
-  logAdd({act:'manual',kind:ko?'rev':'',lines:idKey([...b,...l].map(r=>r.id)),...(sb!==sl&&!ko?{reason,note:'totals differ by '+ab(sb-sl)}:{})});
+  logAdd({act:'manual',kind:ko?'rev':'',lines:idKey([...b,...l].map(r=>r.id)),u:{t:'grp',g,ids:[...b,...l].map(r=>r.id)},...(sb!==sl&&!ko?{reason,note:'totals differ by '+ab(sb-sl)}:{})});
   $('mReason').value='';sel.clear();render();toast(ko?`Knocked off as M${g}`:`Matched as M${g}`)};
 const koCache={};
 function koPairs(){
@@ -1525,7 +1526,7 @@ $('cmList').addEventListener('click',e=>{const t=e.target.closest('[data-cm],[da
   if(t.dataset.cmno){(S.mno=S.mno||{})[t.dataset.cmno]=1;render();return}
   const L=t.dataset.cm.split('|').map(id=>all().find(r=>r.id===id));if(L.some(r=>!r||r.g))return;
   const b=L.filter(r=>S.bank.includes(r)),l=L.filter(r=>S.book.includes(r));if(sum(b)!==sum(l))return;
-  snap();const g=group(b,l,'manual');Object.assign(S.groups[g],{by:officer(),at:new Date().toISOString(),reason:'Possible match confirmed'});logAdd({act:'manual',kind:'net',lines:idKey(L.map(r=>r.id))});render();toast(`Matched as M${g}`)});
+  snap();const g=group(b,l,'manual');Object.assign(S.groups[g],{by:officer(),at:new Date().toISOString(),reason:'Possible match confirmed'});logAdd({act:'manual',kind:'net',lines:idKey(L.map(r=>r.id)),u:{t:'grp',g,ids:L.map(r=>r.id)}});render();toast(`Matched as M${g}`)});
 function koRender(){
   const P=koPairs();$('koBox').hidden=!P.length;$('koN').textContent=P.length?`· ${P.length}`:'';
   const ln=x=>`${esc(fdy(x.date))} · ${esc(x.desc)}${x.ref?' · '+esc(x.ref):''}<b style="float:right">${esc(mo(x.amt))}</b>`;
@@ -1535,7 +1536,7 @@ function koRender(){
 $('koList').addEventListener('click',e=>{const t=e.target.closest('[data-ko],[data-kono]');if(!t)return;
   if(t.dataset.kono){(S.kono=S.kono||{})[t.dataset.kono]=1;render();return}
   const L=t.dataset.ko.split('|').map(id=>all().find(r=>r.id===id));if(L.some(r=>!r||r.g)||sum(L))return;
-  snap();const bk=S.book.includes(L[0]),g=bk?group([],L,'manual'):group(L,[],'manual');Object.assign(S.groups[g],{ko:true,by:officer(),at:new Date().toISOString()});logAdd({act:'manual',kind:'rev',lines:idKey(L.map(r=>r.id))});render();toast(`Knocked off as M${g}`)});
+  snap();const bk=S.book.includes(L[0]),g=bk?group([],L,'manual'):group(L,[],'manual');Object.assign(S.groups[g],{ko:true,by:officer(),at:new Date().toISOString()});logAdd({act:'manual',kind:'rev',lines:idKey(L.map(r=>r.id)),u:{t:'grp',g,ids:L.map(r=>r.id)}});render();toast(`Knocked off as M${g}`)});
 $('selClr').onclick=()=>{sel.clear();render()};
 $('rerun').onclick=()=>runMatch(true);
 $('tol').onchange=e=>{S.win=+e.target.value;runMatch(true)};
@@ -1727,16 +1728,33 @@ function useLines(addTo){if(!parsed)return;
   toast(`${parsed.out.length} lines added`+(dupN?` · ${dupN} already uploaded skipped (the files overlap ${fdy(ovl[0])} to ${fdy(ovl[1])})`:'')+span+(addTo&&ms0&&nm!==ms0?` · showing ${monName(nm)}`:'')+``+(imp==='book'&&multi()?` to code ${code||'(none)'}`:'')+(r?` · matched ${r.auto} automatically, ${r.sug} suggestion${r.sug===1?'':'s'} to review`:` · now upload the ${imp==='bank'?'Oracle cash book':'bank statement'}`));
 }
 // ===== Review panels =====
+const LOGACT={confirm:'Confirmed',reject:'Rejected',classify:'Classified',unclassify:'Classification removed',manual:'Matched by hand',trim:'Corrected a match made by hand',keepmanual:'Kept a match made by hand',unmatch:'Unmatched','unmatch all':'Unmatched everything','bring forward':'Brought forward',upgrade:'Opened with new rules',undo:'Undo',undone:'Undid a decision'};
+// Undo one decision from the decision log, if nothing has changed its lines since. The entry stays in the log, marked
+// as undone, and the undoing is logged as a decision of its own.
+function logUndo(i){const e=(S.log||[])[i];if(!e||!e.u)return'That decision cannot be undone from the log';if(e.undone)return'That decision has already been undone';
+  const u=e.u,by=officer(),cur=g=>all().filter(r=>r.g===g).map(r=>r.id).sort().join('+'),key=ids=>[...ids].sort().join('+');let msg;
+  if(u.t==='grp'){if(!S.groups[u.g]||cur(u.g)!==key(u.ids))return`M${u.g} has changed since, so it cannot be undone from the log`;snap();unmatch(u.g);msg=`Undone: M${u.g} is unmatched and its lines are open again`}
+  else if(u.t==='rej'){snap();for(const k of u.keys||[])if(S.rej)delete S.rej[k];msg='Undone: the rejection is withdrawn. Press Match and the suggestion is offered again'}
+  else if(u.t==='cls'){const x=byId(u.id);if(!x)return'That line is no longer in the files';if(x.g)return'That line has been matched since';snap();
+    if(u.was==null){delete x.cls;delete x.cat;msg='Undone: the item is back under Items to classify'}else{x.cls=u.was;const bk=inBook(x);if(typeof x.cls==='number'&&x.cls!==autoCatS(x,bk))x.cat=x.cls;else delete x.cat;msg='Undone: the earlier treatment is back'}}
+  else if(u.t==='regroup'){const L=u.ids.map(byId);if(L.some(x=>!x||x.g))return'A line of that match has been matched or removed since';if(S.groups[u.g])return`M${u.g} is in use again, so the match cannot be restored from the log`;
+    if(u.G&&u.G.split)return'A split match cannot be restored from the log: press Match and confirm it again under To review';
+    snap();S.groups[u.g]=Object.assign({},u.G);L.forEach(x=>x.g=u.g);if(S.rej)delete S.rej[key(u.ids)];msg=`Undone: M${u.g} is matched again`}
+  else if(u.t==='trim'){const G=S.groups[u.g],L=u.ids.map(byId);if(!G)return`M${u.g} has been unmatched since`;if(L.some(x=>!x||x.g))return'A released line has been matched since';
+    snap();L.forEach(x=>x.g=u.g);G.n=cur(u.g).split('+').length;msg=`Undone: M${u.g} holds its ${G.n} lines again and is back under To review`}
+  else if(u.t==='keep'){const G=S.groups[u.g];if(!G)return`M${u.g} has been unmatched since`;snap();delete G.chk;delete G.reason;msg=`Undone: M${u.g} is back under To review`}
+  else return'That decision cannot be undone from the log';
+  e.undone={by,at:new Date().toISOString()};logAdd({act:'undone',by,lines:e.lines,note:'undid: '+(LOGACT[e.act]||e.act)});render();return msg}
 // The officer's answer to a match made by hand that the current rules would refuse
 function manFix(g,act,why){const m=badManual().find(z=>z.g===g),G=S.groups[g];if(!m||!G)return'That match is no longer open to correction';
   const by=officer(),all=[...m.book,...m.bank],ids=all.map(x=>x.id).sort().join('+');
   if(act==='keep'){const k=m.keep;if(!k)return'No part of this match balances';snap();const out=all.filter(x=>!k.bank.includes(x)&&!k.book.includes(x));out.forEach(x=>x.g=0);
     Object.assign(G,{by,at:new Date().toISOString(),n:k.bank.length+k.book.length});delete G.reason;
-    logAdd({act:'trim',by,lines:'M'+g+' ('+[...k.bank,...k.book].map(x=>x.id).join('+')+')',note:'released '+out.map(x=>x.id).join(', ')});render();
+    logAdd({act:'trim',by,lines:'M'+g+' ('+[...k.bank,...k.book].map(x=>x.id).join('+')+')',note:'released '+out.map(x=>x.id).join(', '),u:{t:'trim',g,ids:out.map(x=>x.id)}});render();
     return`M${g} now holds the ${k.bank.length+k.book.length} lines that balance. ${out.length} line${out.length>1?'s are':' is'} open again: press Match, or classify ${out.length>1?'them':'it'} on the Schedules page.`}
-  if(act==='un'){snap();unmatch(g);logAdd({act:'unmatch',by,kind:'manual',lines:'M'+g+' ('+ids+')'});render();return`Unmatched M${g}. Its lines are open again: pair them on the Matching page, or press Match to see suggestions.`}
+  if(act==='un'){snap();const G0=JSON.parse(JSON.stringify(G));unmatch(g);logAdd({act:'unmatch',by,kind:'manual',lines:'M'+g+' ('+ids+')',u:{t:'regroup',g,ids:all.map(x=>x.id),G:G0}});render();return`Unmatched M${g}. Its lines are open again: pair them on the Matching page, or press Match to see suggestions.`}
   if(act==='ok'){if(m.opp)return'A debit and a receipt cannot be the same transaction';const r=String(why||'').trim();if(!r)return'Enter the reason the totals differ, then press Keep as it is';
-    snap();Object.assign(G,{reason:r,chk:{by,at:new Date().toISOString()}});logAdd({act:'keepmanual',by,lines:'M'+g+' ('+ids+')',reason:r,note:'totals differ by '+ab(m.sb-m.sl)});render();return`M${g} kept, with the reason recorded`}
+    snap();Object.assign(G,{reason:r,chk:{by,at:new Date().toISOString()}});logAdd({act:'keepmanual',by,lines:'M'+g+' ('+ids+')',reason:r,note:'totals differ by '+ab(m.sb-m.sl),u:{t:'keep',g}});render();return`M${g} kept, with the reason recorded`}
   return''}
 function rvRender(){
   const A=liveSugs(),M=badManual(),nW=A.length+M.length;$('rvN').textContent=nW?`· ${nW} waiting`:'· nothing waiting';
@@ -1759,8 +1777,8 @@ function rvRender(){
     const sp=s.split?(()=>{const x=byId(s.split.id);return x?`<div class="note">On confirming, ${inBook(x)?'the cashbook':'the bank'} line of ${esc(mo(x.amt))} is split: ${esc(mo(s.split.part))} is matched and ${esc(mo(x.amt-s.split.part))} stays open${s.kind==='net'?' as a bank charge (Schedule 4)':' as outstanding'}.</div>`:''})():'';
     return`<div class="rv">${head}${L.map(x=>ln(x.id)).join('')}${L.length>2||tb!==tl?`<div class="note">Cash book ${esc(mo(tl))} · Bank ${esc(mo(tb))}</div>`:''}${sp}<div class="bt">${rsn}<button class="pri" data-rv="ok|${esc(s.id)}|">Confirm</button><button data-rv="no|${esc(s.id)}|">Reject</button></div></div>`}).join('')+(A.length>150?`<p class="note">Showing the earliest 150 of ${A.length.toLocaleString()}. Decide these and the next ones appear.</p>`:''):M.length?'':'<p class="note">Nothing is waiting for review.</p>');
   const G=S.log||[];$('lgN').textContent=G.length?`· ${G.length} entr${G.length>1?'ies':'y'}`:'';
-  const ACT={confirm:'Confirmed',reject:'Rejected',classify:'Classified',unclassify:'Classification removed',manual:'Matched by hand',trim:'Corrected a match made by hand',keepmanual:'Kept a match made by hand',unmatch:'Unmatched','unmatch all':'Unmatched everything','bring forward':'Brought forward',upgrade:'Opened with new rules',undo:'Undo'};
-  $('lgList').innerHTML=G.length?`<table><tbody>${G.slice(-100).reverse().map(e=>`<tr><td style="white-space:nowrap">${esc(fdy(e.at.slice(0,10)))} ${esc(e.at.slice(11,16))}</td><td>${esc(e.by)}</td><td>${esc(ACT[e.act]||e.act)}${e.kind?' · '+esc(HKIND[e.kind]||e.kind):''}</td><td>${esc([e.lines,e.from?e.from+' → '+e.to:e.to,e.split,e.note,e.reason&&'Reason: '+e.reason].filter(Boolean).join(' · '))}</td></tr>`).join('')}</tbody></table>${G.length>100?'<p class="note">The latest 100 are shown.</p>':''}`:'<p class="note">No decisions yet.</p>';
+  const ACT=LOGACT;
+  $('lgList').innerHTML=G.length?`<table><tbody>${G.slice(-100).reverse().map((e,j)=>`<tr><td style="white-space:nowrap">${esc(fdy(e.at.slice(0,10)))} ${esc(e.at.slice(11,16))}</td><td>${esc(e.by)}</td><td>${esc(ACT[e.act]||e.act)}${e.kind?' · '+esc(HKIND[e.kind]||e.kind):''}</td><td>${esc([e.lines,e.from?e.from+' → '+e.to:e.to,e.split,e.note,e.reason&&'Reason: '+e.reason].filter(Boolean).join(' · '))}</td><td style="white-space:nowrap">${e.undone?`<small class="note">undone by ${esc(e.undone.by)}</small>`:e.u?`<button class="lnk" data-lgu="${G.length-1-j}">Undo</button>`:''}</td></tr>`).join('')}</tbody></table>${G.length>100?'<p class="note">The latest 100 are shown.</p>':''}`:'<p class="note">No decisions yet.</p>';
 }
 function clsRender(R){
   const U=unclassified(),P=pendSet(),here=R.unc.filter(x=>!P.has(x.id)),pend=R.unc.length-here.length,L=lab();
@@ -1771,6 +1789,7 @@ function clsRender(R){
   $('excBox').hidden=!R.exc.length;$('excN').textContent=R.exc.length?`· ${R.exc.length}, ${mo(impactOf(R.exc))}`:'';
   $('excList').innerHTML=R.exc.length?`<table><tbody>${R.exc.slice(0,300).map(x=>`<tr><td style="white-space:nowrap">${esc(fdy(x.date))}</td><td>${inBook(x)?'Cash book':'Bank'}</td><td>${esc(x.desc)}</td><td class="r">${esc(mo(x.amt))}</td><td><select data-excv="${esc(x.id)}" aria-label="Treatment">${opt(x,x.cls)}<option value="">Not classified</option></select></td></tr>`).join('')}</tbody></table>`:'';
 }
+$('lgList').addEventListener('click',e=>{const t=e.target.closest('[data-lgu]');if(t)toast(logUndo(+t.dataset.lgu),6000)});
 $('rvList').addEventListener('click',e=>{const m=e.target.closest('[data-bm]');if(m){const[act,gs]=m.dataset.bm.split('|');toast(manFix(+gs,act,(document.querySelector(`[data-bmwhy="${gs}"]`)||{}).value),6000);return}
   const t=e.target.closest('[data-rv]');if(!t)return;const[act,id,o]=t.dataset.rv.split('|'),option=o===''?undefined:+o;
   snap();const why=(document.querySelector(`[data-rvwhy="${CSS.escape(id)}"]`)||{}).value||'';

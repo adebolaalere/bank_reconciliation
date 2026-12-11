@@ -295,6 +295,28 @@ async function uiTests(page, hybrid) {
       t18.before.listed === 1 && t18.before.jan === 'In Progress' && t18.after.listed === 0 && t18.after.kept === 'B1+B2+L1+L2' && t18.after.released === 'L3+L4', JSON.stringify(t18));
   }
 
+  // T19 every decision can be undone from the decision log; T20 an item in a schedule can be set back to not classified
+  if (hybrid) {
+    const t19 = await page.evaluate(async () => {
+      const B = window.__BRS, k = v => Math.round(v * 100), A = B.api; B.S = Object.assign(B.empty(), { info: {}, codes: { C1: { lb: 0, ends: {} } }, ob: 0, mv: 6, officer: 'Test Officer' });
+      const S = B.S, mk = (r, bk) => ({ id: r[0], date: r[1], desc: r[2], ref: '', amt: k(r[3]), g: 0, ...(bk ? { code: 'C1' } : {}) });
+      S.bank = [['B1', '2026-01-30', 'Account Maintenance Charge 1310007068', -864288.69], ['B2', '2026-01-30', 'Value Added Tax', -64821.65], ['B3', '2026-01-20', 'POS CREDIT', 5000]].map(r => mk(r));
+      S.book = [['L1', '2026-01-30', 'Receiv Misc Rec 1210155185 Misc Rece Receipt No: FMR', -864288.69], ['L2', '2026-01-30', 'Receiv Misc Rec 1239804535 Misc Rece Receipt No: BANK', -64821.65], ['L3', '2026-01-25', 'PV 501 supplier', -7000]].map(r => mk(r, 1));
+      B.reconcile(false); B.render();
+      const snapS = () => JSON.stringify({ g: Object.keys(S.groups).length, rej: Object.keys(S.rej || {}).sort(), cls: [...S.bank, ...S.book].map(x => x.cls ?? null) });
+      const start = snapS(), sg = A.suggestions(), n0 = (S.log || []).length;
+      A.confirm(sg.find(s => s.bank.includes('B1')).id, {}); A.reject(sg.find(s => s.bank.includes('B2')).id, {}); A.classify('L3', 1, {}); A.classify('B3', 5, {}); A.classify('B3', 'hold', {});
+      const n1 = S.log.length, msgs = []; for (let i = n1 - 1; i >= n0; i--) msgs.push(A.undoDecision(i));
+      const t19 = { decisions: n1 - n0, undone: msgs.filter(m => /^Undone/.test(m)).length, sameAsStart: snapS() === start, again: A.undoDecision(n1 - 1) };
+      A.classify('L3', 1, {}); S.mon = '2026-01'; B.render(); document.querySelector('#ptabs [data-page="schedules"]').click(); await new Promise(r => setTimeout(r, 200));
+      const sel = document.querySelector('select[data-cat="L3"]'), hasOpt = !!sel && [...sel.options].some(o => o.value === '' && /Not classified/.test(o.textContent));
+      if (sel) { sel.value = ''; sel.dispatchEvent(new Event('change', { bubbles: true })); await new Promise(r => setTimeout(r, 200)); }
+      return { t19, t20: { hasOpt, cls: S.book.find(x => x.id === 'L3').cls ?? null, toClassify: A.unclassified().some(u => u.id === 'L3') } };
+    });
+    rec('UI', 'T19 each decision (confirm, reject, classify) can be undone from the decision log, once', t19.t19.decisions === 5 && t19.t19.undone === 5 && t19.t19.sameAsStart && /already/.test(t19.t19.again), JSON.stringify(t19.t19));
+    rec('UI', 'T20 an item in a schedule can be set back to Not classified', t19.t20.hasOpt && t19.t20.cls === null && t19.t20.toClassify, JSON.stringify(t19.t20));
+  }
+
   // T16 replacing an uploaded file after the officer has confirmed matches (outside the Task 3 scope: recorded only)
   rec('UI', 'T16 confirmed matches survive replacing an uploaded file (not in Task 3 scope; not automated)', null, 'Not run: replacing a file re-reads every line, and keeping confirmations across a replaced file was not part of Task 3');
 }
