@@ -61,7 +61,18 @@ function recalcInPage() {
     const inSch = new Set(R.sch.flatMap(s => s.items));
     for (const x of [...oL, ...oB]) if (!inSch.has(x)) e.push(`${x.id} is open but in no schedule`);
     for (const x of inSch) if (!oL.includes(x) && !oB.includes(x)) e.push(`${x.id} is in a schedule but should not be`);
-    const calc = cb + sch[1] + sch[5] - sch[2] - sch[3] - sch[4];
+    // Exceptions (requires correction, left unresolved) open at the month end: on the face of the statement, added when
+    // the item raises the bank side against the cashbook, deducted otherwise
+    const imp = x => S.book.includes(x) ? -x.amt : x.amt;
+    const ex = hybrid ? [...S.book, ...S.bank].filter(x => openAt(x) && !(!x.bf && (S.book.includes(x) ? bS : lS) && x.date < (S.book.includes(x) ? bS : lS)) && (x.cls === 'err' || x.cls === 'hold')) : [];
+    const exNet = ex.reduce((t, x) => t + imp(x), 0);
+    if (hybrid) {
+      const onFace = (R.xl || []).flatMap(l => l.items.map(x => [x, l]));
+      if (onFace.length !== ex.length) e.push(`${onFace.length} exception(s) on the statement vs ${ex.length} independent`);
+      for (const [x, l] of onFace) { if (!ex.includes(x)) e.push(`${x.id} is shown as an exception but should not be`); if (l.t !== x.cls || l.add !== imp(x) > 0) e.push(`${x.id} is on the wrong exception line`); }
+      if ((R.xadd || 0) - (R.xless || 0) !== exNet) e.push(`exceptions net ${(R.xadd || 0) - (R.xless || 0)} vs independent ${exNet}`);
+    }
+    const calc = cb + sch[1] + sch[5] - sch[2] - sch[3] - sch[4] + exNet;
     if (cb !== R.lc) e.push(`cashbook ${R.lc} vs independent ${cb}`);
     if (bank !== R.actual) e.push(`bank ${R.actual} vs independent ${bank}`);
     if (calc !== R.calc) e.push(`adjusted ${R.calc} vs independent ${calc}`);
@@ -411,6 +422,33 @@ async function uiTests(page, hybrid) {
       /Cash book: 30-Jan-2026 Receiv Misc Rec Receipt No: FMR \(ref FMR 1210155185\)/.test(t25.one) && /Bank: 30-Jan-2026 Account Maintenance Charge/.test(t25.one) && !/\bL1\b|\bB1\b/.test(t25.one)
       && t25.time.endsWith(t25.wat + ' WAT') && /50,000\.00\s*reversed/.test(t25.kocb) && t25.xcb && t25.xcb.v === 50000 && /^Knock-off: the amount shown is the amount reversed/.test(t25.xnote)
       && t25.len === 5000 && t25.cut === 1 && t25.note && /decision log holds 5,000 decisions/.test(t25.toast), JSON.stringify(t25));
+  }
+
+  // T26 exceptions stay on the face of the statement: requires correction and left unresolved each get their own line
+  // in Add or Less, the statement agrees with the bank, the status is Completed with Exceptions, and Excel lists them
+  if (hybrid) {
+    const t26 = await page.evaluate(() => {
+      const B = window.__BRS, k = v => Math.round(v * 100), A = B.api;
+      B.S = Object.assign(B.empty(), { info: {}, codes: { C1: { lb: 0, ends: {} } }, ob: 0, mv: 6, officer: 'Test Officer' });
+      const S = B.S, mk = (r, bk) => ({ id: r[0], date: r[1], desc: r[2], ref: '', amt: k(r[3]), g: 0, ...(bk ? { code: 'C1' } : {}) });
+      S.bank = [['B1', '2026-01-10', 'UNKNOWN CREDIT', 2500], ['B2', '2026-01-12', 'DEBIT QUERY', -800]].map(r => mk(r));
+      S.book = [['L1', '2026-01-15', 'Receipt posted twice', 4000], ['L2', '2026-01-18', 'PV 44 wrong amount', -600]].map(r => mk(r, 1));
+      B.reconcile(false); S.mon = '2026-01';
+      A.classify('B1', 'err', { reason: 'not ours' }); A.classify('L1', 'err', { reason: 'duplicate' }); A.classify('B2', 'hold', {}); A.classify('L2', 'hold', {});
+      document.querySelector('[data-page="statement"]').click(); B.render();
+      const rows = [...document.querySelectorAll('#rs tbody tr')].map(t => t.innerText.replace(/\s+/g, ' ').trim());
+      const R = B.recon0('2026-01'), wb = B.workbook('2026-01', false), st = wb.find(x => /^BRS /.test(x.name)), ex = wb.find(x => /^EXCEPTIONS/.test(x.name));
+      const txt = r => r.map(c => c && typeof c === 'object' ? (c.v ?? '') : c ?? '').join('|');
+      return { rows, diff: R.diff, status: A.status('2026-01').status, st: st.rows.map(txt), ex: ex ? ex.rows.map(txt) : null, names: wb.map(x => x.name) };
+    });
+    const has = (a, re) => a.some(r => re.test(r));
+    rec('UI', 'T26 exceptions stay on the face of the statement, each treatment on its own line in Add or Less, and Excel lists them',
+      has(t26.rows, /^Items requiring correction \(Exceptions, 1\) 2,500\.00/) && has(t26.rows, /^Items requiring correction \(Exceptions, 1\) 4,000\.00/)
+      && has(t26.rows, /^Items left unresolved \(Exceptions, 1\) 600\.00/) && has(t26.rows, /^Items left unresolved \(Exceptions, 1\) 800\.00/)
+      && t26.diff === 0 && t26.status === 'Completed with Exceptions'
+      && has(t26.st, /^Items requiring correction \(Exceptions, 1\)\|2500\|/) && has(t26.st, /^Difference\|\|0$/)
+      && !!t26.ex && has(t26.ex, /^ITEMS REQUIRING CORRECTION: ADDED ON THE STATEMENT/) && has(t26.ex, /Cash book\|Receipt posted twice\|Requires correction\|4000/),
+      JSON.stringify(t26));
   }
 
   // T16 replacing an uploaded file after the officer has confirmed matches (outside the Task 3 scope: recorded only)

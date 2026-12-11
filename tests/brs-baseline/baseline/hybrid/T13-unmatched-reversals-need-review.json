@@ -124,8 +124,8 @@
     "bankPrinted": null,
     "add": 0,
     "less": 0,
-    "adjustedCashbook": 999800000,
-    "difference": 300000,
+    "adjustedCashbook": 1000100000,
+    "difference": 0,
     "schedules": [
      {
       "n": 1,

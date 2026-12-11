@@ -1,7 +1,7 @@
 {
  "app": {
-  "sha256": "5362e5171f055d6efee4185e14b41e61836eb1409714a63cea5f00e397e51576",
-  "commit": "eec76f7",
+  "sha256": "33f5e2efae22fa9c83753808661a027659a97c6cc9a9c5542ac33423deda376b",
+  "commit": "81d7b58",
   "indexHtmlEdited": true
  },
  "engine": "hybrid",
@@ -1054,7 +1054,7 @@
    "check": "X1",
    "id": "K1-classification-of-unmatched-items-of-eve (reviewed)",
    "ok": true,
-   "detail": "8 sheets"
+   "detail": "9 sheets"
   },
   {
    "check": "INV",
@@ -1354,7 +1354,7 @@
    "check": "X1",
    "id": "T13-unmatched-reversals-need-review (reviewed)",
    "ok": true,
-   "detail": "3 sheets"
+   "detail": "4 sheets"
   },
   {
    "check": "INV",
@@ -1738,7 +1738,13 @@
    "check": "UI",
    "id": "T25 the decision log reads lines by date, details and reference, in Lagos time, shows the amount a knock-off reverses, and reports removed entries",
    "ok": true,
-   "detail": "{\"one\":\"Cash book: 30-Jan-2026 Receiv Misc Rec Receipt No: FMR (ref FMR 1210155185)\\nBank: 30-Jan-2026 Account Maintenance Charge\",\"kocb\":\"50,000.00\\nreversed\",\"time\":\"11-Dec-2026 20:24 WAT\",\"wat\":\"20:24\",\"xcb\":{\"t\":\"n\",\"v\":50000},\"xnote\":\"Knock-off: the amount shown is the amount reversed; the entries net to 0\",\"len\":5000,\"cut\":1,\"note\":true,\"toast\":\"The decision log holds 5,000 decisions. From 5,000 the oldest are removed to save space: download the Excel file now to keep a full copy.\"}"
+   "detail": "{\"one\":\"Cash book: 30-Jan-2026 Receiv Misc Rec Receipt No: FMR (ref FMR 1210155185)\\nBank: 30-Jan-2026 Account Maintenance Charge\",\"kocb\":\"50,000.00\\nreversed\",\"time\":\"11-Dec-2026 21:18 WAT\",\"wat\":\"21:18\",\"xcb\":{\"t\":\"n\",\"v\":50000},\"xnote\":\"Knock-off: the amount shown is the amount reversed; the entries net to 0\",\"len\":5000,\"cut\":1,\"note\":true,\"toast\":\"The decision log holds 5,000 decisions. From 5,000 the oldest are removed to save space: download the Excel file now to keep a full copy.\"}"
+  },
+  {
+   "check": "UI",
+   "id": "T26 exceptions stay on the face of the statement, each treatment on its own line in Add or Less, and Excel lists them",
+   "ok": true,
+   "detail": "{\"rows\":[\"Balance as per Cashbook 3,400.00\",\"Add:\",\"Unpresented Payments (Schedule 1) 0.00\",\"Items requiring correction (Exceptions, 1) 2,500.00\",\"Items left unresolved (Exceptions, 1) 600.00 3,100.00\",\"Less:\",\"Uncredited Lodgements (Schedule 2) 0.00\",\"Items requiring correction (Exceptions, 1) 4,000.00\",\"Items left unresolved (Exceptions, 1) 800.00 (4,800.00)\",\"Balance as per Bank Statement 1,700.00\"],\"diff\":0,\"status\":\"Completed with Exceptions\",\"st\":[\"C1\",\"BANK RECONCILIATION STATEMENT AS AT 31 JAN, 2026\",\"\",\"|₦|₦\",\"Balance as per Cashbook||3400\",\"Add:||\",\"Unpresented Payments (Schedule 1)|0|\",\"Items requiring correction (Exceptions, 1)|2500|\",\"Items left unresolved (Exceptions, 1)|600|3100\",\"Less:||\",\"Uncredited Lodgements (Schedule 2)|0|\",\"Items requiring correction (Exceptions, 1)|4000|\",\"Items left unresolved (Exceptions, 1)|800|-4800\",\"Balance as per Bank Statement||1700\",\"\",\"Balance on the bank statement (check)||1700\",\"Difference||0\",\"Status|PROVISIONAL: Completed with Exceptions (not fully reconciled)\",\"Exceptions on the statement above: requires correction or unresolved (4), listed in the EXCEPTIONS sheet\",\"\",\"\",\"PREPARED BY|CHECKED BY\",\"Name: |Name: \",\"Designation: |Designation: \",\"\",\"Signature: ____________________|Signature: ____________________\",\"Date: ____________|Date: ____________\"],\"ex\":[\"C1\",\"EXCEPTIONS AS AT 31 JAN, 2026\",\"\",\"DATE|SIDE|DETAILS|TREATMENT|AMOUNT (₦)\",\"ITEMS REQUIRING CORRECTION: ADDED ON THE STATEMENT\",\"46032|Bank|UNKNOWN CREDIT|Requires correction|2500\",\"||Total||2500\",\"\",\"ITEMS REQUIRING CORRECTION: DEDUCTED ON THE STATEMENT\",\"46037|Cash book|Receipt posted twice|Requires correction|4000\",\"||Total||4000\",\"\",\"ITEMS LEFT UNRESOLVED: ADDED ON THE STATEMENT\",\"46040|Cash book|PV 44 wrong amount|Leave unresolved|600\",\"||Total||600\",\"\",\"ITEMS LEFT UNRESOLVED: DEDUCTED ON THE STATEMENT\",\"46034|Bank|DEBIT QUERY|Leave unresolved|800\",\"||Total||800\",\"\"],\"names\":[\"BRS JAN 2026\",\"EXCEPTIONS\",\"MATCHED LINES\",\"DECISION LOG\"]}"
   },
   {
    "check": "UI",
