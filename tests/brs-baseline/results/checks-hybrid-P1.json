@@ -1,7 +1,7 @@
 {
  "app": {
-  "sha256": "3dc5f881466e9afe8c360996f1d4f80450e18b0da2e19638f26ce9fe5f950ff9",
-  "commit": "d764ace",
+  "sha256": "b36e82f501481ead8f72e155dd7fec8bf37832060f789b3daa5a70f6cd80c0a8",
+  "commit": "bc5237a",
   "indexHtmlEdited": true
  },
  "engine": "hybrid",
@@ -10,7 +10,7 @@
    "check": "P1",
    "id": "500,000-line cashbook and 500,000-line bank statement",
    "ok": true,
-   "detail": "1,000,000 lines; matching 25.2 s; December statement 145 ms; 450,000 cashbook lines matched automatically; {\"auto\":450000,\"sug\":33,\"one\":450000,\"bat\":0,\"late\":0,\"ko\":0,\"net\":0}"
+   "detail": "1,000,000 lines; matching 26.1 s; December statement 166 ms; 450,000 cashbook lines matched automatically; {\"auto\":450000,\"sug\":33,\"one\":450000,\"bat\":0,\"late\":0,\"ko\":0,\"net\":0}"
   }
  ]
 }

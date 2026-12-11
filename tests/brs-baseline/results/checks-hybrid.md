@@ -1,12 +1,12 @@
 # BRS checks: hybrid engine
 
-Generated 2026-12-11T08:08:47.215Z. index.html commit `d764ace` (with uncommitted edits), sha256 `3dc5f881466e9afe`.
+Generated 2026-12-11T08:26:24.900Z. index.html commit `bc5237a` (with uncommitted edits), sha256 `b36e82f501481ead`.
 
 | Check | Passed | Failed | Not run |
 |---|---:|---:|---:|
-| INV | 46 | 0 | 0 |
-| R1 | 92 | 0 | 0 |
-| X1 | 92 | 0 | 0 |
+| INV | 49 | 0 | 0 |
+| R1 | 98 | 0 | 0 |
+| X1 | 98 | 0 | 0 |
 | UI | 16 | 0 | 1 |
 
 ## INV
@@ -59,6 +59,9 @@ Generated 2026-12-11T08:08:47.215Z. index.html commit `d764ace` (with uncommitte
 | pass | T10-partial-settlement-outstanding-balance |  |
 | pass | T13-unmatched-reversals-need-review |  |
 | pass | T17a-charges-posted-both-sides |  |
+| pass | T18a-batch-by-amount-only |  |
+| pass | T18b-batch-by-amount-two-ways |  |
+| pass | T18c-batch-by-amount-far-apart |  |
 
 ## R1
 
@@ -156,6 +159,12 @@ Generated 2026-12-11T08:08:47.215Z. index.html commit `d764ace` (with uncommitte
 | pass | T13-unmatched-reversals-need-review (reviewed) | 1 month(s) |
 | pass | T17a-charges-posted-both-sides (engine) | 1 month(s) |
 | pass | T17a-charges-posted-both-sides (reviewed) | 1 month(s) |
+| pass | T18a-batch-by-amount-only (engine) | 3 month(s) |
+| pass | T18a-batch-by-amount-only (reviewed) | 3 month(s) |
+| pass | T18b-batch-by-amount-two-ways (engine) | 3 month(s) |
+| pass | T18b-batch-by-amount-two-ways (reviewed) | 3 month(s) |
+| pass | T18c-batch-by-amount-far-apart (engine) | 3 month(s) |
+| pass | T18c-batch-by-amount-far-apart (reviewed) | 3 month(s) |
 
 ## X1
 
@@ -253,6 +262,12 @@ Generated 2026-12-11T08:08:47.215Z. index.html commit `d764ace` (with uncommitte
 | pass | T13-unmatched-reversals-need-review (reviewed) | 2 sheets |
 | pass | T17a-charges-posted-both-sides (engine) | 2 sheets |
 | pass | T17a-charges-posted-both-sides (reviewed) | 2 sheets |
+| pass | T18a-batch-by-amount-only (engine) | 4 sheets |
+| pass | T18a-batch-by-amount-only (reviewed) | 4 sheets |
+| pass | T18b-batch-by-amount-two-ways (engine) | 4 sheets |
+| pass | T18b-batch-by-amount-two-ways (reviewed) | 6 sheets |
+| pass | T18c-batch-by-amount-far-apart (engine) | 4 sheets |
+| pass | T18c-batch-by-amount-far-apart (reviewed) | 6 sheets |
 
 ## UI
 

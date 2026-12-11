@@ -807,7 +807,7 @@ function pairByDate(bank,book,win){
 // officer; where several lines fit almost equally well, the officer chooses. Batches, knock-offs, part settlements and
 // net-of-charge pairs are always suggestions. Nothing is paired outside the officer's month window, except that a
 // brought-forward item may be suggested against a line in the first two months after it.
-const SC={AMT:40,REF:25,REFW:15,AUTO:90,SUG:65,MARGIN:10,NETMAX:500000,NETPCT:0.01,LOOK:2,UNQ:15,UNQD:7};
+const SC={AMT:40,REF:25,REFW:15,AUTO:90,SUG:65,MARGIN:10,NETMAX:500000,NETPCT:0.01,LOOK:2,UNQ:15,UNQD:7,BLOW:66,BATN:14};
 const HKIND={one:'One-to-one',choice:'Choose one',batch:'Batch',rev:'Knock-off',net:'Net of charges',partial:'Part settlement'};
 const STAT={ip:'In Progress',ok:'Completed',ex:'Completed with Exceptions'};
 // Document numbers in a line: every run of digits (two or more once leading zeros are dropped), and groups joined by
@@ -925,6 +925,20 @@ function batchEv(one,many,oneIsBank){
   const ds=many.map(r=>oneIsBank?descScore(one,r):descScore(r,one));
   if(ds.every(d=>d.s>=10))return{s:75,why:['the details of every line agree with the single line ('+ds[0].why.replace(/^details agree \(|\)$/g,'')+')']};
   return null}
+// A batch with no reference or details linking it is still offered, at a low score, when it is beyond doubt by amount:
+// every line within SC.UNQD days of the single line, no other open line of that amount on the single line's side, and
+// among the open lines of the other side in that window (at most SC.BATN) no other set adds up to the same amount
+// D: the lines of each side by date, built once per run (a scan of every line for each batch is too slow on large files)
+function batchOnly(one,many,oneIsBank,D){
+  const t=one.amt,d0=dn(one.date);
+  if(!many.every(r=>Math.abs(dn(r.date)-d0)<=SC.UNQD))return null;
+  const near=bk=>{const o=[],M=D[bk?'b':'l'];for(let d=d0-SC.UNQD;d<=d0+SC.UNQD;d++)for(const r of M.get(d)||[])if(r.amt&&(!r.g||many.includes(r)))o.push(r);return o};
+  if(near(oneIsBank).some(r=>r!==one&&r.amt===t))return null;
+  const c=near(!oneIsBank).filter(r=>Math.sign(r.amt)===Math.sign(t)&&Math.abs(r.amt)<Math.abs(t));
+  if(c.length>SC.BATN)return null;
+  let n=0;const n0=c.length;
+  for(let m=1;m<(1<<n0)&&n<2;m++){if(!(m&(m-1)))continue;let v=0;for(let i=0;i<n0;i++)if(m&(1<<i))v+=c[i].amt;if(v===t)n++}
+  return n===1?{s:SC.BLOW,why:['amounts add up only: no reference or details link the lines, so check each one','the only lines within '+SC.UNQD+' days that add up to this amount']}:null}
 function hyBatch(tol,res){
   const g0=S.next;
   const ax=x=>Math.abs(x.amt);
@@ -983,8 +997,9 @@ function hyBatch(tol,res){
   }
   // The passes above find lines that add up; each batch is kept only as a suggestion, and only with evidence
   const GL=new Map();for(const[a,bk]of[[S.bank,true],[S.book,false]])for(const r of a)if(r.g>=g0){let e=GL.get(r.g);if(!e)GL.set(r.g,e={b:[],l:[]});(bk?e.b:e.l).push(r)}
+  let D=null;const byDay=a=>{const M=new Map();for(const r of a){const d=dn(r.date);M.has(d)?M.get(d).push(r):M.set(d,[r])}return M};
   for(const[g,{b,l}]of GL){for(const r of b)r.g=0;for(const r of l)r.g=0;delete S.groups[g];const oneIsBank=b.length===1,one=oneIsBank?b[0]:l[0],many=oneIsBank?l:b;
-    const ev=batchEv(one,many,oneIsBank);if(ev&&sugAdd('batch',b,l,ev.s,['lines add up exactly',...ev.why]))res.bat++}
+    const ev=batchEv(one,many,oneIsBank)||batchOnly(one,many,oneIsBank,D||(D={b:byDay(S.bank),l:byDay(S.book)}));if(ev&&sugAdd('batch',b,l,ev.s,['lines add up exactly',...ev.why]))res.bat++}
 }
 // A lump correction (a receipt on the credit side or a payment on the debit side) reversing several entries: suggested
 function hyLump(){

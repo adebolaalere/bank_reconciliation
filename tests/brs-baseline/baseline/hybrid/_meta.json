@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-11T07:34:48.744Z",
+ "generated": "2026-12-11T08:24:36.845Z",
  "app": {
-  "sha256": "454b45231b92d374f6f5594c5c751a0d07534e95b0ef687a31ce5847712761c9",
-  "commit": "33dc7ea",
+  "sha256": "d692315c9f10b5f75d9f151a78dbd665b35fef60c9dd71554cbae74d663d11f7",
+  "commit": "bc5237a",
   "indexHtmlEdited": true
  },
  "engine": "hybrid",
@@ -53,6 +53,9 @@
   "T10-partial-settlement-outstanding-balance",
   "T13-unmatched-reversals-need-review",
   "T17a-charges-posted-both-sides",
-  "T17b-charges-and-reversals-both-sides"
+  "T17b-charges-and-reversals-both-sides",
+  "T18a-batch-by-amount-only",
+  "T18b-batch-by-amount-two-ways",
+  "T18c-batch-by-amount-far-apart"
  ]
 }

@@ -1,7 +1,7 @@
 {
  "app": {
-  "sha256": "3dc5f881466e9afe8c360996f1d4f80450e18b0da2e19638f26ce9fe5f950ff9",
-  "commit": "d764ace",
+  "sha256": "b36e82f501481ead8f72e155dd7fec8bf37832060f789b3daa5a70f6cd80c0a8",
+  "commit": "bc5237a",
   "indexHtmlEdited": true
  },
  "engine": "hybrid",
@@ -1385,6 +1385,96 @@
    "id": "T17a-charges-posted-both-sides (reviewed)",
    "ok": true,
    "detail": "2 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "T18a-batch-by-amount-only",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "T18a-batch-by-amount-only (engine)",
+   "ok": true,
+   "detail": "3 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T18a-batch-by-amount-only (engine)",
+   "ok": true,
+   "detail": "4 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "T18a-batch-by-amount-only (reviewed)",
+   "ok": true,
+   "detail": "3 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T18a-batch-by-amount-only (reviewed)",
+   "ok": true,
+   "detail": "4 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "T18b-batch-by-amount-two-ways",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "T18b-batch-by-amount-two-ways (engine)",
+   "ok": true,
+   "detail": "3 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T18b-batch-by-amount-two-ways (engine)",
+   "ok": true,
+   "detail": "4 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "T18b-batch-by-amount-two-ways (reviewed)",
+   "ok": true,
+   "detail": "3 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T18b-batch-by-amount-two-ways (reviewed)",
+   "ok": true,
+   "detail": "6 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "T18c-batch-by-amount-far-apart",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "T18c-batch-by-amount-far-apart (engine)",
+   "ok": true,
+   "detail": "3 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T18c-batch-by-amount-far-apart (engine)",
+   "ok": true,
+   "detail": "4 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "T18c-batch-by-amount-far-apart (reviewed)",
+   "ok": true,
+   "detail": "3 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T18c-batch-by-amount-far-apart (reviewed)",
+   "ok": true,
+   "detail": "6 sheets"
   },
   {
    "check": "UI",

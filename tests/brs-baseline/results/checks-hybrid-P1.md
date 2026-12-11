@@ -1,6 +1,6 @@
 # BRS checks: hybrid engine
 
-Generated 2026-12-11T08:09:16.425Z. index.html commit `d764ace` (with uncommitted edits), sha256 `3dc5f881466e9afe`.
+Generated 2026-12-11T08:26:10.217Z. index.html commit `bc5237a` (with uncommitted edits), sha256 `b36e82f501481ead`.
 
 | Check | Passed | Failed | Not run |
 |---|---:|---:|---:|
@@ -10,4 +10,4 @@ Generated 2026-12-11T08:09:16.425Z. index.html commit `d764ace` (with uncommitte
 
 | Result | Test | Detail |
 |---|---|---|
-| pass | 500,000-line cashbook and 500,000-line bank statement | 1,000,000 lines; matching 25.2 s; December statement 145 ms; 450,000 cashbook lines matched automatically; {"auto":450000,"sug":33,"one":450000,"bat":0,"late":0,"ko":0,"net":0} |
+| pass | 500,000-line cashbook and 500,000-line bank statement | 1,000,000 lines; matching 26.1 s; December statement 166 ms; 450,000 cashbook lines matched automatically; {"auto":450000,"sug":33,"one":450000,"bat":0,"late":0,"ko":0,"net":0} |
