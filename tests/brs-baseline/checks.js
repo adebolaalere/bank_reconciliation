@@ -317,6 +317,27 @@ async function uiTests(page, hybrid) {
     rec('UI', 'T20 an item in a schedule can be set back to Not classified', t19.t20.hasOpt && t19.t20.cls === null && t19.t20.toClassify, JSON.stringify(t19.t20));
   }
 
+  // T21 counts follow the selected month: the tab bar, the status line (which names what makes up the difference)
+  // and To review, which opens on the month's suggestions with a switch to all months
+  if (hybrid) {
+    const t21 = await page.evaluate(async () => {
+      const B = window.__BRS, k = v => Math.round(v * 100), A = B.api, w = () => new Promise(r => setTimeout(r, 200));
+      B.S = Object.assign(B.empty(), { info: {}, codes: { C1: { lb: 0, ends: {} } }, ob: 0, mv: 6, officer: 'Test Officer' });
+      const S = B.S, mk = (r, bk) => ({ id: r[0], date: r[1], desc: r[2], ref: '', amt: k(r[3]), g: 0, ...(bk ? { code: 'C1' } : {}) });
+      S.bank = [['B1', '2026-03-10', 'NIP TRANSFER PV 77 SUPPLIER', -150000], ['B2', '2026-03-31', 'INWARD TRF FROM MINISTRY', 298850], ['B3', '2026-04-20', 'INWARD TRF REFUND', 41000]].map(r => mk(r));
+      S.book = [['L1', '2026-03-08', 'PV 77 SUPPLIER', -150000], ['L2', '2026-04-02', 'Receiv Misc Rec 99 Receipt No: FMR', 298850], ['L3', '2026-04-24', 'Receiv Misc Rec 100', 41000]].map(r => mk(r, 1));
+      B.reconcile(false); S.mon = '2026-03'; B.render(); await w();
+      const o = { sugs: A.suggestions().length, status: document.querySelector('.stbox').innerText, tab: document.querySelector('#ptabs [data-page="matching"]').innerText };
+      document.querySelector('[data-go="review"]').click(); await w();
+      o.month = document.querySelectorAll('#rvList .rv').length; o.page = document.querySelector('#ptabs [aria-pressed="true"]').dataset.page;
+      document.querySelector('[data-rvall]').click(); await w(); o.all = document.querySelectorAll('#rvList .rv').length;
+      return o;
+    });
+    rec('UI', 'T21 the tab bar, status line and To review count the selected month, and the status line says what makes up the difference',
+      t21.sugs === 3 && /differs by 298,850\.00/.test(t21.status) && /2 suggestions \(3 lines\) waiting under To review \(accounts for all of the difference\)/.test(t21.status)
+      && /3 open in Mar · 2 to review/.test(t21.tab) && /all months 6 open, 3 to review/.test(t21.tab) && t21.page === 'matching' && t21.month === 2 && t21.all === 3, JSON.stringify(t21));
+  }
+
   // T16 replacing an uploaded file after the officer has confirmed matches (outside the Task 3 scope: recorded only)
   rec('UI', 'T16 confirmed matches survive replacing an uploaded file (not in Task 3 scope; not automated)', null, 'Not run: replacing a file re-reads every line, and keeping confirmations across a replaced file was not part of Task 3');
 }

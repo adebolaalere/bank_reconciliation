@@ -1,7 +1,7 @@
 {
  "app": {
-  "sha256": "454b45231b92d374f6f5594c5c751a0d07534e95b0ef687a31ce5847712761c9",
-  "commit": "33dc7ea",
+  "sha256": "3dc5f881466e9afe8c360996f1d4f80450e18b0da2e19638f26ce9fe5f950ff9",
+  "commit": "d764ace",
   "indexHtmlEdited": true
  },
  "engine": "hybrid",
@@ -1463,6 +1463,24 @@
    "id": "T18 a match made by hand that the current rules would refuse is listed, holds the month open, and keeps only the part that balances in one action",
    "ok": true,
    "detail": "{\"before\":{\"listed\":1,\"jan\":\"In Progress\"},\"after\":{\"listed\":0,\"kept\":\"B1+B2+L1+L2\",\"released\":\"L3+L4\"}}"
+  },
+  {
+   "check": "UI",
+   "id": "T19 each decision (confirm, reject, classify) can be undone from the decision log, once",
+   "ok": true,
+   "detail": "{\"decisions\":5,\"undone\":5,\"sameAsStart\":true,\"again\":\"That decision has already been undone\"}"
+  },
+  {
+   "check": "UI",
+   "id": "T20 an item in a schedule can be set back to Not classified",
+   "ok": true,
+   "detail": "{\"hasOpt\":true,\"cls\":null,\"toClassify\":true}"
+  },
+  {
+   "check": "UI",
+   "id": "T21 the tab bar, status line and To review count the selected month, and the status line says what makes up the difference",
+   "ok": true,
+   "detail": "{\"sugs\":3,\"status\":\"Status: In Progress · provisional · differs by 298,850.00 · 2 suggestions (3 lines) waiting under To review (accounts for all of the difference)\",\"tab\":\"Matching3 open in Mar · 2 to review · all months 6 open, 3 to review\",\"month\":2,\"page\":\"matching\",\"all\":3}"
   },
   {
    "check": "UI",

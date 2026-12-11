@@ -1,13 +1,13 @@
 # BRS checks: hybrid engine
 
-Generated 2026-12-11T07:34:58.610Z. index.html commit `33dc7ea` (with uncommitted edits), sha256 `454b45231b92d374`.
+Generated 2026-12-11T08:08:47.215Z. index.html commit `d764ace` (with uncommitted edits), sha256 `3dc5f881466e9afe`.
 
 | Check | Passed | Failed | Not run |
 |---|---:|---:|---:|
 | INV | 46 | 0 | 0 |
 | R1 | 92 | 0 | 0 |
 | X1 | 92 | 0 | 0 |
-| UI | 13 | 0 | 1 |
+| UI | 16 | 0 | 1 |
 
 ## INV
 
@@ -271,4 +271,7 @@ Generated 2026-12-11T07:34:58.610Z. index.html commit `33dc7ea` (with uncommitte
 | pass | T14 a zero-difference month with wrong or unconfirmed matches is not shown as Reconciled or Completed | {"summary":"In progress","month":"In Progress","pending":2,"diff":0} |
 | pass | T15 reopening a reconciliation saved by an older engine does not change its matches | {"groups":1,"o2":0,"p2":0} |
 | pass | T18 a match made by hand that the current rules would refuse is listed, holds the month open, and keeps only the part that balances in one action | {"before":{"listed":1,"jan":"In Progress"},"after":{"listed":0,"kept":"B1+B2+L1+L2","released":"L3+L4"}} |
+| pass | T19 each decision (confirm, reject, classify) can be undone from the decision log, once | {"decisions":5,"undone":5,"sameAsStart":true,"again":"That decision has already been undone"} |
+| pass | T20 an item in a schedule can be set back to Not classified | {"hasOpt":true,"cls":null,"toClassify":true} |
+| pass | T21 the tab bar, status line and To review count the selected month, and the status line says what makes up the difference | {"sugs":3,"status":"Status: In Progress · provisional · differs by 298,850.00 · 2 suggestions (3 lines) waiting under To review (accounts for all of the difference)","tab":"Matching3 open in Mar · 2 to review · all months 6 open, 3 to review","month":2,"page":"matching","all":3} |
 | not run | T16 confirmed matches survive replacing an uploaded file (not in Task 3 scope; not automated) | Not run: replacing a file re-reads every line, and keeping confirmations across a replaced file was not part of Task 3 |

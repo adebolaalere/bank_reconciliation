@@ -30,6 +30,7 @@ h3{font-size:19px}
 .note{color:var(--mute);font-size:14px}
 .lnk{background:none;border:0;padding:0;margin-left:4px;font:inherit;color:var(--sl);font-size:14px;text-decoration:underline;cursor:pointer;min-height:0;height:auto;line-height:inherit;vertical-align:baseline}
 @media print{.lnk{display:none}}
+#ptabs small .yr{opacity:.7}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
 .step{background:var(--pale);padding:16px;display:flex;flex-direction:column;gap:8px}
 .step .n{font-size:14px;color:var(--mute);font-weight:600}
@@ -1044,6 +1045,11 @@ const allowedOf=(x,bk)=>bk?(x.amt<0?[1]:x.fee?[2,4]:[2]):(x.amt>0?[5]:[3,4]);
 const CLSL={err:'Requires correction',hold:'Leave unresolved'};
 const propOf=(x,bk)=>bk&&isCorr(x)&&REVW.test(x.desc||'')?'err':autoCatS(x,bk);
 const impactOf=a=>a.reduce((t,x)=>t+(inBook(x)?-x.amt:x.amt),0);
+// What waits for review in month R.k: suggestions holding a line that is open and kept out at the month end,
+// and matches made by hand to check with a line dated by the month end (the same tests as statusOf).
+function monWait(R){const ids=new Set(R.unc.map(x=>x.id)),E=R.E||monEnd(R.k);
+  return{A:liveSugs().filter(s=>[...s.bank,...s.book].some(id=>ids.has(id))),M:badManual().filter(m=>[...m.bank,...m.book].some(x=>x.date<=E))}}
+let rvAll=false;
 // Matches made by hand that the current rules would refuse: the bank side and the cashbook side run in opposite
 // directions, or their totals differ and no reason was given. Matches made before the safeguards existed can be like
 // this (for example a payment matched together with receipts that were still ticked). They wait for the officer.
@@ -1285,12 +1291,12 @@ function render0(){
     (schAll.has(sc.n+'|'+m.k)?m.items:m.items.slice(0,SCAP)).map(x=>`<tr${sel.has(x.id)?' class="on"':''}><td class="ck">${x.g?'':`<input type="checkbox" data-sel="${esc(x.id)}"${sel.has(x.id)?' checked':''} aria-label="Tick to match">`}</td><td class="d">${esc(fdy(x.date))}</td><td class="nar"${x.desc.length>140?` title="${esc(x.desc)}"`:''}>${x.code!=null&&multi()?`<span class="ctag">${esc(x.code||'No code')}</span>`:''}${esc(x.desc.length>140?x.desc.slice(0,137)+'…':x.desc)}${x.g?`<small class="note" style="white-space:nowrap"> · cleared ${esc(fdy(R.gmax[x.g]))} <button class="lnk" data-un="${x.g}" title="Unmatch M${x.g} so that its lines can be paired differently on the Matching page">Unmatch</button></small>`:''}</td><td class="cat">${catSel(x)}</td><td class="r">${esc(ab(x.amt))}</td></tr>`).join('')+
     (m.items.length>SCAP&&!schAll.has(sc.n+'|'+m.k)?`<tr><td></td><td colspan="4"><button data-schall="${sc.n}|${m.k}">Show all ${m.items.length.toLocaleString()} items</button> <span class="note">The first ${SCAP} are shown. The total and the Excel download include every item.</span></td></tr>`:'')+
     `</tbody><tfoot><tr><td></td><td></td><td>Total ${esc(mname(m.k).toLowerCase().replace(/^./,c=>c.toUpperCase()))}</td><td></td><td class="r">${esc(ab(m.tot))}</td></tr></tfoot></table></div></details>`).join(''):'<p class="none">None</p>')+'</div>').join('');
-  side('book');side('bank');bfRender();koRender();cmRender();rvRender();clsRender(R);
+  side('book');side('bank');bfRender();koRender();cmRender();rvRender(R);clsRender(R);
   document.querySelectorAll('[data-off]').forEach(i=>{if(document.activeElement!==i)i.value=S.officer||''});
   {const has=tot>0,openN=R.sch.reduce((t,sc)=>t+sc.items.length,0),ol=tot-m;
     if(!has)page='files';
-    const nR=liveSugs().length,nU=R.unc.length;
-    const lbl={files:`Files<small>${has?S.book.length+S.bank.length+' lines':''}</small>`,statement:`Statement<small>${has&&R.k?(R.diff?'differs':'agrees'):''}</small>`,schedules:`Schedules<small>${has?openN+' item'+(openN===1?'':'s')+(nU?' · '+nU+' to classify':''):''}</small>`,matching:`Matching<small>${has?ol+' open'+(nR?' · '+nR+' to review':''):''}</small>`};
+    const nR=liveSugs().length+badManual().length,nU=R.unc.length,W=R.k?monWait(R):{A:[],M:[]},mR=W.A.length+W.M.length,mO=R.k?all().filter(x=>!x.g&&x.date&&x.date.slice(0,7)===R.k).length:ol,mn=R.k?MF[+R.k.slice(5)-1].slice(0,3):'';
+    const lbl={files:`Files<small>${has?S.book.length+S.bank.length+' lines':''}</small>`,statement:`Statement<small>${has&&R.k?(R.diff?'differs':'agrees'):''}</small>`,schedules:`Schedules<small>${has?openN+' item'+(openN===1?'':'s')+(nU?' · '+nU+' to classify':''):''}</small>`,matching:`Matching<small>${has?(R.k?`${mO} open in ${mn}${mR?' · '+mR+' to review':''}<span class="yr"> · all months ${ol} open${nR?', '+nR+' to review':''}</span>`:ol+' open'+(nR?' · '+nR+' to review':'')):''}</small>`};
     document.querySelectorAll('#ptabs [data-page]').forEach(b=>{b.innerHTML=lbl[b.dataset.page];b.setAttribute('aria-pressed',b.dataset.page===page);b.disabled=!has&&b.dataset.page!=='files'});
     document.querySelectorAll('[data-pg]').forEach(el=>el.classList.toggle('pgoff',!el.dataset.pg.split(' ').includes(page)));
     $('secSt').classList.toggle('pgoff',page!=='statement'&&page!=='schedules')}$('schTip').hidden=!R.sch.some(sc=>sc.items.some(x=>!x.g));
@@ -1304,8 +1310,19 @@ function render0(){
   bar();if(!QUIET)save();
 }
 // Status line of the month on the statement page: provisional until every item is decided
-function stHTML(R){if(!(S.bank.length&&S.book.length)||!R.k)return'';const Q=statusOf(R.k),c=Q.checks,P=pendSet(),u=R.unc.filter(x=>!P.has(x.id));
-  return`<span class="stbox ${Q.status===STAT.ok?'ok':''}"><b>Status: ${esc(Q.status)}</b>${Q.status===STAT.ok?' · every item is matched, confirmed or classified and the statement agrees with the bank':Q.status===STAT.ex?' · provisional, not fully reconciled: the difference is the exceptions listed on the Schedules page':' · provisional'}${c.pending?` · ${c.pending} line${c.pending>1?'s':''} in suggestions waiting under To review on the Matching page`:''}${c.manualToCheck?` · ${c.manualToCheck} match${c.manualToCheck>1?'es':''} made by hand to check under To review on the Matching page`:''}${c.unclassified?` · ${c.unclassified} unmatched item${c.unclassified>1?'s':''} not yet classified and kept out of the schedules (${esc(mo(impactOf(u)))} of the difference)`:''}${c.exceptions?` · ${c.exceptions} exception${c.exceptions>1?'s':''} (${esc(mo(impactOf(R.exc)))})`:''}</span>`}
+function stHTML(R){if(!(S.bank.length&&S.book.length)||!R.k)return'';const Q=statusOf(R.k),c=Q.checks,P=pendSet(),u=R.unc.filter(x=>!P.has(x.id)),pu=R.unc.filter(x=>P.has(x.id)),W=monWait(R);
+  const pl=(n,w)=>n+' '+w+(n===1?'':'s'),go=(to,t)=>`<button class="lnk" data-go="${to}">${t}</button>`,part=v=>v?` (accounts for ${v===R.diff?'all':esc(mo(v))} of the difference)`:'';
+  const ip=impactOf(pu),iu=impactOf(u),ie=impactOf(R.exc),rest=R.diff-ip-iu-ie,P1=[];
+  if(W.A.length)P1.push(go('review',`${pl(W.A.length,'suggestion')} (${pl(pu.length,'line')}) waiting under To review`)+part(ip));
+  if(W.M.length)P1.push(go('review',`${W.M.length} match${W.M.length>1?'es':''} made by hand to check under To review`));
+  if(u.length)P1.push(go('classify',`${pl(u.length,'item')} not yet classified`)+part(iu));
+  if(R.exc.length)P1.push(go('exceptions',pl(R.exc.length,'exception'))+part(ie));
+  if(R.diff&&rest)P1.push(`${esc(mo(rest))} of the difference is not explained by any item listed here`);
+  const head=Q.status===STAT.ok?' · every item is matched, confirmed or classified and the statement agrees with the bank':' · provisional'+(R.diff?` · <b>differs by ${esc(mo(R.diff))}</b>`:'');
+  return`<span class="stbox ${Q.status===STAT.ok?'ok':''}"><b>Status: ${esc(Q.status)}</b>${head}${P1.map(t=>' · '+t).join('')}</span>`}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(!t)return;const to=t.dataset.go;
+  page=to==='review'?'matching':'schedules';if(to==='review')rvAll=false;render(true);
+  const box=$(to==='review'?'rvBox':to==='classify'?'clsBox':'excBox');if(box){box.open=true;box.scrollIntoView({block:'start'})}});
 function bar(){
   const b=S.bank.filter(r=>sel.has(r.id)),l=S.book.filter(r=>sel.has(r.id)),d=sum(b)-sum(l);
   $('bar').classList.toggle('show',sel.size>0);
@@ -1756,8 +1773,10 @@ function manFix(g,act,why){const m=badManual().find(z=>z.g===g),G=S.groups[g];if
   if(act==='ok'){if(m.opp)return'A debit and a receipt cannot be the same transaction';const r=String(why||'').trim();if(!r)return'Enter the reason the totals differ, then press Keep as it is';
     snap();Object.assign(G,{reason:r,chk:{by,at:new Date().toISOString()}});logAdd({act:'keepmanual',by,lines:'M'+g+' ('+ids+')',reason:r,note:'totals differ by '+ab(m.sb-m.sl),u:{t:'keep',g}});render();return`M${g} kept, with the reason recorded`}
   return''}
-function rvRender(){
-  const A=liveSugs(),M=badManual(),nW=A.length+M.length;$('rvN').textContent=nW?`· ${nW} waiting`:'· nothing waiting';
+function rvRender(R){
+  const A0=liveSugs(),M0=badManual(),W=R&&R.k&&!rvAll?monWait(R):null,A=W?W.A:A0,M=W?W.M:M0,nW=A.length+M.length,nAll=A0.length+M0.length;
+  $('rvN').textContent=W?`· ${nW} affecting ${monName(R.k)}${nAll!==nW?`, ${nAll} in all months`:''}`:nW?`· ${nW} waiting in all months`:'· nothing waiting';
+  const flt=R&&R.k&&nAll!==(W?nW:monWait(R).A.length+monWait(R).M.length)?`<p class="note">${W?`Showing the ${nW} that affect ${esc(monName(R.k))}: they hold a line still open at ${esc(longDate(R.E))}.`:'Showing all months.'} <button class="lnk" data-rvall="${W?1:0}">${W?`Show all months (${nAll})`:`Show only ${esc(monName(R.k))}`}</button></p>`:'';
   const ln=id=>{const x=byId(id);if(!x)return'';return`<div class="ln"><span class="sd">${inBook(x)?'Cash book':'Bank'}</span><span>${esc(fdy(x.date))} · ${esc(x.desc)}${x.ref?' · '+esc(x.ref):''}${x.bf?' <span class="bft" title="Brought forward">B/F</span>':''}</span><b>${esc(mo(x.amt))}</b></div>`};
   const d0=s=>[...s.bank,...s.book].map(id=>(byId(id)||{}).date||'').sort()[0]||'';
   const rs=[...A].sort((a,b)=>d0(a)<d0(b)?-1:d0(a)>d0(b)?1:0).slice(0,150);
@@ -1770,12 +1789,12 @@ function rvRender(){
       (k?`<button class="pri" data-bm="keep|${m.g}">Keep the ${k.bank.length+k.book.length} lines that balance, release ${out.length}</button>`:'')+
       `<button data-bm="un|${m.g}">Unmatch all ${ids.length}</button>`+
       (m.opp?'':`<input data-bmwhy="${m.g}" placeholder="Reason the totals differ" aria-label="Reason"><button data-bm="ok|${m.g}">Keep as it is</button>`)+`</div></div>`}).join('')+(M.length>50?`<p class="note">The first 50 of ${M.length} are shown.</p>`:'');
-  $('rvList').innerHTML=mHTML+(A.length?rs.map(s=>{
+  $('rvList').innerHTML=flt+mHTML+(A.length?rs.map(s=>{
     const head=`<div class="rvh"><b>${esc(HKIND[s.kind]||s.kind)}</b> <span class="sc">score ${s.score} of 100</span><br><span class="note">${why(s.why)}</span></div>`,rsn=`<input data-rvwhy="${esc(s.id)}" placeholder="Reason (optional)" aria-label="Reason">`;
     if(s.options)return`<div class="rv">${head}${[...s.book,...s.bank].map(ln).join('')}<div class="note">Candidates:</div>${s.options.map((o,i)=>`<div class="opt">${[...o.book,...o.bank].filter(id=>!s.bank.includes(id)&&!s.book.includes(id)).map(ln).join('')}<div class="note">score ${o.score} · ${why(o.why)}</div><div class="bt"><button data-rv="ok|${esc(s.id)}|${i}">Confirm this one</button></div></div>`).join('')}<div class="bt">${rsn}<button data-rv="no|${esc(s.id)}|">None of these</button></div></div>`;
     const L=[...s.book,...s.bank].map(byId).filter(Boolean),tb=sum(L.filter(x=>!inBook(x))),tl=sum(L.filter(x=>inBook(x)));
     const sp=s.split?(()=>{const x=byId(s.split.id);return x?`<div class="note">On confirming, ${inBook(x)?'the cashbook':'the bank'} line of ${esc(mo(x.amt))} is split: ${esc(mo(s.split.part))} is matched and ${esc(mo(x.amt-s.split.part))} stays open${s.kind==='net'?' as a bank charge (Schedule 4)':' as outstanding'}.</div>`:''})():'';
-    return`<div class="rv">${head}${L.map(x=>ln(x.id)).join('')}${L.length>2||tb!==tl?`<div class="note">Cash book ${esc(mo(tl))} · Bank ${esc(mo(tb))}</div>`:''}${sp}<div class="bt">${rsn}<button class="pri" data-rv="ok|${esc(s.id)}|">Confirm</button><button data-rv="no|${esc(s.id)}|">Reject</button></div></div>`}).join('')+(A.length>150?`<p class="note">Showing the earliest 150 of ${A.length.toLocaleString()}. Decide these and the next ones appear.</p>`:''):M.length?'':'<p class="note">Nothing is waiting for review.</p>');
+    return`<div class="rv">${head}${L.map(x=>ln(x.id)).join('')}${L.length>2||tb!==tl?`<div class="note">Cash book ${esc(mo(tl))} · Bank ${esc(mo(tb))}</div>`:''}${sp}<div class="bt">${rsn}<button class="pri" data-rv="ok|${esc(s.id)}|">Confirm</button><button data-rv="no|${esc(s.id)}|">Reject</button></div></div>`}).join('')+(A.length>150?`<p class="note">Showing the earliest 150 of ${A.length.toLocaleString()}. Decide these and the next ones appear.</p>`:''):M.length?'':`<p class="note">Nothing is waiting for review${W&&nAll?' in '+esc(monName(R.k)):''}.</p>`);
   const G=S.log||[];$('lgN').textContent=G.length?`· ${G.length} entr${G.length>1?'ies':'y'}`:'';
   const ACT=LOGACT;
   $('lgList').innerHTML=G.length?`<table><tbody>${G.slice(-100).reverse().map((e,j)=>`<tr><td style="white-space:nowrap">${esc(fdy(e.at.slice(0,10)))} ${esc(e.at.slice(11,16))}</td><td>${esc(e.by)}</td><td>${esc(ACT[e.act]||e.act)}${e.kind?' · '+esc(HKIND[e.kind]||e.kind):''}</td><td>${esc([e.lines,e.from?e.from+' → '+e.to:e.to,e.split,e.note,e.reason&&'Reason: '+e.reason].filter(Boolean).join(' · '))}</td><td style="white-space:nowrap">${e.undone?`<small class="note">undone by ${esc(e.undone.by)}</small>`:e.u?`<button class="lnk" data-lgu="${G.length-1-j}">Undo</button>`:''}</td></tr>`).join('')}</tbody></table>${G.length>100?'<p class="note">The latest 100 are shown.</p>':''}`:'<p class="note">No decisions yet.</p>';
@@ -1790,7 +1809,7 @@ function clsRender(R){
   $('excList').innerHTML=R.exc.length?`<table><tbody>${R.exc.slice(0,300).map(x=>`<tr><td style="white-space:nowrap">${esc(fdy(x.date))}</td><td>${inBook(x)?'Cash book':'Bank'}</td><td>${esc(x.desc)}</td><td class="r">${esc(mo(x.amt))}</td><td><select data-excv="${esc(x.id)}" aria-label="Treatment">${opt(x,x.cls)}<option value="">Not classified</option></select></td></tr>`).join('')}</tbody></table>`:'';
 }
 $('lgList').addEventListener('click',e=>{const t=e.target.closest('[data-lgu]');if(t)toast(logUndo(+t.dataset.lgu),6000)});
-$('rvList').addEventListener('click',e=>{const m=e.target.closest('[data-bm]');if(m){const[act,gs]=m.dataset.bm.split('|');toast(manFix(+gs,act,(document.querySelector(`[data-bmwhy="${gs}"]`)||{}).value),6000);return}
+$('rvList').addEventListener('click',e=>{const f=e.target.closest('[data-rvall]');if(f){rvAll=f.dataset.rvall==='1';render();return}const m=e.target.closest('[data-bm]');if(m){const[act,gs]=m.dataset.bm.split('|');toast(manFix(+gs,act,(document.querySelector(`[data-bmwhy="${gs}"]`)||{}).value),6000);return}
   const t=e.target.closest('[data-rv]');if(!t)return;const[act,id,o]=t.dataset.rv.split('|'),option=o===''?undefined:+o;
   snap();const why=(document.querySelector(`[data-rvwhy="${CSS.escape(id)}"]`)||{}).value||'';
   const r=act==='ok'?BRSAPI.confirm(id,{option,reason:why}):BRSAPI.reject(id,{option,reason:why});
