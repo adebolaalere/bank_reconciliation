@@ -1,0 +1,461 @@
+{
+ "suggestions": [
+  {
+   "kind": "one",
+   "lines": [
+    "B1",
+    "L1"
+   ],
+   "score": 78
+  },
+  {
+   "kind": "one",
+   "lines": [
+    "B2",
+    "L2"
+   ],
+   "score": 80
+  },
+  {
+   "kind": "one",
+   "lines": [
+    "B4",
+    "L4"
+   ],
+   "score": 85
+  },
+  {
+   "kind": "one",
+   "lines": [
+    "B5",
+    "L5"
+   ],
+   "score": 80
+  }
+ ],
+ "unclassified": [
+  {
+   "id": "L3",
+   "proposed": 1
+  }
+ ],
+ "status": [
+  {
+   "month": "2026-01",
+   "status": "In Progress"
+  },
+  {
+   "month": "2026-02",
+   "status": "In Progress"
+  },
+  {
+   "month": "2026-03",
+   "status": "In Progress"
+  }
+ ],
+ "counts": {
+  "bank": 5,
+  "book": 6,
+  "broughtForward": 0,
+  "matchedBank": 1,
+  "matchedBook": 1,
+  "groups": 1
+ },
+ "groups": [
+  {
+   "how": "auto",
+   "bank": [
+    "B00"
+   ],
+   "book": [
+    "L00"
+   ]
+  }
+ ],
+ "months": [
+  {
+   "month": "2026-01",
+   "cashbookBalance": 1006600000,
+   "bankBalance": 1000100000,
+   "bankFromLines": 1000100000,
+   "bankPrinted": null,
+   "add": 0,
+   "less": 0,
+   "adjustedCashbook": 1006600000,
+   "difference": -6500000,
+   "schedules": [
+    {
+     "n": 1,
+     "label": "Unpresented Payments",
+     "total": 0,
+     "items": []
+    },
+    {
+     "n": 2,
+     "label": "Uncredited Lodgements",
+     "total": 0,
+     "items": []
+    },
+    {
+     "n": 3,
+     "label": "Direct Debits",
+     "total": 0,
+     "items": []
+    },
+    {
+     "n": 4,
+     "label": "Bank Charges",
+     "total": 0,
+     "items": []
+    },
+    {
+     "n": 5,
+     "label": "Direct Credits",
+     "total": 0,
+     "items": []
+    }
+   ],
+   "excludedBeforeOtherFileStarts": {
+    "book": [],
+    "bank": []
+   },
+   "cashbookOpening": 1000000000,
+   "bankOpening": 1000000000
+  },
+  {
+   "month": "2026-02",
+   "cashbookBalance": 1013600000,
+   "bankBalance": 988100000,
+   "bankFromLines": 988100000,
+   "bankPrinted": null,
+   "add": 0,
+   "less": 0,
+   "adjustedCashbook": 1013600000,
+   "difference": -25500000,
+   "schedules": [
+    {
+     "n": 1,
+     "label": "Unpresented Payments",
+     "total": 0,
+     "items": []
+    },
+    {
+     "n": 2,
+     "label": "Uncredited Lodgements",
+     "total": 0,
+     "items": []
+    },
+    {
+     "n": 3,
+     "label": "Direct Debits",
+     "total": 0,
+     "items": []
+    },
+    {
+     "n": 4,
+     "label": "Bank Charges",
+     "total": 0,
+     "items": []
+    },
+    {
+     "n": 5,
+     "label": "Direct Credits",
+     "total": 0,
+     "items": []
+    }
+   ],
+   "excludedBeforeOtherFileStarts": {
+    "book": [],
+    "bank": []
+   },
+   "cashbookOpening": 1006600000,
+   "bankOpening": 1000100000
+  },
+  {
+   "month": "2026-03",
+   "cashbookBalance": 1013700000,
+   "bankBalance": 1018200000,
+   "bankFromLines": 1018200000,
+   "bankPrinted": null,
+   "add": 0,
+   "less": 0,
+   "adjustedCashbook": 1013700000,
+   "difference": 4500000,
+   "schedules": [
+    {
+     "n": 1,
+     "label": "Unpresented Payments",
+     "total": 0,
+     "items": []
+    },
+    {
+     "n": 2,
+     "label": "Uncredited Lodgements",
+     "total": 0,
+     "items": []
+    },
+    {
+     "n": 3,
+     "label": "Direct Debits",
+     "total": 0,
+     "items": []
+    },
+    {
+     "n": 4,
+     "label": "Bank Charges",
+     "total": 0,
+     "items": []
+    },
+    {
+     "n": 5,
+     "label": "Direct Credits",
+     "total": 0,
+     "items": []
+    }
+   ],
+   "excludedBeforeOtherFileStarts": {
+    "book": [],
+    "bank": []
+   },
+   "cashbookOpening": 1013600000,
+   "bankOpening": 988100000
+  }
+ ],
+ "settings": {
+  "windowMonths": 6,
+  "bankOpening": 1000000000,
+  "cashbookOpening": 1000000000,
+  "codes": [
+   "C1"
+  ]
+ },
+ "engineSummary": {
+  "auto": 1,
+  "sug": 4,
+  "one": 1,
+  "bat": 0,
+  "late": 0,
+  "ko": 0,
+  "net": 0
+ },
+ "reviewed": {
+  "groups": [
+   {
+    "how": "auto",
+    "bank": [
+     "B00"
+    ],
+    "book": [
+     "L00"
+    ]
+   },
+   {
+    "how": "confirmed",
+    "bank": [
+     "B1"
+    ],
+    "book": [
+     "L1"
+    ]
+   },
+   {
+    "how": "confirmed",
+    "bank": [
+     "B2"
+    ],
+    "book": [
+     "L2"
+    ]
+   },
+   {
+    "how": "confirmed",
+    "bank": [
+     "B4"
+    ],
+    "book": [
+     "L4"
+    ]
+   }
+  ],
+  "months": [
+   {
+    "month": "2026-01",
+    "cashbookBalance": 1006600000,
+    "bankBalance": 1000100000,
+    "bankFromLines": 1000100000,
+    "bankPrinted": null,
+    "add": 16500000,
+    "less": 23000000,
+    "adjustedCashbook": 1000100000,
+    "difference": 0,
+    "schedules": [
+     {
+      "n": 1,
+      "label": "Unpresented Payments",
+      "total": 16500000,
+      "items": [
+       "L1",
+       "L3"
+      ]
+     },
+     {
+      "n": 2,
+      "label": "Uncredited Lodgements",
+      "total": 23000000,
+      "items": [
+       "L2"
+      ]
+     },
+     {
+      "n": 3,
+      "label": "Direct Debits",
+      "total": 0,
+      "items": []
+     },
+     {
+      "n": 4,
+      "label": "Bank Charges",
+      "total": 0,
+      "items": []
+     },
+     {
+      "n": 5,
+      "label": "Direct Credits",
+      "total": 0,
+      "items": []
+     }
+    ],
+    "excludedBeforeOtherFileStarts": {
+     "book": [],
+     "bank": []
+    },
+    "cashbookOpening": 1000000000,
+    "bankOpening": 1000000000
+   },
+   {
+    "month": "2026-02",
+    "cashbookBalance": 1013600000,
+    "bankBalance": 988100000,
+    "bankFromLines": 988100000,
+    "bankPrinted": null,
+    "add": 4500000,
+    "less": 30000000,
+    "adjustedCashbook": 988100000,
+    "difference": 0,
+    "schedules": [
+     {
+      "n": 1,
+      "label": "Unpresented Payments",
+      "total": 4500000,
+      "items": [
+       "L3"
+      ]
+     },
+     {
+      "n": 2,
+      "label": "Uncredited Lodgements",
+      "total": 30000000,
+      "items": [
+       "L2",
+       "L4"
+      ]
+     },
+     {
+      "n": 3,
+      "label": "Direct Debits",
+      "total": 0,
+      "items": []
+     },
+     {
+      "n": 4,
+      "label": "Bank Charges",
+      "total": 0,
+      "items": []
+     },
+     {
+      "n": 5,
+      "label": "Direct Credits",
+      "total": 0,
+      "items": []
+     }
+    ],
+    "excludedBeforeOtherFileStarts": {
+     "book": [],
+     "bank": []
+    },
+    "cashbookOpening": 1006600000,
+    "bankOpening": 1000100000
+   },
+   {
+    "month": "2026-03",
+    "cashbookBalance": 1013700000,
+    "bankBalance": 1018200000,
+    "bankFromLines": 1018200000,
+    "bankPrinted": null,
+    "add": 4600000,
+    "less": 100000,
+    "adjustedCashbook": 1018200000,
+    "difference": 0,
+    "schedules": [
+     {
+      "n": 1,
+      "label": "Unpresented Payments",
+      "total": 4500000,
+      "items": [
+       "L3"
+      ]
+     },
+     {
+      "n": 2,
+      "label": "Uncredited Lodgements",
+      "total": 100000,
+      "items": [
+       "L5"
+      ]
+     },
+     {
+      "n": 3,
+      "label": "Direct Debits",
+      "total": 0,
+      "items": []
+     },
+     {
+      "n": 4,
+      "label": "Bank Charges",
+      "total": 0,
+      "items": []
+     },
+     {
+      "n": 5,
+      "label": "Direct Credits",
+      "total": 100000,
+      "items": [
+       "B5"
+      ]
+     }
+    ],
+    "excludedBeforeOtherFileStarts": {
+     "book": [],
+     "bank": []
+    },
+    "cashbookOpening": 1013600000,
+    "bankOpening": 988100000
+   }
+  ],
+  "unclassified": [],
+  "status": [
+   {
+    "month": "2026-01",
+    "status": "Completed"
+   },
+   {
+    "month": "2026-02",
+    "status": "Completed"
+   },
+   {
+    "month": "2026-03",
+    "status": "Completed"
+   }
+  ]
+ }
+}

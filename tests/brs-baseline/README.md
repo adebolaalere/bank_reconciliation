@@ -85,3 +85,7 @@ expect: {
 ```
 
 Never commit MDA statements, cash books or their results. This repository is public.
+
+## Hybrid engine (rules version 6)
+
+`engines/hybrid.js` is the adapter for the hybrid engine (index.html from branch `hybrid-matching`). Its baseline is in `baseline/hybrid/`; `node run.js check hybrid` is the regression test for it. `node run.js check` (classic) now reports differences on purpose: the classic baseline records the engine before Task 3. The screenshots of the officer review workflow are in `results/screens/`.

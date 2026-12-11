@@ -1,0 +1,1438 @@
+{
+ "app": {
+  "sha256": "762705f4d8f98b39cdb429d4a3cc8265b50f72366ae507d0489f6b990acaa631",
+  "commit": "6b0a0b9",
+  "indexHtmlEdited": true
+ },
+ "engine": "hybrid",
+ "results": [
+  {
+   "check": "INV",
+   "id": "S01-date-differences",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "S01-date-differences (engine)",
+   "ok": true,
+   "detail": "3 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "S01-date-differences (engine)",
+   "ok": true,
+   "detail": "6 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "S01-date-differences (reviewed)",
+   "ok": true,
+   "detail": "3 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "S01-date-differences (reviewed)",
+   "ok": true,
+   "detail": "6 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "S02-month-end-bulk",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "S02-month-end-bulk (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "S02-month-end-bulk (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "S02-month-end-bulk (reviewed)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "S02-month-end-bulk (reviewed)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "S03-references",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "S03-references (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "S03-references (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "S03-references (reviewed)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "S03-references (reviewed)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "S04-descriptions",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "S04-descriptions (engine)",
+   "ok": true,
+   "detail": "3 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "S04-descriptions (engine)",
+   "ok": true,
+   "detail": "4 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "S04-descriptions (reviewed)",
+   "ok": true,
+   "detail": "3 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "S04-descriptions (reviewed)",
+   "ok": true,
+   "detail": "8 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "S05-identical-amounts",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "S05-identical-amounts (engine)",
+   "ok": true,
+   "detail": "2 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "S05-identical-amounts (engine)",
+   "ok": true,
+   "detail": "3 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "S05-identical-amounts (reviewed)",
+   "ok": true,
+   "detail": "2 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "S05-identical-amounts (reviewed)",
+   "ok": true,
+   "detail": "8 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "S06-one-to-many",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "S06-one-to-many (engine)",
+   "ok": true,
+   "detail": "3 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "S06-one-to-many (engine)",
+   "ok": true,
+   "detail": "4 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "S06-one-to-many (reviewed)",
+   "ok": true,
+   "detail": "3 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "S06-one-to-many (reviewed)",
+   "ok": true,
+   "detail": "6 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "S07-reversals",
+   "ok": false,
+   "detail": "status \"Completed\" while 1 suggestion(s) and 0 unreviewed item(s) remain"
+  },
+  {
+   "check": "R1",
+   "id": "S07-reversals (engine)",
+   "ok": true,
+   "detail": "2 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "S07-reversals (engine)",
+   "ok": true,
+   "detail": "3 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "S07-reversals (reviewed)",
+   "ok": true,
+   "detail": "2 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "S07-reversals (reviewed)",
+   "ok": true,
+   "detail": "3 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "S08-charges-net",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "S08-charges-net (engine)",
+   "ok": true,
+   "detail": "2 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "S08-charges-net (engine)",
+   "ok": true,
+   "detail": "3 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "S08-charges-net (reviewed)",
+   "ok": true,
+   "detail": "2 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "S08-charges-net (reviewed)",
+   "ok": true,
+   "detail": "7 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "S09-cleared-later",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "S09-cleared-later (engine)",
+   "ok": true,
+   "detail": "3 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "S09-cleared-later (engine)",
+   "ok": true,
+   "detail": "8 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "S09-cleared-later (reviewed)",
+   "ok": true,
+   "detail": "3 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "S09-cleared-later (reviewed)",
+   "ok": true,
+   "detail": "7 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "S10-duplicate-brought-forward",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "S10-duplicate-brought-forward (engine)",
+   "ok": true,
+   "detail": "2 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "S10-duplicate-brought-forward (engine)",
+   "ok": true,
+   "detail": "5 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "S10-duplicate-brought-forward (reviewed)",
+   "ok": true,
+   "detail": "2 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "S10-duplicate-brought-forward (reviewed)",
+   "ok": true,
+   "detail": "5 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "A1-exact-amount-and-matching-reference",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "A1-exact-amount-and-matching-reference (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "A1-exact-amount-and-matching-reference (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "A1-exact-amount-and-matching-reference (reviewed)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "A1-exact-amount-and-matching-reference (reviewed)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "A2-exact-amount-different-references-two-ca",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "A2-exact-amount-different-references-two-ca (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "A2-exact-amount-different-references-two-ca (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "A2-exact-amount-different-references-two-ca (reviewed)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "A2-exact-amount-different-references-two-ca (reviewed)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "A3-different-transaction-dates-bank-9-days-",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "A3-different-transaction-dates-bank-9-days- (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "A3-different-transaction-dates-bank-9-days- (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "A3-different-transaction-dates-bank-9-days- (reviewed)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "A3-different-transaction-dates-bank-9-days- (reviewed)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "A4-month-end-oracle-posting-vs-actual-bank-",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "A4-month-end-oracle-posting-vs-actual-bank- (engine)",
+   "ok": true,
+   "detail": "2 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "A4-month-end-oracle-posting-vs-actual-bank- (engine)",
+   "ok": true,
+   "detail": "4 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "A4-month-end-oracle-posting-vs-actual-bank- (reviewed)",
+   "ok": true,
+   "detail": "2 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "A4-month-end-oracle-posting-vs-actual-bank- (reviewed)",
+   "ok": true,
+   "detail": "4 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "A5-similar-descriptions-different-amounts",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "A5-similar-descriptions-different-amounts (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "A5-similar-descriptions-different-amounts (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "A5-similar-descriptions-different-amounts (reviewed)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "A5-similar-descriptions-different-amounts (reviewed)",
+   "ok": true,
+   "detail": "4 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "A6-identical-amounts-several-times-narratio",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "A6-identical-amounts-several-times-narratio (engine)",
+   "ok": true,
+   "detail": "3 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "A6-identical-amounts-several-times-narratio (engine)",
+   "ok": true,
+   "detail": "4 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "A6-identical-amounts-several-times-narratio (reviewed)",
+   "ok": true,
+   "detail": "3 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "A6-identical-amounts-several-times-narratio (reviewed)",
+   "ok": true,
+   "detail": "7 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "B1-one-oracle-payment-several-bank-debits-s",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "B1-one-oracle-payment-several-bank-debits-s (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "B1-one-oracle-payment-several-bank-debits-s (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "B1-one-oracle-payment-several-bank-debits-s (reviewed)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "B1-one-oracle-payment-several-bank-debits-s (reviewed)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "B2-several-oracle-receipts-one-bank-lodgeme",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "B2-several-oracle-receipts-one-bank-lodgeme (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "B2-several-oracle-receipts-one-bank-lodgeme (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "B2-several-oracle-receipts-one-bank-lodgeme (reviewed)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "B2-several-oracle-receipts-one-bank-lodgeme (reviewed)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "B3-partial-settlement-pv-n1-000-000-bank-pa",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "B3-partial-settlement-pv-n1-000-000-bank-pa (engine)",
+   "ok": true,
+   "detail": "2 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "B3-partial-settlement-pv-n1-000-000-bank-pa (engine)",
+   "ok": true,
+   "detail": "3 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "B3-partial-settlement-pv-n1-000-000-bank-pa (reviewed)",
+   "ok": true,
+   "detail": "2 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "B3-partial-settlement-pv-n1-000-000-bank-pa (reviewed)",
+   "ok": true,
+   "detail": "5 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "B3b-partial-settlement-never-completed-in-th",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "B3b-partial-settlement-never-completed-in-th (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "B3b-partial-settlement-never-completed-in-th (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "B3b-partial-settlement-never-completed-in-th (reviewed)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "B3b-partial-settlement-never-completed-in-th (reviewed)",
+   "ok": true,
+   "detail": "4 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "B4-grouped-transactions-that-balance-exactl",
+   "ok": false,
+   "detail": "status \"Completed\" while 0 suggestion(s) and 4 unreviewed item(s) remain"
+  },
+  {
+   "check": "R1",
+   "id": "B4-grouped-transactions-that-balance-exactl (engine)",
+   "ok": true,
+   "detail": "2 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "B4-grouped-transactions-that-balance-exactl (engine)",
+   "ok": true,
+   "detail": "3 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "B4-grouped-transactions-that-balance-exactl (reviewed)",
+   "ok": true,
+   "detail": "2 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "B4-grouped-transactions-that-balance-exactl (reviewed)",
+   "ok": true,
+   "detail": "5 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "B5-grouped-transactions-that-do-not-balance",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "B5-grouped-transactions-that-do-not-balance (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "B5-grouped-transactions-that-do-not-balance (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "B5-grouped-transactions-that-do-not-balance (reviewed)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "B5-grouped-transactions-that-do-not-balance (reviewed)",
+   "ok": true,
+   "detail": "4 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "C1-missing-references-on-both-sides-two-equ",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "C1-missing-references-on-both-sides-two-equ (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "C1-missing-references-on-both-sides-two-equ (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "C1-missing-references-on-both-sides-two-equ (reviewed)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "C1-missing-references-on-both-sides-two-equ (reviewed)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "C2-different-reference-formats-leading-zero",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "C2-different-reference-formats-leading-zero (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "C2-different-reference-formats-leading-zero (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "C2-different-reference-formats-leading-zero (reviewed)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "C2-different-reference-formats-leading-zero (reviewed)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "C3-abbreviated-descriptions-min-of-hlth-vs-",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "C3-abbreviated-descriptions-min-of-hlth-vs- (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "C3-abbreviated-descriptions-min-of-hlth-vs- (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "C3-abbreviated-descriptions-min-of-hlth-vs- (reviewed)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "C3-abbreviated-descriptions-min-of-hlth-vs- (reviewed)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "C4-similar-descriptions-different-transacti",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "C4-similar-descriptions-different-transacti (engine)",
+   "ok": true,
+   "detail": "4 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "C4-similar-descriptions-different-transacti (engine)",
+   "ok": true,
+   "detail": "5 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "C4-similar-descriptions-different-transacti (reviewed)",
+   "ok": true,
+   "detail": "4 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "C4-similar-descriptions-different-transacti (reviewed)",
+   "ok": true,
+   "detail": "10 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "D1-same-transaction-date",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "D1-same-transaction-date (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "D1-same-transaction-date (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "D1-same-transaction-date (reviewed)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "D1-same-transaction-date (reviewed)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "D2-oracle-posted-mid-month-bank-cleared-nex",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "D2-oracle-posted-mid-month-bank-cleared-nex (engine)",
+   "ok": true,
+   "detail": "2 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "D2-oracle-posted-mid-month-bank-cleared-nex (engine)",
+   "ok": true,
+   "detail": "3 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "D2-oracle-posted-mid-month-bank-cleared-nex (reviewed)",
+   "ok": true,
+   "detail": "2 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "D2-oracle-posted-mid-month-bank-cleared-nex (reviewed)",
+   "ok": true,
+   "detail": "4 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "D3-unrelated-items-6-and-10-months-apart-wi",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "D3-unrelated-items-6-and-10-months-apart-wi (engine)",
+   "ok": true,
+   "detail": "11 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "D3-unrelated-items-6-and-10-months-apart-wi (engine)",
+   "ok": true,
+   "detail": "12 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "D3-unrelated-items-6-and-10-months-apart-wi (reviewed)",
+   "ok": true,
+   "detail": "11 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "D3-unrelated-items-6-and-10-months-apart-wi (reviewed)",
+   "ok": true,
+   "detail": "40 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "E1-open-at-jan-end-carried-to-feb-and-mar-o",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "E1-open-at-jan-end-carried-to-feb-and-mar-o (engine)",
+   "ok": true,
+   "detail": "3 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "E1-open-at-jan-end-carried-to-feb-and-mar-o (engine)",
+   "ok": true,
+   "detail": "4 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "E1-open-at-jan-end-carried-to-feb-and-mar-o (reviewed)",
+   "ok": true,
+   "detail": "3 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "E1-open-at-jan-end-carried-to-feb-and-mar-o (reviewed)",
+   "ok": true,
+   "detail": "11 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "E2-brought-forward-item-with-two-possible-c",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "E2-brought-forward-item-with-two-possible-c (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "E2-brought-forward-item-with-two-possible-c (engine)",
+   "ok": true,
+   "detail": "3 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "E2-brought-forward-item-with-two-possible-c (reviewed)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "E2-brought-forward-item-with-two-possible-c (reviewed)",
+   "ok": true,
+   "detail": "3 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "E3-brought-forward-cheque-cleared-automatic",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "E3-brought-forward-cheque-cleared-automatic (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "E3-brought-forward-cheque-cleared-automatic (engine)",
+   "ok": true,
+   "detail": "3 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "E3-brought-forward-cheque-cleared-automatic (reviewed)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "E3-brought-forward-cheque-cleared-automatic (reviewed)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "E4-duplicate-carry-forward-entry-loaded-twi",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "E4-duplicate-carry-forward-entry-loaded-twi (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "E4-duplicate-carry-forward-entry-loaded-twi (engine)",
+   "ok": true,
+   "detail": "3 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "E4-duplicate-carry-forward-entry-loaded-twi (reviewed)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "E4-duplicate-carry-forward-entry-loaded-twi (reviewed)",
+   "ok": true,
+   "detail": "4 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "F5-several-plausible-candidates-one-receipt",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "F5-several-plausible-candidates-one-receipt (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "F5-several-plausible-candidates-one-receipt (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "F5-several-plausible-candidates-one-receipt (reviewed)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "F5-several-plausible-candidates-one-receipt (reviewed)",
+   "ok": true,
+   "detail": "4 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "K1-classification-of-unmatched-items-of-eve",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "K1-classification-of-unmatched-items-of-eve (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "K1-classification-of-unmatched-items-of-eve (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "K1-classification-of-unmatched-items-of-eve (reviewed)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "K1-classification-of-unmatched-items-of-eve (reviewed)",
+   "ok": true,
+   "detail": "7 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "T2-crossed-references-four-formats",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "T2-crossed-references-four-formats (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T2-crossed-references-four-formats (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "T2-crossed-references-four-formats (reviewed)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T2-crossed-references-four-formats (reviewed)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "T3-equal-candidates-nothing-to-choose",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "T3-equal-candidates-nothing-to-choose (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T3-equal-candidates-nothing-to-choose (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "T3-equal-candidates-nothing-to-choose (reviewed)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T3-equal-candidates-nothing-to-choose (reviewed)",
+   "ok": true,
+   "detail": "4 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "T4-window-0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "T4-window-0 (engine)",
+   "ok": true,
+   "detail": "13 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T4-window-0 (engine)",
+   "ok": true,
+   "detail": "14 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "T4-window-0 (reviewed)",
+   "ok": true,
+   "detail": "13 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T4-window-0 (reviewed)",
+   "ok": true,
+   "detail": "39 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "T4-window-1",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "T4-window-1 (engine)",
+   "ok": true,
+   "detail": "13 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T4-window-1 (engine)",
+   "ok": true,
+   "detail": "14 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "T4-window-1 (reviewed)",
+   "ok": true,
+   "detail": "13 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T4-window-1 (reviewed)",
+   "ok": true,
+   "detail": "37 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "T4-window-3",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "T4-window-3 (engine)",
+   "ok": true,
+   "detail": "13 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T4-window-3 (engine)",
+   "ok": true,
+   "detail": "14 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "T4-window-3 (reviewed)",
+   "ok": true,
+   "detail": "13 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T4-window-3 (reviewed)",
+   "ok": true,
+   "detail": "34 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "T4-window-6",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "T4-window-6 (engine)",
+   "ok": true,
+   "detail": "13 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T4-window-6 (engine)",
+   "ok": true,
+   "detail": "14 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "T4-window-6 (reviewed)",
+   "ok": true,
+   "detail": "13 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T4-window-6 (reviewed)",
+   "ok": true,
+   "detail": "28 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "T5-coincidental-subsets-2000-lines",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "T5-coincidental-subsets-2000-lines (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T5-coincidental-subsets-2000-lines (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "T5-coincidental-subsets-2000-lines (reviewed)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T5-coincidental-subsets-2000-lines (reviewed)",
+   "ok": true,
+   "detail": "4 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "T9-net-of-charge-nearest-charge",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "T9-net-of-charge-nearest-charge (engine)",
+   "ok": true,
+   "detail": "2 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T9-net-of-charge-nearest-charge (engine)",
+   "ok": true,
+   "detail": "3 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "T9-net-of-charge-nearest-charge (reviewed)",
+   "ok": true,
+   "detail": "2 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T9-net-of-charge-nearest-charge (reviewed)",
+   "ok": true,
+   "detail": "5 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "T10-partial-settlement-outstanding-balance",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "T10-partial-settlement-outstanding-balance (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T10-partial-settlement-outstanding-balance (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "T10-partial-settlement-outstanding-balance (reviewed)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T10-partial-settlement-outstanding-balance (reviewed)",
+   "ok": true,
+   "detail": "3 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "T13-unmatched-reversals-need-review",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "T13-unmatched-reversals-need-review (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T13-unmatched-reversals-need-review (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "T13-unmatched-reversals-need-review (reviewed)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T13-unmatched-reversals-need-review (reviewed)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "UI",
+   "id": "T11a manual match of a bank debit with a cashbook receipt is refused",
+   "ok": true,
+   "detail": "auto:B00+L00"
+  },
+  {
+   "check": "UI",
+   "id": "T11b unequal amounts cannot be matched without a reason",
+   "ok": true,
+   "detail": "button read \"Match with reason\"; groups before 1, after 1"
+  },
+  {
+   "check": "UI",
+   "id": "T11c unequal amounts can be matched with a reason, and the reason and officer are recorded",
+   "ok": true,
+   "detail": "reason recorded"
+  },
+  {
+   "check": "UI",
+   "id": "T11d an already-matched line cannot be selected again",
+   "ok": true,
+   "detail": "not shown in the open list"
+  },
+  {
+   "check": "UI",
+   "id": "T12 schedule overrides offer only treatments that suit the side and sign",
+   "ok": true,
+   "detail": "payment 1; receipt 2; bank debit 3,4; bank credit 5"
+  },
+  {
+   "check": "UI",
+   "id": "T6a the same item added twice by hand is kept once",
+   "ok": true,
+   "detail": "1 copies kept"
+  },
+  {
+   "check": "UI",
+   "id": "T6b the same list uploaded twice is kept once",
+   "ok": true,
+   "detail": "2 items kept from two uploads of a 2-item list"
+  },
+  {
+   "check": "UI",
+   "id": "T6c each brought-forward item keeps its origin",
+   "ok": true,
+   "detail": "manual; file; file"
+  },
+  {
+   "check": "UI",
+   "id": "T8 copying from a reconciliation that does not balance gives a warning",
+   "ok": true,
+   "detail": "Brought forward 3 items open at the end of December 2025 from Account A December. Warning: that month is In Progress, with a difference of 7.77. Check the items before relying on them."
+  },
+  {
+   "check": "UI",
+   "id": "T6d copying the same reconciliation twice does not duplicate",
+   "ok": true,
+   "detail": "3 brought-forward items after two copies"
+  },
+  {
+   "check": "UI",
+   "id": "T14 a zero-difference month with wrong or unconfirmed matches is not shown as Reconciled or Completed",
+   "ok": true,
+   "detail": "{\"summary\":\"In progress\",\"month\":\"In Progress\",\"pending\":2,\"diff\":0}"
+  },
+  {
+   "check": "UI",
+   "id": "T15 reopening a reconciliation saved by an older engine does not change its matches",
+   "ok": true,
+   "detail": "{\"groups\":1,\"o2\":0,\"p2\":0}"
+  },
+  {
+   "check": "UI",
+   "id": "T16 confirmed matches survive replacing an uploaded file (not in Task 3 scope; not automated)",
+   "ok": null,
+   "detail": "Not run: replacing a file re-reads every line, and keeping confirmations across a replaced file was not part of Task 3"
+  }
+ ]
+}

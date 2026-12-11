@@ -129,7 +129,8 @@ function reviewInPage(expect) {
   const api = window.__BRS.api, key = a => [...a].sort().join('+');
   const want = new Set((expect.groups || []).map(g => key([...g.bank, ...g.book])));
   for (const s of api.suggestions()) {
-    if (s.options) { const i = s.options.findIndex(o => want.has(key([...o.bank, ...o.book]))); if (i >= 0) api.confirm(s.id, { option: i, by: 'Test officer' }); continue; }
+    // A choice: confirm the expected option, or answer "none of these" when no option is expected
+    if (s.options) { const i = s.options.findIndex(o => want.has(key([...o.bank, ...o.book]))); if (i >= 0) api.confirm(s.id, { option: i, by: 'Test officer' }); else api.reject(s.id, { by: 'Test officer', reason: 'No option in the expected outcome' }); continue; }
     if (want.has(key([...s.bank, ...s.book]))) api.confirm(s.id, { by: 'Test officer' }); else api.reject(s.id, { by: 'Test officer', reason: 'Not in the expected outcome' });
   }
   for (const u of api.unclassified()) api.classify(u.id, u.proposed, { by: 'Test officer', reason: 'Accepted the proposed treatment' });

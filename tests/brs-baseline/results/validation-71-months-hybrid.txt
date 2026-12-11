@@ -1,0 +1,82 @@
+# 71 month-ends (10 baseline, 25 assessment data sets, 3 printed-balance probes), hybrid engine, each in two states: the engine's own result and after the simulated officer review. Independent recalculation; amounts in naira.
+S01-date-differences [engine]: 3 month(s) all checks agree; diffs 0,0,0
+S01-date-differences [reviewed]: 3 month(s) all checks agree; diffs 0,0,0
+S02-month-end-bulk [engine]: 1 month(s) all checks agree; diffs 0
+S02-month-end-bulk [reviewed]: 1 month(s) all checks agree; diffs 0
+S03-references [engine]: 1 month(s) all checks agree; diffs 0
+S03-references [reviewed]: 1 month(s) all checks agree; diffs 0
+S04-descriptions [engine]: 3 month(s) all checks agree; diffs -1000000,-1000000,0
+S04-descriptions [reviewed]: 3 month(s) all checks agree; diffs 0,0,0
+S05-identical-amounts [engine]: 2 month(s) all checks agree; diffs -100,-500100
+S05-identical-amounts [reviewed]: 2 month(s) all checks agree; diffs 0,0
+S06-one-to-many [engine]: 3 month(s) all checks agree; diffs 0,0,0
+S06-one-to-many [reviewed]: 3 month(s) all checks agree; diffs 0,0,0
+S07-reversals [engine]: 2 month(s) all checks agree; diffs 0,0
+S07-reversals [reviewed]: 2 month(s) all checks agree; diffs 0,0
+S08-charges-net [engine]: 2 month(s) all checks agree; diffs -76175,-76225
+S08-charges-net [reviewed]: 2 month(s) all checks agree; diffs 0,0
+S09-cleared-later [engine]: 3 month(s) all checks agree; diffs 170000,170000,-80000
+S09-cleared-later [reviewed]: 3 month(s) all checks agree; diffs 0,0,0
+S10-duplicate-brought-forward [engine]: 2 month(s) all checks agree; diffs 0,-40000
+S10-duplicate-brought-forward [reviewed]: 2 month(s) all checks agree; diffs 0,0
+A1 [engine]: 1 month(s) all checks agree; diffs 0
+A1 [reviewed]: 1 month(s) all checks agree; diffs 0
+A2 [engine]: 1 month(s) all checks agree; diffs 0
+A2 [reviewed]: 1 month(s) all checks agree; diffs 0
+A3 [engine]: 1 month(s) all checks agree; diffs 0
+A3 [reviewed]: 1 month(s) all checks agree; diffs 0
+A4 [engine]: 2 month(s) all checks agree; diffs 0,0
+A4 [reviewed]: 2 month(s) all checks agree; diffs 0,0
+A5 [engine]: 1 month(s) all checks agree; diffs -50
+A5 [reviewed]: 1 month(s) all checks agree; diffs 0
+A6 [engine]: 3 month(s) all checks agree; diffs 0,200000,0
+A6 [reviewed]: 3 month(s) all checks agree; diffs 0,0,0
+B1 [engine]: 1 month(s) all checks agree; diffs 0
+B1 [reviewed]: 1 month(s) all checks agree; diffs 0
+B2 [engine]: 1 month(s) all checks agree; diffs 0
+B2 [reviewed]: 1 month(s) all checks agree; diffs 0
+B3 [engine]: 2 month(s) all checks agree; diffs 400000,0
+B3 [reviewed]: 2 month(s) all checks agree; diffs 0,0
+B3b [engine]: 1 month(s) all checks agree; diffs 400000
+B3b [reviewed]: 1 month(s) all checks agree; diffs 0
+B4 [engine]: 2 month(s) all checks agree; diffs 0,0
+B4 [reviewed]: 2 month(s) all checks agree; diffs 0,0
+B5 [engine]: 1 month(s) all checks agree; diffs 100000
+B5 [reviewed]: 1 month(s) all checks agree; diffs 0
+C1 [engine]: 1 month(s) all checks agree; diffs 0
+C1 [reviewed]: 1 month(s) all checks agree; diffs 0
+C2 [engine]: 1 month(s) all checks agree; diffs 0
+C2 [reviewed]: 1 month(s) all checks agree; diffs 0
+C3 [engine]: 1 month(s) all checks agree; diffs 0
+C3 [reviewed]: 1 month(s) all checks agree; diffs 0
+C4 [engine]: 4 month(s) all checks agree; diffs 75000,75000,75000,0
+C4 [reviewed]: 4 month(s) all checks agree; diffs 0,0,0,0
+D1 [engine]: 1 month(s) all checks agree; diffs 0
+D1 [reviewed]: 1 month(s) all checks agree; diffs 0
+D2 [engine]: 2 month(s) all checks agree; diffs 88000,0
+D2 [reviewed]: 2 month(s) all checks agree; diffs 0,0
+D3 [engine]: 11 month(s) all checks agree; diffs -22000,-22000,-22000,-22000,-22000,-22000,33000,33000,33000,33000,10
+D3 [reviewed]: 11 month(s) all checks agree; diffs 0,0,0,0,0,0,0,0,0,0,0
+E1 [engine]: 3 month(s) all checks agree; diffs -65000,-255000,45000
+E1 [reviewed]: 3 month(s) all checks agree; diffs 0,0,0
+E2 [engine]: 1 month(s) all checks agree; diffs -160000
+E2 [reviewed]: 1 month(s) all checks agree; diffs 0
+E3 [engine]: 1 month(s) all checks agree; diffs -80000
+E3 [reviewed]: 1 month(s) all checks agree; diffs 0
+E4 [engine]: 1 month(s) all checks agree; diffs -50
+E4 [reviewed]: 1 month(s) all checks agree; diffs 0
+F5 [engine]: 1 month(s) all checks agree; diffs 300000
+F5 [reviewed]: 1 month(s) all checks agree; diffs 0
+K1 [engine]: 1 month(s) all checks agree; diffs -3401
+K1 [reviewed]: 1 month(s) all checks agree; diffs 15000
+P1 printed balance agrees [engine]: 1 month(s) all checks agree; diffs 0
+P1 printed balance agrees [reviewed]: 1 month(s) all checks agree; diffs 0
+   [{"m":"2026-01","cb":500700,"bank":500700,"printed":true,"calc":500700,"diff":0}]
+P2 bank file missing a line (printed balance lower than opening + lines) [engine]: 1 month(s) all checks agree; diffs -70
+P2 bank file missing a line (printed balance lower than opening + lines) [reviewed]: 1 month(s) all checks agree; diffs -50
+   [{"m":"2026-01","cb":501000,"bank":500930,"printed":true,"calc":500980,"diff":-50}]
+P3 no printed balances, wrong bank opening entered [engine]: 1 month(s) all checks agree; diffs -1000
+P3 no printed balances, wrong bank opening entered [reviewed]: 1 month(s) all checks agree; diffs -1000
+   [{"m":"2026-01","cb":501000,"bank":500000,"printed":false,"calc":501000,"diff":-1000}]
+
+Months checked 142, months with any disagreement 0; page errors 0

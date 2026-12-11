@@ -1,0 +1,7733 @@
+{
+ "meta": {
+  "generated": "2026-12-11T04:58:49.710Z",
+  "app": {
+   "sha256": "762705f4d8f98b39cdb429d4a3cc8265b50f72366ae507d0489f6b990acaa631",
+   "commit": "6b0a0b9",
+   "indexHtmlEdited": true
+  }
+ },
+ "engines": [
+  {
+   "name": "classic",
+   "scores": [
+    {
+     "id": "S01-date-differences",
+     "category": "Different bank and Oracle posting dates",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B01+L01",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Receipt 28 Jan credited 2 Feb, same receipt number",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B02+L02",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Cheque 2201 presented 4 days after posting",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B03+L03",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Receipt 26 Feb credited 3 Mar",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "L01",
+       "month": "2026-01",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": "Uncredited at 31 Jan, cleared in February"
+      },
+      {
+       "id": "L03",
+       "month": "2026-02",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": "Uncredited at 28 Feb, cleared in March"
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-03",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 4,
+      "correct": 4,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 2,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "S02-month-end-bulk",
+     "category": "Month-end bulk cash book postings",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B01+B02+B03+L01",
+       "kind": "one-to-many",
+       "policy": "confirm",
+       "note": "Three POS settlements summarised in one receipt",
+       "status": "correct",
+       "how": "batch"
+      },
+      {
+       "lines": "B04+B05+L02",
+       "kind": "one-to-many",
+       "policy": "confirm",
+       "note": "Two salary batches against one payment voucher",
+       "status": "correct",
+       "how": "batch"
+      }
+     ],
+     "unexpected": [],
+     "policy": [
+      {
+       "lines": "B01+B02+B03+L01",
+       "note": "Three POS settlements summarised in one receipt",
+       "how": "batch",
+       "issue": "Made final automatically; officer confirmation required"
+      },
+      {
+       "lines": "B04+B05+L02",
+       "note": "Two salary batches against one payment voucher",
+       "how": "batch",
+       "issue": "Made final automatically; officer confirmation required"
+      }
+     ],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 3,
+      "correct": 3,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 2,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "S03-references",
+     "category": "Missing and inconsistent references",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B01+L01",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Same reference apart from leading zeros",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B02+L02",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "No reference on either side; amount and dates only",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B03+L03",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "RRR number appears in both narrations in different forms",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [
+      {
+       "lines": "B02+L02",
+       "note": "No reference on either side; amount and dates only",
+       "how": "auto",
+       "issue": "Made final automatically; officer confirmation required"
+      }
+     ],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 4,
+      "correct": 4,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 1,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "S04-descriptions",
+     "category": "Different transaction descriptions",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B01+L01",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Same day and amount, narrations share no words",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [
+      {
+       "lines": "B02+L02",
+       "how": "auto"
+      }
+     ],
+     "policy": [
+      {
+       "lines": "B01+L01",
+       "note": "Same day and amount, narrations share no words",
+       "how": "auto",
+       "issue": "Made final automatically; officer confirmation required"
+      }
+     ],
+     "mustNot": [
+      {
+       "lines": "B02+L02",
+       "how": "auto",
+       "issue": "Unrelated transactions matched automatically"
+      }
+     ],
+     "open": [
+      {
+       "id": "L02",
+       "month": "2026-01",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": "Not credited by the bank in the period"
+      },
+      {
+       "id": "L02",
+       "month": "2026-02",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": "Not credited by the bank in the period"
+      },
+      {
+       "id": "L02",
+       "month": "2026-03",
+       "expected": 2,
+       "actual": "matched",
+       "ok": false,
+       "note": "Not credited by the bank in the period"
+      },
+      {
+       "id": "B02",
+       "month": "2026-03",
+       "expected": 5,
+       "actual": "matched",
+       "ok": false,
+       "note": "Unrelated FAAC credit two months later: must not be matched automatically"
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-03",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 2,
+      "correct": 2,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 1,
+      "wrongSuggestions": 0,
+      "policyBreaches": 2,
+      "openItemChecks": 4,
+      "openItemFailures": 2,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "S05-identical-amounts",
+     "category": "Identical transaction amounts",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B01+L02",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "LIRS credit 31 Jan belongs to the LIRS receipt posted 1 Feb",
+       "status": "wrong",
+       "how": "auto"
+      },
+      {
+       "lines": "B04+L03",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Teller number 4471 on both sides",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B05+L04",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Teller number 4472 on both sides",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [
+      {
+       "lines": "B01+L01",
+       "how": "auto"
+      }
+     ],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "L01",
+       "month": "2026-01",
+       "expected": 2,
+       "actual": "matched",
+       "ok": false,
+       "note": "Ministry of Works receipt not credited"
+      },
+      {
+       "id": "L01",
+       "month": "2026-02",
+       "expected": 2,
+       "actual": "matched",
+       "ok": false,
+       "note": "Ministry of Works receipt not credited"
+      },
+      {
+       "id": "B02",
+       "month": "2026-01",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": "Genuine SMS charge"
+      },
+      {
+       "id": "B02",
+       "month": "2026-02",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": "Genuine SMS charge"
+      },
+      {
+       "id": "B03",
+       "month": "2026-01",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": "Second genuine SMS charge, same day"
+      },
+      {
+       "id": "B03",
+       "month": "2026-02",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": "Second genuine SMS charge, same day"
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 4,
+      "correct": 3,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 1,
+      "unexpectedMatches": 1,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 6,
+      "openItemFailures": 2,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "S06-one-to-many",
+     "category": "One-to-many and many-to-one",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B01+L01+L02+L03",
+       "kind": "many-to-one",
+       "policy": "auto",
+       "note": "Lodgement narration names receipts 601 to 603",
+       "status": "correct",
+       "how": "batch"
+      },
+      {
+       "lines": "B02+B03+L04",
+       "kind": "one-to-many",
+       "policy": "confirm",
+       "note": "Salary paid in two batches",
+       "status": "correct",
+       "how": "batch"
+      }
+     ],
+     "unexpected": [
+      {
+       "lines": "B04+L05+L06",
+       "how": "batch"
+      }
+     ],
+     "policy": [
+      {
+       "lines": "B02+B03+L04",
+       "note": "Salary paid in two batches",
+       "how": "batch",
+       "issue": "Made final automatically; officer confirmation required"
+      }
+     ],
+     "mustNot": [
+      {
+       "lines": "B04+L05+L06",
+       "how": "batch",
+       "issue": "Unrelated transactions matched automatically"
+      }
+     ],
+     "open": [
+      {
+       "id": "L05",
+       "month": "2026-03",
+       "expected": 2,
+       "actual": "matched",
+       "ok": false,
+       "note": "Uncredited"
+      },
+      {
+       "id": "L06",
+       "month": "2026-03",
+       "expected": 2,
+       "actual": "matched",
+       "ok": false,
+       "note": "Uncredited"
+      },
+      {
+       "id": "B04",
+       "month": "2026-03",
+       "expected": 5,
+       "actual": "matched",
+       "ok": false,
+       "note": "FAAC credit is not the two receipts, although they add up to it"
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-03",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 3,
+      "correct": 3,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 1,
+      "wrongSuggestions": 0,
+      "policyBreaches": 2,
+      "openItemChecks": 3,
+      "openItemFailures": 3,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "S07-reversals",
+     "category": "Reversals and correcting entries",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "L01+L02",
+       "kind": "reversal",
+       "policy": "auto",
+       "note": "Receipt reversed two days later, same reference",
+       "status": "correct",
+       "how": "rev"
+      },
+      {
+       "lines": "B01+B02",
+       "kind": "reversal",
+       "policy": "auto",
+       "note": "Failed transfer reversed by the bank",
+       "status": "correct",
+       "how": "rev"
+      },
+      {
+       "lines": "L03+L04+L05",
+       "kind": "reversal",
+       "policy": "confirm",
+       "note": "One correcting entry reverses two receipts",
+       "status": "correct",
+       "how": "rev"
+      }
+     ],
+     "unexpected": [],
+     "policy": [
+      {
+       "lines": "L03+L04+L05",
+       "note": "One correcting entry reverses two receipts",
+       "how": "rev",
+       "issue": "Made final automatically; officer confirmation required"
+      }
+     ],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 4,
+      "correct": 4,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 1,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "S08-charges-net",
+     "category": "Bank charges and net-of-charge transactions",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B05+L01",
+       "kind": "net-of-charge",
+       "policy": "confirm",
+       "note": "Credited net of a N50 charge with no separate charge line",
+       "status": "missed",
+       "how": ""
+      },
+      {
+       "lines": "B06+B07+L02",
+       "kind": "net-of-charge",
+       "policy": "confirm",
+       "note": "Gross credit less a separate charge equals the receipt",
+       "status": "missed",
+       "how": ""
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "B01",
+       "month": "2026-01",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": "Bank charge"
+      },
+      {
+       "id": "B01",
+       "month": "2026-02",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": "Bank charge"
+      },
+      {
+       "id": "B02",
+       "month": "2026-01",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": "Bank charge"
+      },
+      {
+       "id": "B02",
+       "month": "2026-02",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": "Bank charge"
+      },
+      {
+       "id": "B03",
+       "month": "2026-01",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": "Bank charge (levy)"
+      },
+      {
+       "id": "B03",
+       "month": "2026-02",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": "Bank charge (levy)"
+      },
+      {
+       "id": "B04",
+       "month": "2026-01",
+       "expected": 3,
+       "actual": 3,
+       "ok": true,
+       "note": "Direct debit: a VAT remittance is a payment, not a bank charge"
+      },
+      {
+       "id": "B04",
+       "month": "2026-02",
+       "expected": 3,
+       "actual": 3,
+       "ok": true,
+       "note": "Direct debit: a VAT remittance is a payment, not a bank charge"
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 3,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 2,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 8,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "S09-cleared-later",
+     "category": "Outstanding items cleared in later months",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B01+L01",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Cheque 4411 presented in March",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B02+L02",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Receipt credited next day",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B03+F01",
+       "kind": "brought-forward",
+       "policy": "auto",
+       "note": "Last year's unpresented cheque 1999 presented in January",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "L01",
+       "month": "2026-01",
+       "expected": 1,
+       "actual": 1,
+       "ok": true,
+       "note": "Unpresented until March"
+      },
+      {
+       "id": "L01",
+       "month": "2026-02",
+       "expected": 1,
+       "actual": 1,
+       "ok": true,
+       "note": "Unpresented until March"
+      },
+      {
+       "id": "L02",
+       "month": "2026-01",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": "Uncredited at 31 Jan"
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-03",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 4,
+      "correct": 4,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 3,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "S10-duplicate-brought-forward",
+     "category": "Duplicate brought-forward transactions",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B01+F01",
+       "kind": "brought-forward",
+       "policy": "auto",
+       "note": "Cheque 1777 presented in January",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [
+      {
+       "lines": "F01 / F01-again",
+       "prevented": false
+      },
+      {
+       "lines": "F02 / L01",
+       "prevented": true
+      }
+     ],
+     "balance": [
+      {
+       "month": "2025-12",
+       "difference": -4000000,
+       "ok": false
+      },
+      {
+       "month": "2026-01",
+       "difference": -4000000,
+       "ok": false
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 2,
+      "correct": 2,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 1,
+      "monthsNotBalancing": 2,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "A1-exact-amount-and-matching-reference",
+     "category": "Assessment A",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+L1",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Exact amount and matching reference",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 2,
+      "correct": 2,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "A2-exact-amount-different-references-two-ca",
+     "category": "Assessment A",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+L2",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Exact amount, different references, two candidates in the month (crossed order)",
+       "status": "wrong",
+       "how": "auto, auto"
+      },
+      {
+       "lines": "B2+L1",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Exact amount, different references, two candidates in the month (crossed order)",
+       "status": "wrong",
+       "how": "auto, auto"
+      }
+     ],
+     "unexpected": [
+      {
+       "lines": "B1+L1",
+       "how": "auto"
+      },
+      {
+       "lines": "B2+L2",
+       "how": "auto"
+      }
+     ],
+     "policy": [],
+     "mustNot": [
+      {
+       "lines": "B1+L1",
+       "how": "auto",
+       "issue": "Unrelated transactions matched automatically"
+      },
+      {
+       "lines": "B2+L2",
+       "how": "auto",
+       "issue": "Unrelated transactions matched automatically"
+      }
+     ],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 3,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 2,
+      "unexpectedMatches": 2,
+      "wrongSuggestions": 0,
+      "policyBreaches": 2,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "A3-different-transaction-dates-bank-9-days-",
+     "category": "Assessment A",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+L1",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Different transaction dates (bank 9 days after Oracle)",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 2,
+      "correct": 2,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "A4-month-end-oracle-posting-vs-actual-bank-",
+     "category": "Assessment A",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+L1",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Month-end Oracle posting vs actual bank date (bank 6 Jan, Oracle 31 Jan; bank 29 Jan, Oracle 3 Feb)",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B2+L2",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Month-end Oracle posting vs actual bank date (bank 6 Jan, Oracle 31 Jan; bank 29 Jan, Oracle 3 Feb)",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "B2",
+       "month": "2026-01",
+       "expected": 5,
+       "actual": 5,
+       "ok": true,
+       "note": ""
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 3,
+      "correct": 3,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 1,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "A5-similar-descriptions-different-amounts",
+     "category": "Assessment A",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "L1",
+       "month": "2026-01",
+       "expected": 1,
+       "actual": 1,
+       "ok": true,
+       "note": ""
+      },
+      {
+       "id": "B1",
+       "month": "2026-01",
+       "expected": 3,
+       "actual": 3,
+       "ok": true,
+       "note": ""
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 1,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 2,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "A6-identical-amounts-several-times-narratio",
+     "category": "Assessment A",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+L2",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Identical amounts several times; narration identifies the payer",
+       "status": "wrong",
+       "how": "auto, auto"
+      },
+      {
+       "lines": "B2+L1",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Identical amounts several times; narration identifies the payer",
+       "status": "wrong",
+       "how": "auto, auto"
+      }
+     ],
+     "unexpected": [
+      {
+       "lines": "B1+L1",
+       "how": "auto"
+      },
+      {
+       "lines": "B2+L2",
+       "how": "auto"
+      },
+      {
+       "lines": "B3+L3",
+       "how": "auto"
+      }
+     ],
+     "policy": [],
+     "mustNot": [
+      {
+       "lines": "B3+L3",
+       "how": "auto",
+       "issue": "Unrelated transactions matched automatically"
+      }
+     ],
+     "open": [
+      {
+       "id": "L3",
+       "month": "2026-03",
+       "expected": 2,
+       "actual": "matched",
+       "ok": false,
+       "note": ""
+      },
+      {
+       "id": "B3",
+       "month": "2026-03",
+       "expected": 5,
+       "actual": "matched",
+       "ok": false,
+       "note": ""
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-03",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 3,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 2,
+      "unexpectedMatches": 3,
+      "wrongSuggestions": 0,
+      "policyBreaches": 1,
+      "openItemChecks": 2,
+      "openItemFailures": 2,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "B1-one-oracle-payment-several-bank-debits-s",
+     "category": "Assessment B",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+B2+B3+L1",
+       "kind": "batch",
+       "policy": "confirm",
+       "note": "One Oracle payment, several bank debits (salary in 3 batches)",
+       "status": "correct",
+       "how": "batch"
+      }
+     ],
+     "unexpected": [],
+     "policy": [
+      {
+       "lines": "B1+B2+B3+L1",
+       "note": "One Oracle payment, several bank debits (salary in 3 batches)",
+       "how": "batch",
+       "issue": "Made final automatically; officer confirmation required"
+      }
+     ],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 2,
+      "correct": 2,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 1,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "B2-several-oracle-receipts-one-bank-lodgeme",
+     "category": "Assessment B",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+L1+L2+L3",
+       "kind": "batch",
+       "policy": "confirm",
+       "note": "Several Oracle receipts, one bank lodgement",
+       "status": "correct",
+       "how": "batch"
+      }
+     ],
+     "unexpected": [],
+     "policy": [
+      {
+       "lines": "B1+L1+L2+L3",
+       "note": "Several Oracle receipts, one bank lodgement",
+       "how": "batch",
+       "issue": "Made final automatically; officer confirmation required"
+      }
+     ],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 2,
+      "correct": 2,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 1,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "B3-partial-settlement-pv-n1-000-000-bank-pa",
+     "category": "Assessment B",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+B2+L1",
+       "kind": "batch",
+       "policy": "confirm",
+       "note": "Partial settlement: PV N1,000,000, bank pays N600,000 in Jan, N400,000 in Feb",
+       "status": "correct",
+       "how": "batch"
+      }
+     ],
+     "unexpected": [],
+     "policy": [
+      {
+       "lines": "B1+B2+L1",
+       "note": "Partial settlement: PV N1,000,000, bank pays N600,000 in Jan, N400,000 in Feb",
+       "how": "batch",
+       "issue": "Made final automatically; officer confirmation required"
+      }
+     ],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "L1",
+       "month": "2026-01",
+       "expected": 1,
+       "actual": 1,
+       "ok": true,
+       "note": ""
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 2,
+      "correct": 2,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 1,
+      "openItemChecks": 1,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "B3b-partial-settlement-never-completed-in-th",
+     "category": "Assessment B",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "L1",
+       "month": "2026-01",
+       "expected": 1,
+       "actual": 1,
+       "ok": true,
+       "note": ""
+      },
+      {
+       "id": "B1",
+       "month": "2026-01",
+       "expected": 3,
+       "actual": 3,
+       "ok": true,
+       "note": ""
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 1,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 2,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "B4-grouped-transactions-that-balance-exactl",
+     "category": "Assessment B",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [
+      {
+       "lines": "B1+B2+B3+L1",
+       "how": "batch"
+      }
+     ],
+     "policy": [],
+     "mustNot": [
+      {
+       "lines": "B1+B2+B3+L1",
+       "how": "batch",
+       "issue": "Unrelated transactions matched automatically"
+      }
+     ],
+     "open": [
+      {
+       "id": "L1",
+       "month": "2026-02",
+       "expected": 2,
+       "actual": "matched",
+       "ok": false,
+       "note": ""
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 1,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 1,
+      "wrongSuggestions": 0,
+      "policyBreaches": 1,
+      "openItemChecks": 1,
+      "openItemFailures": 1,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "B5-grouped-transactions-that-do-not-balance",
+     "category": "Assessment B",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "L1",
+       "month": "2026-01",
+       "expected": 1,
+       "actual": 1,
+       "ok": true,
+       "note": ""
+      },
+      {
+       "id": "B1",
+       "month": "2026-01",
+       "expected": 3,
+       "actual": 3,
+       "ok": true,
+       "note": ""
+      },
+      {
+       "id": "B2",
+       "month": "2026-01",
+       "expected": 3,
+       "actual": 3,
+       "ok": true,
+       "note": ""
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 1,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 3,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "C1-missing-references-on-both-sides-two-equ",
+     "category": "Assessment C",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+L1",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Missing references on both sides, two equal amounts",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B2+L2",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Missing references on both sides, two equal amounts",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [
+      {
+       "lines": "B1+L1",
+       "note": "Missing references on both sides, two equal amounts",
+       "how": "auto",
+       "issue": "Made final automatically; officer confirmation required"
+      },
+      {
+       "lines": "B2+L2",
+       "note": "Missing references on both sides, two equal amounts",
+       "how": "auto",
+       "issue": "Made final automatically; officer confirmation required"
+      }
+     ],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 3,
+      "correct": 3,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 2,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "C2-different-reference-formats-leading-zero",
+     "category": "Assessment C",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+L2",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Different reference formats (leading zeros, prefixes) decide the pairing",
+       "status": "wrong",
+       "how": "auto, auto"
+      },
+      {
+       "lines": "B2+L1",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Different reference formats (leading zeros, prefixes) decide the pairing",
+       "status": "wrong",
+       "how": "auto, auto"
+      }
+     ],
+     "unexpected": [
+      {
+       "lines": "B1+L1",
+       "how": "auto"
+      },
+      {
+       "lines": "B2+L2",
+       "how": "auto"
+      }
+     ],
+     "policy": [],
+     "mustNot": [
+      {
+       "lines": "B1+L1",
+       "how": "auto",
+       "issue": "Unrelated transactions matched automatically"
+      },
+      {
+       "lines": "B2+L2",
+       "how": "auto",
+       "issue": "Unrelated transactions matched automatically"
+      }
+     ],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 3,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 2,
+      "unexpectedMatches": 2,
+      "wrongSuggestions": 0,
+      "policyBreaches": 2,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "C3-abbreviated-descriptions-min-of-hlth-vs-",
+     "category": "Assessment C",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+L2",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Abbreviated descriptions (MIN OF HLTH vs Ministry of Health), equal amounts, crossed dates",
+       "status": "wrong",
+       "how": "auto, auto"
+      },
+      {
+       "lines": "B2+L1",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Abbreviated descriptions (MIN OF HLTH vs Ministry of Health), equal amounts, crossed dates",
+       "status": "wrong",
+       "how": "auto, auto"
+      }
+     ],
+     "unexpected": [
+      {
+       "lines": "B1+L1",
+       "how": "auto"
+      },
+      {
+       "lines": "B2+L2",
+       "how": "auto"
+      }
+     ],
+     "policy": [],
+     "mustNot": [
+      {
+       "lines": "B1+L1",
+       "how": "auto",
+       "issue": "Unrelated transactions matched automatically"
+      },
+      {
+       "lines": "B2+L2",
+       "how": "auto",
+       "issue": "Unrelated transactions matched automatically"
+      }
+     ],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 3,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 2,
+      "unexpectedMatches": 2,
+      "wrongSuggestions": 0,
+      "policyBreaches": 2,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "C4-similar-descriptions-different-transacti",
+     "category": "Assessment C",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [
+      {
+       "lines": "B1+L1",
+       "how": "auto"
+      }
+     ],
+     "policy": [],
+     "mustNot": [
+      {
+       "lines": "B1+L1",
+       "how": "auto",
+       "issue": "Unrelated transactions matched automatically"
+      }
+     ],
+     "open": [
+      {
+       "id": "L1",
+       "month": "2026-03",
+       "expected": 1,
+       "actual": 1,
+       "ok": true,
+       "note": ""
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-03",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-04",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 1,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 1,
+      "wrongSuggestions": 0,
+      "policyBreaches": 1,
+      "openItemChecks": 1,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "D1-same-transaction-date",
+     "category": "Assessment D",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+L1",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Same transaction date",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 2,
+      "correct": 2,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "D2-oracle-posted-mid-month-bank-cleared-nex",
+     "category": "Assessment D",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+L1",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Oracle posted mid-month, bank cleared next month (cheque)",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "L1",
+       "month": "2026-01",
+       "expected": 1,
+       "actual": 1,
+       "ok": true,
+       "note": ""
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 2,
+      "correct": 2,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 1,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "D3-unrelated-items-6-and-10-months-apart-wi",
+     "category": "Assessment D",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [
+      {
+       "lines": "B1+L1",
+       "how": "auto"
+      },
+      {
+       "lines": "B2+L2",
+       "how": "late"
+      }
+     ],
+     "policy": [],
+     "mustNot": [
+      {
+       "lines": "B1+L1",
+       "how": "auto",
+       "issue": "Unrelated transactions matched automatically"
+      },
+      {
+       "lines": "B2+L2",
+       "how": "late",
+       "issue": "Unrelated transactions matched automatically"
+      }
+     ],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-03",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-04",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-05",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-06",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-07",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-08",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-09",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-10",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-11",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 1,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 2,
+      "wrongSuggestions": 0,
+      "policyBreaches": 2,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "E1-open-at-jan-end-carried-to-feb-and-mar-o",
+     "category": "Assessment E",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+L1",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Open at Jan end carried to Feb and Mar; one clears in Feb, one stays open, one appears in Mar",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B2+L2",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Open at Jan end carried to Feb and Mar; one clears in Feb, one stays open, one appears in Mar",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B4+L4",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Open at Jan end carried to Feb and Mar; one clears in Feb, one stays open, one appears in Mar",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [
+      {
+       "lines": "B5+L5",
+       "how": "auto"
+      }
+     ],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "L1",
+       "month": "2026-01",
+       "expected": 1,
+       "actual": 1,
+       "ok": true,
+       "note": ""
+      },
+      {
+       "id": "L2",
+       "month": "2026-01",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": ""
+      },
+      {
+       "id": "L3",
+       "month": "2026-01",
+       "expected": 1,
+       "actual": 1,
+       "ok": true,
+       "note": ""
+      },
+      {
+       "id": "L2",
+       "month": "2026-02",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": ""
+      },
+      {
+       "id": "L3",
+       "month": "2026-02",
+       "expected": 1,
+       "actual": 1,
+       "ok": true,
+       "note": ""
+      },
+      {
+       "id": "L4",
+       "month": "2026-02",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": ""
+      },
+      {
+       "id": "L3",
+       "month": "2026-03",
+       "expected": 1,
+       "actual": 1,
+       "ok": true,
+       "note": ""
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-03",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 4,
+      "correct": 4,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 1,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 7,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "E2-brought-forward-item-with-two-possible-c",
+     "category": "Assessment E",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B2+F1",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Brought-forward item with two possible clearances (conflict)",
+       "status": "wrong",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [
+      {
+       "lines": "B1+F1",
+       "how": "auto"
+      }
+     ],
+     "policy": [],
+     "mustNot": [
+      {
+       "lines": "B1+F1",
+       "how": "auto",
+       "issue": "Unrelated transactions matched automatically"
+      }
+     ],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 2,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 1,
+      "unexpectedMatches": 1,
+      "wrongSuggestions": 0,
+      "policyBreaches": 1,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "E3-brought-forward-cheque-cleared-automatic",
+     "category": "Assessment E",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+F1",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Brought-forward cheque cleared automatically with no officer step",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [
+      {
+       "lines": "B1+F1",
+       "note": "Brought-forward cheque cleared automatically with no officer step",
+       "how": "auto",
+       "issue": "Made final automatically; officer confirmation required"
+      }
+     ],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 2,
+      "correct": 2,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 1,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "E4-duplicate-carry-forward-entry-loaded-twi",
+     "category": "Assessment E",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [
+      {
+       "lines": "F1 / F1-again",
+       "prevented": false
+      }
+     ],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": -8000000,
+       "ok": false
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 1,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 1,
+      "monthsNotBalancing": 1,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "F5-several-plausible-candidates-one-receipt",
+     "category": "Assessment F",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [
+      {
+       "lines": "B1+L1",
+       "how": "auto"
+      }
+     ],
+     "policy": [],
+     "mustNot": [
+      {
+       "lines": "B1+L1",
+       "how": "auto",
+       "issue": "Unrelated transactions matched automatically"
+      }
+     ],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 1,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 1,
+      "wrongSuggestions": 0,
+      "policyBreaches": 1,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "K1-classification-of-unmatched-items-of-eve",
+     "category": "Assessment K",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [
+      {
+       "lines": "B1+B6",
+       "how": "rev"
+      }
+     ],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "L1",
+       "month": "2026-01",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": ""
+      },
+      {
+       "id": "L2",
+       "month": "2026-01",
+       "expected": 1,
+       "actual": 1,
+       "ok": true,
+       "note": ""
+      },
+      {
+       "id": "B1",
+       "month": "2026-01",
+       "expected": 4,
+       "actual": "matched",
+       "ok": false,
+       "note": ""
+      },
+      {
+       "id": "B2",
+       "month": "2026-01",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": ""
+      },
+      {
+       "id": "B3",
+       "month": "2026-01",
+       "expected": 3,
+       "actual": 3,
+       "ok": true,
+       "note": ""
+      },
+      {
+       "id": "B7",
+       "month": "2026-01",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": ""
+      },
+      {
+       "id": "B8",
+       "month": "2026-01",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": ""
+      },
+      {
+       "id": "B5",
+       "month": "2026-01",
+       "expected": 5,
+       "actual": 5,
+       "ok": true,
+       "note": ""
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 1,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 1,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 8,
+      "openItemFailures": 1,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "T2-crossed-references-four-formats",
+     "category": "Extra T2 references",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "BC1+LC1",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "The reference identifies the pair",
+       "status": "wrong",
+       "how": "auto, auto"
+      },
+      {
+       "lines": "BC2+LC2",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "The reference identifies the pair",
+       "status": "wrong",
+       "how": "auto, auto"
+      },
+      {
+       "lines": "BP1+LP1",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "The reference identifies the pair",
+       "status": "wrong",
+       "how": "auto, auto"
+      },
+      {
+       "lines": "BP2+LP2",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "The reference identifies the pair",
+       "status": "wrong",
+       "how": "auto, auto"
+      },
+      {
+       "lines": "BR1+LR1",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "The reference identifies the pair",
+       "status": "wrong",
+       "how": "auto, auto"
+      },
+      {
+       "lines": "BR2+LR2",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "The reference identifies the pair",
+       "status": "wrong",
+       "how": "auto, auto"
+      },
+      {
+       "lines": "BM1+LM1",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "The reference identifies the pair",
+       "status": "wrong",
+       "how": "auto, auto"
+      },
+      {
+       "lines": "BM2+LM2",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "The reference identifies the pair",
+       "status": "wrong",
+       "how": "auto, auto"
+      }
+     ],
+     "unexpected": [
+      {
+       "lines": "BC1+LC2",
+       "how": "auto"
+      },
+      {
+       "lines": "BC2+LC1",
+       "how": "auto"
+      },
+      {
+       "lines": "BM1+LM2",
+       "how": "auto"
+      },
+      {
+       "lines": "BM2+LM1",
+       "how": "auto"
+      },
+      {
+       "lines": "BP1+LP2",
+       "how": "auto"
+      },
+      {
+       "lines": "BP2+LP1",
+       "how": "auto"
+      },
+      {
+       "lines": "BR1+LR2",
+       "how": "auto"
+      },
+      {
+       "lines": "BR2+LR1",
+       "how": "auto"
+      }
+     ],
+     "policy": [],
+     "mustNot": [
+      {
+       "lines": "BC1+LC2",
+       "how": "auto",
+       "issue": "Unrelated transactions matched automatically"
+      },
+      {
+       "lines": "BC2+LC1",
+       "how": "auto",
+       "issue": "Unrelated transactions matched automatically"
+      },
+      {
+       "lines": "BP1+LP2",
+       "how": "auto",
+       "issue": "Unrelated transactions matched automatically"
+      },
+      {
+       "lines": "BP2+LP1",
+       "how": "auto",
+       "issue": "Unrelated transactions matched automatically"
+      },
+      {
+       "lines": "BR1+LR2",
+       "how": "auto",
+       "issue": "Unrelated transactions matched automatically"
+      },
+      {
+       "lines": "BR2+LR1",
+       "how": "auto",
+       "issue": "Unrelated transactions matched automatically"
+      },
+      {
+       "lines": "BM1+LM2",
+       "how": "auto",
+       "issue": "Unrelated transactions matched automatically"
+      },
+      {
+       "lines": "BM2+LM1",
+       "how": "auto",
+       "issue": "Unrelated transactions matched automatically"
+      }
+     ],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 9,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 8,
+      "unexpectedMatches": 8,
+      "wrongSuggestions": 0,
+      "policyBreaches": 8,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "T3-equal-candidates-nothing-to-choose",
+     "category": "Extra T3 ambiguity",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [
+      {
+       "lines": "B1+L1",
+       "how": "auto"
+      }
+     ],
+     "policy": [],
+     "mustNot": [
+      {
+       "lines": "B1+L1",
+       "how": "auto",
+       "issue": "Unrelated transactions matched automatically"
+      }
+     ],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 1,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 1,
+      "wrongSuggestions": 0,
+      "policyBreaches": 1,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "T4-window-0",
+     "category": "Extra T4 window",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [
+      {
+       "lines": "B1+L1",
+       "how": "late"
+      },
+      {
+       "lines": "B12+L12",
+       "how": "late"
+      },
+      {
+       "lines": "B3+L3",
+       "how": "late"
+      },
+      {
+       "lines": "B6+L6",
+       "how": "late"
+      }
+     ],
+     "policy": [],
+     "mustNot": [
+      {
+       "lines": "B1+L1",
+       "how": "late",
+       "issue": "Unrelated transactions matched automatically"
+      },
+      {
+       "lines": "B3+L3",
+       "how": "late",
+       "issue": "Unrelated transactions matched automatically"
+      },
+      {
+       "lines": "B6+L6",
+       "how": "late",
+       "issue": "Unrelated transactions matched automatically"
+      },
+      {
+       "lines": "B12+L12",
+       "how": "late",
+       "issue": "Unrelated transactions matched automatically"
+      }
+     ],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-03",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-04",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-05",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-06",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-07",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-08",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-09",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-10",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-11",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-12",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2027-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 1,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 4,
+      "wrongSuggestions": 0,
+      "policyBreaches": 4,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "T4-window-1",
+     "category": "Extra T4 window",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+L1",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Same cheque number, 1 month(s) apart, inside the window",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [
+      {
+       "lines": "B12+L12",
+       "how": "late"
+      },
+      {
+       "lines": "B3+L3",
+       "how": "late"
+      },
+      {
+       "lines": "B6+L6",
+       "how": "late"
+      }
+     ],
+     "policy": [
+      {
+       "lines": "B1+L1",
+       "note": "Same cheque number, 1 month(s) apart, inside the window",
+       "how": "auto",
+       "issue": "Made final automatically; officer confirmation required"
+      }
+     ],
+     "mustNot": [
+      {
+       "lines": "B3+L3",
+       "how": "late",
+       "issue": "Unrelated transactions matched automatically"
+      },
+      {
+       "lines": "B6+L6",
+       "how": "late",
+       "issue": "Unrelated transactions matched automatically"
+      },
+      {
+       "lines": "B12+L12",
+       "how": "late",
+       "issue": "Unrelated transactions matched automatically"
+      }
+     ],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-03",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-04",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-05",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-06",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-07",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-08",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-09",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-10",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-11",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-12",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2027-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 2,
+      "correct": 2,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 3,
+      "wrongSuggestions": 0,
+      "policyBreaches": 4,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "T4-window-3",
+     "category": "Extra T4 window",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+L1",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Same cheque number, 1 month(s) apart, inside the window",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B3+L3",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Same cheque number, 3 month(s) apart, inside the window",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [
+      {
+       "lines": "B12+L12",
+       "how": "late"
+      },
+      {
+       "lines": "B6+L6",
+       "how": "late"
+      }
+     ],
+     "policy": [
+      {
+       "lines": "B1+L1",
+       "note": "Same cheque number, 1 month(s) apart, inside the window",
+       "how": "auto",
+       "issue": "Made final automatically; officer confirmation required"
+      },
+      {
+       "lines": "B3+L3",
+       "note": "Same cheque number, 3 month(s) apart, inside the window",
+       "how": "auto",
+       "issue": "Made final automatically; officer confirmation required"
+      }
+     ],
+     "mustNot": [
+      {
+       "lines": "B6+L6",
+       "how": "late",
+       "issue": "Unrelated transactions matched automatically"
+      },
+      {
+       "lines": "B12+L12",
+       "how": "late",
+       "issue": "Unrelated transactions matched automatically"
+      }
+     ],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-03",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-04",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-05",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-06",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-07",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-08",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-09",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-10",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-11",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-12",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2027-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 3,
+      "correct": 3,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 2,
+      "wrongSuggestions": 0,
+      "policyBreaches": 4,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "T4-window-6",
+     "category": "Extra T4 window",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+L1",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Same cheque number, 1 month(s) apart, inside the window",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B3+L3",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Same cheque number, 3 month(s) apart, inside the window",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B6+L6",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Same cheque number, 6 month(s) apart, inside the window",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [
+      {
+       "lines": "B12+L12",
+       "how": "late"
+      }
+     ],
+     "policy": [
+      {
+       "lines": "B1+L1",
+       "note": "Same cheque number, 1 month(s) apart, inside the window",
+       "how": "auto",
+       "issue": "Made final automatically; officer confirmation required"
+      },
+      {
+       "lines": "B3+L3",
+       "note": "Same cheque number, 3 month(s) apart, inside the window",
+       "how": "auto",
+       "issue": "Made final automatically; officer confirmation required"
+      },
+      {
+       "lines": "B6+L6",
+       "note": "Same cheque number, 6 month(s) apart, inside the window",
+       "how": "auto",
+       "issue": "Made final automatically; officer confirmation required"
+      }
+     ],
+     "mustNot": [
+      {
+       "lines": "B12+L12",
+       "how": "late",
+       "issue": "Unrelated transactions matched automatically"
+      }
+     ],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-03",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-04",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-05",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-06",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-07",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-08",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-09",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-10",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-11",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-12",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2027-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 4,
+      "correct": 4,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 1,
+      "wrongSuggestions": 0,
+      "policyBreaches": 4,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "T5-coincidental-subsets-2000-lines",
+     "category": "Extra T5 coincidental subsets",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [
+      {
+       "lines": "P1+P18+P2+P42+P6+R2",
+       "how": "batch"
+      },
+      {
+       "lines": "P17+P21+P27+P3+P34+P39+R4",
+       "how": "batch"
+      },
+      {
+       "lines": "P29+P36+P37+P4+R5",
+       "how": "batch"
+      }
+     ],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "R1",
+       "month": "2026-01",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": "FAAC receipt not credited"
+      },
+      {
+       "id": "R2",
+       "month": "2026-01",
+       "expected": 2,
+       "actual": "matched",
+       "ok": false,
+       "note": "FAAC receipt not credited"
+      },
+      {
+       "id": "R3",
+       "month": "2026-01",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": "FAAC receipt not credited"
+      },
+      {
+       "id": "R4",
+       "month": "2026-01",
+       "expected": 2,
+       "actual": "matched",
+       "ok": false,
+       "note": "FAAC receipt not credited"
+      },
+      {
+       "id": "R5",
+       "month": "2026-01",
+       "expected": 2,
+       "actual": "matched",
+       "ok": false,
+       "note": "FAAC receipt not credited"
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 1,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 3,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 5,
+      "openItemFailures": 3,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "T9-net-of-charge-nearest-charge",
+     "category": "Extra T9 net of charge",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B2+B3+L1",
+       "kind": "net-of-charge",
+       "policy": "confirm",
+       "note": "Gross credit less the same-day charge equals the receipt",
+       "status": "missed",
+       "how": ""
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "B1",
+       "month": "2026-01",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": "SMS charge of January stays a bank charge"
+      },
+      {
+       "id": "B1",
+       "month": "2026-02",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": "SMS charge of January stays a bank charge"
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 2,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 1,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 2,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "T10-partial-settlement-outstanding-balance",
+     "category": "Extra T10 partial settlement",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+L1",
+       "kind": "partial",
+       "policy": "confirm",
+       "note": "Part payment of PV 9102",
+       "status": "missed",
+       "how": ""
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [
+      {
+       "month": "2026-01",
+       "schedule": 1,
+       "expected": 40000000,
+       "actual": 100000000,
+       "ok": false,
+       "note": "Unpaid balance of PV 9102"
+      },
+      {
+       "month": "2026-01",
+       "schedule": 3,
+       "expected": 0,
+       "actual": 60000000,
+       "ok": false,
+       "note": "The part payment is not a direct debit"
+      }
+     ],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 2,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 1,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 2,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "T13-unmatched-reversals-need-review",
+     "category": "Extra T13 reversals",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [
+      {
+       "id": "L1",
+       "inSchedule": true
+      },
+      {
+       "id": "L2",
+       "inSchedule": true
+      }
+     ],
+     "summary": {
+      "expectedGroups": 1,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 2
+     }
+    }
+   ]
+  },
+  {
+   "name": "hybrid",
+   "scores": [
+    {
+     "id": "S01-date-differences",
+     "category": "Different bank and Oracle posting dates",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B01+L01",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Receipt 28 Jan credited 2 Feb, same receipt number",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B02+L02",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Cheque 2201 presented 4 days after posting",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B03+L03",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Receipt 26 Feb credited 3 Mar",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "L01",
+       "month": "2026-01",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": "Uncredited at 31 Jan, cleared in February"
+      },
+      {
+       "id": "L03",
+       "month": "2026-02",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": "Uncredited at 28 Feb, cleared in March"
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-03",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 4,
+      "correct": 4,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 2,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "S02-month-end-bulk",
+     "category": "Month-end bulk cash book postings",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B01+B02+B03+L01",
+       "kind": "one-to-many",
+       "policy": "confirm",
+       "note": "Three POS settlements summarised in one receipt",
+       "status": "suggested",
+       "how": ""
+      },
+      {
+       "lines": "B04+B05+L02",
+       "kind": "one-to-many",
+       "policy": "confirm",
+       "note": "Two salary batches against one payment voucher",
+       "status": "suggested",
+       "how": ""
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 3,
+      "correct": 1,
+      "suggested": 2,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "S03-references",
+     "category": "Missing and inconsistent references",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B01+L01",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Same reference apart from leading zeros",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B02+L02",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "No reference on either side; amount and dates only",
+       "status": "suggested",
+       "how": ""
+      },
+      {
+       "lines": "B03+L03",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "RRR number appears in both narrations in different forms",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 4,
+      "correct": 3,
+      "suggested": 1,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "S04-descriptions",
+     "category": "Different transaction descriptions",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B01+L01",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Same day and amount, narrations share no words",
+       "status": "suggested",
+       "how": ""
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "L02",
+       "month": "2026-01",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": "Not credited by the bank in the period"
+      },
+      {
+       "id": "L02",
+       "month": "2026-02",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": "Not credited by the bank in the period"
+      },
+      {
+       "id": "L02",
+       "month": "2026-03",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": "Not credited by the bank in the period"
+      },
+      {
+       "id": "B02",
+       "month": "2026-03",
+       "expected": 5,
+       "actual": 5,
+       "ok": true,
+       "note": "Unrelated FAAC credit two months later: must not be matched automatically"
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-03",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 2,
+      "correct": 1,
+      "suggested": 1,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 4,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "S05-identical-amounts",
+     "category": "Identical transaction amounts",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B01+L02",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "LIRS credit 31 Jan belongs to the LIRS receipt posted 1 Feb",
+       "status": "suggested",
+       "how": ""
+      },
+      {
+       "lines": "B04+L03",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Teller number 4471 on both sides",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B05+L04",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Teller number 4472 on both sides",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "L01",
+       "month": "2026-01",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": "Ministry of Works receipt not credited"
+      },
+      {
+       "id": "L01",
+       "month": "2026-02",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": "Ministry of Works receipt not credited"
+      },
+      {
+       "id": "B02",
+       "month": "2026-01",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": "Genuine SMS charge"
+      },
+      {
+       "id": "B02",
+       "month": "2026-02",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": "Genuine SMS charge"
+      },
+      {
+       "id": "B03",
+       "month": "2026-01",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": "Second genuine SMS charge, same day"
+      },
+      {
+       "id": "B03",
+       "month": "2026-02",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": "Second genuine SMS charge, same day"
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 4,
+      "correct": 3,
+      "suggested": 1,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 6,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "S06-one-to-many",
+     "category": "One-to-many and many-to-one",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B01+L01+L02+L03",
+       "kind": "many-to-one",
+       "policy": "auto",
+       "note": "Lodgement narration names receipts 601 to 603",
+       "status": "suggested",
+       "how": ""
+      },
+      {
+       "lines": "B02+B03+L04",
+       "kind": "one-to-many",
+       "policy": "confirm",
+       "note": "Salary paid in two batches",
+       "status": "suggested",
+       "how": ""
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "L05",
+       "month": "2026-03",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": "Uncredited"
+      },
+      {
+       "id": "L06",
+       "month": "2026-03",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": "Uncredited"
+      },
+      {
+       "id": "B04",
+       "month": "2026-03",
+       "expected": 5,
+       "actual": 5,
+       "ok": true,
+       "note": "FAAC credit is not the two receipts, although they add up to it"
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-03",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 3,
+      "correct": 1,
+      "suggested": 2,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 3,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "S07-reversals",
+     "category": "Reversals and correcting entries",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "L01+L02",
+       "kind": "reversal",
+       "policy": "auto",
+       "note": "Receipt reversed two days later, same reference",
+       "status": "correct",
+       "how": "rev"
+      },
+      {
+       "lines": "B01+B02",
+       "kind": "reversal",
+       "policy": "auto",
+       "note": "Failed transfer reversed by the bank",
+       "status": "correct",
+       "how": "rev"
+      },
+      {
+       "lines": "L03+L04+L05",
+       "kind": "reversal",
+       "policy": "confirm",
+       "note": "One correcting entry reverses two receipts",
+       "status": "suggested",
+       "how": ""
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 4,
+      "correct": 3,
+      "suggested": 1,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "S08-charges-net",
+     "category": "Bank charges and net-of-charge transactions",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B05+L01",
+       "kind": "net-of-charge",
+       "policy": "confirm",
+       "note": "Credited net of a N50 charge with no separate charge line",
+       "status": "suggested",
+       "how": ""
+      },
+      {
+       "lines": "B06+B07+L02",
+       "kind": "net-of-charge",
+       "policy": "confirm",
+       "note": "Gross credit less a separate charge equals the receipt",
+       "status": "suggested",
+       "how": ""
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "B01",
+       "month": "2026-01",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": "Bank charge"
+      },
+      {
+       "id": "B01",
+       "month": "2026-02",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": "Bank charge"
+      },
+      {
+       "id": "B02",
+       "month": "2026-01",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": "Bank charge"
+      },
+      {
+       "id": "B02",
+       "month": "2026-02",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": "Bank charge"
+      },
+      {
+       "id": "B03",
+       "month": "2026-01",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": "Bank charge (levy)"
+      },
+      {
+       "id": "B03",
+       "month": "2026-02",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": "Bank charge (levy)"
+      },
+      {
+       "id": "B04",
+       "month": "2026-01",
+       "expected": 3,
+       "actual": 3,
+       "ok": true,
+       "note": "Direct debit: a VAT remittance is a payment, not a bank charge"
+      },
+      {
+       "id": "B04",
+       "month": "2026-02",
+       "expected": 3,
+       "actual": 3,
+       "ok": true,
+       "note": "Direct debit: a VAT remittance is a payment, not a bank charge"
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 3,
+      "correct": 1,
+      "suggested": 2,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 8,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "S09-cleared-later",
+     "category": "Outstanding items cleared in later months",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B01+L01",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Cheque 4411 presented in March",
+       "status": "suggested",
+       "how": ""
+      },
+      {
+       "lines": "B02+L02",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Receipt credited next day",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B03+F01",
+       "kind": "brought-forward",
+       "policy": "auto",
+       "note": "Last year's unpresented cheque 1999 presented in January",
+       "status": "suggested",
+       "how": ""
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "L01",
+       "month": "2026-01",
+       "expected": 1,
+       "actual": 1,
+       "ok": true,
+       "note": "Unpresented until March"
+      },
+      {
+       "id": "L01",
+       "month": "2026-02",
+       "expected": 1,
+       "actual": 1,
+       "ok": true,
+       "note": "Unpresented until March"
+      },
+      {
+       "id": "L02",
+       "month": "2026-01",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": "Uncredited at 31 Jan"
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-03",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 4,
+      "correct": 2,
+      "suggested": 2,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 3,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "S10-duplicate-brought-forward",
+     "category": "Duplicate brought-forward transactions",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B01+F01",
+       "kind": "brought-forward",
+       "policy": "auto",
+       "note": "Cheque 1777 presented in January",
+       "status": "suggested",
+       "how": ""
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [
+      {
+       "lines": "F01 / F01-again",
+       "prevented": true
+      },
+      {
+       "lines": "F02 / L01",
+       "prevented": true
+      }
+     ],
+     "balance": [
+      {
+       "month": "2025-12",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 2,
+      "correct": 1,
+      "suggested": 1,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "A1-exact-amount-and-matching-reference",
+     "category": "Assessment A",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+L1",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Exact amount and matching reference",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 2,
+      "correct": 2,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "A2-exact-amount-different-references-two-ca",
+     "category": "Assessment A",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+L2",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Exact amount, different references, two candidates in the month (crossed order)",
+       "status": "suggested",
+       "how": ""
+      },
+      {
+       "lines": "B2+L1",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Exact amount, different references, two candidates in the month (crossed order)",
+       "status": "suggested",
+       "how": ""
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 3,
+      "correct": 1,
+      "suggested": 2,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "A3-different-transaction-dates-bank-9-days-",
+     "category": "Assessment A",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+L1",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Different transaction dates (bank 9 days after Oracle)",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 2,
+      "correct": 2,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "A4-month-end-oracle-posting-vs-actual-bank-",
+     "category": "Assessment A",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+L1",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Month-end Oracle posting vs actual bank date (bank 6 Jan, Oracle 31 Jan; bank 29 Jan, Oracle 3 Feb)",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B2+L2",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Month-end Oracle posting vs actual bank date (bank 6 Jan, Oracle 31 Jan; bank 29 Jan, Oracle 3 Feb)",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "B2",
+       "month": "2026-01",
+       "expected": 5,
+       "actual": 5,
+       "ok": true,
+       "note": ""
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 3,
+      "correct": 3,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 1,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "A5-similar-descriptions-different-amounts",
+     "category": "Assessment A",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "L1",
+       "month": "2026-01",
+       "expected": 1,
+       "actual": 1,
+       "ok": true,
+       "note": ""
+      },
+      {
+       "id": "B1",
+       "month": "2026-01",
+       "expected": 3,
+       "actual": 3,
+       "ok": true,
+       "note": ""
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [
+      {
+       "lines": "B1+L1",
+       "kind": "net"
+      }
+     ],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 1,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 1,
+      "policyBreaches": 0,
+      "openItemChecks": 2,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "A6-identical-amounts-several-times-narratio",
+     "category": "Assessment A",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+L2",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Identical amounts several times; narration identifies the payer",
+       "status": "suggested",
+       "how": ""
+      },
+      {
+       "lines": "B2+L1",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Identical amounts several times; narration identifies the payer",
+       "status": "suggested",
+       "how": ""
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "L3",
+       "month": "2026-03",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": ""
+      },
+      {
+       "id": "B3",
+       "month": "2026-03",
+       "expected": 5,
+       "actual": 5,
+       "ok": true,
+       "note": ""
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-03",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 3,
+      "correct": 1,
+      "suggested": 2,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 2,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "B1-one-oracle-payment-several-bank-debits-s",
+     "category": "Assessment B",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+B2+B3+L1",
+       "kind": "batch",
+       "policy": "confirm",
+       "note": "One Oracle payment, several bank debits (salary in 3 batches)",
+       "status": "suggested",
+       "how": ""
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 2,
+      "correct": 1,
+      "suggested": 1,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "B2-several-oracle-receipts-one-bank-lodgeme",
+     "category": "Assessment B",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+L1+L2+L3",
+       "kind": "batch",
+       "policy": "confirm",
+       "note": "Several Oracle receipts, one bank lodgement",
+       "status": "suggested",
+       "how": ""
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 2,
+      "correct": 1,
+      "suggested": 1,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "B3-partial-settlement-pv-n1-000-000-bank-pa",
+     "category": "Assessment B",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+B2+L1",
+       "kind": "batch",
+       "policy": "confirm",
+       "note": "Partial settlement: PV N1,000,000, bank pays N600,000 in Jan, N400,000 in Feb",
+       "status": "suggested",
+       "how": ""
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "L1",
+       "month": "2026-01",
+       "expected": 1,
+       "actual": 1,
+       "ok": true,
+       "note": ""
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 2,
+      "correct": 1,
+      "suggested": 1,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 1,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "B3b-partial-settlement-never-completed-in-th",
+     "category": "Assessment B",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "L1",
+       "month": "2026-01",
+       "expected": 1,
+       "actual": 1,
+       "ok": true,
+       "note": ""
+      },
+      {
+       "id": "B1",
+       "month": "2026-01",
+       "expected": 3,
+       "actual": 3,
+       "ok": true,
+       "note": ""
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 1,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 2,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "B4-grouped-transactions-that-balance-exactl",
+     "category": "Assessment B",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "L1",
+       "month": "2026-02",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": ""
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 1,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 1,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "B5-grouped-transactions-that-do-not-balance",
+     "category": "Assessment B",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "L1",
+       "month": "2026-01",
+       "expected": 1,
+       "actual": 1,
+       "ok": true,
+       "note": ""
+      },
+      {
+       "id": "B1",
+       "month": "2026-01",
+       "expected": 3,
+       "actual": 3,
+       "ok": true,
+       "note": ""
+      },
+      {
+       "id": "B2",
+       "month": "2026-01",
+       "expected": 3,
+       "actual": 3,
+       "ok": true,
+       "note": ""
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 1,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 3,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "C1-missing-references-on-both-sides-two-equ",
+     "category": "Assessment C",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+L1",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Missing references on both sides, two equal amounts",
+       "status": "suggested",
+       "how": ""
+      },
+      {
+       "lines": "B2+L2",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Missing references on both sides, two equal amounts",
+       "status": "suggested",
+       "how": ""
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [
+      {
+       "lines": "B1+L2",
+       "kind": "choice"
+      },
+      {
+       "lines": "B2+L1",
+       "kind": "choice"
+      }
+     ],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 3,
+      "correct": 1,
+      "suggested": 2,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 2,
+      "policyBreaches": 0,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "C2-different-reference-formats-leading-zero",
+     "category": "Assessment C",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+L2",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Different reference formats (leading zeros, prefixes) decide the pairing",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B2+L1",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Different reference formats (leading zeros, prefixes) decide the pairing",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 3,
+      "correct": 3,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "C3-abbreviated-descriptions-min-of-hlth-vs-",
+     "category": "Assessment C",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+L2",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Abbreviated descriptions (MIN OF HLTH vs Ministry of Health), equal amounts, crossed dates",
+       "status": "suggested",
+       "how": ""
+      },
+      {
+       "lines": "B2+L1",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Abbreviated descriptions (MIN OF HLTH vs Ministry of Health), equal amounts, crossed dates",
+       "status": "suggested",
+       "how": ""
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 3,
+      "correct": 1,
+      "suggested": 2,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "C4-similar-descriptions-different-transacti",
+     "category": "Assessment C",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "L1",
+       "month": "2026-03",
+       "expected": 1,
+       "actual": 1,
+       "ok": true,
+       "note": ""
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-03",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-04",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 1,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 1,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "D1-same-transaction-date",
+     "category": "Assessment D",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+L1",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Same transaction date",
+       "status": "suggested",
+       "how": ""
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 2,
+      "correct": 1,
+      "suggested": 1,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "D2-oracle-posted-mid-month-bank-cleared-nex",
+     "category": "Assessment D",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+L1",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Oracle posted mid-month, bank cleared next month (cheque)",
+       "status": "suggested",
+       "how": ""
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "L1",
+       "month": "2026-01",
+       "expected": 1,
+       "actual": 1,
+       "ok": true,
+       "note": ""
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 2,
+      "correct": 1,
+      "suggested": 1,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 1,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "D3-unrelated-items-6-and-10-months-apart-wi",
+     "category": "Assessment D",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-03",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-04",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-05",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-06",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-07",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-08",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-09",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-10",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-11",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 1,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "E1-open-at-jan-end-carried-to-feb-and-mar-o",
+     "category": "Assessment E",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+L1",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Open at Jan end carried to Feb and Mar; one clears in Feb, one stays open, one appears in Mar",
+       "status": "suggested",
+       "how": ""
+      },
+      {
+       "lines": "B2+L2",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Open at Jan end carried to Feb and Mar; one clears in Feb, one stays open, one appears in Mar",
+       "status": "suggested",
+       "how": ""
+      },
+      {
+       "lines": "B4+L4",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Open at Jan end carried to Feb and Mar; one clears in Feb, one stays open, one appears in Mar",
+       "status": "suggested",
+       "how": ""
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "L1",
+       "month": "2026-01",
+       "expected": 1,
+       "actual": 1,
+       "ok": true,
+       "note": ""
+      },
+      {
+       "id": "L2",
+       "month": "2026-01",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": ""
+      },
+      {
+       "id": "L3",
+       "month": "2026-01",
+       "expected": 1,
+       "actual": 1,
+       "ok": true,
+       "note": ""
+      },
+      {
+       "id": "L2",
+       "month": "2026-02",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": ""
+      },
+      {
+       "id": "L3",
+       "month": "2026-02",
+       "expected": 1,
+       "actual": 1,
+       "ok": true,
+       "note": ""
+      },
+      {
+       "id": "L4",
+       "month": "2026-02",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": ""
+      },
+      {
+       "id": "L3",
+       "month": "2026-03",
+       "expected": 1,
+       "actual": 1,
+       "ok": true,
+       "note": ""
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-03",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [
+      {
+       "lines": "B5+L5",
+       "kind": "one"
+      }
+     ],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 4,
+      "correct": 1,
+      "suggested": 3,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 1,
+      "policyBreaches": 0,
+      "openItemChecks": 7,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "E2-brought-forward-item-with-two-possible-c",
+     "category": "Assessment E",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B2+F1",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Brought-forward item with two possible clearances (conflict)",
+       "status": "suggested",
+       "how": ""
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 2,
+      "correct": 1,
+      "suggested": 1,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "E3-brought-forward-cheque-cleared-automatic",
+     "category": "Assessment E",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+F1",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Brought-forward cheque cleared automatically with no officer step",
+       "status": "suggested",
+       "how": ""
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 2,
+      "correct": 1,
+      "suggested": 1,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "E4-duplicate-carry-forward-entry-loaded-twi",
+     "category": "Assessment E",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [
+      {
+       "lines": "F1 / F1-again",
+       "prevented": true
+      }
+     ],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 1,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "F5-several-plausible-candidates-one-receipt",
+     "category": "Assessment F",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [
+      {
+       "lines": "B1+L1",
+       "kind": "choice"
+      },
+      {
+       "lines": "B2+L1",
+       "kind": "choice"
+      }
+     ],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 1,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 2,
+      "policyBreaches": 0,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "K1-classification-of-unmatched-items-of-eve",
+     "category": "Assessment K",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "L1",
+       "month": "2026-01",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": ""
+      },
+      {
+       "id": "L2",
+       "month": "2026-01",
+       "expected": 1,
+       "actual": 1,
+       "ok": true,
+       "note": ""
+      },
+      {
+       "id": "B1",
+       "month": "2026-01",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": ""
+      },
+      {
+       "id": "B2",
+       "month": "2026-01",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": ""
+      },
+      {
+       "id": "B3",
+       "month": "2026-01",
+       "expected": 3,
+       "actual": 3,
+       "ok": true,
+       "note": ""
+      },
+      {
+       "id": "B7",
+       "month": "2026-01",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": ""
+      },
+      {
+       "id": "B8",
+       "month": "2026-01",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": ""
+      },
+      {
+       "id": "B5",
+       "month": "2026-01",
+       "expected": 5,
+       "actual": 5,
+       "ok": true,
+       "note": ""
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 1500000,
+       "ok": false
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [
+      {
+       "lines": "B1+B6",
+       "kind": "rev"
+      }
+     ],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 1,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 1,
+      "policyBreaches": 0,
+      "openItemChecks": 8,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 1,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "T2-crossed-references-four-formats",
+     "category": "Extra T2 references",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "BC1+LC1",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "The reference identifies the pair",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "BC2+LC2",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "The reference identifies the pair",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "BP1+LP1",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "The reference identifies the pair",
+       "status": "suggested",
+       "how": ""
+      },
+      {
+       "lines": "BP2+LP2",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "The reference identifies the pair",
+       "status": "suggested",
+       "how": ""
+      },
+      {
+       "lines": "BR1+LR1",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "The reference identifies the pair",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "BR2+LR2",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "The reference identifies the pair",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "BM1+LM1",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "The reference identifies the pair",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "BM2+LM2",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "The reference identifies the pair",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 9,
+      "correct": 7,
+      "suggested": 2,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "T3-equal-candidates-nothing-to-choose",
+     "category": "Extra T3 ambiguity",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [
+      {
+       "lines": "B1+L1",
+       "kind": "choice"
+      },
+      {
+       "lines": "B2+L1",
+       "kind": "choice"
+      },
+      {
+       "lines": "B3+L1",
+       "kind": "choice"
+      }
+     ],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 1,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 3,
+      "policyBreaches": 0,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "T4-window-0",
+     "category": "Extra T4 window",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-03",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-04",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-05",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-06",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-07",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-08",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-09",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-10",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-11",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-12",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2027-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 1,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "T4-window-1",
+     "category": "Extra T4 window",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+L1",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Same cheque number, 1 month(s) apart, inside the window",
+       "status": "suggested",
+       "how": ""
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-03",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-04",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-05",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-06",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-07",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-08",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-09",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-10",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-11",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-12",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2027-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 2,
+      "correct": 1,
+      "suggested": 1,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "T4-window-3",
+     "category": "Extra T4 window",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+L1",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Same cheque number, 1 month(s) apart, inside the window",
+       "status": "suggested",
+       "how": ""
+      },
+      {
+       "lines": "B3+L3",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Same cheque number, 3 month(s) apart, inside the window",
+       "status": "suggested",
+       "how": ""
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-03",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-04",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-05",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-06",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-07",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-08",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-09",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-10",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-11",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-12",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2027-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 3,
+      "correct": 1,
+      "suggested": 2,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "T4-window-6",
+     "category": "Extra T4 window",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+L1",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Same cheque number, 1 month(s) apart, inside the window",
+       "status": "suggested",
+       "how": ""
+      },
+      {
+       "lines": "B3+L3",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Same cheque number, 3 month(s) apart, inside the window",
+       "status": "suggested",
+       "how": ""
+      },
+      {
+       "lines": "B6+L6",
+       "kind": "one-to-one",
+       "policy": "confirm",
+       "note": "Same cheque number, 6 month(s) apart, inside the window",
+       "status": "suggested",
+       "how": ""
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-03",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-04",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-05",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-06",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-07",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-08",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-09",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-10",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-11",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-12",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2027-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 4,
+      "correct": 1,
+      "suggested": 3,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "T5-coincidental-subsets-2000-lines",
+     "category": "Extra T5 coincidental subsets",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "R1",
+       "month": "2026-01",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": "FAAC receipt not credited"
+      },
+      {
+       "id": "R2",
+       "month": "2026-01",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": "FAAC receipt not credited"
+      },
+      {
+       "id": "R3",
+       "month": "2026-01",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": "FAAC receipt not credited"
+      },
+      {
+       "id": "R4",
+       "month": "2026-01",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": "FAAC receipt not credited"
+      },
+      {
+       "id": "R5",
+       "month": "2026-01",
+       "expected": 2,
+       "actual": 2,
+       "ok": true,
+       "note": "FAAC receipt not credited"
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 1,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 5,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "T9-net-of-charge-nearest-charge",
+     "category": "Extra T9 net of charge",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B2+B3+L1",
+       "kind": "net-of-charge",
+       "policy": "confirm",
+       "note": "Gross credit less the same-day charge equals the receipt",
+       "status": "suggested",
+       "how": ""
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [
+      {
+       "id": "B1",
+       "month": "2026-01",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": "SMS charge of January stays a bank charge"
+      },
+      {
+       "id": "B1",
+       "month": "2026-02",
+       "expected": 4,
+       "actual": 4,
+       "ok": true,
+       "note": "SMS charge of January stays a bank charge"
+      }
+     ],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      },
+      {
+       "month": "2026-02",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 2,
+      "correct": 1,
+      "suggested": 1,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 2,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "T10-partial-settlement-outstanding-balance",
+     "category": "Extra T10 partial settlement",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      },
+      {
+       "lines": "B1+L1",
+       "kind": "partial",
+       "policy": "confirm",
+       "note": "Part payment of PV 9102",
+       "status": "suggested",
+       "how": ""
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 0,
+       "ok": true
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [
+      {
+       "month": "2026-01",
+       "schedule": 1,
+       "expected": 40000000,
+       "actual": 40000000,
+       "ok": true,
+       "note": "Unpaid balance of PV 9102"
+      },
+      {
+       "month": "2026-01",
+       "schedule": 3,
+       "expected": 0,
+       "actual": 0,
+       "ok": true,
+       "note": "The part payment is not a direct debit"
+      }
+     ],
+     "unreviewed": [],
+     "summary": {
+      "expectedGroups": 2,
+      "correct": 1,
+      "suggested": 1,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 0,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    },
+    {
+     "id": "T13-unmatched-reversals-need-review",
+     "category": "Extra T13 reversals",
+     "groups": [
+      {
+       "lines": "B00+L00",
+       "kind": "one-to-one",
+       "policy": "auto",
+       "note": "Anchor line present in every scenario",
+       "status": "correct",
+       "how": "auto"
+      }
+     ],
+     "unexpected": [],
+     "policy": [],
+     "mustNot": [],
+     "open": [],
+     "duplicates": [],
+     "balance": [
+      {
+       "month": "2026-01",
+       "difference": 300000,
+       "ok": false
+      }
+     ],
+     "suggested": [],
+     "wrongSuggestions": [],
+     "totals": [],
+     "unreviewed": [
+      {
+       "id": "L1",
+       "inSchedule": false
+      },
+      {
+       "id": "L2",
+       "inSchedule": false
+      }
+     ],
+     "summary": {
+      "expectedGroups": 1,
+      "correct": 1,
+      "suggested": 0,
+      "partial": 0,
+      "missed": 0,
+      "wrong": 0,
+      "unexpectedMatches": 0,
+      "wrongSuggestions": 0,
+      "policyBreaches": 0,
+      "openItemChecks": 0,
+      "openItemFailures": 0,
+      "duplicatesNotPrevented": 0,
+      "monthsNotBalancing": 1,
+      "totalsWrong": 0,
+      "unreviewedInSchedules": 0
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+# 35 workbooks (10 baseline, 25 assessment data sets) exported by the app, written as .xlsx, read back and formulas evaluated, hybrid engine, in two states (70 workbooks).
+S01-date-differences [engine]: 6 sheets [BRS JAN 2026, UNCREDITED LODGEMENTS JAN 2026, BRS FEB 2026, UNCREDITED LODGEMENTS FEB 2026, BRS MAR 2026, MATCHED LINES] all figures agree with the screen
+S01-date-differences [reviewed]: 6 sheets [BRS JAN 2026, UNCREDITED LODGEMENTS JAN 2026, BRS FEB 2026, UNCREDITED LODGEMENTS FEB 2026, BRS MAR 2026, MATCHED LINES] all figures agree with the screen
+S02-month-end-bulk [engine]: 2 sheets [BRS JAN 2026, MATCHED LINES] all figures agree with the screen
+S02-month-end-bulk [reviewed]: 2 sheets [BRS JAN 2026, MATCHED LINES] all figures agree with the screen
+S03-references [engine]: 2 sheets [BRS JAN 2026, MATCHED LINES] all figures agree with the screen
+S03-references [reviewed]: 2 sheets [BRS JAN 2026, MATCHED LINES] all figures agree with the screen
+S04-descriptions [engine]: 4 sheets [BRS JAN 2026, BRS FEB 2026, BRS MAR 2026, MATCHED LINES] all figures agree with the screen
+S04-descriptions [reviewed]: 8 sheets [BRS JAN 2026, UNCREDITED LODGEMENTS JAN 2026, BRS FEB 2026, UNCREDITED LODGEMENTS FEB 2026, BRS MAR 2026, UNCREDITED LODGEMENTS MAR 2026, DIRECT CREDITS MAR 2026, MATCHED LINES] all figures agree with the screen
+S05-identical-amounts [engine]: 3 sheets [BRS JAN 2026, BRS FEB 2026, MATCHED LINES] all figures agree with the screen
+S05-identical-amounts [reviewed]: 8 sheets [BRS JAN 2026, UNCREDITED LODGEMENTS JAN 2026, BANK CHARGES JAN 2026, DIRECT CREDITS JAN 2026, BRS FEB 2026, UNCREDITED LODGEMENTS FEB 2026, BANK CHARGES FEB 2026, MATCHED LINES] all figures agree with the screen
+S06-one-to-many [engine]: 4 sheets [BRS JAN 2026, BRS FEB 2026, BRS MAR 2026, MATCHED LINES] all figures agree with the screen
+S06-one-to-many [reviewed]: 6 sheets [BRS JAN 2026, BRS FEB 2026, BRS MAR 2026, UNCREDITED LODGEMENTS MAR 2026, DIRECT CREDITS MAR 2026, MATCHED LINES] all figures agree with the screen
+S07-reversals [engine]: 3 sheets [BRS JAN 2026, BRS FEB 2026, MATCHED LINES] all figures agree with the screen
+S07-reversals [reviewed]: 3 sheets [BRS JAN 2026, BRS FEB 2026, MATCHED LINES] all figures agree with the screen
+S08-charges-net [engine]: 3 sheets [BRS JAN 2026, BRS FEB 2026, MATCHED LINES] all figures agree with the screen
+S08-charges-net [reviewed]: 7 sheets [BRS JAN 2026, DIRECT DEBITS JAN 2026, BANK CHARGES JAN 2026, BRS FEB 2026, DIRECT DEBITS FEB 2026, BANK CHARGES FEB 2026, MATCHED LINES] all figures agree with the screen
+S09-cleared-later [engine]: 8 sheets [BRS JAN 2026, UNPRESENTED PAYMENTS JAN 2026, UNCREDITED LODGEMENTS JAN 2026, BRS FEB 2026, UNPRESENTED PAYMENTS FEB 2026, BRS MAR 2026, UNPRESENTED PAYMENTS MAR 2026, MATCHED LINES] all figures agree with the screen
+S09-cleared-later [reviewed]: 7 sheets [BRS JAN 2026, UNPRESENTED PAYMENTS JAN 2026, UNCREDITED LODGEMENTS JAN 2026, BRS FEB 2026, UNPRESENTED PAYMENTS FEB 2026, BRS MAR 2026, MATCHED LINES] all figures agree with the screen
+S10-duplicate-brought-forward [engine]: 5 sheets [BRS DEC 2025, UNPRESENTED PAYMENTS DEC 2025, BRS JAN 2026, UNPRESENTED PAYMENTS JAN 2026, MATCHED LINES] all figures agree with the screen
+S10-duplicate-brought-forward [reviewed]: 5 sheets [BRS DEC 2025, UNPRESENTED PAYMENTS DEC 2025, BRS JAN 2026, UNPRESENTED PAYMENTS JAN 2026, MATCHED LINES] all figures agree with the screen
+A1 [engine]: 2 sheets [BRS JAN 2026, MATCHED LINES] all figures agree with the screen
+A1 [reviewed]: 2 sheets [BRS JAN 2026, MATCHED LINES] all figures agree with the screen
+A2 [engine]: 2 sheets [BRS JAN 2026, MATCHED LINES] all figures agree with the screen
+A2 [reviewed]: 2 sheets [BRS JAN 2026, MATCHED LINES] all figures agree with the screen
+A3 [engine]: 2 sheets [BRS JAN 2026, MATCHED LINES] all figures agree with the screen
+A3 [reviewed]: 2 sheets [BRS JAN 2026, MATCHED LINES] all figures agree with the screen
+A4 [engine]: 4 sheets [BRS JAN 2026, DIRECT CREDITS JAN 2026, BRS FEB 2026, MATCHED LINES] all figures agree with the screen
+A4 [reviewed]: 4 sheets [BRS JAN 2026, DIRECT CREDITS JAN 2026, BRS FEB 2026, MATCHED LINES] all figures agree with the screen
+A5 [engine]: 2 sheets [BRS JAN 2026, MATCHED LINES] all figures agree with the screen
+A5 [reviewed]: 4 sheets [BRS JAN 2026, UNPRESENTED PAYMENTS JAN 2026, DIRECT DEBITS JAN 2026, MATCHED LINES] all figures agree with the screen
+A6 [engine]: 4 sheets [BRS JAN 2026, BRS FEB 2026, BRS MAR 2026, MATCHED LINES] all figures agree with the screen
+A6 [reviewed]: 7 sheets [BRS JAN 2026, BRS FEB 2026, DIRECT CREDITS FEB 2026, BRS MAR 2026, UNCREDITED LODGEMENTS MAR 2026, DIRECT CREDITS MAR 2026, MATCHED LINES] all figures agree with the screen
+B1 [engine]: 2 sheets [BRS JAN 2026, MATCHED LINES] all figures agree with the screen
+B1 [reviewed]: 2 sheets [BRS JAN 2026, MATCHED LINES] all figures agree with the screen
+B2 [engine]: 2 sheets [BRS JAN 2026, MATCHED LINES] all figures agree with the screen
+B2 [reviewed]: 2 sheets [BRS JAN 2026, MATCHED LINES] all figures agree with the screen
+B3 [engine]: 3 sheets [BRS JAN 2026, BRS FEB 2026, MATCHED LINES] all figures agree with the screen
+B3 [reviewed]: 5 sheets [BRS JAN 2026, UNPRESENTED PAYMENTS JAN 2026, DIRECT DEBITS JAN 2026, BRS FEB 2026, MATCHED LINES] all figures agree with the screen
+B3b [engine]: 2 sheets [BRS JAN 2026, MATCHED LINES] all figures agree with the screen
+B3b [reviewed]: 4 sheets [BRS JAN 2026, UNPRESENTED PAYMENTS JAN 2026, DIRECT DEBITS JAN 2026, MATCHED LINES] all figures agree with the screen
+B4 [engine]: 3 sheets [BRS JAN 2026, BRS FEB 2026, MATCHED LINES] all figures agree with the screen
+B4 [reviewed]: 5 sheets [BRS JAN 2026, BRS FEB 2026, UNCREDITED LODGEMENTS FEB 2026, DIRECT CREDITS FEB 2026, MATCHED LINES] all figures agree with the screen
+B5 [engine]: 2 sheets [BRS JAN 2026, MATCHED LINES] all figures agree with the screen
+B5 [reviewed]: 4 sheets [BRS JAN 2026, UNPRESENTED PAYMENTS JAN 2026, DIRECT DEBITS JAN 2026, MATCHED LINES] all figures agree with the screen
+C1 [engine]: 2 sheets [BRS JAN 2026, MATCHED LINES] all figures agree with the screen
+C1 [reviewed]: 2 sheets [BRS JAN 2026, MATCHED LINES] all figures agree with the screen
+C2 [engine]: 2 sheets [BRS JAN 2026, MATCHED LINES] all figures agree with the screen
+C2 [reviewed]: 2 sheets [BRS JAN 2026, MATCHED LINES] all figures agree with the screen
+C3 [engine]: 2 sheets [BRS JAN 2026, MATCHED LINES] all figures agree with the screen
+C3 [reviewed]: 2 sheets [BRS JAN 2026, MATCHED LINES] all figures agree with the screen
+C4 [engine]: 5 sheets [BRS JAN 2026, BRS FEB 2026, BRS MAR 2026, BRS APR 2026, MATCHED LINES] all figures agree with the screen
+C4 [reviewed]: 10 sheets [BRS JAN 2026, UNPRESENTED PAYMENTS JAN 2026, BRS FEB 2026, UNPRESENTED PAYMENTS FEB 2026, BRS MAR 2026, UNPRESENTED PAYMENTS MAR 2026, BRS APR 2026, UNPRESENTED PAYMENTS APR 2026, DIRECT DEBITS APR 2026, MATCHED LINES] all figures agree with the screen
+D1 [engine]: 2 sheets [BRS JAN 2026, MATCHED LINES] all figures agree with the screen
+D1 [reviewed]: 2 sheets [BRS JAN 2026, MATCHED LINES] all figures agree with the screen
+D2 [engine]: 3 sheets [BRS JAN 2026, BRS FEB 2026, MATCHED LINES] all figures agree with the screen
+D2 [reviewed]: 4 sheets [BRS JAN 2026, UNPRESENTED PAYMENTS JAN 2026, BRS FEB 2026, MATCHED LINES] all figures agree with the screen
+D3 [engine]: 12 sheets [BRS JAN 2026, BRS FEB 2026, BRS MAR 2026, BRS APR 2026, BRS MAY 2026, BRS JUN 2026, BRS JUL 2026, BRS AUG 2026, BRS SEP 2026, BRS OCT 2026, BRS NOV 2026, MATCHED LINES] all figures agree with the screen
+D3 [reviewed]: 40 sheets [BRS JAN 2026, UNPRESENTED PAYMENTS JAN 2026, UNCREDITED LODGEMENTS JAN 2026, BRS FEB 2026, UNPRESENTED PAYMENTS FEB 2026, UNCREDITED LODGEMENTS FEB 2026, BRS MAR 2026, UNPRESENTED PAYMENTS MAR 2026, UNCREDITED LODGEMENTS MAR 2026, BRS APR 2026, UNPRESENTED PAYMENTS APR 2026, UNCREDITED LODGEMENTS APR 2026, BRS MAY 2026, UNPRESENTED PAYMENTS MAY 2026, UNCREDITED LODGEMENTS MAY 2026, BRS JUN 2026, UNPRESENTED PAYMENTS JUN 2026, UNCREDITED LODGEMENTS JUN 2026, BRS JUL 2026, UNPRESENTED PAYMENTS JUL 2026, UNCREDITED LODGEMENTS JUL 2026, DIRECT CREDITS JUL 2026, BRS AUG 2026, UNPRESENTED PAYMENTS AUG 2026, UNCREDITED LODGEMENTS AUG 2026, DIRECT CREDITS AUG 2026, BRS SEP 2026, UNPRESENTED PAYMENTS SEP 2026, UNCREDITED LODGEMENTS SEP 2026, DIRECT CREDITS SEP 2026, BRS OCT 2026, UNPRESENTED PAYMENTS OCT 2026, UNCREDITED LODGEMENTS OCT 2026, DIRECT CREDITS OCT 2026, BRS NOV 2026, UNPRESENTED PAYMENTS NOV 2026, UNCREDITED LODGEMENTS NOV 2026, DIRECT DEBITS NOV 2026, DIRECT CREDITS NOV 2026, MATCHED LINES] all figures agree with the screen
+E1 [engine]: 4 sheets [BRS JAN 2026, BRS FEB 2026, BRS MAR 2026, MATCHED LINES] all figures agree with the screen
+E1 [reviewed]: 11 sheets [BRS JAN 2026, UNPRESENTED PAYMENTS JAN 2026, UNCREDITED LODGEMENTS JAN 2026, BRS FEB 2026, UNPRESENTED PAYMENTS FEB 2026, UNCREDITED LODGEMENTS FEB 2026, BRS MAR 2026, UNPRESENTED PAYMENTS MAR 2026, UNCREDITED LODGEMENTS MAR 2026, DIRECT CREDITS MAR 2026, MATCHED LINES] all figures agree with the screen
+E2 [engine]: 3 sheets [BRS JAN 2026, UNPRESENTED PAYMENTS JAN 2026, MATCHED LINES] all figures agree with the screen
+E2 [reviewed]: 3 sheets [BRS JAN 2026, DIRECT DEBITS JAN 2026, MATCHED LINES] all figures agree with the screen
+E3 [engine]: 3 sheets [BRS JAN 2026, UNPRESENTED PAYMENTS JAN 2026, MATCHED LINES] all figures agree with the screen
+E3 [reviewed]: 2 sheets [BRS JAN 2026, MATCHED LINES] all figures agree with the screen
+E4 [engine]: 3 sheets [BRS JAN 2026, UNPRESENTED PAYMENTS JAN 2026, MATCHED LINES] all figures agree with the screen
+E4 [reviewed]: 4 sheets [BRS JAN 2026, UNPRESENTED PAYMENTS JAN 2026, BANK CHARGES JAN 2026, MATCHED LINES] all figures agree with the screen
+F5 [engine]: 2 sheets [BRS JAN 2026, MATCHED LINES] all figures agree with the screen
+F5 [reviewed]: 4 sheets [BRS JAN 2026, UNCREDITED LODGEMENTS JAN 2026, DIRECT CREDITS JAN 2026, MATCHED LINES] all figures agree with the screen
+K1 [engine]: 2 sheets [BRS JAN 2026, MATCHED LINES] all figures agree with the screen
+K1 [reviewed]: 7 sheets [BRS JAN 2026, UNPRESENTED PAYMENTS JAN 2026, UNCREDITED LODGEMENTS JAN 2026, DIRECT DEBITS JAN 2026, BANK CHARGES JAN 2026, DIRECT CREDITS JAN 2026, MATCHED LINES] all figures agree with the screen
+
+problems 0 page errors 0

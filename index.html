@@ -119,6 +119,11 @@ td.cat{white-space:nowrap;width:1%}td.ck{width:1%;padding-right:0}td.ck input{wi
 .chip.k{background:#6b4fa0}
 .kob #cmList table{width:100%;font-size:14px;border-collapse:collapse}.kob #cmList td{padding:4px 6px;border-bottom:1px solid var(--pale);vertical-align:top}.kob #cmList td.bt{white-space:nowrap;text-align:right}.kob #koList table{width:100%;font-size:14px;border-collapse:collapse}.kob #koList td{padding:4px 6px;border-bottom:1px solid var(--pale);vertical-align:top}.kob #koList td.bt{white-space:nowrap;text-align:right}
 .bft{font-size:11px;background:var(--pale);border:1px solid var(--line,#ccc);padding:0 4px;border-radius:3px;margin-right:4px}
+.rv{border-bottom:1px solid var(--pale);padding:8px 0;font-size:14px}.rv .ln{display:flex;gap:8px;align-items:baseline}.rv .ln b{margin-left:auto;white-space:nowrap}.rv .sd{color:var(--mute);min-width:5.5em;flex:none}.rv .opt{border-left:3px solid var(--pale);padding:4px 0 4px 8px;margin:4px 0}.rv .bt{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}.rv .sc{font-size:12px;color:var(--mute)}
+.chip.c{background:#2f6f4f}.sgt{font-size:11px;color:#6b4fa0;font-weight:600}
+#clsList table,#excList table,#lgList table{width:100%;font-size:14px;border-collapse:collapse}#clsList td,#excList td,#lgList td{padding:4px 6px;border-bottom:1px solid var(--pale);vertical-align:top}#clsList td.r,#excList td.r{text-align:right;white-space:nowrap}
+.stbox{display:block;margin-bottom:8px;padding:6px 10px;border-left:4px solid var(--red);background:var(--pale);color:var(--ink)}.stbox.ok{border-left-color:var(--sl)}
+#mReason{min-width:16em}
 .bfb #bfList table{width:100%;font-size:14px}.bfb #bfList td{padding:4px 6px;border-bottom:1px solid var(--pale)}.bfb .tools{flex-wrap:wrap}
 .dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--red);display:inline-block}
 .empty{padding:20px;text-align:center;color:var(--mute)}
@@ -272,14 +277,29 @@ tr.pick{cursor:pointer}tr.pick.on{background:var(--sel)}td.ck{width:2.2em}td.ck 
     <p class="note">A cashbook line that equals a bank line plus or minus one or two smaller lines in the same period, such as a receipt booked net of bank commission and VAT. Nothing is matched until you confirm it.</p>
     <div id="cmList"></div>
   </details>
+  <details data-pg="schedules" class="adv kob" id="clsBox" hidden open><summary>Items to classify <span id="clsN"></span></summary>
+    <p class="note">An unmatched line goes into a schedule only when you decide its treatment: one of the schedules that suit its side and sign, Requires correction, or Leave unresolved. The proposed treatment is selected; press Accept to take it. Until then the line is kept out of the statement, which stays provisional. Lines in a suggestion are decided on the Matching page first.</p>
+    <div class="tools"><button class="pri" id="clsAll">Accept the proposed treatment for all</button><label class="f" style="margin:0">Reconciliation officer <input type="text" data-off placeholder="Your name, recorded with each decision"></label></div>
+    <div id="clsList"></div>
+  </details>
+  <details data-pg="schedules" class="adv kob" id="excBox" hidden><summary>Exceptions <span id="excN"></span></summary>
+    <p class="note">Items marked Requires correction or Leave unresolved. They are not in the schedules, so the statement shows them as the difference and the month can be at most Completed with Exceptions.</p>
+    <div id="excList"></div>
+  </details>
   <p data-pg="schedules" class="note" id="schTip">Tick items in the schedules below that belong together, from any schedule, then press Match in the bar at the bottom. The bar shows the cashbook and bank totals of what you have ticked.</p>
   <div data-pg="schedules" class="scheds" id="scheds"></div>
 </div></section>
 
 <section data-pg="matching" class="band" style="border-top:1px solid var(--line)" id="secM"><div class="wrap">
   <div class="sh"><h2>Check the matches</h2><span class="note">Use By month to check one month at a time, or All months to see everything. Click open lines on both sides, then Match. Batches can be any number of lines. To knock off a cashbook entry against its reversal, click both lines (they must net to zero), then Knock off.</span></div>
+  <details class="adv kob" id="rvBox" open><summary>To review <span id="rvN"></span></summary>
+    <p class="note">A pair is matched automatically only when the amount, a reference and the other evidence agree, no other line fits nearly as well, and neither line is brought forward. Everything else waits here: batches, knock-offs, part settlements, net-of-charge pairs, brought-forward clearances, and pairs where several lines fit. Nothing below is matched until you confirm it, and a rejected suggestion is not offered again.</p>
+    <div class="tools"><label class="f" style="margin:0">Reconciliation officer <input type="text" id="offN" data-off placeholder="Your name, recorded with each decision"></label></div>
+    <div id="rvList"></div>
+  </details>
+  <details class="adv" id="lgBox"><summary>Decision log <span id="lgN"></span></summary><div id="lgList"></div></details>
   <details class="adv kob" id="koBox" hidden open><summary>Possible knock-offs <span id="koN"></span></summary>
-    <p class="note">Open lines on the same side that cancel out: a debit and a credit of the same amount, or one lump entry against several lines that add up to it, such as receipts reversed by a correcting entry. They are not always knock-offs, so nothing here is done until you confirm it. A receipt on the credit side or a payment on the debit side of the cashbook is treated as a correcting entry and knocked off automatically, whether it reverses one line or a lump sum of several, as are pairs with the same reference or the same details including a receipt or PV number.</p>
+    <p class="note">Open lines on the same side that cancel out: a debit and a credit of the same amount, or one lump entry against several lines that add up to it, such as receipts reversed by a correcting entry. They are not always knock-offs, so nothing here is done until you confirm it. Only a pair with the same reference, or the same details and a reversal word, that has no other candidate is knocked off automatically; the rest, and every lump correction, are suggested under To review.</p>
     <div id="koList"></div>
   </details>
   <div class="tools">
@@ -301,7 +321,7 @@ tr.pick{cursor:pointer}tr.pick.on{background:var(--sel)}td.ck{width:2.2em}td.ck 
 
 <div class="bar" id="bar"><div class="wrap">
   <span>Book <b id="sl">0 · 0.00</b></span><span>Bank <b id="sb">0 · 0.00</b></span><span>Difference <b id="sd">0.00</b></span>
-  <span style="flex:1"></span><button id="selClr">Clear</button><button class="pri" id="match">Match</button>
+  <span style="flex:1"></span><input type="text" id="mReason" hidden placeholder="Reason for matching unequal amounts" aria-label="Reason for matching unequal amounts"><button id="selClr">Clear</button><button class="pri" id="match">Match</button>
 </div></div>
 
 </div>
@@ -430,9 +450,11 @@ addEventListener('pagehide',flushSave);document.addEventListener('visibilitychan
 S=empty();
 function summary(){
   const I=S.info||{},ms=months(),hb=S.book.length>0,hn=S.bank.length>0,cs=Object.keys(S.codes||{}).filter(Boolean);
-  const LM=lineMonths(),both=ms.filter(k=>LM.has(k)&&cover(k).bank&&cover(k).book),off=hb&&hn?both.filter(k=>recon(k).diff).length:0,mN=both.length;
+  const LM=lineMonths(),both=ms.filter(k=>LM.has(k)&&cover(k).bank&&cover(k).book),mN=both.length;
+  // A month is Completed only with nothing waiting for the officer and no difference; a zero difference alone is not enough
+  const st=hb&&hn?both.map(k=>statusOf(k).status):[],ip=st.filter(s=>s===STAT.ip).length,ex=st.filter(s=>s===STAT.ex).length;
   return{name:I.name||(S.codes[cs[0]]||{}).name||'Untitled reconciliation',bank:I.bank||'',acct:I.acct||'',codes:cs,span:ms.length?(ms.length>1?monName(ms[0])+' to '+monName(ms[ms.length-1]):monName(ms[0])):'',
-    status:!(hb&&hn)?(hb?'Needs bank statement':'Needs cashbook'):off?off+' of '+mN+' month'+(mN>1?'s':'')+' off':'Reconciled',ok:hb&&hn&&!off};
+    status:!(hb&&hn)?(hb?'Needs bank statement':'Needs cashbook'):!mN?'In progress':ip?(mN>1?ip+' of '+mN+' months in progress':'In progress'):ex?'Completed with exceptions':'Completed',ok:hb&&hn&&mN>0&&!ip&&!ex};
 }
 function persist(st,sm){if(!curId||st.sample)return;wsPut(curId,st);
   if(st.info&&st.type!=='clr'){const I=st.info;LS.set('recon-last-info',{org:I.org||'',pn:I.pn||'',pd:I.pd||'',cn:I.cn||'',cd:I.cd||''})}
@@ -442,9 +464,10 @@ function persist(st,sm){if(!curId||st.sample)return;wsPut(curId,st);
 const save=()=>{if(curType==='brs')persist(S,all().length?summary():null)};
 const cEmpty=()=>({type:'clr',v:2,lines:[],codes:{},next:1,mon:'',tol:31,info:{},man:{},no:{},notes:{}});
 // Matching rules version: a workspace matched by older rules is matched again once when opened (manual matches are kept)
-const MV=5;let rematched=null;
+const MV=6;let rematched=null;
 async function loadWS(id){flushSave();const st=await wsGet(id);if(st&&st.type==='clr'){C=cMigrate(Object.assign(cEmpty(),st,{v:st.v||1}));curType='clr'}else{S=norm(st);curType='brs'}curId=id;WS.cur=id;LS.set('recon-ws',WS);undo=[];sel.clear();filt='open';
-  if(curType==='brs'&&S.bank.length&&S.book.length&&(S.mv||0)<MV){const b=all().filter(x=>!x.g).length;reconcile(true);undo=[];rematched=b-all().filter(x=>!x.g).length;persist(S,summary());if(rematched>0){const n=rematched;setTimeout(()=>toast(`Matched again with the latest rules: ${n} more line${n>1?'s':''} matched`),400)}}
+  // A reconciliation saved by an older version is not matched again: its matches and schedules stay exactly as they were
+  if(curType==='brs'&&all().length&&(S.mv||0)<MV){const n=legacyKeep();S.mv=MV;undo=[];persist(S,summary());setTimeout(()=>toast(`Opened with the new review rules. Your matches are kept as they were${n?`, and ${n} open item${n>1?'s stay in their schedules':' stays in its schedule'}`:''}. Press Match again to look for suggestions.`,6000),400)}
   page=curType==='brs'&&all().length?'statement':'files';
   return curType}
 window.loadWS=loadWS;window.wsGet=wsGet;
@@ -456,9 +479,12 @@ function newWS(type){
   curId='w'+Date.now().toString(36);WS.cur=curId;LS.set('recon-ws',WS);undo=[];sel.clear();filt='open';
 }
 const all=()=>[...S.bank,...S.book],real=()=>all().filter(x=>!x.bf);
+function legacyKeep(){let n=0;for(const[a,bk]of[[S.book,true],[S.bank,false]])for(const x of a)if(!x.g&&x.amt&&x.cls==null&&!x.bf){x.cls=catOfS(x,bk);x.legacy=1;n++}
+  S.sugs=[];logAdd({act:'upgrade',by:'System',note:`Matching rules version ${MV}: existing matches kept; ${n} open line${n===1?'':'s'} kept in ${n===1?'its schedule':'their schedules'} as before`});return n}
 // Undo keeps the match number of every line in a compact array (a few MB for 500,000 lines), the last 20 steps
-const snap=()=>{undo.push({g:Int32Array.from(all(),r=>r.g||0),groups:JSON.stringify(S.groups),next:S.next});if(undo.length>20)undo.shift()};
-const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)};
+// It also keeps the suggestions, rejections and classifications, so a confirmation or classification can be undone
+const snap=()=>{const A=all(),c=[];A.forEach((r,i)=>{if(r.cls!=null||r.cat!=null)c.push([i,r.cls,r.cat])});undo.push({n:A.length,g:Int32Array.from(A,r=>r.g>0?r.g:0),groups:JSON.stringify(S.groups),next:S.next,sugs:JSON.stringify(S.sugs||[]),rej:JSON.stringify(S.rej||{}),c});if(undo.length>20)undo.shift()};
+const toast=(t,ms)=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',ms||2600)};
 
 const toCents=s=>{s=String(s??'').trim();if(!s)return null;const neg=/^\(.*\)$/.test(s)||/^-|-$|−/.test(s)||/\bDR\b/i.test(s);const n=parseFloat(s.replace(/[^0-9.]/g,''));return isNaN(n)?null:Math.round(n*100)*(neg?-1:1)};
 const pad=n=>String(n).padStart(2,'0');
@@ -722,7 +748,10 @@ async function sheetText(f){await load(XLIB);const wb=XLSX.read(new Uint8Array(a
 
 
 function group(b,l,how){const g=S.next++;S.groups[g]={how,n:b.length+l.length};[...b,...l].forEach(r=>r.g=g);return g}
-function unmatch(g){all().forEach(r=>{if(r.g===g)r.g=0});delete S.groups[g]}
+function unmatch(g){const G=S.groups[g];all().forEach(r=>{if(r.g===g)r.g=0});delete S.groups[g];if(G&&G.split)unsplit(G.split)}
+// A confirmed part settlement or net-of-charge pair split one line in two; unmatching it puts the line back together
+function unsplit(sp){const x=byId(sp.id),r=byId(sp.rid);if(!x||r&&r.g>0)return;x.amt=sp.amt;if(r)for(const k of['bank','book']){const i=S[k].indexOf(r);if(i>=0)S[k].splice(i,1)}BYI=null;undo=[]}
+function unmatchAll(){const sp=Object.values(S.groups).map(G=>G.split).filter(Boolean);all().forEach(x=>x.g=0);S.groups={};sp.forEach(unsplit)}
 function subset(target,c,limit){
   const t=Math.abs(target),a=c.map(r=>Math.abs(r.amt)),suf=[];let s=0,nodes=0;
   for(let i=a.length-1;i>=0;i--){s+=a[i];suf[i]=s}
@@ -764,23 +793,135 @@ function pairByDate(bank,book,win){
   }
   return out;
 }
-function reconcile(keepManual){
-  S.mv=MV;
-  snap();
-  for(const g of Object.keys(S.groups))if(!keepManual||S.groups[g].how!=='manual')unmatch(+g);
-  const tol=S.win??6,dd=mdiff;let one=0,bat=0,ko=0;
-  // Knock off an entry against its reversal on the same side: same amount, opposite sign, and the same
-  // reference or the same details carrying a document number (or details that say reversal/cancelled/void)
+// ===== Hybrid matching (rules version 6) =====
+// Every candidate pair is scored out of 100 on five pieces of evidence: amount 40 (only lines of the same amount and
+// direction are paired), reference 25 (a shared document number of four or more digits, in the reference or written in
+// the details, with prefixes, spaces and leading zeros ignored; 15 for a shorter number), details 15 (two shared words,
+// abbreviations or initials such as MIN OF HLTH or LIRS; 10 for one; 5 when only the kinds of entry fit, such as a cheque
+// against a PV), dates 10 (within 14 days; 8 within a month, 5 two, 2 three) and entry type 10 (not a correcting entry).
+// A pair is matched automatically only when it scores 90 or more, is the best pair for both lines by at least 10 points,
+// has no conflicting references or months, and neither line is brought forward. Pairs of 65 or more are suggested to the
+// officer; where several lines fit almost equally well, the officer chooses. Batches, knock-offs, part settlements and
+// net-of-charge pairs are always suggestions. Nothing is paired outside the officer's month window, except that a
+// brought-forward item may be suggested against a line in the first two months after it.
+const SC={AMT:40,REF:25,REFW:15,AUTO:90,SUG:65,MARGIN:10,NETMAX:500000,NETPCT:0.01,LOOK:2};
+const HKIND={one:'One-to-one',choice:'Choose one',batch:'Batch',rev:'Knock-off',net:'Net of charges',partial:'Part settlement'};
+const STAT={ip:'In Progress',ok:'Completed',ex:'Completed with Exceptions'};
+// Document numbers in a line: every run of digits (two or more once leading zeros are dropped), and groups joined by
+// hyphens (RRR 1100-2233-4455). A four-digit year next to the line's own year and the line's own amount are left out.
+const refToks=x=>{const c=lc(x);if(c.rt&&c.rr===x.ref)return c.rt;c.rr=x.ref;const t=new Set(),yr=+String(x.date).slice(0,4),am=String(Math.round(Math.abs(x.amt)/100));
+  const put=v=>{let i=0;while(i<v.length&&v.charCodeAt(i)===48)i++;if(i)v=v.slice(i);if(v.length<2||v.length===4&&Math.abs(+v-yr)<=1||v===am)return;t.add(v)};
+  const s=String(x.desc||'')+' '+String(x.ref||'');
+  if(s.indexOf('-')>=0)for(const m of s.matchAll(/\d+(?:-\d+)+/g))put(m[0].replace(/-/g,''));
+  const ds=s.match(/\d+/g);if(ds)for(const v of ds)put(v);
+  return c.rt=t};
+const refEq=(a,b)=>{const r1=String(a.ref||'').trim().toLowerCase();return!!r1&&r1===String(b.ref||'').trim().toLowerCase()};
+// Digits of the reference field, without leading zeros (002201 and 2201, RRR26041111 and 0026041111)
+const nref=x=>{const c=lc(x);if(c.nr!==undefined&&c.nrr===x.ref)return c.nr;c.nrr=x.ref;const d=String(x.ref||'').replace(/\D/g,'');let i=0;while(i<d.length&&d.charCodeAt(i)===48)i++;return c.nr=d.slice(i)};
+function refScore(a,b){
+  if(refEq(a,b))return{s:SC.REF,why:'same reference '+String(a.ref).trim()};
+  const n=nref(a);if(n.length>=2&&n===nref(b))return{s:n.length>=4?SC.REF:SC.REFW,why:(n.length>=4?'reference ':'short number ')+n+' on both'};
+  const A=refToks(a),B=refToks(b);let best='';for(const t of A)if(B.has(t)&&t.length>best.length)best=t;
+  if(best)return{s:best.length>=4?SC.REF:SC.REFW,why:(best.length>=4?'reference ':'short number ')+best+' on both'};
+  return A.size&&B.size?{s:0,conflict:true,why:'references differ'}:{s:0}}
+const STOPW=new Set('receipt receipts receiv rece received payment payments payabl payable trf transfer transfers from frm the and for with nip naps nibss neft rtgs chq cheque pv ref rcpt rcpts dep presented misc acct account ltd limited nig plc instant via txn amount ngn being into per credit debit no'.split(' '));
+const MON3=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+const monOfW=w=>{const i=MON3.indexOf(w.slice(0,3));return i>=0&&(w.length===3||w===MF[i].toLowerCase()||w==='sept')?i:-1};
+// Words of the details: significant words, the initials of every word (for acronyms) and the months named
+const dwOf=x=>{const c=lc(x);if(c.dw)return c.dw;const w=[],m=new Set();
+  for(const t of String(x.desc||'').toLowerCase().match(/[a-z]+/g)||[]){const k=monOfW(t);if(k>=0)m.add(k);else if(t.length>=2)w.push(t)}
+  return c.dw={sig:[...new Set(w.filter(t=>t.length>=3&&!STOPW.has(t)))],ini:w.filter(t=>t!=='and'&&t!=='the').map(t=>t[0]).join(''),mon:m}};
+const subseq=(w,v)=>{let i=0;for(const ch of v)if(ch===w[i])i++;return i===w.length};
+// Two words agree: the same, the same first five letters (salary, salaries), one the start of the other (min,
+// ministry), or a short form without vowels (hlth, health)
+const wordEq=(w,v)=>w===v||w.length>=5&&v.length>=5&&w.slice(0,5)===v.slice(0,5)||w.length>=3&&v.length>w.length&&v.startsWith(w)||v.length>=3&&w.length>v.length&&w.startsWith(v)||
+  [[w,v],[v,w]].some(([p,q])=>p.length>=3&&p.length<q.length&&p.length*2>=q.length&&p[0]===q[0]&&!/[aeiou]/.test(p.slice(1))&&subseq(p,q));
+const BKP=/\b(CHQ|CHEQUE|CLEARING|NIP|TRF|TRANSFER|NAPS|NEFT|RTGS|PAYMENT|REMITA)\b/i,BKR=/\b(DEP|DEPOSIT|LODGEMENT|LODGMENT|TELLER|CASH|NIP|TRF|TRANSFER|REMITA|RRR|POS|CDP|NEFT|RTGS|COLLECTIONS?)\b/i;
+const instrOk=(bk,cb)=>{const t=ltype(cb),d=String(cb.desc||'');return cb.amt<0?(t==='P'||/\b(PV|PAYMENT|VOUCHER|CHQ|CHEQUE)\b/i.test(d))&&BKP.test(bk.desc||''):(t==='R'||/\b(RECEIPT|RCPT|LODGEMENT|DEPOSIT|TELLER)\b/i.test(d))&&BKR.test(bk.desc||'')};
+function descScore(bk,cb){const A=dwOf(bk),B=dwOf(cb);
+  if(A.mon.size&&B.mon.size&&![...A.mon].some(m=>B.mon.has(m)))return{s:0,mconf:true,why:'different months named'};
+  const hit=[];
+  for(const w of A.sig)if(B.sig.some(v=>wordEq(w,v))||w.length<=5&&B.ini.includes(w))hit.push(w);
+  for(const v of B.sig)if(v.length<=5&&A.ini.includes(v)&&!hit.some(h=>wordEq(h,v)))hit.push(v);
+  if(hit.length)return{s:hit.length>=2?15:10,why:'details agree ('+hit.slice(0,3).join(', ').toUpperCase()+')'};
+  return instrOk(bk,cb)?{s:5,why:'the kinds of entry fit'}:{s:0}}
+function pairScore(bk,cb){const r=refScore(bk,cb),d=descScore(bk,cb),days=Math.abs(dn(bk.date)-dn(cb.date));
+  const ds=days<=14?10:days<=31?8:days<=62?5:days<=93?2:0,ty=isCorr(cb)?0:10;
+  return{s:SC.AMT+r.s+d.s+ds+ty,conflict:!!(r.conflict||d.mconf),r,d,days,ty}}
+// The reasons for a score, worked out only for pairs shown to the officer
+const pWhy=p=>['same amount',p.r.why,p.d.why,p.days?p.days+' day'+(p.days>1?'s':'')+' apart':'same date',p.ty?'':'a correcting entry'].filter(Boolean);
+const idKey=ids=>[...ids].sort().join('+');
+let BYI=null;
+const byId=id=>{let x=BYI&&BYI.a===S.bank&&BYI.b===S.book&&BYI.n===S.bank.length+S.book.length?BYI.m.get(id):null;if(x&&x.id===id)return x;
+  const m=new Map();for(const a of[S.bank,S.book])for(const r of a)m.set(r.id,r);BYI={a:S.bank,b:S.book,n:S.bank.length+S.book.length,m};return m.get(id)};
+const officer=()=>String(S.officer||(S.info&&S.info.pn)||'').trim()||'Officer (name not entered)';
+function logAdd(e){const L=S.log=S.log||[];L.push(Object.assign({at:new Date().toISOString(),by:officer()},e));if(L.length>5000)L.splice(0,L.length-5000)}
+// A suggestion holds line ids; its lines are held back (g = -1) while the rest of the matching runs, so that no line is
+// offered in two suggestions of different kinds
+function sugAdd(kind,bank,book,score,why,extra){
+  if(!extra||!extra.options){if((S.rej||{})[idKey([...bank,...book].map(r=>r.id))])return null}
+  const s=Object.assign({id:'s'+(S.sseq=(S.sseq||1)+1),kind,bank:bank.map(r=>r.id),book:book.map(r=>r.id),score,why},extra||{});
+  if(s.options)s.options=s.options.filter(o=>!(S.rej||{})[idKey([...o.bank,...o.book])]);
+  if(s.options&&!s.options.length)return null;
+  S.sugs.push(s);for(const r of[...bank,...book])r.g=-1;if(s.options)for(const o of s.options)for(const id of[...o.bank,...o.book]){const r=byId(id);if(r)r.g=-1}
+  return s}
+// Knock-offs on one side: automatic only with the same reference (or the same details and a reversal word) when the pair
+// is the only one possible for both lines; otherwise suggested
+function hyKO(res){const rej=S.rej||{};
   for(const key of['book','bank']){const A=S[key].filter(x=>!x.g&&x.amt),c=[];
     const neg=new Map();for(const b of A)if(b.amt<0){const k=-b.amt;neg.has(k)?neg.get(k).push(b):neg.set(k,[b])}
     for(const a of A)if(a.amt>0)for(const b of neg.get(a.amt)||[])if(sameDoc(a,b)){const d=Math.abs(dn(a.date)-dn(b.date));if(d>400)continue;const w=words(dkOf(a));let sh=0;for(const x of words(dkOf(b)))if(w.has(x))sh++;if(ndOf(a)===ndOf(b))sh+=100;c.push([d*1000-sh,a,b])}
-    c.sort((x,y)=>x[0]-y[0]);
-    for(const[,a,b]of c)if(!a.g&&!b.g){key==='book'?group([],[a,b],'rev'):group([a,b],[],'rev');ko++}}
-  for(const[b,l]of pairByDate(S.bank,S.book,tol)){group([b],[l],'auto');one++}
-  // Batches: one line on one side against several smaller lines of the same direction on the other, within the window.
-  // Pass 1: all the candidates on one day add up to it. Pass 2: all the candidates in one month, or in one month with
-  // the same first words, add up to it. Pass 3: some of the 40 nearest candidates add up to it.
-  // Groups of candidates are indexed by the sums of their smallest lines, so each line looks up its own amount.
+    c.sort((x,y)=>x[0]-y[0]);const cnt=new Map();for(const[,a,b]of c){cnt.set(a,(cnt.get(a)||0)+1);cnt.set(b,(cnt.get(b)||0)+1)}
+    for(const[,a,b]of c)if(!a.g&&!b.g){if(rej[idKey([a.id,b.id])])continue;
+      const r=refScore(a,b),strong=r.s===SC.REF||!!dkOf(a)&&dkOf(a)===dkOf(b)&&(REVW.test(a.desc||'')||REVW.test(b.desc||''));
+      if(strong&&cnt.get(a)===1&&cnt.get(b)===1&&!a.bf&&!b.bf){key==='book'?group([],[a,b],'rev'):group([a,b],[],'rev');res.ko++}
+      else sugAdd('rev',key==='bank'?[a,b]:[],key==='book'?[a,b]:[],strong?80:70,['an entry and its reversal on the same side',r.why||(REVW.test(a.desc+' '+b.desc)?'a reversal word in the details':'')].filter(Boolean))}}}
+// One-to-one: every open bank line against every open cashbook line of the same amount within the window (large groups
+// of one amount: the 4 nearest by date either side, plus any sharing a reference)
+function hyOne(win,first,res){
+  const B=new Map(),rej=S.rej||{},hasRej=Object.keys(rej).length>0;
+  for(const x of S.bank)if(!x.g&&x.amt){let e=B.get(x.amt);if(!e)B.set(x.amt,e={b:[],l:[]});e.b.push(x)}
+  for(const y of S.book)if(!y.g&&y.amt){const e=B.get(y.amt);if(e)e.l.push(y)}
+  const okW=(x,y)=>{if(x.bf&&y.bf)return false;if(x.bf||y.bf){const o=x.bf?y:x,f=x.bf?x:y;return o.date>=f.date&&(mdiff(x,y)<=win||mi(o.date)<=first+SC.LOOK)}return mdiff(x,y)<=win};
+  const isRej=(x,y)=>hasRej&&!!rej[idKey([x.id,y.id])];
+  // Lines compete only with lines of the same amount, so each amount is decided on its own
+  for(const{b,l}of B.values()){if(!l.length)continue;
+    if(b.length===1&&l.length===1){const x=b[0],y=l[0];if(!okW(x,y)||isRej(x,y))continue;const p=pairScore(x,y);
+      if(p.s>=SC.AUTO&&!p.conflict&&!x.bf&&!y.bf){const g=group([x],[y],'auto');S.groups[g].sc=p.s;res.one++}
+      else if(p.s>=SC.SUG)sugAdd('one',[x],[y],p.s,pWhy(p));continue}
+    const P=[],cand=new Map();
+    const add=(x,y)=>{if(!okW(x,y)||isRej(x,y))return;const p=pairScore(x,y);p.x=x;p.y=y;P.push(p);for(const z of[x,y]){const a=cand.get(z);a?a.push(p):cand.set(z,[p])}};
+    if(b.length*l.length<=2500){for(const x of b)for(const y of l)add(x,y)}
+    else{const ls=[...l].sort((p,q)=>dn(p.date)-dn(q.date)),ds=ls.map(y=>dn(y.date)),tk=new Map();
+      for(const y of l)for(const t of refToks(y)){const a=tk.get(t);a?a.push(y):tk.set(t,[y])}
+      for(const x of b){const d=dn(x.date);let lo=0,hi=ds.length;while(lo<hi){const m=(lo+hi)>>1;ds[m]<d?lo=m+1:hi=m}
+        const seen=new Set();for(let i=Math.max(0,lo-4);i<Math.min(ls.length,lo+4);i++)seen.add(ls[i]);
+        for(const t of refToks(x)){const a=tk.get(t)||[];for(let i=0;i<a.length&&seen.size<40;i++)seen.add(a[i])}
+        for(const y of seen)add(x,y)}}
+    P.sort((p,q)=>q.s-p.s);
+    const used=new Set(),other=(z,p)=>z===p.x?p.y:p.x;
+    const rival=(z,p)=>{let m=-1;for(const o of cand.get(z))if(o!==p&&!used.has(other(z,o))&&o.s>m)m=o.s;return m};
+    for(const p of P){if(p.s<SC.AUTO)break;if(used.has(p.x)||used.has(p.y)||p.conflict||p.x.bf||p.y.bf)continue;
+      if(rival(p.x,p)>p.s-SC.MARGIN||rival(p.y,p)>p.s-SC.MARGIN)continue;
+      used.add(p.x);used.add(p.y);const g=group([p.x],[p.y],'auto');S.groups[g].sc=p.s;res.one++}
+    const resv=new Set(),soft=new Set();
+    for(const p of P){if(p.s<SC.SUG)break;const{x,y}=p;if(used.has(x)||used.has(y)||resv.has(x)||resv.has(y))continue;
+      const near=z=>cand.get(z).filter(o=>o!==p&&o.s>=SC.SUG&&o.s>p.s-SC.MARGIN&&!used.has(other(z,o))&&!resv.has(other(z,o)));
+      const nx=near(x),ny=near(y);
+      if(!nx.length&&!ny.length){if(soft.has(x)||soft.has(y))continue;if(sugAdd('one',[x],[y],p.s,pWhy(p))){resv.add(x);resv.add(y)}continue}
+      const z=nx.length>=ny.length?x:y,opts=[p,...(z===x?nx:ny)].sort((a,b)=>b.s-a.s);
+      const s=sugAdd('choice',z===x?[x]:[],z===y?[y]:[],opts[0].s,['several lines fit almost equally well: choose one, or none'],{options:opts.map(o=>({bank:[o.x.id],book:[o.y.id],score:o.s,why:pWhy(o)}))});
+      if(s){resv.add(z);opts.forEach(o=>soft.add(other(z,o)))}}}}
+// Evidence that a batch belongs together: every line of the many side carries a number the single line carries or a
+// range it names (RCPTS 601-603), or shares a word, abbreviation or initials with it. Amounts adding up is not evidence.
+function batchEv(one,many,oneIsBank){
+  const T=refToks(one),rng=[...String(one.desc+' '+one.ref).matchAll(/(\d{2,})\s*-\s*(\d{2,})/g)].map(m=>[+m[1],+m[2]]).filter(([a,b])=>b>a&&b-a<1000);
+  if(many.every(r=>[...refToks(r)].some(t=>T.has(t)||rng.some(([a,b])=>+t>=a&&+t<=b))))return{s:85,why:['the number of every line appears in the single line']};
+  const ds=many.map(r=>oneIsBank?descScore(one,r):descScore(r,one));
+  if(ds.every(d=>d.s>=10))return{s:75,why:['the details of every line agree with the single line ('+ds[0].why.replace(/^details agree \(|\)$/g,'')+')']};
+  return null}
+function hyBatch(tol,res){
+  const g0=S.next;
   const ax=x=>Math.abs(x.amt);
   function sumIndex(many,keyOf){
     const K=new Map(),idx=new Map();
@@ -797,14 +938,14 @@ function reconcile(keepManual){
     const dayK=r=>[r.date],I=sumIndex(manyS,dayK);
     for(const x of oneS.filter(r=>!r.g)){
       const hs=I.find(x,kk=>inWin(x,kOf(kk)));if(!hs.length)continue;hs.sort((p,q)=>p[0]<q[0]?-1:1);const hit=hs[0][1];
-      isBank?group([x],hit,'batch'):group(hit,[x],'batch');bat++;I.dirty(hit,dayK)}
+      isBank?group([x],hit,'batch'):group(hit,[x],'batch');I.dirty(hit,dayK)}
   }
   for(const[oneS,manyS,isBank]of[[S.bank,S.book,true],[S.book,S.bank,false]]){
     const monK=r=>{const m=r.date.slice(0,7),w=String(r.desc).toUpperCase().match(/[A-Z]{2,}/g)||[];return[m,m+'|'+w.slice(0,3).join(' ')]},I=sumIndex(manyS,monK);
     for(const x of oneS.filter(r=>!r.g)){
       const mk=x.date.slice(0,7),hs=I.find(x,kk=>inWin(x,kOf(kk)));if(!hs.length)continue;
       hs.sort((p,q)=>(kOf(q[0]).startsWith(mk)?1:0)-(kOf(p[0]).startsWith(mk)?1:0)||(kOf(p[0])<kOf(q[0])?-1:1));const hit=hs[0][1];
-      isBank?group([x],hit,'batch'):group(hit,[x],'batch');bat++;I.dirty(hit,monK)}
+      isBank?group([x],hit,'batch'):group(hit,[x],'batch');I.dirty(hit,monK)}
   }
   for(const[oneS,manyS,isBank]of[[S.bank,S.book,true],[S.book,S.bank,false]]){
     // Open lines of the other side by direction and month, in file order, with a copy sorted by size
@@ -831,19 +972,117 @@ function reconcile(keepManual){
       for(let d=0;d<=tol&&cs.length<40;d++){const lvl=d?[...take(sg+'|'+(m0-d),x,40-cs.length),...take(sg+'|'+(m0+d),x,40-cs.length)].sort((p,q)=>pos.get(p)-pos.get(q)):take(sg+'|'+m0,x,40);cs.push(...lvl)}
       cs=cs.slice(0,40).sort((a,b)=>ax(b)-ax(a));
       const hit=cs.length>1&&(big&&small(Math.abs(x.amt),cs)||subset(x.amt,cs,lim));
-      if(hit){isBank?group([x],hit,'batch'):group(hit,[x],'batch');bat++;
+      if(hit){isBank?group([x],hit,'batch'):group(hit,[x],'batch');
         for(const r of hit)if(!gone.has(r))tidy(Math.sign(r.amt)+'|'+mi(r.date))}
     }
   }
-  // A lump correction (a receipt on the credit side or a payment on the debit side) reversing several entries
-  for(const key of['book','bank'])for(const x of S[key].filter(r=>!r.g&&isCorr(r)).sort((a,b)=>Math.abs(b.amt)-Math.abs(a.amt))){
-    if(x.g)continue;const hit=lumpFor(x,S[key],true);if(hit){key==='book'?group([],[x,...hit],'rev'):group([x,...hit],[],'rev');ko++}}
-  // Items that stay open for months (a January cheque presented in June, last year's lodgement credited in January)
-  let late=0;
-  for(const[b,l]of pairByDate(S.bank,S.book,12)){const g=group([b],[l],'late');S.groups[g].mons=dd(b,l);late++}
-  return{one,bat,late,ko};
+  // The passes above find lines that add up; each batch is kept only as a suggestion, and only with evidence
+  const GL=new Map();for(const[a,bk]of[[S.bank,true],[S.book,false]])for(const r of a)if(r.g>=g0){let e=GL.get(r.g);if(!e)GL.set(r.g,e={b:[],l:[]});(bk?e.b:e.l).push(r)}
+  for(const[g,{b,l}]of GL){for(const r of b)r.g=0;for(const r of l)r.g=0;delete S.groups[g];const oneIsBank=b.length===1,one=oneIsBank?b[0]:l[0],many=oneIsBank?l:b;
+    const ev=batchEv(one,many,oneIsBank);if(ev&&sugAdd('batch',b,l,ev.s,['lines add up exactly',...ev.why]))res.bat++}
 }
-function runMatch(keep){const r=reconcile(keep);render();toast(`${r.ko?`Knocked off ${r.ko} reversal${r.ko>1?'s':''} or correcting entr${r.ko>1?'ies':'y'}. `:''}Matched ${r.one} one-to-one${r.bat?`, ${r.bat} batch${r.bat>1?'es':''}`:''}${r.late?` and ${r.late} pair${r.late>1?'s':''} further apart than the month window (marked Late: check them)`:''}`)}
+// A lump correction (a receipt on the credit side or a payment on the debit side) reversing several entries: suggested
+function hyLump(){
+  for(const key of['book','bank'])for(const x of S[key].filter(r=>!r.g&&isCorr(r)).sort((a,b)=>Math.abs(b.amt)-Math.abs(a.amt))){
+    if(x.g)continue;const hit=lumpFor(x,S[key],true);if(hit)sugAdd('rev',key==='bank'?[x,...hit]:[],key==='book'?[x,...hit]:[],70,['one correcting entry equals the '+hit.length+' entries it reverses'])}}
+// Net of charges and part settlements, between lines still open (always suggestions, and only with evidence):
+//  1 a cashbook line equal to a larger bank line less a bank charge (nearest by date to it)
+//  2 a cashbook line and a bank line a little apart (no more than 1% and N5,000) with no charge line: the difference is
+//    split off the larger line as a bank charge (Schedule 4) when the officer confirms
+//  3 a part payment: a smaller bank line carrying the cashbook line's reference; the unpaid balance is split off and
+//    stays outstanding when the officer confirms
+function hyNet(win,res){
+  const t0=performance.now(),free=r=>!r.g&&r.amt,FB=S.bank.filter(free),FL=S.book.filter(free);if(!FB.length||!FL.length)return;
+  const by={1:[],'-1':[]};for(const r of FB)by[Math.sign(r.amt)].push(r);for(const k in by)by[k].sort((p,q)=>Math.abs(p.amt)-Math.abs(q.amt));
+  const lower=(a,v)=>{let lo=0,hi=a.length;while(lo<hi){const m=(lo+hi)>>1;Math.abs(a[m].amt)<v?lo=m+1:hi=m}return lo};
+  const CH=new Map();for(const r of FB)if(chgOf(r)){const a=CH.get(r.amt);a?a.push(r):CH.set(r.amt,[r])}
+  const TK=new Map();for(const r of FB)for(const t of refToks(r)){const a=TK.get(t);a?a.push(r):TK.set(t,[r])}
+  const ev=(m,x)=>{const r=refScore(m,x);if(r.conflict)return null;const d=descScore(m,x);if(d.mconf)return null;return r.s||d.s>=10?{s:r.s+d.s,why:[r.why,d.s>=10?d.why:''].filter(Boolean)}:null};
+  for(const x of FL.sort((a,b)=>Math.abs(b.amt)-Math.abs(a.amt))){if(x.g)continue;if(performance.now()-t0>3000)break;
+    const ax=Math.abs(x.amt),lim=Math.min(SC.NETMAX,Math.ceil(ax*SC.NETPCT)),A=by[Math.sign(x.amt)],ok=m=>!m.g&&mdiff(m,x)<=win;
+    let best=null;
+    for(let i=lower(A,ax-lim);i<A.length&&Math.abs(A[i].amt)<=ax+lim;i++){const m=A[i];if(!ok(m)||m.amt===x.amt)continue;const e=ev(m,x);if(!e)continue;
+      const need=x.amt-m.amt,cs=(CH.get(need)||[]).filter(c=>!c.g&&c!==m&&mdiff(c,m)<=win&&Math.abs(m.amt)>ax).sort((p,q)=>Math.abs(dn(p.date)-dn(m.date))-Math.abs(dn(q.date)-dn(m.date)));
+      const day=Math.abs(dn(m.date)-dn(x.date)),c=cs[0];
+      const cand=c?{kind:'net',b:[m,c],why:['the bank line less the charge of '+ab(-c.amt)+' on '+fdy(c.date)+' equals the cashbook line',...e.why],s:60+e.s,day}
+        :m.amt<x.amt?{kind:'net',b:[m],why:['a difference of '+ab(m.amt-x.amt)+' is taken as a bank charge (Schedule 4)',...e.why],s:55+e.s,day,split:x.amt>0?{id:x.id,part:m.amt}:{id:m.id,part:x.amt}}:null;
+      if(cand&&(!best||cand.s>best.s||cand.s===best.s&&cand.day<best.day))best=cand}
+    if(!best){const seen=new Set(),hits=[];
+      for(const t of refToks(x))for(const m of(TK.get(t)||[]).slice(0,200))if(!seen.has(m)){seen.add(m);
+        if(ok(m)&&Math.sign(m.amt)===Math.sign(x.amt)&&Math.abs(m.amt)<ax-lim){const e=ev(m,x);if(e&&refScore(m,x).s)hits.push([m,e])}}
+      if(hits.length===1){const[m,e]=hits[0];best={kind:'partial',b:[m],s:60+e.s,why:['part payment of '+ab(m.amt)+' of '+ab(x.amt)+'; '+ab(x.amt-m.amt)+' stays outstanding',...e.why],split:{id:x.id,part:m.amt}}}}
+    if(best&&sugAdd(best.kind,best.b,[x],Math.min(89,best.s),best.why,best.split?{split:best.split}:null))res.net=(res.net||0)+1}
+}
+function reconcile(keepManual){
+  S.mv=MV;snap();BYI=null;
+  // The officer's own work (manual matches and confirmed suggestions) is kept when asked; everything else is worked out again
+  const drop=Object.keys(S.groups).map(Number).filter(g=>!(keepManual&&(S.groups[g].how==='manual'||S.groups[g].st==='ok')));
+  if(drop.length){const D=new Set(drop),sp=drop.map(g=>S.groups[g].split).filter(Boolean);for(const a of[S.bank,S.book])for(const r of a)if(D.has(r.g))r.g=0;for(const g of drop)delete S.groups[g];sp.forEach(unsplit)}
+  S.sugs=[];S.rej=S.rej||{};
+  const tol=S.win??6,res={auto:0,sug:0,one:0,bat:0,late:0,ko:0,net:0};
+  const nb=all().filter(x=>!x.bf);let first=Infinity;for(const x of nb){const v=mi(x.date);if(v<first)first=v}
+  try{hyKO(res);hyOne(tol,first,res);hyBatch(tol,res);hyLump();hyNet(tol,res)}
+  finally{for(const a of[S.bank,S.book])for(const r of a)if(r.g<0)r.g=0}
+  res.auto=res.one+res.ko;res.sug=S.sugs.length;return res;
+}
+function runMatch(keep){const r=reconcile(keep);render();toast(`Matched ${r.auto} automatically${r.ko?` (${r.ko} knock-off${r.ko>1?'s':''})`:''}. ${r.sug?`${r.sug} suggestion${r.sug>1?'s':''} to check under To review on the Matching page.`:'No suggestions to check.'} Unmatched lines wait for you to classify them on the Schedules page.`)}
+// ===== Officer review: suggestions, classification, status, decision log =====
+// Suggestions whose lines have been matched since (by hand, or another suggestion) are dropped; a choice keeps the
+// options still open
+function liveSugs(){const a=S.sugs||[];let ch=false;const out=[];
+  for(const s of a){const ok=id=>{const r=byId(id);return!!r&&!r.g};
+    if(s.options){if(![...s.bank,...s.book].every(ok)){ch=true;continue}const o=s.options.filter(o=>[...o.bank,...o.book].every(ok));if(!o.length){ch=true;continue}if(o.length!==s.options.length){ch=true;out.push(Object.assign({},s,{options:o}));continue}out.push(s)}
+    else if([...s.bank,...s.book].every(ok))out.push(s);else ch=true}
+  if(ch)S.sugs=out;return S.sugs||[]}
+let PSET=null;const pendSet=()=>{const a=liveSugs();if(PSET&&PSET.a===a)return PSET.s;const s=new Set();for(const g of a){[...g.bank,...g.book].forEach(id=>s.add(id));(g.options||[]).forEach(o=>[...o.bank,...o.book].forEach(id=>s.add(id)))}PSET={a,s};return s};
+// Treatments an open line can have: the schedules that suit its side and sign, "requires correction" or "leave unresolved"
+const allowedOf=(x,bk)=>bk?(x.amt<0?[1]:x.fee?[2,4]:[2]):(x.amt>0?[5]:[3,4]);
+const CLSL={err:'Requires correction',hold:'Leave unresolved'};
+const propOf=(x,bk)=>bk&&isCorr(x)&&REVW.test(x.desc||'')?'err':autoCatS(x,bk);
+const impactOf=a=>a.reduce((t,x)=>t+(inBook(x)?-x.amt:x.amt),0);
+function statusOf(k){
+  const R=recon(k),cv=cover(k),P=pendSet(),pend=R.unc.filter(x=>P.has(x.id)).length,unc=R.unc.length-pend,exc=R.exc.length,imp=impactOf(R.exc);
+  const checks={files:cv.bank&&cv.book,pending:pend,unclassified:unc,exceptions:exc,difference:R.diff,explainedByExceptions:exc>0&&R.diff===imp};
+  const status=!checks.files||pend||unc?STAT.ip:!exc&&!R.diff?STAT.ok:exc&&R.diff===imp?STAT.ex:STAT.ip;
+  return{status,checks}}
+function sDecide(id,o,yes){
+  const s=liveSugs().find(z=>z.id===id);if(!s)return{ok:false,why:'That suggestion is no longer open'};
+  const by=String((o&&o.by)||officer()),reason=String((o&&o.reason)||'').trim();
+  if(!yes){const keys=s.options?(o&&o.option!=null?[s.options[o.option]]:s.options).filter(Boolean).map(p=>idKey([...p.bank,...p.book])):[idKey([...s.bank,...s.book])];
+    const R=S.rej=S.rej||{};keys.forEach(k=>R[k]=1);
+    S.sugs=S.sugs.filter(z=>z!==s);if(s.options&&o&&o.option!=null){const left=s.options.filter((p,i)=>i!==o.option);if(left.length)S.sugs.push(Object.assign({},s,{options:left}))}
+    logAdd({act:'reject',by,kind:s.kind,lines:keys.join(' / '),score:s.score,reason});return{ok:true}}
+  let bank=s.bank,book=s.book,score=s.score;
+  if(s.options){const p=s.options[o&&o.option!=null?o.option:-1];if(!p)return{ok:false,why:'Choose one of the options'};bank=p.bank;book=p.book;score=p.score}
+  const b=bank.map(byId),l=book.map(byId);if([...b,...l].some(x=>!x||x.g))return{ok:false,why:'A line in it has been matched since'};
+  const sb=sum(b),sl=sum(l);if(b.length&&l.length&&sb&&sl&&Math.sign(sb)!==Math.sign(sl))return{ok:false,why:'The bank and cashbook sides go in opposite directions'};
+  let split=null;
+  if(s.split){const x=byId(s.split.id),bk=inBook(x),arr=bk?S.book:S.bank,r=Object.assign({},x,{id:x.id+'~r',amt:x.amt-s.split.part,g:0,splitOf:x.id});delete r.bal;delete r.cat;delete r.cls;
+    if(s.kind==='net'){r.fee=true;r.cls=4;r.cat=4}else r.cls=autoCatS(r,bk);
+    split={id:x.id,amt:x.amt,rid:r.id};x.amt=s.split.part;arr.splice(arr.indexOf(x)+1,0,r);BYI=null;undo=[]}
+  const g=group(b,l,'confirmed');Object.assign(S.groups[g],{kind:s.kind,st:'ok',by,at:new Date().toISOString(),sc:score},split?{split}:{},reason?{reason}:{});
+  S.sugs=S.sugs.filter(z=>z!==s);
+  logAdd({act:'confirm',by,kind:s.kind,lines:idKey([...bank,...book]),score,reason,group:g,...(split?{split:`${split.id} ${ab(split.amt)} split: ${ab(s.split.part)} matched, ${ab(split.amt-s.split.part)} left as ${split.rid}`}:{})});
+  return{ok:true,group:g}}
+function unclassified(){
+  const sb=span(S.bank),sl=span(S.book),cB=sb?sb[0]+'-01':'',cL=sl?sl[0]+'-01':'',P=pendSet(),out=[];
+  for(const[a,bk]of[[S.book,true],[S.bank,false]])for(const x of a)if(!x.g&&x.amt&&x.cls==null&&!x.bf&&!P.has(x.id)&&!(bk?cB&&x.date<cB:cL&&x.date<cL))out.push(x);
+  return out}
+function classify(id,cls,o){const x=byId(id);if(!x)return{ok:false,why:'No such line'};if(x.g)return{ok:false,why:'The line is matched'};
+  const bk=inBook(x),by=String((o&&o.by)||officer()),reason=String((o&&o.reason)||'').trim();
+  if(cls==null||cls===''){delete x.cls;delete x.cat;logAdd({act:'unclassify',by,lines:id,reason});return{ok:true}}
+  const n=+cls;if(!(cls==='err'||cls==='hold'||allowedOf(x,bk).includes(n)))return{ok:false,why:'That treatment does not suit a '+(bk?(x.amt<0?'cashbook payment':'cashbook receipt'):(x.amt<0?'bank debit':'bank credit'))};
+  const was=x.cls;x.cls=typeof cls==='string'&&!/^\d$/.test(cls)?cls:n;if(typeof x.cls==='number'){if(x.cls===autoCatS(x,bk))delete x.cat;else x.cat=x.cls}else delete x.cat;delete x.legacy;
+  logAdd({act:'classify',by,lines:id,to:typeof x.cls==='number'?'Schedule '+x.cls:CLSL[x.cls],...(was!=null?{from:typeof was==='number'?'Schedule '+was:CLSL[was]}:{}),reason});return{ok:true}}
+const BRSAPI={
+  suggestions:()=>liveSugs().map(s=>({id:s.id,kind:s.kind,bank:[...s.bank],book:[...s.book],score:s.score,why:[...s.why],...(s.split?{split:{...s.split}}:{}),...(s.options?{options:s.options.map(o=>({bank:[...o.bank],book:[...o.book],score:o.score,why:[...o.why]}))}:{})})),
+  confirm:(id,o)=>sDecide(id,o||{},true),
+  reject:(id,o)=>sDecide(id,o||{},false),
+  unclassified:()=>unclassified().map(x=>({id:x.id,side:inBook(x)?'book':'bank',date:x.date,desc:x.desc,amt:x.amt,proposed:propOf(x,inBook(x))})),
+  classify,
+  status:k=>statusOf(k),
+  log:()=>[...(S.log||[])],
+};
 
 function months(){const ds=[...lineMonths()].sort();if(!ds.length)return[];const o=[];let[y,m]=ds[0].split('-').map(Number);const[ey,em]=ds[ds.length-1].split('-').map(Number);while(y<ey||y===ey&&m<=em){o.push(`${y}-${pad(m)}`);if(++m>12){m=1;y++}}return o}
 const monEnd=k=>{const[y,m]=k.split('-').map(Number);return`${k}-${pad(new Date(y,m,0).getDate())}`};
@@ -896,9 +1135,12 @@ const CHG_FEE=/\b(COMM|CHARGES?|FEES?|EMTL|TRANSFER LEVY|E-?LEVY|SMS|ALERT|MAINT
 const isChg=d=>{d=String(d||'').replace(/Txn Amount\s*-?\s*NGN[\d.,]*[\s-]*(VAT\s*-?)?/gi,' ');return CHG.test(d)&&(!PAYT.test(d)||CHG_FEE.test(d))};
 const chgOf=x=>{const c=lc(x);return c.c??(c.c=isChg(x.desc))};
 // The side is passed when it is already known (the monthly statement), which saves looking it up for every open item
-const autoCatS=(x,bk)=>bk?(x.amt<0?1:2):x.amt>0?5:chgOf(x)?4:3,catOfS=(x,bk)=>((bk?x.amt<0:x.amt>0)?ADDC:LESSC).includes(+x.cat)?+x.cat:autoCatS(x,bk);
+// Treatments are restricted to the side and sign: a cashbook payment is an unpresented payment, a receipt an uncredited
+// lodgement (or a bank charge when it is the charge split off a net-of-charge receipt), a bank debit a direct debit or
+// a bank charge, a bank credit a direct credit
+const autoCatS=(x,bk)=>bk?(x.amt<0?1:x.fee?4:2):x.amt>0?5:chgOf(x)?4:3,catOfS=(x,bk)=>allowedOf(x,bk).includes(+x.cat)?+x.cat:autoCatS(x,bk);
 const autoCat=x=>autoCatS(x,inBook(x));
-const catSel=x=>{const c=catOf(x),L=lab();return`<select data-cat="${esc(x.id)}" aria-label="Schedule for this item" title="Move this item to another schedule">${(isAdd(x)?ADDC:LESSC).map(n=>`<option value="${n}"${n===c?' selected':''}>${esc(L[n])}</option>`).join('')}</select>${x.cat?'<small class="note"> by hand</small>':''}`};
+const catSel=x=>{const c=catOf(x),L=lab(),bk=inBook(x);return`<select data-cat="${esc(x.id)}" aria-label="Schedule for this item" title="Treatment of this item">${allowedOf(x,bk).map(n=>`<option value="${n}"${n===c?' selected':''}>${esc(L[n])}</option>`).join('')}${x.g?'':`<option value="err">${CLSL.err}</option><option value="hold">${CLSL.hold}</option>`}</select>${x.cat?'<small class="note"> by hand</small>':x.legacy?'<small class="note"> earlier treatment</small>':''}`};
 const catOf=x=>catOfS(x,inBook(x));
 const lab=()=>{const o=Object.assign({},DEFLAB);for(const[k,v]of Object.entries((S&&S.labels)||{}))if(v)o[k]=v;return o};
 // Cached per list and its length: large files would otherwise sort every date on each refresh
@@ -916,9 +1158,12 @@ function recon0(kk){
   const open=x=>!x.g||gmax[x.g]>E;
   const sb=span(S.bank),sl=span(S.book),cB=sb?sb[0]+'-01':'',cL=sl?sl[0]+'-01':'';
   // One pass over each side up to the month end: balances, and the open items (before or after the other file starts)
-  const preL=[],preB=[],uL=[],uB=[],cbal={};let bsum=0,printed=null;
-  for(const x of S.book){if(x.date>E)continue;if(!x.bf)cbal[x.code]=(cbal[x.code]||0)+x.amt;if(open(x)){if(!x.bf&&cB&&x.date<cB)preL.push(x);else uL.push(x)}}
-  for(const x of S.bank){if(x.date>E)continue;if(!x.bf)bsum+=x.amt;if(x.bal!=null)printed=x.bal;if(open(x)){if(!x.bf&&cL&&x.date<cL)preB.push(x);else uB.push(x)}}
+  // An open item goes into a schedule only once reviewed: matched later, brought forward from a list, or classified by
+  // the officer. Unmatched lines not yet classified (unc) and exceptions (exc) are kept out and reported.
+  const preL=[],preB=[],uL=[],uB=[],unc=[],exc=[],cbal={};let bsum=0,printed=null;
+  const put=(x,u)=>{if(!x.amt||x.g||x.bf&&typeof x.cls!=='string'||typeof x.cls==='number')u.push(x);else(typeof x.cls==='string'?exc:unc).push(x)};
+  for(const x of S.book){if(x.date>E)continue;if(!x.bf)cbal[x.code]=(cbal[x.code]||0)+x.amt;if(open(x)){if(!x.bf&&cB&&x.date<cB)preL.push(x);else put(x,uL)}}
+  for(const x of S.bank){if(x.date>E)continue;if(!x.bf)bsum+=x.amt;if(x.bal!=null)printed=x.bal;if(open(x)){if(!x.bf&&cL&&x.date<cL)preB.push(x);else put(x,uB)}}
   const cb=Object.entries(S.codes||{}).map(([code,C])=>({code,name:C.name||'',bal:(C.lb||0)+(cbal[code]||0),end:(C.ends||{})[k]}));
   const lc=cb.reduce((a,x)=>a+x.bal,0),bc=S.ob+bsum;
   const L=lab(),D={1:'Payments recorded in the Oracle cashbook but not yet reflected as debits in the bank statement as at the reporting date (cheques, electronic funds transfers, bank transfers and other payment methods)',2:'Receipts in the cashbook not yet credited by the bank',3:'Debits by the bank not yet in the cashbook (transfers, deductions, shares)',4:'Bank charges not yet in the cashbook (COMM, VAT, EMTL, SMS alerts, COT, stamp duty)',5:'Credits in the bank not yet receipted in the cashbook'};
@@ -927,7 +1172,7 @@ function recon0(kk){
   const abs=a=>a.reduce((s,r)=>s+Math.abs(r.amt),0);
   sch.forEach(sc=>{sc.tot=abs(sc.items);sc.items.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);sc.months=[];for(const x of sc.items){const mk=x.date.slice(0,7);let m=sc.months[sc.months.length-1];if(!m||m.k!==mk)sc.months.push(m={k:mk,items:[]});m.items.push(x)}sc.months.forEach(m=>m.tot=abs(m.items))});
   const add=sch[0].tot+sch[4].tot,less=sch[1].tot+sch[2].tot+sch[3].tot,calc=lc+add-less,actual=printed??bc;
-  return{k,E,gmax,uB,uL,preL,preB,bc,lc,cb,sch,add,less,calc,actual,printed,diff:actual-calc};
+  return{k,E,gmax,uB,uL,preL,preB,unc,exc,bc,lc,cb,sch,add,less,calc,actual,printed,diff:actual-calc};
 }
 const asAt=(k=S.mon)=>k?monEnd(k):'';
 const longDate=d=>{if(!d)return'';const[y,m,x]=d.split('-');return`${+x} ${MF[+m-1]} ${y}`};
@@ -948,7 +1193,10 @@ function stmtRows(R){
   o.forEach(r=>{if(r.a===undefined)r.a=null;if(r.b===undefined)r.b=null});return o;
 }
 function rowHTML(r){
-  const G=S.groups[r.g],st=r.g?`<button class="chip${G?.how==='batch'?' b':G?.how==='late'?' l':G?.how==='rev'||G?.ko?' k':''}" data-un="${r.g}" title="${G?.how==='batch'?'Batch of '+G.n+' lines. ':G?.how==='late'?'Same amount, '+(G.mons!=null?G.mons+' month'+(G.mons>1?'s':''):G.days+' days')+' apart. Check that it is the same item. ':G?.how==='rev'||G?.ko?'Knocked off against its reversal on the same side. ':''}Click to unmatch">${G?.how==='batch'?'Batch ':G?.how==='late'?'Late ':G?.how==='rev'||G?.ko?'K/O ':''}M${r.g} ×</button>`:`<span class="dot" title="Open"></span>`;
+  const G=S.groups[r.g],cf=G&&G.how==='confirmed',kd=cf?G.kind:G&&G.how,pend=!r.g&&pendSet().has(r.id);
+  const tip=!G?'':(kd==='batch'?'Batch of '+G.n+' lines. ':kd==='late'?'Same amount, '+(G.mons!=null?G.mons+' month'+(G.mons>1?'s':''):G.days+' days')+' apart. Check that it is the same item. ':kd==='rev'||G.ko?'Knocked off against its reversal on the same side. ':kd==='net'?'Net of charges. ':kd==='partial'?'Part settlement. ':'')+
+    (cf?`Confirmed by ${G.by||'the officer'}${G.at?' on '+fdy(G.at.slice(0,10)):''}. `:G.how==='manual'?`Matched by hand${G.by?' by '+G.by:''}${G.reason?' ('+G.reason+')':''}. `:G.how==='auto'?`Matched automatically${G.sc?' (score '+G.sc+')':''}. `:'');
+  const st=r.g?`<button class="chip${kd==='batch'?' b':kd==='late'?' l':kd==='rev'||G?.ko?' k':cf?' c':''}" data-un="${r.g}" title="${esc(tip)}Click to unmatch">${cf?'✓ ':''}${kd==='batch'?'Batch ':kd==='late'?'Late ':kd==='rev'||G?.ko?'K/O ':kd==='net'?'Net ':kd==='partial'?'Part ':''}M${r.g} ×</button>`:pend?`<span class="sgt" title="In a suggestion waiting under To review">Suggested</span>`:`<span class="dot" title="Open"></span>`;
   return `<div class="row${r.g?' m':''}${sel.has(r.id)?' on':''}" data-id="${esc(r.id)}" data-g="${r.g}" ${r.g?'':'tabindex="0" role="button" aria-pressed="'+sel.has(r.id)+'"'}>
   <span class="dt">${esc(fd(r.date))}</span><span class="ds"><div>${r.bf?'<span class="bft" title="Brought forward from the last reconciliation">B/F</span>':''}${esc(r.desc)}</div>${r.ref||(r.code!=null&&multi())?`<small>${r.code!=null&&multi()?'Code '+esc(r.code||'none')+(r.ref?' · ':''):''}${esc(r.ref)}</small>`:''}</span>
   <span class="am">${esc(mo(r.amt))}</span><span class="st">${st}</span></div>`;
@@ -968,13 +1216,13 @@ function side(key){
 // any other refresh works them out again
 let QUIET=false,RCkeep=null;function render(q){RC=q&&RCkeep?RCkeep:{};QUIET=!!q;try{render0()}finally{RCkeep=RC;RC=null;QUIET=false}}
 function render0(){
-  const R=recon(),B=S.bmeta||{},tot=S.bank.length+S.book.length;let m=0;for(const a of[S.bank,S.book])for(const r of a)if(r.g)m++;const nb=Object.values(S.groups).filter(g=>g.how==='batch').length;
+  const R=recon(),B=S.bmeta||{},tot=S.bank.length+S.book.length;let m=0;for(const a of[S.bank,S.book])for(const r of a)if(r.g)m++;const nb=Object.values(S.groups).filter(g=>g.how==='batch'||g.kind==='batch').length;
   const has=tot>0,hb=S.book.length>0,hn=S.bank.length>0,ms0=months();
   $('secSt').hidden=$('secM').hidden=!(hb||hn);
   document.querySelectorAll('[data-has]').forEach(x=>x.hidden=!has);$('smpB').hidden=has;
   $('upBook').textContent=hb?'Add or replace Oracle report':'Upload Oracle report';$('upBank').textContent=hn?'Add or replace bank statement':'Upload bank statement';
   const LM=lineMonths(),msL=ms0.filter(k=>k===R.k||LM.has(k));
-  $('months').innerHTML=msL.length>1?msL.map(k=>{const Q=recon(k),n=LM.has(k),cv=cover(k),need=!cv.bank?'Needs bank statement':!cv.book?'Needs cashbook':'';return`<button class="mchip" data-mon="${k}" aria-pressed="${k===R.k}"><b>${esc(MN[+k.slice(5)-1]+' '+k.slice(0,4))}</b><span class="${need||!n?'nl':Q.diff?'bad':'ok'}">${need||(!n?'No lines':Q.diff?'Off by '+esc(mo(Q.diff)):'Reconciled')}</span></button>`}).join(''):'';
+  $('months').innerHTML=msL.length>1?msL.map(k=>{const Q=recon(k),n=LM.has(k),cv=cover(k),need=!cv.bank?'Needs bank statement':!cv.book?'Needs cashbook':'';const T=need||!n?'':statusOf(k).status;return`<button class="mchip" data-mon="${k}" aria-pressed="${k===R.k}"><b>${esc(MN[+k.slice(5)-1]+' '+k.slice(0,4))}</b><span class="${need||!n?'nl':T===STAT.ok?'ok':'bad'}">${need||(!n?'No lines':T===STAT.ok?'Completed':T===STAT.ex?'With exceptions':'In progress'+(Q.diff?' · '+esc(mo(Q.diff)):''))}</span></button>`}).join(''):'';
   const ml=R.k?monName(R.k):'';
   $('bkBal').textContent=hb?mo(R.lc):'Not uploaded';$('bkBal').classList.toggle('none',!hb);
   $('bnBal').textContent=hn?mo(R.actual):'Not uploaded';$('bnBal').classList.toggle('none',!hn);
@@ -984,8 +1232,10 @@ function render0(){
   const msD=ms0.filter(k=>LM.has(k)&&cover(k).bank&&cover(k).book),offs=msD.filter(k=>recon(k).diff).length;
   const oddL=[...memoA(S.book,'far',()=>farOff(S.book.filter(x=>!x.bf))),...memoA(S.bank,'far',()=>farOff(S.bank.filter(x=>!x.bf)))];$('odd').hidden=!oddL.length;
   if(oddL.length){const ys=[...new Set(oddL.map(x=>x.date.slice(0,4)))].sort();$('oddT').textContent=`${oddL.length} uploaded line${oddL.length>1?'s have':' has'} a date far from the rest (${ys[0]}${ys.length>1?' to '+ys[ys.length-1]:''}). These dates were misread from the file and are why months you did not upload appear. Remove them, or upload the file again to replace it.`}
-  $('res').textContent=!(hb&&hn)?'Waiting for files':msD.length>1?(offs?offs+' of '+msD.length+' months off':msD.length+' months reconciled'):(R.diff?mo(R.diff):'Reconciled');$('res').className='big '+(!(hb&&hn)?'none':(msD.length>1?offs:R.diff)?'bad':'ok');
-  $('resInfo').textContent=!(hb&&hn)?'Upload both files for the same bank account. Monthly or yearly files are split into one statement per month.':`${ml}: ${R.diff?'difference still to explain.':R.uB.length+R.uL.length+' open items in the schedules.'} ${m} of ${tot} lines matched overall${nb?`, ${nb} as batches`:''}.`;
+  const stA=hb&&hn?msD.map(k=>statusOf(k).status):[],nIP=stA.filter(x=>x===STAT.ip).length,nEX=stA.filter(x=>x===STAT.ex).length,Q0=hb&&hn?statusOf(R.k):null,c0=Q0?Q0.checks:{};
+  $('res').textContent=!(hb&&hn)?'Waiting for files':msD.length>1?(nIP?nIP+' of '+msD.length+' months in progress':nEX?msD.length+' months completed, '+nEX+' with exceptions':msD.length+' months completed'):Q0.status;$('res').className='big '+(!(hb&&hn)?'none':(msD.length>1?nIP||nEX:Q0.status!==STAT.ok)?'bad':'ok');
+  const pl=(n,w)=>n+' '+w+(n===1?'':'s');
+  $('resInfo').textContent=!(hb&&hn)?'Upload both files for the same bank account. Monthly or yearly files are split into one statement per month.':`${ml}: ${Q0.status}${c0.pending?' · '+pl(c0.pending,'line')+' in suggestions to review':''}${c0.unclassified?' · '+pl(c0.unclassified,'item')+' to classify':''}${c0.exceptions?' · '+pl(c0.exceptions,'exception'):''}${R.diff?' · difference '+mo(R.diff):''}. ${m} of ${tot} lines matched overall${nb?`, ${nb} as batches`:''}.`;
   $('msg').textContent=!has?'Upload the Oracle cashbook and the bank statement for one account. Send a single month or a whole year: the app matches the lines and splits them into a statement for each month.':'Matching runs on its own after each upload. Pick a month below to see its statement and schedules.';
   $('smp').hidden=!S.sample;
   if(document.activeElement!==$('ob'))$('ob').value=NF.format(S.ob/100);
@@ -1004,17 +1254,19 @@ function render0(){
   const inData=LM.has(R.k)?1:0,first=ms[0];
   const c=S.cur==='NGN'||!S.cur?'₦':esc(S.cur),f=v=>v==null?'':v<0?'('+esc(ab(v))+')':esc(ab(v));
   $('rs').innerHTML=`<thead><tr><th></th><th class="r">${c}</th><th class="r">${c}</th></tr></thead><tbody>`+stmtRows(R).map(({l,a,b,cls:cl})=>`<tr class="${cl}"><td class="${cl.includes('lb')?'lb':''}${cl.includes('ind')?' ind':''}">${esc(l)}</td><td class="r">${a!=null?esc(ab(a)):''}</td><td class="r">${f(b)}</td></tr>`).join('')+'</tbody>';
-  $('chk').innerHTML=(R.preL.length||R.preB.length?`<span style="display:block;margin-bottom:6px">${R.preL.length?`${R.preL.length} cashbook line${R.preL.length>1?'s':''} (net ${esc(mo(sum(R.preL)))}) dated before the bank statement starts`:''}${R.preL.length&&R.preB.length?' and ':''}${R.preB.length?`${R.preB.length} bank line${R.preB.length>1?'s':''} dated before the cashbook starts`:''} are left out of the schedules: they are already in the opening balance. Upload the earlier statement, or enter the open items from the last reconciliation under Brought forward items, to bring them in.</span>`:'')+(!all().length?'':!inData?`<b>No lines dated in ${esc(monName(R.k))}.</b> ${first&&R.k<first?'This is before the first uploaded month, so only the opening balances show. ':''}Upload that month's Oracle report and bank statement, or pick another month. `+(ms.length?`Uploaded data covers ${esc(monName(ms[0]))} to ${esc(monName(ms[ms.length-1]))}.`:''):R.k?`Balance on the bank statement at ${esc(longDate(R.E))}: <b>${esc(mo(R.actual))}</b>${R.printed!=null?' (printed running balance)':''} · `+(R.diff?`<b class="bad">differs by ${esc(mo(R.diff))}</b>`:'<b class="ok">agrees</b>'):'');
+  $('chk').innerHTML=stHTML(R)+(R.preL.length||R.preB.length?`<span style="display:block;margin-bottom:6px">${R.preL.length?`${R.preL.length} cashbook line${R.preL.length>1?'s':''} (net ${esc(mo(sum(R.preL)))}) dated before the bank statement starts`:''}${R.preL.length&&R.preB.length?' and ':''}${R.preB.length?`${R.preB.length} bank line${R.preB.length>1?'s':''} dated before the cashbook starts`:''} are left out of the schedules: they are already in the opening balance. Upload the earlier statement, or enter the open items from the last reconciliation under Brought forward items, to bring them in.</span>`:'')+(!all().length?'':!inData?`<b>No lines dated in ${esc(monName(R.k))}.</b> ${first&&R.k<first?'This is before the first uploaded month, so only the opening balances show. ':''}Upload that month's Oracle report and bank statement, or pick another month. `+(ms.length?`Uploaded data covers ${esc(monName(ms[0]))} to ${esc(monName(ms[ms.length-1]))}.`:''):R.k?`Balance on the bank statement at ${esc(longDate(R.E))}: <b>${esc(mo(R.actual))}</b>${R.printed!=null?' (printed running balance)':''} · `+(R.diff?`<b class="bad">differs by ${esc(mo(R.diff))}</b>`:'<b class="ok">agrees</b>'):'');
   const mname=k=>{const[y,m]=k.split('-');return MF[+m-1].toUpperCase()+' '+y};
   $('scheds').innerHTML=(R.sch.some(sc=>sc.items.length)?'':'<p class="none">No open items this month, so there are no schedules.</p>')+R.sch.filter(sc=>sc.items.length).map(sc=>`<div class="sc"><div class="sh"><h3>Schedule ${sc.n}: ${esc(sc.t)}</h3><b class="r">${esc(ab(sc.tot))}</b></div><p class="note" style="margin:0 0 6px">${esc(sc.d)}</p>`+
     (sc.items.length?sc.months.map(m=>`<details class="mo"${m.items.length<=12?' open':''}><summary><span>SCHEDULE OF ${esc(sc.t.toUpperCase())} ${esc(mname(m.k))}</span><span class="note">${m.items.length} item${m.items.length>1?'s':''}</span><b class="r">${esc(ab(m.tot))}</b></summary><div class="scroll"><table><tbody>`+
     (schAll.has(sc.n+'|'+m.k)?m.items:m.items.slice(0,SCAP)).map(x=>`<tr${sel.has(x.id)?' class="on"':''}><td class="ck">${x.g?'':`<input type="checkbox" data-sel="${esc(x.id)}"${sel.has(x.id)?' checked':''} aria-label="Tick to match">`}</td><td class="d">${esc(fdy(x.date))}</td><td class="nar"${x.desc.length>140?` title="${esc(x.desc)}"`:''}>${x.code!=null&&multi()?`<span class="ctag">${esc(x.code||'No code')}</span>`:''}${esc(x.desc.length>140?x.desc.slice(0,137)+'…':x.desc)}${x.g?`<small class="note" style="white-space:nowrap"> · cleared ${esc(fdy(R.gmax[x.g]))}</small>`:''}</td><td class="cat">${catSel(x)}</td><td class="r">${esc(ab(x.amt))}</td></tr>`).join('')+
     (m.items.length>SCAP&&!schAll.has(sc.n+'|'+m.k)?`<tr><td></td><td colspan="4"><button data-schall="${sc.n}|${m.k}">Show all ${m.items.length.toLocaleString()} items</button> <span class="note">The first ${SCAP} are shown. The total and the Excel download include every item.</span></td></tr>`:'')+
     `</tbody><tfoot><tr><td></td><td></td><td>Total ${esc(mname(m.k).toLowerCase().replace(/^./,c=>c.toUpperCase()))}</td><td></td><td class="r">${esc(ab(m.tot))}</td></tr></tfoot></table></div></details>`).join(''):'<p class="none">None</p>')+'</div>').join('');
-  side('book');side('bank');bfRender();koRender();cmRender();
+  side('book');side('bank');bfRender();koRender();cmRender();rvRender();clsRender(R);
+  document.querySelectorAll('[data-off]').forEach(i=>{if(document.activeElement!==i)i.value=S.officer||''});
   {const has=tot>0,openN=R.sch.reduce((t,sc)=>t+sc.items.length,0),ol=tot-m;
     if(!has)page='files';
-    const lbl={files:`Files<small>${has?S.book.length+S.bank.length+' lines':''}</small>`,statement:`Statement<small>${has&&R.k?(R.diff?'differs':'agrees'):''}</small>`,schedules:`Schedules<small>${has?openN+' item'+(openN===1?'':'s'):''}</small>`,matching:`Matching<small>${has?ol+' open':''}</small>`};
+    const nR=liveSugs().length,nU=R.unc.length;
+    const lbl={files:`Files<small>${has?S.book.length+S.bank.length+' lines':''}</small>`,statement:`Statement<small>${has&&R.k?(R.diff?'differs':'agrees'):''}</small>`,schedules:`Schedules<small>${has?openN+' item'+(openN===1?'':'s')+(nU?' · '+nU+' to classify':''):''}</small>`,matching:`Matching<small>${has?ol+' open'+(nR?' · '+nR+' to review':''):''}</small>`};
     document.querySelectorAll('#ptabs [data-page]').forEach(b=>{b.innerHTML=lbl[b.dataset.page];b.setAttribute('aria-pressed',b.dataset.page===page);b.disabled=!has&&b.dataset.page!=='files'});
     document.querySelectorAll('[data-pg]').forEach(el=>el.classList.toggle('pgoff',!el.dataset.pg.split(' ').includes(page)));
     $('secSt').classList.toggle('pgoff',page!=='statement'&&page!=='schedules')}$('schTip').hidden=!R.sch.some(sc=>sc.items.some(x=>!x.g));
@@ -1027,12 +1279,16 @@ function render0(){
   document.querySelectorAll('.seg [data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===filt));
   bar();if(!QUIET)save();
 }
+// Status line of the month on the statement page: provisional until every item is decided
+function stHTML(R){if(!(S.bank.length&&S.book.length)||!R.k)return'';const Q=statusOf(R.k),c=Q.checks,P=pendSet(),u=R.unc.filter(x=>!P.has(x.id));
+  return`<span class="stbox ${Q.status===STAT.ok?'ok':''}"><b>Status: ${esc(Q.status)}</b>${Q.status===STAT.ok?' · every item is matched, confirmed or classified and the statement agrees with the bank':Q.status===STAT.ex?' · provisional, not fully reconciled: the difference is the exceptions listed on the Schedules page':' · provisional'}${c.pending?` · ${c.pending} line${c.pending>1?'s':''} in suggestions waiting under To review on the Matching page`:''}${c.unclassified?` · ${c.unclassified} unmatched item${c.unclassified>1?'s':''} not yet classified and kept out of the schedules (${esc(mo(impactOf(u)))} of the difference)`:''}${c.exceptions?` · ${c.exceptions} exception${c.exceptions>1?'s':''} (${esc(mo(impactOf(R.exc)))})`:''}</span>`}
 function bar(){
   const b=S.bank.filter(r=>sel.has(r.id)),l=S.book.filter(r=>sel.has(r.id)),d=sum(b)-sum(l);
   $('bar').classList.toggle('show',sel.size>0);
   $('sb').textContent=`${b.length} · ${mo(sum(b))}`;$('sl').textContent=`${l.length} · ${mo(sum(l))}`;$('sd').textContent=mo(d);
   const one=(b.length?b:l),ko=(!b.length||!l.length)&&one.length>1&&!sum(one);
-  $('match').disabled=!ko&&(!b.length||!l.length);$('match').textContent=ko?'Knock off':d?'Match anyway':'Match';
+  $('match').disabled=!ko&&(!b.length||!l.length);$('match').textContent=ko?'Knock off':d?'Match with reason':'Match';
+  $('mReason').hidden=!(b.length&&l.length&&d);
   $('match').title=(!b.length||!l.length)&&one.length&&!ko?'Lines on one side can be knocked off only when they net to zero':'';
 }
 const XS={bold:{font:{bold:true}},head:{font:{bold:true},alignment:{horizontal:'center'}},title:{font:{bold:true,underline:true,sz:13},alignment:{horizontal:'center'}},
@@ -1083,17 +1339,24 @@ function workbook(k,allMonths){
     });
     const it={font:{italic:true,sz:11}};
     st.push([],[T('Balance on the bank statement (check)',it),'',NUM(R.actual/100,null,it)],[T('Difference',it),'',NUM(R.diff/100,`C${r0+L.length+1}-C${at('fin')}`,it)]);
+    // Status of the month: anything short of Completed is marked provisional, with what keeps it open
+    {const Q=statusOf(kk),P=pendSet(),u=R.unc.filter(x=>!P.has(x.id)),p=R.unc.filter(x=>P.has(x.id));
+      st.push([T('Status',it),T(Q.status===STAT.ok?'Completed':'PROVISIONAL: '+Q.status+(Q.status===STAT.ex?' (not fully reconciled)':''),{font:{italic:true,bold:Q.status!==STAT.ok}})]);
+      if(p.length)st.push([T(`Lines in suggestions awaiting the officer, not in the schedules (${p.length})`,it),'',NUM(impactOf(p)/100,null,it)]);
+      if(u.length)st.push([T(`Unmatched items not yet classified, not in the schedules (${u.length})`,it),'',NUM(impactOf(u)/100,null,it)]);
+      if(R.exc.length)st.push([T(`Exceptions: requires correction or unresolved (${R.exc.length})`,it),'',NUM(impactOf(R.exc)/100,null,it)])}
     const I=S.info||{},SD=(S.sign||{})[kk]||{};
     st.push([],[],[T('PREPARED BY',XS.bold),T('CHECKED BY',XS.bold)],[`Name: ${I.pn||''}`,`Name: ${I.cn||''}`],[`Designation: ${I.pd||''}`,`Designation: ${I.cd||''}`],[],['Signature: ____________________','Signature: ____________________'],['Date: '+(SD.p?fdy(SD.p):'____________'),'Date: '+(SD.c?fdy(SD.c):'____________')]);
     for(let i=st.length-6;i<st.length;i++)merges.push({s:{r:i,c:1},e:{r:i,c:2}});
     out.push({name:nameOf('BRS '+tag(kk)),rows:st,w:[58,20,20],merges},...sheets);
   }
   const hs={font:{bold:true},border:XS.bd('bottom')};
-  const mt=[['Group','Type','Side','Date','Details','Reference','Amount'].map(h=>T(h,hs))];
+  const mt=[['Group','Type','Side','Date','Details','Reference','Amount','Decided by','Note'].map(h=>T(h,hs))];
   // Lines of each group, gathered in one pass (looking each group up in every line takes hours on a large file)
   const GL={};for(const kk of['book','bank'])for(const x of S[kk])if(x.g)(GL[x.g]=GL[x.g]||{book:[],bank:[]})[kk].push(x);
-  Object.keys(S.groups).map(Number).sort((a,b)=>a-b).forEach(g=>{for(const[kk,n]of[['book','Cashbook'],['bank','Bank']])((GL[g]||{})[kk]||[]).forEach(x=>mt.push(['M'+g,S.groups[g].how==='rev'||S.groups[g].ko?'Knock-off':S.groups[g].how==='batch'?'Batch':S.groups[g].how==='late'?'Late':S.groups[g].how==='manual'?'Manual':'One-to-one',n,{t:'d',v:dn(x.date)+25569},kk==='book'?ctxt(x):x.desc,x.ref,{t:'n',v:x.amt/100}]))});
-  out.push({name:'MATCHED LINES',rows:mt,w:[8,11,10,13,70,16,18],font:{name:'Calibri',sz:11},plain:mt.length>20000});
+  const typ=G=>G.how==='confirmed'?'Confirmed '+(HKIND[G.kind]||'').toLowerCase():G.how==='rev'||G.ko?'Knock-off':G.how==='batch'?'Batch':G.how==='late'?'Late':G.how==='manual'?'Manual':'One-to-one';
+  Object.keys(S.groups).map(Number).sort((a,b)=>a-b).forEach(g=>{const G=S.groups[g],by=G.by||(G.how==='auto'||G.how==='rev'?'Automatic':''),note=G.reason||(G.sc?'Score '+G.sc:'');for(const[kk,n]of[['book','Cashbook'],['bank','Bank']])((GL[g]||{})[kk]||[]).forEach(x=>mt.push(['M'+g,typ(G),n,{t:'d',v:dn(x.date)+25569},kk==='book'?ctxt(x):x.desc,x.ref,{t:'n',v:x.amt/100},by,note]))});
+  out.push({name:'MATCHED LINES',rows:mt,w:[8,20,10,13,70,16,18,22,30],font:{name:'Calibri',sz:11},plain:mt.length>20000});
   return out;
 }
 function toSheet(sh){
@@ -1138,7 +1401,7 @@ function afterImport(){
 
 document.addEventListener('click',e=>{
   const un=e.target.closest('[data-un]');
-  if(un){snap();unmatch(+un.dataset.un);render();toast('Unmatched');return}
+  if(un){snap();const g=+un.dataset.un,G=S.groups[g];unmatch(g);logAdd({act:'unmatch',kind:G&&(G.kind||G.how),lines:'M'+g});render();toast('Unmatched');return}
   const row=e.target.closest('.row');
   if(row&&!row.classList.contains('m')){const id=row.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);render(true);return}
   const f=e.target.closest('[data-f]');if(f){filt=f.dataset.f;render(true);return}
@@ -1164,12 +1427,20 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape')$('ov').classList.remove('show');
 });
 document.addEventListener('mouseover',e=>{const c=e.target.closest('[data-un]');document.querySelectorAll('.row.hl').forEach(r=>r.classList.remove('hl'));if(c)document.querySelectorAll(`.row[data-g="${c.dataset.un}"]`).forEach(r=>r.classList.add('hl'))});
-$('match').onclick=()=>{const b=S.bank.filter(r=>sel.has(r.id)),l=S.book.filter(r=>sel.has(r.id)),ko=(!b.length||!l.length)&&(b.length+l.length>1)&&!sum(b.length?b:l);
-  if(!ko&&(!b.length||!l.length))return;snap();const g=group(b,l,'manual');if(ko)S.groups[g].ko=true;sel.clear();render();toast(ko?`Knocked off as M${g}`:`Matched as M${g}`)};
+// Manual matching: lines going in opposite directions are refused; unequal totals need a reason; the officer and the
+// reason are recorded with the match
+$('match').onclick=()=>{const b=S.bank.filter(r=>sel.has(r.id)&&!r.g),l=S.book.filter(r=>sel.has(r.id)&&!r.g),ko=(!b.length||!l.length)&&(b.length+l.length>1)&&!sum(b.length?b:l);
+  if(!ko&&(!b.length||!l.length))return;const sb=sum(b),sl=sum(l);
+  if(!ko&&sb&&sl&&Math.sign(sb)!==Math.sign(sl)){toast(`Not matched: the bank side is a ${sb>0?'credit':'debit'} and the cash book side a ${sl>0?'receipt':'payment'}, so they cannot be the same transaction.`,5000);return}
+  const reason=$('mReason').value.trim();
+  if(!ko&&sb!==sl&&!reason){toast(`The totals differ by ${mo(sb-sl)}. Enter the reason in the bar, then press Match with reason.`,5000);$('mReason').hidden=false;$('mReason').focus();return}
+  snap();const g=group(b,l,'manual');Object.assign(S.groups[g],{by:officer(),at:new Date().toISOString()},ko?{ko:true}:{},sb!==sl&&!ko?{reason}:{});
+  logAdd({act:'manual',kind:ko?'rev':'',lines:idKey([...b,...l].map(r=>r.id)),...(sb!==sl&&!ko?{reason,note:'totals differ by '+ab(sb-sl)}:{})});
+  $('mReason').value='';sel.clear();render();toast(ko?`Knocked off as M${g}`:`Matched as M${g}`)};
 const koCache={};
 function koPairs(){
-  const out=[],no=S.kono||{};
-  for(const key of['book','bank']){const A=S[key].filter(x=>!x.g&&x.amt),c=[];
+  const out=[],no=S.kono||{},P=pendSet();
+  for(const key of['book','bank']){const A=S[key].filter(x=>!x.g&&x.amt&&!P.has(x.id)),c=[];
     const neg=new Map();for(const b of A)if(b.amt<0){const k=-b.amt;neg.has(k)?neg.get(k).push(b):neg.set(k,[b])}
     for(const a of A)if(a.amt>0)for(const b of neg.get(a.amt)||[]){const d=Math.abs(dn(a.date)-dn(b.date));if(d>400||no[a.id+'|'+b.id])continue;
       let sc=-d;if(a.ref&&b.ref&&a.ref.toLowerCase()===b.ref.toLowerCase())sc+=1000;const w=wOf(a);for(const x of wOf(b))if(w.has(x))sc+=30;c.push([sc,a,b])}
@@ -1189,18 +1460,18 @@ function koPairs(){
 // of the other direction in the same period, e.g. a gross credit less a charge against a net receipt; and the same with the sides swapped
 let cmCache=null;
 function comboSugs(){
-  const win=S.win??6,no=S.mno||{},sig=win+'|'+Object.keys(no).length+'|'+all().filter(r=>!r.g).map(r=>r.id).join(',');
+  const win=S.win??6,no=S.mno||{},P=pendSet(),sig=win+'|'+Object.keys(no).length+'|'+P.size+'|'+all().filter(r=>!r.g).map(r=>r.id).join(',');
   if(cmCache&&cmCache.sig===sig&&cmCache.S===S)return cmCache.out;
   const out=[],used=new Set(),ab1=r=>Math.abs(r.amt),t0=performance.now();
   for(const[one,many,key]of[[S.book,S.bank,'book'],[S.bank,S.book,'bank']]){
     // Open lines of the other side by direction and month (file order), each also sorted by size, plus one list
     // of all of a direction sorted by size: a line is looked up by amount instead of being compared with every other
     const BM=new Map(),pos=new Map(),ALL={1:[],'-1':[]};
-    const ok=new Map();many.forEach((r,i)=>{if(r.g||!r.amt)return;const mm=mi(r.date);pos.set(r,i);ok.set(r,mm*1e7+i);const k=Math.sign(r.amt)+'|'+mm;BM.has(k)?BM.get(k).push(r):BM.set(k,[r]);ALL[Math.sign(r.amt)].push(r)});
+    const ok=new Map();many.forEach((r,i)=>{if(r.g||!r.amt||P.has(r.id))return;const mm=mi(r.date);pos.set(r,i);ok.set(r,mm*1e7+i);const k=Math.sign(r.amt)+'|'+mm;BM.has(k)?BM.get(k).push(r):BM.set(k,[r]);ALL[Math.sign(r.amt)].push(r)});
     const BS=new Map();for(const[k,a]of BM)BS.set(k,[...a].sort((p,q)=>ab1(p)-ab1(q)));for(const k in ALL)ALL[k].sort((p,q)=>ab1(p)-ab1(q));
     const lower=(a,v)=>{let lo=0,hi=a.length;while(lo<hi){const m=(lo+hi)>>1;ab1(a[m])<v?lo=m+1:hi=m}return lo};
     const order=(p,q)=>ok.get(p)-ok.get(q);
-    for(const x of one.filter(r=>!r.g&&r.amt).sort((a,b)=>ab1(b)-ab1(a))){if(used.has(x))continue;
+    for(const x of one.filter(r=>!r.g&&r.amt&&!P.has(r.id)).sort((a,b)=>ab1(b)-ab1(a))){if(used.has(x))continue;
       // Large files: stop after a few seconds rather than freeze the page
       if(performance.now()-t0>2500)break;
       const k0=mi(x.date),sg=Math.sign(x.amt),inW=r=>Math.abs(Math.floor(ok.get(r)/1e7)-k0)<=win&&!used.has(r);
@@ -1228,7 +1499,7 @@ $('cmList').addEventListener('click',e=>{const t=e.target.closest('[data-cm],[da
   if(t.dataset.cmno){(S.mno=S.mno||{})[t.dataset.cmno]=1;render();return}
   const L=t.dataset.cm.split('|').map(id=>all().find(r=>r.id===id));if(L.some(r=>!r||r.g))return;
   const b=L.filter(r=>S.bank.includes(r)),l=L.filter(r=>S.book.includes(r));if(sum(b)!==sum(l))return;
-  snap();const g=group(b,l,'manual');render();toast(`Matched as M${g}`)});
+  snap();const g=group(b,l,'manual');Object.assign(S.groups[g],{by:officer(),at:new Date().toISOString(),reason:'Possible match confirmed'});logAdd({act:'manual',kind:'net',lines:idKey(L.map(r=>r.id))});render();toast(`Matched as M${g}`)});
 function koRender(){
   const P=koPairs();$('koBox').hidden=!P.length;$('koN').textContent=P.length?`· ${P.length}`:'';
   const ln=x=>`${esc(fdy(x.date))} · ${esc(x.desc)}${x.ref?' · '+esc(x.ref):''}<b style="float:right">${esc(mo(x.amt))}</b>`;
@@ -1238,13 +1509,15 @@ function koRender(){
 $('koList').addEventListener('click',e=>{const t=e.target.closest('[data-ko],[data-kono]');if(!t)return;
   if(t.dataset.kono){(S.kono=S.kono||{})[t.dataset.kono]=1;render();return}
   const L=t.dataset.ko.split('|').map(id=>all().find(r=>r.id===id));if(L.some(r=>!r||r.g)||sum(L))return;
-  snap();const bk=S.book.includes(L[0]),g=bk?group([],L,'manual'):group(L,[],'manual');S.groups[g].ko=true;render();toast(`Knocked off as M${g}`)});
+  snap();const bk=S.book.includes(L[0]),g=bk?group([],L,'manual'):group(L,[],'manual');Object.assign(S.groups[g],{ko:true,by:officer(),at:new Date().toISOString()});logAdd({act:'manual',kind:'rev',lines:idKey(L.map(r=>r.id))});render();toast(`Knocked off as M${g}`)});
 $('selClr').onclick=()=>{sel.clear();render()};
 $('rerun').onclick=()=>runMatch(true);
 $('tol').onchange=e=>{S.win=+e.target.value;runMatch(true)};
 $('q').oninput=()=>{side('bank');side('book')};
-$('undo').onclick=()=>{const o=undo.pop();if(!o)return;all().forEach((r,i)=>r.g=o.g[i]);S.groups=JSON.parse(o.groups);S.next=o.next;render();toast('Undone')};
-$('clr').onclick=()=>{snap();all().forEach(r=>r.g=0);S.groups={};render();toast('All matches removed · Undo to restore')};
+$('undo').onclick=()=>{const o=undo.pop();if(!o)return;const A=all();if(A.length!==o.n){undo=[];render();toast('Cannot undo past a split line');return}
+  A.forEach((r,i)=>{r.g=o.g[i];delete r.cls;delete r.cat});for(const[i,c,k]of o.c){if(c!=null)A[i].cls=c;if(k!=null)A[i].cat=k}
+  S.groups=JSON.parse(o.groups);S.next=o.next;S.sugs=JSON.parse(o.sugs);S.rej=JSON.parse(o.rej);logAdd({act:'undo'});render();toast('Undone')};
+$('clr').onclick=()=>{snap();const sp=Object.values(S.groups).some(G=>G.split);unmatchAll();logAdd({act:'unmatch all'});render();toast('All matches removed'+(sp?'':' · Undo to restore'))};
 $('smpB').onclick=()=>{S=sample();reconcile(false);undo=[];sel.clear();page='statement';render();toast('Sample loaded')};
 $('reset').onclick=e=>{const b=e.currentTarget;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Click again to clear everything';setTimeout(()=>{delete b.dataset.arm;b.textContent='Start over'},4000);return}
   const keep=S.sample?{}:{org:S.info?.org,bank:S.info?.bank,pn:S.info?.pn,pd:S.info?.pd,cn:S.info?.cn,cd:S.info?.cd};S=empty();S.info=keep;undo=[];sel.clear();delete b.dataset.arm;b.textContent='Start over';render();toast('Cleared. Upload new files to begin.')};
@@ -1264,30 +1537,40 @@ function bfRender(){
   const others=WS.list.filter(w=>w.type==='brs'&&w.id!==curId);
   $('bfFrom').innerHTML=others.length?others.map(w=>`<option value="${esc(w.id)}">${esc((w.name||'Untitled')+(w.span?' · '+w.span:''))}</option>`).join(''):'<option value="">No other reconciliation saved</option>';
   $('bfFrom').disabled=$('bfGet').disabled=!others.length;
-  $('bfList').innerHTML=bf.length?`<table><tbody>${bf.map(x=>`<tr><td>${esc(fdy(x.date))}</td><td>${esc(x.desc)}</td><td>${esc(L[c(x)])}</td><td class="r">${esc(ab(x.amt))}</td><td>${x.g?`Cleared ${esc(monName(all().filter(r=>r.g===x.g).map(r=>r.date).sort().pop().slice(0,7)))}`:'Open'}</td><td><button data-bfx="${esc(x.id)}" aria-label="Remove">×</button></td></tr>`).join('')}</tbody></table>`:'';
+  $('bfList').innerHTML=bf.length?`<table><tbody>${bf.map(x=>`<tr><td>${esc(fdy(x.date))}</td><td>${esc(x.desc)}${x.org?`<br><small class="note">${esc(x.org.src==='copy'?'Copied from '+x.org.from+', '+monName(x.org.month)+(x.org.status&&x.org.status!==STAT.ok?' ('+x.org.status+')':''):x.org.src==='file'?'From the list '+x.org.file:x.org.src==='manual'?'Added by hand':'Entered')}${x.org.unreviewed?' · not reviewed in the source':''}</small>`:''}</td><td>${esc(L[c(x)])}</td><td class="r">${esc(ab(x.amt))}</td><td>${x.g?`Cleared ${esc(monName(all().filter(r=>r.g===x.g).map(r=>r.date).sort().pop().slice(0,7)))}`:'Open'}</td><td><button data-bfx="${esc(x.id)}" aria-label="Remove">×</button></td></tr>`).join('')}</tbody></table>`:'';
 }
 let bfSeq=0;const bfId=()=>'f'+Date.now().toString(36)+(bfSeq++);
-function bfPut(items){
-  const firstCode=Object.keys(S.codes||{})[0]||'';
-  for(const it of items){const x={id:bfId(),date:it.date,desc:it.desc,ref:it.ref||'',amt:it.amt,g:0,bf:true};if(it.cat)x.cat=it.cat;
-    if(it.side==='book'){x.code=it.code!=null&&S.codes[it.code]?it.code:firstCode;S.book.push(x)}else S.bank.push(x)}
-}
+// The same item (side, date, amount, details and reference) is never brought forward twice; each item keeps its origin
+const bfKey=(side,x)=>side+'|'+x.date+'|'+x.amt+'|'+String(x.desc||'').replace(/\s+/g,' ').trim().toUpperCase()+'|'+String(x.ref||'').trim().toUpperCase();
+function bfPut(items,org){
+  const firstCode=Object.keys(S.codes||{})[0]||'',have=new Set(),at=new Date().toISOString();let added=0,dup=0;
+  for(const x of S.book)if(x.bf)have.add(bfKey('book',x));for(const x of S.bank)if(x.bf)have.add(bfKey('bank',x));
+  for(const it of items){const side=it.side==='book'?'book':'bank',k=bfKey(side,it);if(have.has(k)){dup++;continue}have.add(k);
+    const x={id:bfId(),date:it.date,desc:it.desc,ref:it.ref||'',amt:it.amt,g:0,bf:true,org:Object.assign({src:'entered',at},org||{},it.org||{})};if(it.cat)x.cat=it.cat;if(it.cls!=null)x.cls=it.cls;
+    if(side==='book'){x.code=it.code!=null&&S.codes[it.code]?it.code:firstCode;S.book.push(x)}else S.bank.push(x);added++}
+  if(added||dup)logAdd({act:'bring forward',lines:added+' item'+(added===1?'':'s'),note:(org&&org.src)||'entered',...(dup?{reason:dup+' already brought forward, refused'}:{})});
+  return{added,dup}}
 $('bfGet').onclick=async()=>{
   const id=$('bfFrom').value;flushSave();const st0=await wsGet(id);if(!st0||st0.type==='clr')return;const st=structuredClone(st0);
-  const first=months()[0],target=first?shiftMon(first,-1):null,keep=S,ms0=S.mon;let got=null,k=null,name='';
+  const first=months()[0],target=first?shiftMon(first,-1):null,keep=S,ms0=S.mon;let got=null,k=null,name='',src=null;
   try{S=norm(st);name=(S.info&&S.info.name)||'';const ms=months().filter(m=>!target||m<=target);k=ms[ms.length-1];
-    if(k){const R=recon(k);got=R.sch.flatMap(sc=>sc.items.map(x=>({date:x.date,desc:x.desc,ref:x.ref,amt:x.amt,cat:sc.n,code:x.code,side:inBook(x)?'book':'bank'})))}}
+    // Everything still outstanding comes across: the schedules, the exceptions, and items the officer had not yet
+    // classified (marked as such); the source month's status is checked
+    if(k){const R=recon(k),it=(x,e)=>Object.assign({date:x.date,desc:x.desc,ref:x.ref,amt:x.amt,code:x.code,side:inBook(x)?'book':'bank'},e);src=statusOf(k);
+      got=[...R.sch.flatMap(sc=>sc.items.map(x=>it(x,{cat:sc.n}))),...R.exc.map(x=>it(x,{cls:x.cls})),...R.unc.map(x=>{const p=propOf(x,inBook(x));return it(x,typeof p==='number'?{cat:p,org:{unreviewed:true}}:{cls:p,org:{unreviewed:true}})})]}}
   finally{S=keep;S.mon=ms0}
   if(!k){toast(target?`That reconciliation has no month before ${monName(first)}`:'That reconciliation has no data');return}
   const old=new Set(all().filter(x=>x.bf).map(x=>x.g).filter(Boolean));old.forEach(g=>unmatch(g));
-  S.book=S.book.filter(x=>!x.bf);S.bank=S.bank.filter(x=>!x.bf);bfPut(got);undo=[];reconcile(true);render();
-  toast(`Brought forward ${got.length} item${got.length===1?'':'s'} open at the end of ${monName(k)}${name?' from '+name:''}`);
+  S.book=S.book.filter(x=>!x.bf);S.bank=S.bank.filter(x=>!x.bf);bfPut(got,{src:'copy',from:name||'another reconciliation',month:k,status:src.status});undo=[];reconcile(true);render();
+  const c=src.checks,warn=src.status!==STAT.ok;
+  toast(`Brought forward ${got.length} item${got.length===1?'':'s'} open at the end of ${monName(k)}${name?' from '+name:''}.`+(warn?` Warning: that month is ${src.status}${c.difference?', with a difference of '+mo(c.difference):''}${c.unclassified||c.pending?', and '+(c.unclassified+c.pending)+' item'+(c.unclassified+c.pending===1?' was':'s were')+' not yet reviewed':''}. Check the items before relying on them.`:''),warn?9000:4000);
 };
 $('bfAdd').onclick=()=>{
   const d=$('bfD').value,t=$('bfT').value.trim(),a=toCents($('bfA').value),n=+$('bfS').value;
   if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!t||!a){toast('Enter a date, details and an amount');return}
   const v=Math.abs(a),neg=n===1||n===3||n===4;
-  bfPut([{date:d,desc:t,amt:neg?-v:v,cat:n,side:n<=2?'book':'bank'}]);
+  const r=bfPut([{date:d,desc:t,amt:neg?-v:v,cat:n,side:n<=2?'book':'bank'}],{src:'manual',by:officer()});
+  if(!r.added){toast('That item is already brought forward, so it was not added again',4000);return}
   $('bfT').value='';$('bfA').value='';undo=[];reconcile(true);render();toast('Added');
 };
 // Brought forward list from Excel or CSV: every line goes to the schedule picked
@@ -1325,15 +1608,17 @@ $('bfFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const n=+$
     const{out,skip}=bfParse(await bfRows(f),fb);
     if(!out.length){toast('No items with an amount found in '+f.name+'. It needs a date, details and amount column.');return}
     const neg=n===1||n===3||n===4,nd=out.filter(x=>x.nodate).length;
-    bfPut(out.map(x=>({date:x.date,desc:x.desc,ref:x.ref,amt:neg?-Math.abs(x.amt):Math.abs(x.amt),cat:n,side:n<=2?'book':'bank'})));
+    const r=bfPut(out.map(x=>({date:x.date,desc:x.desc,ref:x.ref,amt:neg?-Math.abs(x.amt):Math.abs(x.amt),cat:n,side:n<=2?'book':'bank'})),{src:'file',file:f.name,by:officer()});
+    if(!r.added){toast(`Every item in ${f.name} is already brought forward, so nothing was added`,5000);return}
     undo=[];reconcile(true);render();$('bfBox').open=true;
-    toast(`${out.length} item${out.length>1?'s':''} (${ab(out.reduce((s,x)=>s+Math.abs(x.amt),0))}) brought forward to ${L[n]}`+(skip?` · ${skip} row${skip>1?'s':''} without an amount or marked total skipped`:'')+(nd?` · ${nd} without a date dated ${fdy(fb)}`:''))}
+    toast(`${r.added} item${r.added>1?'s':''} brought forward to ${L[n]}`+(r.dup?` · ${r.dup} already brought forward and not added again`:'')+(skip?` · ${skip} row${skip>1?'s':''} without an amount or marked total skipped`:'')+(nd?` · ${nd} without a date dated ${fdy(fb)}`:''),5000)}
   catch(err){toast('Could not read '+f.name)}};
 $('bfList').addEventListener('click',e=>{const b=e.target.closest('[data-bfx]');if(!b)return;const x=all().find(r=>r.id===b.dataset.bfx);if(!x)return;
   if(x.g)unmatch(x.g);S.book=S.book.filter(r=>r!==x);S.bank=S.bank.filter(r=>r!==x);undo=[];render();toast('Removed')});
 $('mSel').onchange=e=>{S.mon=e.target.value;sel.clear();render()};
 $('scheds').addEventListener('change',e=>{const ck=e.target.closest('input[data-sel]');if(ck){const id=ck.dataset.sel;ck.checked?sel.add(id):sel.delete(id);render(true);return}const t=e.target.closest('select[data-cat]');if(!t)return;const x=all().find(r=>r.id===t.dataset.cat);if(!x)return;
-  const n=+t.value;if(n===autoCat(x))delete x.cat;else x.cat=n;render()});
+  if(x.g){const n=+t.value;if(n===autoCat(x))delete x.cat;else x.cat=n;render();return}
+  snap();const r=classify(x.id,t.value);if(!r.ok){undo.pop();toast(r.why)}render()});
 document.querySelectorAll('[data-lab]').forEach(x=>x.onchange=()=>{(S.labels=S.labels||{})[x.dataset.lab]=x.value.trim();render()});
 $('xlAll').onclick=()=>excel(true);
 for(const[k,v]of[['pN','pn'],['pD','pd'],['cN','cn'],['cD','cd']])$(k).onchange=e=>{(S.info=S.info||{})[v]=e.target.value.trim();render()};
@@ -1395,7 +1680,7 @@ function useLines(addTo){if(!parsed)return;
       if(!keep.length){$('prev').textContent='Every line in this file is already uploaded, so nothing was added.';return}
       parsed.out=keep}}
   const earlier=addTo&&old.length&&lo(parsed.out)<lo(old),later=!addTo||!old.length||hi(parsed.out)>=hi(old);
-  if(!addTo){all().forEach(x=>x.g=0);S.groups={}}
+  if(!addTo)unmatchAll();
   if(imp==='bank'){S.bank=addTo?S.bank.concat(parsed.out):S.bank.filter(x=>x.bf).concat(parsed.out);const B=S.bmeta=addTo?S.bmeta||{}:{};if(pm.open!=null&&(!addTo||earlier)){B.open=pm.open;S.ob=pm.open}if(pm.close!=null&&later)B.close=pm.close}
   if(imp==='book'){
     const replAll=!addTo&&(fresh||!multi());
@@ -1413,8 +1698,44 @@ function useLines(addTo){if(!parsed)return;
   // Show the newest month that has both files, so lines added for another month are seen straight away
   const ms0=S.mon;S.mon='';const nm=curMon(),ms=months(),span=ms.length>1?` · months now ${monName(ms[0])} to ${monName(ms[ms.length-1])}`:'';
   const r=S.bank.length&&S.book.length?reconcile(addTo):null;undo=[];render();
-  toast(`${parsed.out.length} lines added`+(dupN?` · ${dupN} already uploaded skipped (the files overlap ${fdy(ovl[0])} to ${fdy(ovl[1])})`:'')+span+(addTo&&ms0&&nm!==ms0?` · showing ${monName(nm)}`:'')+``+(imp==='book'&&multi()?` to code ${code||'(none)'}`:'')+(r?` · matched ${r.one} one-to-one and ${r.bat} batch${r.bat===1?'':'es'}`:` · now upload the ${imp==='bank'?'Oracle cash book':'bank statement'}`));
+  toast(`${parsed.out.length} lines added`+(dupN?` · ${dupN} already uploaded skipped (the files overlap ${fdy(ovl[0])} to ${fdy(ovl[1])})`:'')+span+(addTo&&ms0&&nm!==ms0?` · showing ${monName(nm)}`:'')+``+(imp==='book'&&multi()?` to code ${code||'(none)'}`:'')+(r?` · matched ${r.auto} automatically, ${r.sug} suggestion${r.sug===1?'':'s'} to review`:` · now upload the ${imp==='bank'?'Oracle cash book':'bank statement'}`));
 }
+// ===== Review panels =====
+function rvRender(){
+  const A=liveSugs();$('rvN').textContent=A.length?`· ${A.length} waiting`:'· nothing waiting';
+  const ln=id=>{const x=byId(id);if(!x)return'';return`<div class="ln"><span class="sd">${inBook(x)?'Cash book':'Bank'}</span><span>${esc(fdy(x.date))} · ${esc(x.desc)}${x.ref?' · '+esc(x.ref):''}${x.bf?' <span class="bft" title="Brought forward">B/F</span>':''}</span><b>${esc(mo(x.amt))}</b></div>`};
+  const d0=s=>[...s.bank,...s.book].map(id=>(byId(id)||{}).date||'').sort()[0]||'';
+  const rs=[...A].sort((a,b)=>d0(a)<d0(b)?-1:d0(a)>d0(b)?1:0).slice(0,150);
+  const why=w=>esc(w.join(' · '));
+  $('rvList').innerHTML=A.length?rs.map(s=>{
+    const head=`<div class="rvh"><b>${esc(HKIND[s.kind]||s.kind)}</b> <span class="sc">score ${s.score} of 100</span><br><span class="note">${why(s.why)}</span></div>`,rsn=`<input data-rvwhy="${esc(s.id)}" placeholder="Reason (optional)" aria-label="Reason">`;
+    if(s.options)return`<div class="rv">${head}${[...s.book,...s.bank].map(ln).join('')}<div class="note">Candidates:</div>${s.options.map((o,i)=>`<div class="opt">${[...o.book,...o.bank].filter(id=>!s.bank.includes(id)&&!s.book.includes(id)).map(ln).join('')}<div class="note">score ${o.score} · ${why(o.why)}</div><div class="bt"><button data-rv="ok|${esc(s.id)}|${i}">Confirm this one</button></div></div>`).join('')}<div class="bt">${rsn}<button data-rv="no|${esc(s.id)}|">None of these</button></div></div>`;
+    const L=[...s.book,...s.bank].map(byId).filter(Boolean),tb=sum(L.filter(x=>!inBook(x))),tl=sum(L.filter(x=>inBook(x)));
+    const sp=s.split?(()=>{const x=byId(s.split.id);return x?`<div class="note">On confirming, ${inBook(x)?'the cashbook':'the bank'} line of ${esc(mo(x.amt))} is split: ${esc(mo(s.split.part))} is matched and ${esc(mo(x.amt-s.split.part))} stays open${s.kind==='net'?' as a bank charge (Schedule 4)':' as outstanding'}.</div>`:''})():'';
+    return`<div class="rv">${head}${L.map(x=>ln(x.id)).join('')}${L.length>2||tb!==tl?`<div class="note">Cash book ${esc(mo(tl))} · Bank ${esc(mo(tb))}</div>`:''}${sp}<div class="bt">${rsn}<button class="pri" data-rv="ok|${esc(s.id)}|">Confirm</button><button data-rv="no|${esc(s.id)}|">Reject</button></div></div>`}).join('')+(A.length>150?`<p class="note">Showing the earliest 150 of ${A.length.toLocaleString()}. Decide these and the next ones appear.</p>`:''):'<p class="note">Nothing is waiting for review.</p>';
+  const G=S.log||[];$('lgN').textContent=G.length?`· ${G.length} entr${G.length>1?'ies':'y'}`:'';
+  const ACT={confirm:'Confirmed',reject:'Rejected',classify:'Classified',unclassify:'Classification removed',manual:'Matched by hand',unmatch:'Unmatched','unmatch all':'Unmatched everything','bring forward':'Brought forward',upgrade:'Opened with new rules',undo:'Undo'};
+  $('lgList').innerHTML=G.length?`<table><tbody>${G.slice(-100).reverse().map(e=>`<tr><td style="white-space:nowrap">${esc(fdy(e.at.slice(0,10)))} ${esc(e.at.slice(11,16))}</td><td>${esc(e.by)}</td><td>${esc(ACT[e.act]||e.act)}${e.kind?' · '+esc(HKIND[e.kind]||e.kind):''}</td><td>${esc([e.lines,e.from?e.from+' → '+e.to:e.to,e.split,e.note,e.reason&&'Reason: '+e.reason].filter(Boolean).join(' · '))}</td></tr>`).join('')}</tbody></table>${G.length>100?'<p class="note">The latest 100 are shown.</p>':''}`:'<p class="note">No decisions yet.</p>';
+}
+function clsRender(R){
+  const U=unclassified(),P=pendSet(),here=R.unc.filter(x=>!P.has(x.id)),pend=R.unc.length-here.length,L=lab();
+  $('clsBox').hidden=!U.length&&!R.unc.length;$('clsN').textContent=U.length?`· ${U.length} in all months`:'';
+  $('clsAll').hidden=!U.length;$('clsAll').textContent=`Accept the proposed treatment for all ${U.length.toLocaleString()} item${U.length>1?'s':''}`;
+  const opt=(x,v)=>{const bk=inBook(x);return[...allowedOf(x,bk).map(n=>[n,`Schedule ${n}: ${L[n]}`]),['err',CLSL.err],['hold',CLSL.hold]].map(([k,t])=>`<option value="${k}"${String(k)===String(v)?' selected':''}>${esc(t)}</option>`).join('')};
+  $('clsList').innerHTML=(pend?`<p class="note">${pend} more line${pend>1?'s are':' is'} in suggestions waiting on the Matching page.</p>`:'')+(here.length?`<table><tbody>${here.slice(0,300).map(x=>`<tr><td style="white-space:nowrap">${esc(fdy(x.date))}</td><td>${inBook(x)?'Cash book':'Bank'}</td><td>${esc(x.desc)}</td><td class="r">${esc(mo(x.amt))}</td><td><select data-clsv="${esc(x.id)}" aria-label="Treatment">${opt(x,propOf(x,inBook(x)))}</select></td><td><button data-clsok="${esc(x.id)}">Accept</button></td></tr>`).join('')}</tbody></table>${here.length>300?`<p class="note">The first 300 of ${here.length.toLocaleString()} are shown.</p>`:''}`:U.length?'<p class="note">None open at the end of this month. Items of other months are classified on their own month, or all at once with the button above.</p>':'');
+  $('excBox').hidden=!R.exc.length;$('excN').textContent=R.exc.length?`· ${R.exc.length}, ${mo(impactOf(R.exc))}`:'';
+  $('excList').innerHTML=R.exc.length?`<table><tbody>${R.exc.slice(0,300).map(x=>`<tr><td style="white-space:nowrap">${esc(fdy(x.date))}</td><td>${inBook(x)?'Cash book':'Bank'}</td><td>${esc(x.desc)}</td><td class="r">${esc(mo(x.amt))}</td><td><select data-excv="${esc(x.id)}" aria-label="Treatment">${opt(x,x.cls)}<option value="">Not classified</option></select></td></tr>`).join('')}</tbody></table>`:'';
+}
+$('rvList').addEventListener('click',e=>{const t=e.target.closest('[data-rv]');if(!t)return;const[act,id,o]=t.dataset.rv.split('|'),option=o===''?undefined:+o;
+  snap();const why=(document.querySelector(`[data-rvwhy="${CSS.escape(id)}"]`)||{}).value||'';
+  const r=act==='ok'?BRSAPI.confirm(id,{option,reason:why}):BRSAPI.reject(id,{option,reason:why});
+  if(!r.ok){undo.pop();toast(r.why);render();return}render();toast(act==='ok'?`Confirmed as M${r.group}`:'Rejected: it will not be suggested again')});
+$('clsList').addEventListener('click',e=>{const t=e.target.closest('[data-clsok]');if(!t)return;const id=t.dataset.clsok,v=(document.querySelector(`[data-clsv="${CSS.escape(id)}"]`)||{}).value;
+  snap();const r=classify(id,v);if(!r.ok){undo.pop();toast(r.why);return}render()});
+$('excList').addEventListener('change',e=>{const t=e.target.closest('[data-excv]');if(!t)return;snap();const r=classify(t.dataset.excv,t.value);if(!r.ok){undo.pop();toast(r.why)}render()});
+$('clsAll').onclick=()=>{const U=unclassified();if(!U.length)return;snap();let n=0;for(const x of U)if(classify(x.id,propOf(x,inBook(x)),{reason:'Proposed treatment accepted for all'}).ok)n++;render();toast(`${n} item${n>1?'s':''} classified with the proposed treatment. Undo to take it back.`)};
+document.addEventListener('input',e=>{if(!e.target.matches||!e.target.matches('[data-off]'))return;S.officer=e.target.value;document.querySelectorAll('[data-off]').forEach(i=>{if(i!==e.target)i.value=e.target.value})});
+document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-off]'))save()});
 // ===== Ledger reconciliation (code against code) =====
 C=cEmpty();
 const ROLE=[['A','Ledger A'],['B','Ledger B'],['skip','Ignore']];
