@@ -1351,7 +1351,7 @@ const XS={bold:{font:{bold:true}},head:{font:{bold:true},alignment:{horizontal:'
   bd:(k,st='thin')=>({[k]:{style:st,color:{rgb:'000000'}}})};
 const T=(v,s)=>({v,s}),NUM=(v,f,s)=>({t:'n',v,...(f?{f}:{}),...(s?{s}:{})});
 function workbook(k,allMonths){
-  const H=headLines(),c=S.cur==='NGN'||!S.cur?'₦':S.cur,out=[],used=new Set(['MATCHED LINES']);
+  const H=headLines(),c=S.cur==='NGN'||!S.cur?'₦':S.cur,out=[],used=new Set(['MATCHED LINES','DECISION LOG']);
   const mname=x=>{const[y,m]=x.split('-');return MF[+m-1].toUpperCase()+' '+y};
   const tag=x=>MN[+x.slice(5)-1].toUpperCase()+' '+x.slice(0,4);
   const asTxt=kk=>stTitle(kk).split(' AS AT ')[1]||'';
@@ -1413,6 +1413,12 @@ function workbook(k,allMonths){
   const typ=G=>G.how==='confirmed'?'Confirmed '+(HKIND[G.kind]||'').toLowerCase():G.how==='rev'||G.ko?'Knock-off':G.how==='batch'?'Batch':G.how==='late'?'Late':G.how==='manual'?'Manual':'One-to-one';
   Object.keys(S.groups).map(Number).sort((a,b)=>a-b).forEach(g=>{const G=S.groups[g],by=G.by||(G.how==='auto'||G.how==='rev'?'Automatic':''),note=G.reason||(G.sc?'Score '+G.sc:'');for(const[kk,n]of[['book','Cashbook'],['bank','Bank']])((GL[g]||{})[kk]||[]).forEach(x=>mt.push(['M'+g,typ(G),n,{t:'d',v:dn(x.date)+25569},kk==='book'?ctxt(x):x.desc,x.ref,{t:'n',v:x.amt/100},by,note]))});
   out.push({name:'MATCHED LINES',rows:mt,w:[8,20,10,13,70,16,18,22,30],font:{name:'Calibri',sz:11},plain:mt.length>20000});
+  // The officer's decisions, oldest first (an audit trail), with the cash book and bank amounts side by side
+  const LG=S.log||[];if(LG.length){
+    const lg=[['Decided','Officer','Decision','Month of the lines','Cash book','Bank statement','Lines and details','Undone'].map(h=>T(h,hs))];
+    LG.forEach(e=>{const r=logLines(e);lg.push([fdy(e.at.slice(0,10))+' '+e.at.slice(11,16),e.by||'',(LOGACT[e.act]||e.act)+(e.kind?' · '+(HKIND[e.kind]||e.kind):''),r.d?MF[+r.d.slice(5,7)-1].slice(0,3)+' '+r.d.slice(0,4):'',
+      r.cb==null?'':{t:'n',v:r.cb/100},r.bk==null?'':{t:'n',v:r.bk/100},[e.lines,e.from?e.from+' → '+e.to:e.to,e.split,e.note,e.reason&&'Reason: '+e.reason].filter(Boolean).join(' · '),e.undone?'Undone by '+e.undone.by+' on '+fdy(e.undone.at.slice(0,10)):''])});
+    out.push({name:'DECISION LOG',rows:lg,w:[18,22,28,12,18,18,70,30],font:{name:'Calibri',sz:11},plain:lg.length>20000})}
   return out;
 }
 function toSheet(sh){
@@ -1584,7 +1590,7 @@ $('ob').onchange=e=>{const v=toCents(e.target.value);if(v!==null)S.ob=v;render()
 $('lbs').addEventListener('change',e=>{const c=e.target.dataset.lb;if(c==null)return;const v=toCents(e.target.value);if(v!==null)(S.codes[c]=S.codes[c]||{ends:{}}).lb=v;e.target.blur();render()});
 for(const[k,v]of[['iOrg','org'],['iName','name'],['iBank','bank'],['iAcct','acct'],['iCode','code']])$(k).onchange=e=>{(S.info=S.info||{})[v]=e.target.value.trim();render()};
 $('cpS').onclick=()=>{const cell=v=>v==null||v===''?'':typeof v!=='object'?String(v):!v.t?String(v.v):v.t==='d'?fdy(new Date((v.v-25569)*864e5).toISOString().slice(0,10)):v.t==='n'?Number(v.v).toFixed(2):String(v.v);
-  const t=workbook(curMon(),false).filter(sh=>sh.name!=='MATCHED LINES').flatMap(sh=>[...sh.rows,[],[]]).map(r=>r.map(cell).join('\t')).join('\n');copy(t,'Statement and schedules copied. Paste into Excel.')};
+  const t=workbook(curMon(),false).filter(sh=>sh.name!=='MATCHED LINES'&&sh.name!=='DECISION LOG').flatMap(sh=>[...sh.rows,[],[]]).map(r=>r.map(cell).join('\t')).join('\n');copy(t,'Statement and schedules copied. Paste into Excel.')};
 $('xl').onclick=()=>excel(false);
 document.querySelectorAll('[data-xl]').forEach(b=>b.onclick=()=>excel(false));
 $('ptabs').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(!b||b.disabled)return;page=b.dataset.page;render(true);window.scrollTo({top:$('ptabs').offsetTop-4})});

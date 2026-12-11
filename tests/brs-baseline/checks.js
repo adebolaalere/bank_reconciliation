@@ -361,6 +361,25 @@ async function uiTests(page, hybrid) {
       && t22.l4 === null && t22.b1, JSON.stringify(t22));
   }
 
+  // T23 the Excel download carries the decision log, oldest first, with numeric cash book and bank amounts
+  if (hybrid) {
+    const t23 = await page.evaluate(async () => {
+      const B = window.__BRS, k = v => Math.round(v * 100), A = B.api;
+      B.S = Object.assign(B.empty(), { info: {}, codes: { C1: { lb: 0, ends: {} } }, ob: 0, mv: 6, officer: 'Test Officer' });
+      const S = B.S, mk = (r, bk) => ({ id: r[0], date: r[1], desc: r[2], ref: '', amt: k(r[3]), g: 0, ...(bk ? { code: 'C1' } : {}) });
+      S.bank = [['B1', '2026-01-30', 'Account Maintenance Charge 1310007068', -864288.69]].map(r => mk(r));
+      S.book = [['L1', '2026-01-30', 'Receiv Misc Rec 1210155185 Misc Rece Receipt No: FMR', -864288.69], ['L4', '2026-01-11', 'PV 9 supplier', -7000]].map(r => mk(r, 1));
+      B.reconcile(false); const before = B.workbook('2026-01', false).some(x => x.name === 'DECISION LOG');
+      A.confirm(A.suggestions()[0].id, {}); A.classify('L4', 1, {});
+      const sh = B.workbook('2026-01', false), lg = sh.find(x => x.name === 'DECISION LOG');
+      await B.load(B.XLIB); const wb = XLSX.utils.book_new(); sh.forEach(x => XLSX.utils.book_append_sheet(wb, B.toSheet(x), x.name));
+      const back = XLSX.read(XLSX.write(wb, { type: 'array', bookType: 'xlsx' }), { type: 'array' }), ws = back.Sheets['DECISION LOG'];
+      return { before, last: sh[sh.length - 1].name, rows: lg ? lg.rows.length : 0, c2: ws && ws.E2 && ws.E2.v, d2: ws && ws.F2 && ws.F2.v, c3: ws && ws.C3 && ws.C3.v };
+    });
+    rec('UI', 'T23 the Excel download has a DECISION LOG sheet, oldest first, with numeric cash book and bank amounts',
+      !t23.before && t23.last === 'DECISION LOG' && t23.rows === 3 && t23.c2 === -864288.69 && t23.d2 === -864288.69 && t23.c3 === 'Classified', JSON.stringify(t23));
+  }
+
   // T16 replacing an uploaded file after the officer has confirmed matches (outside the Task 3 scope: recorded only)
   rec('UI', 'T16 confirmed matches survive replacing an uploaded file (not in Task 3 scope; not automated)', null, 'Not run: replacing a file re-reads every line, and keeping confirmations across a replaced file was not part of Task 3');
 }

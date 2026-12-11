@@ -1,13 +1,13 @@
 # BRS checks: hybrid engine
 
-Generated 2026-12-11T11:16:08.217Z. index.html commit `e54ca08` (with uncommitted edits), sha256 `133eeb5102da0107`.
+Generated 2026-12-11T18:22:54.577Z. index.html commit `ed0a39c` (with uncommitted edits), sha256 `af652473da24dc2b`.
 
 | Check | Passed | Failed | Not run |
 |---|---:|---:|---:|
 | INV | 49 | 0 | 0 |
 | R1 | 98 | 0 | 0 |
 | X1 | 98 | 0 | 0 |
-| UI | 17 | 0 | 1 |
+| UI | 18 | 0 | 1 |
 
 ## INV
 
@@ -173,101 +173,101 @@ Generated 2026-12-11T11:16:08.217Z. index.html commit `e54ca08` (with uncommitte
 | pass | S01-date-differences (engine) | 6 sheets |
 | pass | S01-date-differences (reviewed) | 6 sheets |
 | pass | S02-month-end-bulk (engine) | 2 sheets |
-| pass | S02-month-end-bulk (reviewed) | 2 sheets |
+| pass | S02-month-end-bulk (reviewed) | 3 sheets |
 | pass | S03-references (engine) | 2 sheets |
-| pass | S03-references (reviewed) | 2 sheets |
+| pass | S03-references (reviewed) | 3 sheets |
 | pass | S04-descriptions (engine) | 4 sheets |
-| pass | S04-descriptions (reviewed) | 8 sheets |
+| pass | S04-descriptions (reviewed) | 9 sheets |
 | pass | S05-identical-amounts (engine) | 3 sheets |
-| pass | S05-identical-amounts (reviewed) | 8 sheets |
+| pass | S05-identical-amounts (reviewed) | 9 sheets |
 | pass | S06-one-to-many (engine) | 4 sheets |
-| pass | S06-one-to-many (reviewed) | 6 sheets |
+| pass | S06-one-to-many (reviewed) | 7 sheets |
 | pass | S07-reversals (engine) | 3 sheets |
-| pass | S07-reversals (reviewed) | 3 sheets |
+| pass | S07-reversals (reviewed) | 4 sheets |
 | pass | S08-charges-net (engine) | 3 sheets |
-| pass | S08-charges-net (reviewed) | 7 sheets |
-| pass | S09-cleared-later (engine) | 8 sheets |
-| pass | S09-cleared-later (reviewed) | 7 sheets |
-| pass | S10-duplicate-brought-forward (engine) | 5 sheets |
-| pass | S10-duplicate-brought-forward (reviewed) | 5 sheets |
+| pass | S08-charges-net (reviewed) | 8 sheets |
+| pass | S09-cleared-later (engine) | 9 sheets |
+| pass | S09-cleared-later (reviewed) | 8 sheets |
+| pass | S10-duplicate-brought-forward (engine) | 6 sheets |
+| pass | S10-duplicate-brought-forward (reviewed) | 6 sheets |
 | pass | A1-exact-amount-and-matching-reference (engine) | 2 sheets |
 | pass | A1-exact-amount-and-matching-reference (reviewed) | 2 sheets |
 | pass | A2-exact-amount-different-references-two-ca (engine) | 2 sheets |
-| pass | A2-exact-amount-different-references-two-ca (reviewed) | 2 sheets |
+| pass | A2-exact-amount-different-references-two-ca (reviewed) | 3 sheets |
 | pass | A3-different-transaction-dates-bank-9-days- (engine) | 2 sheets |
 | pass | A3-different-transaction-dates-bank-9-days- (reviewed) | 2 sheets |
 | pass | A4-month-end-oracle-posting-vs-actual-bank- (engine) | 4 sheets |
 | pass | A4-month-end-oracle-posting-vs-actual-bank- (reviewed) | 4 sheets |
 | pass | A5-similar-descriptions-different-amounts (engine) | 2 sheets |
-| pass | A5-similar-descriptions-different-amounts (reviewed) | 4 sheets |
+| pass | A5-similar-descriptions-different-amounts (reviewed) | 5 sheets |
 | pass | A6-identical-amounts-several-times-narratio (engine) | 4 sheets |
-| pass | A6-identical-amounts-several-times-narratio (reviewed) | 7 sheets |
+| pass | A6-identical-amounts-several-times-narratio (reviewed) | 8 sheets |
 | pass | B1-one-oracle-payment-several-bank-debits-s (engine) | 2 sheets |
-| pass | B1-one-oracle-payment-several-bank-debits-s (reviewed) | 2 sheets |
+| pass | B1-one-oracle-payment-several-bank-debits-s (reviewed) | 3 sheets |
 | pass | B2-several-oracle-receipts-one-bank-lodgeme (engine) | 2 sheets |
-| pass | B2-several-oracle-receipts-one-bank-lodgeme (reviewed) | 2 sheets |
+| pass | B2-several-oracle-receipts-one-bank-lodgeme (reviewed) | 3 sheets |
 | pass | B3-partial-settlement-pv-n1-000-000-bank-pa (engine) | 3 sheets |
-| pass | B3-partial-settlement-pv-n1-000-000-bank-pa (reviewed) | 5 sheets |
+| pass | B3-partial-settlement-pv-n1-000-000-bank-pa (reviewed) | 6 sheets |
 | pass | B3b-partial-settlement-never-completed-in-th (engine) | 2 sheets |
-| pass | B3b-partial-settlement-never-completed-in-th (reviewed) | 4 sheets |
+| pass | B3b-partial-settlement-never-completed-in-th (reviewed) | 5 sheets |
 | pass | B4-grouped-transactions-that-balance-exactl (engine) | 3 sheets |
-| pass | B4-grouped-transactions-that-balance-exactl (reviewed) | 5 sheets |
+| pass | B4-grouped-transactions-that-balance-exactl (reviewed) | 6 sheets |
 | pass | B5-grouped-transactions-that-do-not-balance (engine) | 2 sheets |
-| pass | B5-grouped-transactions-that-do-not-balance (reviewed) | 4 sheets |
+| pass | B5-grouped-transactions-that-do-not-balance (reviewed) | 5 sheets |
 | pass | C1-missing-references-on-both-sides-two-equ (engine) | 2 sheets |
-| pass | C1-missing-references-on-both-sides-two-equ (reviewed) | 2 sheets |
+| pass | C1-missing-references-on-both-sides-two-equ (reviewed) | 3 sheets |
 | pass | C2-different-reference-formats-leading-zero (engine) | 2 sheets |
 | pass | C2-different-reference-formats-leading-zero (reviewed) | 2 sheets |
 | pass | C3-abbreviated-descriptions-min-of-hlth-vs- (engine) | 2 sheets |
-| pass | C3-abbreviated-descriptions-min-of-hlth-vs- (reviewed) | 2 sheets |
+| pass | C3-abbreviated-descriptions-min-of-hlth-vs- (reviewed) | 3 sheets |
 | pass | C4-similar-descriptions-different-transacti (engine) | 5 sheets |
-| pass | C4-similar-descriptions-different-transacti (reviewed) | 10 sheets |
+| pass | C4-similar-descriptions-different-transacti (reviewed) | 11 sheets |
 | pass | D1-same-transaction-date (engine) | 2 sheets |
-| pass | D1-same-transaction-date (reviewed) | 2 sheets |
+| pass | D1-same-transaction-date (reviewed) | 3 sheets |
 | pass | D2-oracle-posted-mid-month-bank-cleared-nex (engine) | 3 sheets |
-| pass | D2-oracle-posted-mid-month-bank-cleared-nex (reviewed) | 4 sheets |
+| pass | D2-oracle-posted-mid-month-bank-cleared-nex (reviewed) | 5 sheets |
 | pass | D3-unrelated-items-6-and-10-months-apart-wi (engine) | 12 sheets |
-| pass | D3-unrelated-items-6-and-10-months-apart-wi (reviewed) | 40 sheets |
+| pass | D3-unrelated-items-6-and-10-months-apart-wi (reviewed) | 41 sheets |
 | pass | E1-open-at-jan-end-carried-to-feb-and-mar-o (engine) | 4 sheets |
-| pass | E1-open-at-jan-end-carried-to-feb-and-mar-o (reviewed) | 11 sheets |
-| pass | E2-brought-forward-item-with-two-possible-c (engine) | 3 sheets |
-| pass | E2-brought-forward-item-with-two-possible-c (reviewed) | 3 sheets |
-| pass | E3-brought-forward-cheque-cleared-automatic (engine) | 3 sheets |
-| pass | E3-brought-forward-cheque-cleared-automatic (reviewed) | 2 sheets |
-| pass | E4-duplicate-carry-forward-entry-loaded-twi (engine) | 3 sheets |
-| pass | E4-duplicate-carry-forward-entry-loaded-twi (reviewed) | 4 sheets |
+| pass | E1-open-at-jan-end-carried-to-feb-and-mar-o (reviewed) | 12 sheets |
+| pass | E2-brought-forward-item-with-two-possible-c (engine) | 4 sheets |
+| pass | E2-brought-forward-item-with-two-possible-c (reviewed) | 4 sheets |
+| pass | E3-brought-forward-cheque-cleared-automatic (engine) | 4 sheets |
+| pass | E3-brought-forward-cheque-cleared-automatic (reviewed) | 3 sheets |
+| pass | E4-duplicate-carry-forward-entry-loaded-twi (engine) | 4 sheets |
+| pass | E4-duplicate-carry-forward-entry-loaded-twi (reviewed) | 5 sheets |
 | pass | F5-several-plausible-candidates-one-receipt (engine) | 2 sheets |
-| pass | F5-several-plausible-candidates-one-receipt (reviewed) | 4 sheets |
+| pass | F5-several-plausible-candidates-one-receipt (reviewed) | 5 sheets |
 | pass | K1-classification-of-unmatched-items-of-eve (engine) | 2 sheets |
-| pass | K1-classification-of-unmatched-items-of-eve (reviewed) | 7 sheets |
+| pass | K1-classification-of-unmatched-items-of-eve (reviewed) | 8 sheets |
 | pass | T2-crossed-references-four-formats (engine) | 2 sheets |
-| pass | T2-crossed-references-four-formats (reviewed) | 2 sheets |
+| pass | T2-crossed-references-four-formats (reviewed) | 3 sheets |
 | pass | T3-equal-candidates-nothing-to-choose (engine) | 2 sheets |
-| pass | T3-equal-candidates-nothing-to-choose (reviewed) | 4 sheets |
+| pass | T3-equal-candidates-nothing-to-choose (reviewed) | 5 sheets |
 | pass | T4-window-0 (engine) | 14 sheets |
-| pass | T4-window-0 (reviewed) | 39 sheets |
+| pass | T4-window-0 (reviewed) | 40 sheets |
 | pass | T4-window-1 (engine) | 14 sheets |
-| pass | T4-window-1 (reviewed) | 37 sheets |
+| pass | T4-window-1 (reviewed) | 38 sheets |
 | pass | T4-window-3 (engine) | 14 sheets |
-| pass | T4-window-3 (reviewed) | 34 sheets |
+| pass | T4-window-3 (reviewed) | 35 sheets |
 | pass | T4-window-6 (engine) | 14 sheets |
-| pass | T4-window-6 (reviewed) | 28 sheets |
+| pass | T4-window-6 (reviewed) | 29 sheets |
 | pass | T5-coincidental-subsets-2000-lines (engine) | 2 sheets |
-| pass | T5-coincidental-subsets-2000-lines (reviewed) | 4 sheets |
+| pass | T5-coincidental-subsets-2000-lines (reviewed) | 5 sheets |
 | pass | T9-net-of-charge-nearest-charge (engine) | 3 sheets |
-| pass | T9-net-of-charge-nearest-charge (reviewed) | 5 sheets |
+| pass | T9-net-of-charge-nearest-charge (reviewed) | 6 sheets |
 | pass | T10-partial-settlement-outstanding-balance (engine) | 2 sheets |
-| pass | T10-partial-settlement-outstanding-balance (reviewed) | 3 sheets |
+| pass | T10-partial-settlement-outstanding-balance (reviewed) | 4 sheets |
 | pass | T13-unmatched-reversals-need-review (engine) | 2 sheets |
-| pass | T13-unmatched-reversals-need-review (reviewed) | 2 sheets |
+| pass | T13-unmatched-reversals-need-review (reviewed) | 3 sheets |
 | pass | T17a-charges-posted-both-sides (engine) | 2 sheets |
-| pass | T17a-charges-posted-both-sides (reviewed) | 2 sheets |
+| pass | T17a-charges-posted-both-sides (reviewed) | 3 sheets |
 | pass | T18a-batch-by-amount-only (engine) | 4 sheets |
-| pass | T18a-batch-by-amount-only (reviewed) | 4 sheets |
+| pass | T18a-batch-by-amount-only (reviewed) | 5 sheets |
 | pass | T18b-batch-by-amount-two-ways (engine) | 4 sheets |
-| pass | T18b-batch-by-amount-two-ways (reviewed) | 6 sheets |
+| pass | T18b-batch-by-amount-two-ways (reviewed) | 7 sheets |
 | pass | T18c-batch-by-amount-far-apart (engine) | 4 sheets |
-| pass | T18c-batch-by-amount-far-apart (reviewed) | 6 sheets |
+| pass | T18c-batch-by-amount-far-apart (reviewed) | 7 sheets |
 
 ## UI
 
@@ -290,4 +290,5 @@ Generated 2026-12-11T11:16:08.217Z. index.html commit `e54ca08` (with uncommitte
 | pass | T20 an item in a schedule can be set back to Not classified | {"hasOpt":true,"cls":null,"toClassify":true} |
 | pass | T21 the tab bar, status line and To review count the selected month, and the status line says what makes up the difference | {"sugs":3,"status":"Status: In Progress · provisional · differs by 298,850.00 · 2 suggestions (3 lines) waiting under To review (accounts for all of the difference)","tab":"Matching3 open in Mar · 2 to review · all months 6 open, 3 to review","month":2,"page":"matching","all":3} |
 | pass | T22 the decision log shows cash book and bank amounts side by side, sorts by month and by amount, and Undo keeps to its row | {"month":["Jan 2026/−864,288.69/−864,288.69","Feb 2026/−7,000.00/","Mar 2026/298,850.00/298,850.00"],"amount":["Jan 2026/−864,288.69/−864,288.69","Mar 2026/298,850.00/298,850.00","Feb 2026/−7,000.00/"],"l4":null,"b1":true} |
+| pass | T23 the Excel download has a DECISION LOG sheet, oldest first, with numeric cash book and bank amounts | {"before":false,"last":"DECISION LOG","rows":3,"c2":-864288.69,"d2":-864288.69,"c3":"Classified"} |
 | not run | T16 confirmed matches survive replacing an uploaded file (not in Task 3 scope; not automated) | Not run: replacing a file re-reads every line, and keeping confirmations across a replaced file was not part of Task 3 |

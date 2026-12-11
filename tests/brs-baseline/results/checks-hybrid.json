@@ -1,7 +1,7 @@
 {
  "app": {
-  "sha256": "133eeb5102da0107e9fac62871073bc6872f310fcd55cc3f13d96f269a5805cd",
-  "commit": "e54ca08",
+  "sha256": "af652473da24dc2b4da3e4d8ccc7dc888a0d933a3adfe93b427160ca0f3dbe07",
+  "commit": "ed0a39c",
   "indexHtmlEdited": true
  },
  "engine": "hybrid",
@@ -64,7 +64,7 @@
    "check": "X1",
    "id": "S02-month-end-bulk (reviewed)",
    "ok": true,
-   "detail": "2 sheets"
+   "detail": "3 sheets"
   },
   {
    "check": "INV",
@@ -94,7 +94,7 @@
    "check": "X1",
    "id": "S03-references (reviewed)",
    "ok": true,
-   "detail": "2 sheets"
+   "detail": "3 sheets"
   },
   {
    "check": "INV",
@@ -124,7 +124,7 @@
    "check": "X1",
    "id": "S04-descriptions (reviewed)",
    "ok": true,
-   "detail": "8 sheets"
+   "detail": "9 sheets"
   },
   {
    "check": "INV",
@@ -154,7 +154,7 @@
    "check": "X1",
    "id": "S05-identical-amounts (reviewed)",
    "ok": true,
-   "detail": "8 sheets"
+   "detail": "9 sheets"
   },
   {
    "check": "INV",
@@ -184,7 +184,7 @@
    "check": "X1",
    "id": "S06-one-to-many (reviewed)",
    "ok": true,
-   "detail": "6 sheets"
+   "detail": "7 sheets"
   },
   {
    "check": "INV",
@@ -214,7 +214,7 @@
    "check": "X1",
    "id": "S07-reversals (reviewed)",
    "ok": true,
-   "detail": "3 sheets"
+   "detail": "4 sheets"
   },
   {
    "check": "INV",
@@ -244,7 +244,7 @@
    "check": "X1",
    "id": "S08-charges-net (reviewed)",
    "ok": true,
-   "detail": "7 sheets"
+   "detail": "8 sheets"
   },
   {
    "check": "INV",
@@ -262,7 +262,7 @@
    "check": "X1",
    "id": "S09-cleared-later (engine)",
    "ok": true,
-   "detail": "8 sheets"
+   "detail": "9 sheets"
   },
   {
    "check": "R1",
@@ -274,7 +274,7 @@
    "check": "X1",
    "id": "S09-cleared-later (reviewed)",
    "ok": true,
-   "detail": "7 sheets"
+   "detail": "8 sheets"
   },
   {
    "check": "INV",
@@ -292,7 +292,7 @@
    "check": "X1",
    "id": "S10-duplicate-brought-forward (engine)",
    "ok": true,
-   "detail": "5 sheets"
+   "detail": "6 sheets"
   },
   {
    "check": "R1",
@@ -304,7 +304,7 @@
    "check": "X1",
    "id": "S10-duplicate-brought-forward (reviewed)",
    "ok": true,
-   "detail": "5 sheets"
+   "detail": "6 sheets"
   },
   {
    "check": "INV",
@@ -364,7 +364,7 @@
    "check": "X1",
    "id": "A2-exact-amount-different-references-two-ca (reviewed)",
    "ok": true,
-   "detail": "2 sheets"
+   "detail": "3 sheets"
   },
   {
    "check": "INV",
@@ -454,7 +454,7 @@
    "check": "X1",
    "id": "A5-similar-descriptions-different-amounts (reviewed)",
    "ok": true,
-   "detail": "4 sheets"
+   "detail": "5 sheets"
   },
   {
    "check": "INV",
@@ -484,7 +484,7 @@
    "check": "X1",
    "id": "A6-identical-amounts-several-times-narratio (reviewed)",
    "ok": true,
-   "detail": "7 sheets"
+   "detail": "8 sheets"
   },
   {
    "check": "INV",
@@ -514,7 +514,7 @@
    "check": "X1",
    "id": "B1-one-oracle-payment-several-bank-debits-s (reviewed)",
    "ok": true,
-   "detail": "2 sheets"
+   "detail": "3 sheets"
   },
   {
    "check": "INV",
@@ -544,7 +544,7 @@
    "check": "X1",
    "id": "B2-several-oracle-receipts-one-bank-lodgeme (reviewed)",
    "ok": true,
-   "detail": "2 sheets"
+   "detail": "3 sheets"
   },
   {
    "check": "INV",
@@ -574,7 +574,7 @@
    "check": "X1",
    "id": "B3-partial-settlement-pv-n1-000-000-bank-pa (reviewed)",
    "ok": true,
-   "detail": "5 sheets"
+   "detail": "6 sheets"
   },
   {
    "check": "INV",
@@ -604,7 +604,7 @@
    "check": "X1",
    "id": "B3b-partial-settlement-never-completed-in-th (reviewed)",
    "ok": true,
-   "detail": "4 sheets"
+   "detail": "5 sheets"
   },
   {
    "check": "INV",
@@ -634,7 +634,7 @@
    "check": "X1",
    "id": "B4-grouped-transactions-that-balance-exactl (reviewed)",
    "ok": true,
-   "detail": "5 sheets"
+   "detail": "6 sheets"
   },
   {
    "check": "INV",
@@ -664,7 +664,7 @@
    "check": "X1",
    "id": "B5-grouped-transactions-that-do-not-balance (reviewed)",
    "ok": true,
-   "detail": "4 sheets"
+   "detail": "5 sheets"
   },
   {
    "check": "INV",
@@ -694,7 +694,7 @@
    "check": "X1",
    "id": "C1-missing-references-on-both-sides-two-equ (reviewed)",
    "ok": true,
-   "detail": "2 sheets"
+   "detail": "3 sheets"
   },
   {
    "check": "INV",
@@ -754,7 +754,7 @@
    "check": "X1",
    "id": "C3-abbreviated-descriptions-min-of-hlth-vs- (reviewed)",
    "ok": true,
-   "detail": "2 sheets"
+   "detail": "3 sheets"
   },
   {
    "check": "INV",
@@ -784,7 +784,7 @@
    "check": "X1",
    "id": "C4-similar-descriptions-different-transacti (reviewed)",
    "ok": true,
-   "detail": "10 sheets"
+   "detail": "11 sheets"
   },
   {
    "check": "INV",
@@ -814,7 +814,7 @@
    "check": "X1",
    "id": "D1-same-transaction-date (reviewed)",
    "ok": true,
-   "detail": "2 sheets"
+   "detail": "3 sheets"
   },
   {
    "check": "INV",
@@ -844,7 +844,7 @@
    "check": "X1",
    "id": "D2-oracle-posted-mid-month-bank-cleared-nex (reviewed)",
    "ok": true,
-   "detail": "4 sheets"
+   "detail": "5 sheets"
   },
   {
    "check": "INV",
@@ -874,7 +874,7 @@
    "check": "X1",
    "id": "D3-unrelated-items-6-and-10-months-apart-wi (reviewed)",
    "ok": true,
-   "detail": "40 sheets"
+   "detail": "41 sheets"
   },
   {
    "check": "INV",
@@ -904,7 +904,7 @@
    "check": "X1",
    "id": "E1-open-at-jan-end-carried-to-feb-and-mar-o (reviewed)",
    "ok": true,
-   "detail": "11 sheets"
+   "detail": "12 sheets"
   },
   {
    "check": "INV",
@@ -922,7 +922,7 @@
    "check": "X1",
    "id": "E2-brought-forward-item-with-two-possible-c (engine)",
    "ok": true,
-   "detail": "3 sheets"
+   "detail": "4 sheets"
   },
   {
    "check": "R1",
@@ -934,7 +934,7 @@
    "check": "X1",
    "id": "E2-brought-forward-item-with-two-possible-c (reviewed)",
    "ok": true,
-   "detail": "3 sheets"
+   "detail": "4 sheets"
   },
   {
    "check": "INV",
@@ -952,7 +952,7 @@
    "check": "X1",
    "id": "E3-brought-forward-cheque-cleared-automatic (engine)",
    "ok": true,
-   "detail": "3 sheets"
+   "detail": "4 sheets"
   },
   {
    "check": "R1",
@@ -964,7 +964,7 @@
    "check": "X1",
    "id": "E3-brought-forward-cheque-cleared-automatic (reviewed)",
    "ok": true,
-   "detail": "2 sheets"
+   "detail": "3 sheets"
   },
   {
    "check": "INV",
@@ -982,7 +982,7 @@
    "check": "X1",
    "id": "E4-duplicate-carry-forward-entry-loaded-twi (engine)",
    "ok": true,
-   "detail": "3 sheets"
+   "detail": "4 sheets"
   },
   {
    "check": "R1",
@@ -994,7 +994,7 @@
    "check": "X1",
    "id": "E4-duplicate-carry-forward-entry-loaded-twi (reviewed)",
    "ok": true,
-   "detail": "4 sheets"
+   "detail": "5 sheets"
   },
   {
    "check": "INV",
@@ -1024,7 +1024,7 @@
    "check": "X1",
    "id": "F5-several-plausible-candidates-one-receipt (reviewed)",
    "ok": true,
-   "detail": "4 sheets"
+   "detail": "5 sheets"
   },
   {
    "check": "INV",
@@ -1054,7 +1054,7 @@
    "check": "X1",
    "id": "K1-classification-of-unmatched-items-of-eve (reviewed)",
    "ok": true,
-   "detail": "7 sheets"
+   "detail": "8 sheets"
   },
   {
    "check": "INV",
@@ -1084,7 +1084,7 @@
    "check": "X1",
    "id": "T2-crossed-references-four-formats (reviewed)",
    "ok": true,
-   "detail": "2 sheets"
+   "detail": "3 sheets"
   },
   {
    "check": "INV",
@@ -1114,7 +1114,7 @@
    "check": "X1",
    "id": "T3-equal-candidates-nothing-to-choose (reviewed)",
    "ok": true,
-   "detail": "4 sheets"
+   "detail": "5 sheets"
   },
   {
    "check": "INV",
@@ -1144,7 +1144,7 @@
    "check": "X1",
    "id": "T4-window-0 (reviewed)",
    "ok": true,
-   "detail": "39 sheets"
+   "detail": "40 sheets"
   },
   {
    "check": "INV",
@@ -1174,7 +1174,7 @@
    "check": "X1",
    "id": "T4-window-1 (reviewed)",
    "ok": true,
-   "detail": "37 sheets"
+   "detail": "38 sheets"
   },
   {
    "check": "INV",
@@ -1204,7 +1204,7 @@
    "check": "X1",
    "id": "T4-window-3 (reviewed)",
    "ok": true,
-   "detail": "34 sheets"
+   "detail": "35 sheets"
   },
   {
    "check": "INV",
@@ -1234,7 +1234,7 @@
    "check": "X1",
    "id": "T4-window-6 (reviewed)",
    "ok": true,
-   "detail": "28 sheets"
+   "detail": "29 sheets"
   },
   {
    "check": "INV",
@@ -1264,7 +1264,7 @@
    "check": "X1",
    "id": "T5-coincidental-subsets-2000-lines (reviewed)",
    "ok": true,
-   "detail": "4 sheets"
+   "detail": "5 sheets"
   },
   {
    "check": "INV",
@@ -1294,7 +1294,7 @@
    "check": "X1",
    "id": "T9-net-of-charge-nearest-charge (reviewed)",
    "ok": true,
-   "detail": "5 sheets"
+   "detail": "6 sheets"
   },
   {
    "check": "INV",
@@ -1324,7 +1324,7 @@
    "check": "X1",
    "id": "T10-partial-settlement-outstanding-balance (reviewed)",
    "ok": true,
-   "detail": "3 sheets"
+   "detail": "4 sheets"
   },
   {
    "check": "INV",
@@ -1354,7 +1354,7 @@
    "check": "X1",
    "id": "T13-unmatched-reversals-need-review (reviewed)",
    "ok": true,
-   "detail": "2 sheets"
+   "detail": "3 sheets"
   },
   {
    "check": "INV",
@@ -1384,7 +1384,7 @@
    "check": "X1",
    "id": "T17a-charges-posted-both-sides (reviewed)",
    "ok": true,
-   "detail": "2 sheets"
+   "detail": "3 sheets"
   },
   {
    "check": "INV",
@@ -1414,7 +1414,7 @@
    "check": "X1",
    "id": "T18a-batch-by-amount-only (reviewed)",
    "ok": true,
-   "detail": "4 sheets"
+   "detail": "5 sheets"
   },
   {
    "check": "INV",
@@ -1444,7 +1444,7 @@
    "check": "X1",
    "id": "T18b-batch-by-amount-two-ways (reviewed)",
    "ok": true,
-   "detail": "6 sheets"
+   "detail": "7 sheets"
   },
   {
    "check": "INV",
@@ -1474,7 +1474,7 @@
    "check": "X1",
    "id": "T18c-batch-by-amount-far-apart (reviewed)",
    "ok": true,
-   "detail": "6 sheets"
+   "detail": "7 sheets"
   },
   {
    "check": "UI",
@@ -1577,6 +1577,12 @@
    "id": "T22 the decision log shows cash book and bank amounts side by side, sorts by month and by amount, and Undo keeps to its row",
    "ok": true,
    "detail": "{\"month\":[\"Jan 2026|−864,288.69|−864,288.69\",\"Feb 2026|−7,000.00|\",\"Mar 2026|298,850.00|298,850.00\"],\"amount\":[\"Jan 2026|−864,288.69|−864,288.69\",\"Mar 2026|298,850.00|298,850.00\",\"Feb 2026|−7,000.00|\"],\"l4\":null,\"b1\":true}"
+  },
+  {
+   "check": "UI",
+   "id": "T23 the Excel download has a DECISION LOG sheet, oldest first, with numeric cash book and bank amounts",
+   "ok": true,
+   "detail": "{\"before\":false,\"last\":\"DECISION LOG\",\"rows\":3,\"c2\":-864288.69,\"d2\":-864288.69,\"c3\":\"Classified\"}"
   },
   {
    "check": "UI",
