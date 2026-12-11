@@ -1,7 +1,7 @@
 {
  "app": {
-  "sha256": "cd93ee9681d5382d2f87bc95d1a36381b19032b8e26ae695cd609dceafcb6412",
-  "commit": "6615c99",
+  "sha256": "454b45231b92d374f6f5594c5c751a0d07534e95b0ef687a31ce5847712761c9",
+  "commit": "33dc7ea",
   "indexHtmlEdited": true
  },
  "engine": "hybrid",
@@ -1387,36 +1387,6 @@
    "detail": "2 sheets"
   },
   {
-   "check": "INV",
-   "id": "T17b-charges-and-reversals-both-sides",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "check": "R1",
-   "id": "T17b-charges-and-reversals-both-sides (engine)",
-   "ok": true,
-   "detail": "2 month(s)"
-  },
-  {
-   "check": "X1",
-   "id": "T17b-charges-and-reversals-both-sides (engine)",
-   "ok": true,
-   "detail": "3 sheets"
-  },
-  {
-   "check": "R1",
-   "id": "T17b-charges-and-reversals-both-sides (reviewed)",
-   "ok": true,
-   "detail": "2 month(s)"
-  },
-  {
-   "check": "X1",
-   "id": "T17b-charges-and-reversals-both-sides (reviewed)",
-   "ok": true,
-   "detail": "3 sheets"
-  },
-  {
    "check": "UI",
    "id": "T11a manual match of a bank debit with a cashbook receipt is refused",
    "ok": true,
@@ -1487,6 +1457,12 @@
    "id": "T15 reopening a reconciliation saved by an older engine does not change its matches",
    "ok": true,
    "detail": "{\"groups\":1,\"o2\":0,\"p2\":0}"
+  },
+  {
+   "check": "UI",
+   "id": "T18 a match made by hand that the current rules would refuse is listed, holds the month open, and keeps only the part that balances in one action",
+   "ok": true,
+   "detail": "{\"before\":{\"listed\":1,\"jan\":\"In Progress\"},\"after\":{\"listed\":0,\"kept\":\"B1+B2+L1+L2\",\"released\":\"L3+L4\"}}"
   },
   {
    "check": "UI",

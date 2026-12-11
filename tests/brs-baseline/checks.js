@@ -276,6 +276,25 @@ async function uiTests(page, hybrid) {
   });
   rec('UI', 'T15 reopening a reconciliation saved by an older engine does not change its matches', t15.groups === 1 && !t15.o2 && !t15.p2, JSON.stringify(t15));
 
+  // T18 a match made by hand before the safeguards, joining two charges with two unrelated receipts (seen on live data,
+  // 11 Dec 2026): it is listed for the officer, keeps the month In Progress, and one action keeps the part that balances
+  if (hybrid) {
+    const t18 = await page.evaluate(() => {
+      const B = window.__BRS, k = v => Math.round(v * 100); B.S = Object.assign(B.empty(), { info: {}, codes: { C1: { lb: 0, ends: {} } }, ob: 0, mv: 6, officer: 'Test Officer' });
+      const S = B.S, mk = (r, bk) => ({ id: r[0], date: r[1], desc: r[2], ref: '', amt: k(r[3]), g: 0, ...(bk ? { code: 'C1' } : {}) });
+      S.bank = [['B1', '2026-01-30', 'Account Maintenance Charge 1310007068', -864288.69], ['B2', '2026-01-30', 'Value Added Tax', -64821.65]].map(r => mk(r));
+      S.book = [['L1', '2026-01-30', 'Receiv Misc Rec 1210155185 Misc Rece Receipt No: FMR', -864288.69], ['L2', '2026-01-30', 'Receiv Misc Rec 1239804535 Misc Rece Receipt No: BANK', -64821.65],
+        ['L3', '2026-02-18', 'Receiv Misc Rec 1213837587 Misc Rece Receipt No: FMR', 19718244.12], ['L4', '2026-02-19', 'Receiv Misc Rec 1213837588 Misc Rece Receipt No: FMR', 58143477.52]].map(r => mk(r, 1));
+      const g = S.next++; S.groups[g] = { how: 'manual', n: 6, by: 'Earlier officer' }; [...S.bank, ...S.book].forEach(x => x.g = g); B.render();
+      const before = { listed: B.api.manualToCheck().length, jan: B.api.status('2026-01').status };
+      B.api.fixManual(g, 'keep');
+      const after = { listed: B.api.manualToCheck().length, kept: [...S.bank, ...S.book].filter(x => x.g === g).map(x => x.id).sort().join('+'), released: [...S.bank, ...S.book].filter(x => !x.g).map(x => x.id).join('+') };
+      return { before, after };
+    });
+    rec('UI', 'T18 a match made by hand that the current rules would refuse is listed, holds the month open, and keeps only the part that balances in one action',
+      t18.before.listed === 1 && t18.before.jan === 'In Progress' && t18.after.listed === 0 && t18.after.kept === 'B1+B2+L1+L2' && t18.after.released === 'L3+L4', JSON.stringify(t18));
+  }
+
   // T16 replacing an uploaded file after the officer has confirmed matches (outside the Task 3 scope: recorded only)
   rec('UI', 'T16 confirmed matches survive replacing an uploaded file (not in Task 3 scope; not automated)', null, 'Not run: replacing a file re-reads every line, and keeping confirmations across a replaced file was not part of Task 3');
 }

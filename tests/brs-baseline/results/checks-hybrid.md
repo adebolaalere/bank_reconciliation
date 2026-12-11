@@ -1,13 +1,13 @@
 # BRS checks: hybrid engine
 
-Generated 2026-12-11T06:54:08.401Z. index.html commit `6615c99` (with uncommitted edits), sha256 `cd93ee9681d5382d`.
+Generated 2026-12-11T07:34:58.610Z. index.html commit `33dc7ea` (with uncommitted edits), sha256 `454b45231b92d374`.
 
 | Check | Passed | Failed | Not run |
 |---|---:|---:|---:|
-| INV | 47 | 0 | 0 |
-| R1 | 94 | 0 | 0 |
-| X1 | 94 | 0 | 0 |
-| UI | 12 | 0 | 1 |
+| INV | 46 | 0 | 0 |
+| R1 | 92 | 0 | 0 |
+| X1 | 92 | 0 | 0 |
+| UI | 13 | 0 | 1 |
 
 ## INV
 
@@ -59,7 +59,6 @@ Generated 2026-12-11T06:54:08.401Z. index.html commit `6615c99` (with uncommitte
 | pass | T10-partial-settlement-outstanding-balance |  |
 | pass | T13-unmatched-reversals-need-review |  |
 | pass | T17a-charges-posted-both-sides |  |
-| pass | T17b-charges-and-reversals-both-sides |  |
 
 ## R1
 
@@ -157,8 +156,6 @@ Generated 2026-12-11T06:54:08.401Z. index.html commit `6615c99` (with uncommitte
 | pass | T13-unmatched-reversals-need-review (reviewed) | 1 month(s) |
 | pass | T17a-charges-posted-both-sides (engine) | 1 month(s) |
 | pass | T17a-charges-posted-both-sides (reviewed) | 1 month(s) |
-| pass | T17b-charges-and-reversals-both-sides (engine) | 2 month(s) |
-| pass | T17b-charges-and-reversals-both-sides (reviewed) | 2 month(s) |
 
 ## X1
 
@@ -256,8 +253,6 @@ Generated 2026-12-11T06:54:08.401Z. index.html commit `6615c99` (with uncommitte
 | pass | T13-unmatched-reversals-need-review (reviewed) | 2 sheets |
 | pass | T17a-charges-posted-both-sides (engine) | 2 sheets |
 | pass | T17a-charges-posted-both-sides (reviewed) | 2 sheets |
-| pass | T17b-charges-and-reversals-both-sides (engine) | 3 sheets |
-| pass | T17b-charges-and-reversals-both-sides (reviewed) | 3 sheets |
 
 ## UI
 
@@ -275,4 +270,5 @@ Generated 2026-12-11T06:54:08.401Z. index.html commit `6615c99` (with uncommitte
 | pass | T6d copying the same reconciliation twice does not duplicate | 3 brought-forward items after two copies |
 | pass | T14 a zero-difference month with wrong or unconfirmed matches is not shown as Reconciled or Completed | {"summary":"In progress","month":"In Progress","pending":2,"diff":0} |
 | pass | T15 reopening a reconciliation saved by an older engine does not change its matches | {"groups":1,"o2":0,"p2":0} |
+| pass | T18 a match made by hand that the current rules would refuse is listed, holds the month open, and keeps only the part that balances in one action | {"before":{"listed":1,"jan":"In Progress"},"after":{"listed":0,"kept":"B1+B2+L1+L2","released":"L3+L4"}} |
 | not run | T16 confirmed matches survive replacing an uploaded file (not in Task 3 scope; not automated) | Not run: replacing a file re-reads every line, and keeping confirmations across a replaced file was not part of Task 3 |
