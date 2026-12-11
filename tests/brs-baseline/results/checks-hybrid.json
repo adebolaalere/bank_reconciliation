@@ -1,7 +1,7 @@
 {
  "app": {
-  "sha256": "3a77a1f7a70b594a7655509e2cf37f731a57552605e5c777bc72d823f603c59b",
-  "commit": "1200162",
+  "sha256": "5362e5171f055d6efee4185e14b41e61836eb1409714a63cea5f00e397e51576",
+  "commit": "eec76f7",
   "indexHtmlEdited": true
  },
  "engine": "hybrid",
@@ -1477,6 +1477,156 @@
    "detail": "7 sheets"
   },
   {
+   "check": "INV",
+   "id": "T24a-bulk-posted-same-month",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "T24a-bulk-posted-same-month (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T24a-bulk-posted-same-month (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "T24a-bulk-posted-same-month (reviewed)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T24a-bulk-posted-same-month (reviewed)",
+   "ok": true,
+   "detail": "3 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "T24b-bulk-posted-next-month",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "T24b-bulk-posted-next-month (engine)",
+   "ok": true,
+   "detail": "2 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T24b-bulk-posted-next-month (engine)",
+   "ok": true,
+   "detail": "3 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "T24b-bulk-posted-next-month (reviewed)",
+   "ok": true,
+   "detail": "2 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T24b-bulk-posted-next-month (reviewed)",
+   "ok": true,
+   "detail": "7 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "T24c-identical-duplicate-pairs",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "T24c-identical-duplicate-pairs (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T24c-identical-duplicate-pairs (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "T24c-identical-duplicate-pairs (reviewed)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T24c-identical-duplicate-pairs (reviewed)",
+   "ok": true,
+   "detail": "3 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "T24d-bank-charges-month-batch",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "T24d-bank-charges-month-batch (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T24d-bank-charges-month-batch (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "T24d-bank-charges-month-batch (reviewed)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T24d-bank-charges-month-batch (reviewed)",
+   "ok": true,
+   "detail": "3 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "T24e-same-month-before-next-month",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "T24e-same-month-before-next-month (engine)",
+   "ok": true,
+   "detail": "2 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T24e-same-month-before-next-month (engine)",
+   "ok": true,
+   "detail": "3 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "T24e-same-month-before-next-month (reviewed)",
+   "ok": true,
+   "detail": "2 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T24e-same-month-before-next-month (reviewed)",
+   "ok": true,
+   "detail": "4 sheets"
+  },
+  {
    "check": "UI",
    "id": "T11a manual match of a bank debit with a cashbook receipt is refused",
    "ok": true,
@@ -1582,7 +1732,13 @@
    "check": "UI",
    "id": "T23 the Excel DECISION LOG gives reporting month, reference, description, both amounts, decision, officer, date and time, and reason",
    "ok": true,
-   "detail": "{\"before\":false,\"last\":\"DECISION LOG\",\"rows\":3,\"head\":\"Reporting month|Reference|Description|Cash book amount|Bank amount|Decision|Officer|Date and time|Reason or note\",\"r2\":[\"Jan 2026\",\"Cash book: FMR 1210155185 | Bank: —\",\"Cash book: 30-Jan-2026 Receiv Misc Rec 1210155185 Misc Rece Receipt No: FMR | Bank: 30-Jan-2026 Account Maintenance Charge 1310007068\",-864288.69,-864288.69,\"Confirmed · One-to-one\",\"Test Officer\",\"agreed to bank advice\"],\"f3\":\"Classified: Schedule 1 (Unpresented Payments)\"}"
+   "detail": "{\"before\":false,\"last\":\"DECISION LOG\",\"rows\":3,\"head\":\"Reporting month|Reference|Description|Cash book amount|Bank amount|Decision|Officer|Date and time (WAT)|Reason or note\",\"r2\":[\"Jan 2026\",\"Cash book: FMR 1210155185 | Bank: —\",\"Cash book: 30-Jan-2026 Receiv Misc Rec 1210155185 Misc Rece Receipt No: FMR | Bank: 30-Jan-2026 Account Maintenance Charge 1310007068\",-864288.69,-864288.69,\"Confirmed · One-to-one\",\"Test Officer\",\"agreed to bank advice\"],\"f3\":\"Classified: Schedule 1 (Unpresented Payments)\"}"
+  },
+  {
+   "check": "UI",
+   "id": "T25 the decision log reads lines by date, details and reference, in Lagos time, shows the amount a knock-off reverses, and reports removed entries",
+   "ok": true,
+   "detail": "{\"one\":\"Cash book: 30-Jan-2026 Receiv Misc Rec Receipt No: FMR (ref FMR 1210155185)\\nBank: 30-Jan-2026 Account Maintenance Charge\",\"kocb\":\"50,000.00\\nreversed\",\"time\":\"11-Dec-2026 20:24 WAT\",\"wat\":\"20:24\",\"xcb\":{\"t\":\"n\",\"v\":50000},\"xnote\":\"Knock-off: the amount shown is the amount reversed; the entries net to 0\",\"len\":5000,\"cut\":1,\"note\":true,\"toast\":\"The decision log holds 5,000 decisions. From 5,000 the oldest are removed to save space: download the Excel file now to keep a full copy.\"}"
   },
   {
    "check": "UI",

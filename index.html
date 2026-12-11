@@ -858,7 +858,17 @@ let BYI=null;
 const byId=id=>{let x=BYI&&BYI.a===S.bank&&BYI.b===S.book&&BYI.n===S.bank.length+S.book.length?BYI.m.get(id):null;if(x&&x.id===id)return x;
   const m=new Map();for(const a of[S.bank,S.book])for(const r of a)m.set(r.id,r);BYI={a:S.bank,b:S.book,n:S.bank.length+S.book.length,m};return m.get(id)};
 const officer=()=>String(S.officer||(S.info&&S.info.pn)||'').trim()||'Officer (name not entered)';
-function logAdd(e){const L=S.log=S.log||[];L.push(Object.assign({at:new Date().toISOString(),by:officer(),...(/^\d{4}-\d{2}$/.test(S.mon||'')?{rm:S.mon}:{})},e));if(L.length>5000)L.splice(0,L.length-5000)}
+// The log keeps the latest LOGMAX decisions (browser storage is limited): the officer is warned from LOGWARN on, and the
+// number removed is kept and shown, so nothing goes without notice
+const LOGMAX=5000,LOGWARN=4500;let logWarned=0;
+function logAdd(e){const L=S.log=S.log||[];L.push(Object.assign({at:new Date().toISOString(),by:officer(),...(/^\d{4}-\d{2}$/.test(S.mon||'')?{rm:S.mon}:{})},e));
+  if(L.length>LOGMAX){const n=L.length-LOGMAX;L.splice(0,n);S.logCut=(S.logCut||0)+n}
+  if(L.length>=LOGWARN&&Date.now()-logWarned>6e5){logWarned=Date.now();setTimeout(()=>toast(`The decision log holds ${L.length.toLocaleString()} decisions. From ${LOGMAX.toLocaleString()} the oldest are removed to save space: download the Excel file now to keep a full copy.`,8000),0)}}
+// Decision times are stored in UTC and shown in Lagos time (West Africa Time, UTC+1)
+const wat=at=>{const d=new Date(Date.parse(at)+36e5).toISOString();return fdy(d.slice(0,10))+' '+d.slice(11,16)+' WAT'};
+const watD=at=>fdy(new Date(Date.parse(at)+36e5).toISOString().slice(0,10));
+// The lines of a decision as an officer reads them: side, date, details and reference
+const lgTxt=x=>(inBook(x)?'Cash book: ':'Bank: ')+(x.date?fdy(x.date)+' ':'')+(inBook(x)?ctxt(x):x.desc)+(x.ref?' (ref '+x.ref+')':'');
 // A suggestion holds line ids; its lines are held back (g = -1) while the rest of the matching runs, so that no line is
 // offered in two suggestions of different kinds
 function sugAdd(kind,bank,book,score,why,extra){
@@ -893,7 +903,8 @@ function hyOne(win,first,res){
       if(p.s>=SC.AUTO&&!p.conflict&&!x.bf&&!y.bf){const g=group([x],[y],'auto');S.groups[g].sc=p.s;res.one++}
       else if(p.s>=SC.SUG)sugAdd('one',[x],[y],p.s,pWhy(p));
       // The only open cashbook line and the only open bank line of this amount, within a week: suggested, never automatic
-      else if(p.days<=SC.UNQD&&!p.d.mconf&&p.s+SC.UNQ>=SC.SUG)sugAdd('one',[x],[y],Math.min(SC.AUTO-1,p.s+SC.UNQ),[...pWhy(p),'the only cashbook and bank lines of this amount']);continue}
+      else if(p.days<=SC.UNQD&&!p.d.mconf&&p.s+SC.UNQ>=SC.SUG)sugAdd('one',[x],[y],Math.min(SC.AUTO-1,p.s+SC.UNQ),[...pWhy(p),'the only cashbook and bank lines of this amount']);
+      else late(b,l);continue}
     const P=[],cand=new Map();
     const add=(x,y)=>{if(!okW(x,y)||isRej(x,y))return;const p=pairScore(x,y);p.x=x;p.y=y;P.push(p);for(const z of[x,y]){const a=cand.get(z);a?a.push(p):cand.set(z,[p])}};
     if(b.length*l.length<=2500){for(const x of b)for(const y of l)add(x,y)}
@@ -912,11 +923,31 @@ function hyOne(win,first,res){
     const resv=new Set(),soft=new Set();
     for(const p of P){if(p.s<SC.SUG)break;const{x,y}=p;if(used.has(x)||used.has(y)||resv.has(x)||resv.has(y))continue;
       const near=z=>cand.get(z).filter(o=>o!==p&&o.s>=SC.SUG&&o.s>p.s-SC.MARGIN&&!used.has(other(z,o))&&!resv.has(other(z,o)));
-      const nx=near(x),ny=near(y);
-      if(!nx.length&&!ny.length){if(soft.has(x)||soft.has(y))continue;if(sugAdd('one',[x],[y],p.s,pWhy(p))){resv.add(x);resv.add(y)}continue}
-      const z=nx.length>=ny.length?x:y,opts=[p,...(z===x?nx:ny)].sort((a,b)=>b.s-a.s);
+      // A pair across two months is not offered alone, nor first, when a line has an open partner in its own month that
+      // is also nearer by date (a month-end timing difference, such as 31 Jan and 1 Feb, keeps its place)
+      const sm=o=>!sm0&&mi(o.x.date)===mi(o.y.date)&&o.days<p.days?1:0,sm0=mi(p.x.date)===mi(p.y.date),free=(z,o)=>{const w=other(z,o);return!w.g&&!used.has(w)&&!resv.has(w)&&!soft.has(w)};
+      const xtra=z=>sm0?[]:cand.get(z).filter(o=>o!==p&&sm(o)&&free(z,o));
+      // and a same-month pair does not draw in a line from another month that has an open partner in its own month
+      const own=(w,o)=>cand.get(w).some(q=>q!==o&&mi(q.x.date)===mi(q.y.date)&&free(w,q)),keep=z=>o=>!sm0||mi(o.x.date)===mi(o.y.date)||!own(other(z,o),o);
+      const nx=near(x).filter(keep(x)),ny=near(y).filter(keep(y)),ex=xtra(x),ey=xtra(y);
+      if(!nx.length&&!ny.length&&!ex.length&&!ey.length){if(soft.has(x)||soft.has(y))continue;if(sugAdd('one',[x],[y],p.s,pWhy(p))){resv.add(x);resv.add(y)}continue}
+      const z=nx.length+ex.length>=ny.length+ey.length?x:y,opts=[p,...new Set(z===x?[...nx,...ex]:[...ny,...ey])].sort((a,b)=>sm(b)-sm(a)||b.s-a.s);
       const s=sugAdd('choice',z===x?[x]:[],z===y?[y]:[],opts[0].s,['several lines fit almost equally well: choose one, or none'],{options:opts.map(o=>({bank:[o.x.id],book:[o.y.id],score:o.s,why:pWhy(o)}))});
-      if(s){resv.add(z);opts.forEach(o=>soft.add(other(z,o)))}}}}
+      if(s){resv.add(z);opts.forEach(o=>soft.add(other(z,o)))}}
+    late(b,l)}}
+// Lines of one amount still open after the passes above, month by month: the same number on each side is offered as
+// pairs at the suggestion floor. One of each in the month: "amount and month only". Several identical lines on each side,
+// all within SC.UNQD days: paired by date, since any pairing gives the same result. Never automatic.
+function late(b,l){
+  if(!b.some(r=>!r.g)||!l.some(r=>!r.g))return;
+  const byD=(p,q)=>p.date<q.date?-1:p.date>q.date?1:0,M=new Map(),rej=S.rej||{};
+  for(const[a,bk]of[[b,true],[l,false]])for(const r of a)if(!r.g&&!r.bf){const k=mi(r.date);let e=M.get(k);if(!e)M.set(k,e={b:[],l:[]});(bk?e.b:e.l).push(r)}
+  for(const e of M.values()){const n=e.b.length;if(!n||n!==e.l.length)continue;
+    const bs=[...e.b].sort(byD),ls=[...e.l].sort(byD);
+    if(n>1){const ds=[...bs,...ls].map(r=>dn(r.date));if(Math.max(...ds)-Math.min(...ds)>SC.UNQD)continue}
+    const ps=bs.map((x,i)=>[x,ls[i],pairScore(x,ls[i])]);
+    if(ps.some(([x,y])=>rej[idKey([x.id,y.id])]))continue;
+    for(const[x,y,p]of ps)sugAdd('one',[x],[y],SC.SUG,[...pWhy(p),n>1?`one of ${n} identical pairs in the month: any pairing gives the same result`:'amount and month only: the only open lines of this amount in the month, so check the details'])}}
 // Evidence that a batch belongs together: every line of the many side carries a number the single line carries or a
 // range it names (RCPTS 601-603), or shares a word, abbreviation or initials with it. Amounts adding up is not evidence.
 function batchEv(one,many,oneIsBank){
@@ -1001,6 +1032,15 @@ function hyBatch(tol,res){
   for(const[g,{b,l}]of GL){for(const r of b)r.g=0;for(const r of l)r.g=0;delete S.groups[g];const oneIsBank=b.length===1,one=oneIsBank?b[0]:l[0],many=oneIsBank?l:b;
     const ev=batchEv(one,many,oneIsBank)||batchOnly(one,many,oneIsBank,D||(D={b:byDay(S.bank),l:byDay(S.book)}));if(ev&&sugAdd('batch',b,l,ev.s,['lines add up exactly',...ev.why]))res.bat++}
 }
+// Bank charges (commission, VAT, SMS alerts, fees, levies) are often posted to the cashbook as one entry for the month:
+// all the open charge lines of the month up to that entry's date adding up exactly to it are offered as a batch
+const CHGW=/\b(COMM|COMMISSION|VAT|SMS|CHARGES?|CHGS?|FEES?|LEVY|EMTL|STAMP DUTY|MAINTENANCE|COT)\b/i;
+function hyChg(res){
+  const M=new Map();for(const r of S.bank)if(!r.g&&!r.bf&&r.amt<0&&CHGW.test(r.desc||'')){const k=r.date.slice(0,7);M.has(k)?M.get(k).push(r):M.set(k,[r])}
+  if(!M.size)return;
+  for(const y of S.book){if(y.g||y.bf||y.amt>=0)continue;const a=(M.get(y.date.slice(0,7))||[]).filter(r=>!r.g&&r.date<=y.date);
+    if(a.length<2||sum(a)!==y.amt)continue;
+    if(sugAdd('batch',a,[y],SC.BLOW,['lines add up exactly','the bank charges of the month up to this date add up exactly to this cashbook entry','amounts add up only: check each one']))res.bat++}}
 // A lump correction (a receipt on the credit side or a payment on the debit side) reversing several entries: suggested
 function hyLump(){
   for(const key of['book','bank'])for(const x of S[key].filter(r=>!r.g&&isCorr(r)).sort((a,b)=>Math.abs(b.amt)-Math.abs(a.amt))){
@@ -1041,7 +1081,7 @@ function reconcile(keepManual){
   S.sugs=[];S.rej=S.rej||{};
   const tol=S.win??6,res={auto:0,sug:0,one:0,bat:0,late:0,ko:0,net:0};
   const nb=all().filter(x=>!x.bf);let first=Infinity;for(const x of nb){const v=mi(x.date);if(v<first)first=v}
-  try{hyKO(res);hyOne(tol,first,res);hyBatch(tol,res);hyLump();hyNet(tol,res)}
+  try{hyKO(res);hyOne(tol,first,res);hyBatch(tol,res);hyChg(res);hyLump();hyNet(tol,res)}
   finally{for(const a of[S.bank,S.book])for(const r of a)if(r.g<0)r.g=0}
   res.auto=res.one+res.ko;res.sug=S.sugs.length;return res;
 }
@@ -1419,12 +1459,12 @@ function workbook(k,allMonths){
     const mn=k=>k?MF[+k.slice(5,7)-1].slice(0,3)+' '+k.slice(0,4):'',L0=lab();
     const each=(L,f)=>{const a=L.slice(0,20).map(x=>(inBook(x)?'Cash book: ':'Bank: ')+f(x));if(L.length>20)a.push(`… and ${L.length-20} more`);return a.join(' | ')};
     const sch=t=>{const m=/^Schedule (\d)$/.exec(t||'');return m?t+' ('+L0[m[1]]+')':t||''};
-    const lg=[['Reporting month','Reference','Description','Cash book amount','Bank amount','Decision','Officer','Date and time','Reason or note','Lines','Undone'].map(h=>T(h,hs))];
+    const lg=[['Reporting month','Reference','Description','Cash book amount','Bank amount','Decision','Officer','Date and time (WAT)','Reason or note','Lines','Undone'].map(h=>T(h,hs))];
     LG.forEach(e=>{const r=logLines(e),L=r.L||[];
       const dec=(LOGACT[e.act]||e.act)+(e.kind?' · '+(HKIND[e.kind]||e.kind):'')+(e.to?': '+(e.from?sch(e.from)+' → ':'')+sch(e.to):'');
       lg.push([e.rm?mn(e.rm):mn(r.d&&r.d.slice(0,7)),each(L,x=>x.ref||'—'),each(L,x=>(x.date?fdy(x.date)+' ':'')+(inBook(x)?ctxt(x):x.desc)),
-        r.cb==null?'':{t:'n',v:r.cb/100},r.bk==null?'':{t:'n',v:r.bk/100},dec,e.by||'',fdy(e.at.slice(0,10))+' '+e.at.slice(11,16),
-        [e.reason,e.note,e.split].filter(Boolean).join(' · '),e.lines||'',e.undone?'Undone by '+e.undone.by+' on '+fdy(e.undone.at.slice(0,10)):''])});
+        r.cb==null?'':{t:'n',v:r.cb/100},r.bk==null?'':{t:'n',v:r.bk/100},dec,e.by||'',wat(e.at),
+        [r.ko?'Knock-off: the amount shown is the amount reversed; the entries net to 0':'',e.reason,e.note,e.split].filter(Boolean).join(' · '),e.lines||'',e.undone?'Undone by '+e.undone.by+' on '+watD(e.undone.at):''])});
     out.push({name:'DECISION LOG',rows:lg,w:[12,30,60,18,18,36,20,18,40,24,30],font:{name:'Calibri',sz:11},plain:lg.length>20000})}
   return out;
 }
@@ -1783,7 +1823,10 @@ function logLines(e){const u=e.u||{};let ids=u.ids||(u.keys?u.keys.flatMap(k=>k.
   if(!ids)ids=String(e.lines||'').split(/[\s+\/(),]+/);
   const L=[...new Set(ids)].map(byId).filter(Boolean);if(!L.length)return{};
   const b=L.filter(x=>!inBook(x)),c=L.filter(x=>inBook(x));
-  return{L:[...c,...b],d:L.map(x=>x.date||'').filter(Boolean).sort()[0]||'',cb:c.length?sum(c):null,bk:b.length?sum(b):null}}
+  // A knock-off (an entry and its reversal on one side) nets to 0: the amount reversed is shown instead, and marked
+  const ko=(a,o)=>!o.length&&a.length>1&&sum(a)===0,gross=a=>a.reduce((t,x)=>t+(x.amt>0?x.amt:0),0);
+  const kc=ko(c,b),kb=ko(b,c);
+  return{L:[...c,...b],d:L.map(x=>x.date||'').filter(Boolean).sort()[0]||'',cb:c.length?(kc?gross(c):sum(c)):null,bk:b.length?(kb?gross(b):sum(b)):null,ko:kc||kb}}
 function logUndo(i){const e=(S.log||[])[i];if(!e||!e.u)return'That decision cannot be undone from the log';if(e.undone)return'That decision has already been undone';
   const u=e.u,by=officer(),cur=g=>all().filter(r=>r.g===g).map(r=>r.id).sort().join('+'),key=ids=>[...ids].sort().join('+');let msg;
   if(u.t==='grp'){if(!S.groups[u.g]||cur(u.g)!==key(u.ids))return`M${u.g} has changed since, so it cannot be undone from the log`;snap();unmatch(u.g);msg=`Undone: M${u.g} is unmatched and its lines are open again`}
@@ -1841,7 +1884,7 @@ function rvRender(R){
   const LR=rows.sort(by[lgSort]||by.new),CAP=300,cell=v=>v==null?'':esc(mo(v)),r=x=>`<td class="r" style="white-space:nowrap">${x}</td>`;
   const opts=[['new','Newest decision first'],['old','Oldest decision first'],['month','Month of the lines'],['amount','Amount, largest first'],['act','Kind of decision']];
   $('lgList').innerHTML=G.length?`<p class="note"><label>Sort by <select data-lgs aria-label="Sort the decision log">${opts.map(([v,t])=>`<option value="${v}"${v===lgSort?' selected':''}>${t}</option>`).join('')}</select></label></p>`+
-    `<table><thead><tr><th>Decided</th><th>Officer</th><th>Decision</th><th>Month</th><th class="r">Cash book</th><th class="r">Bank statement</th><th>Lines and details</th><th></th></tr></thead><tbody>${LR.slice(0,CAP).map(({e,i,d,cb,bk})=>`<tr><td style="white-space:nowrap">${esc(fdy(e.at.slice(0,10)))} ${esc(e.at.slice(11,16))}</td><td>${esc(e.by)}</td><td>${esc(ACT[e.act]||e.act)}${e.kind?' · '+esc(HKIND[e.kind]||e.kind):''}</td><td style="white-space:nowrap">${d?esc(MF[+d.slice(5,7)-1].slice(0,3)+' '+d.slice(0,4)):''}</td>${r(cell(cb))}${r(cell(bk))}<td>${esc([e.lines,e.from?e.from+' → '+e.to:e.to,e.split,e.note,e.reason&&'Reason: '+e.reason].filter(Boolean).join(' · '))}</td><td style="white-space:nowrap">${e.undone?`<small class="note">undone by ${esc(e.undone.by)}</small>`:e.u?`<button class="lnk" data-lgu="${i}">Undo</button>`:''}</td></tr>`).join('')}</tbody></table>${G.length>CAP?`<p class="note">The first ${CAP} of ${G.length.toLocaleString()} in this order are shown.</p>`:''}`:'<p class="note">No decisions yet.</p>';
+    `<table><thead><tr><th>Decided</th><th>Officer</th><th>Decision</th><th>Month</th><th class="r">Cash book</th><th class="r">Bank statement</th><th>Lines and details</th><th></th></tr></thead><tbody>${LR.slice(0,CAP).map(({e,i,d,cb,bk,L,ko})=>`<tr><td style="white-space:nowrap">${esc(wat(e.at))}</td><td>${esc(e.by)}</td><td>${esc(ACT[e.act]||e.act)}${e.kind?' · '+esc(HKIND[e.kind]||e.kind):''}</td><td style="white-space:nowrap">${d?esc(MF[+d.slice(5,7)-1].slice(0,3)+' '+d.slice(0,4)):''}</td>${r(cell(cb)+(ko&&cb!=null?'<br><small class="note">reversed</small>':''))}${r(cell(bk)+(ko&&bk!=null?'<br><small class="note">reversed</small>':''))}<td>${(L&&L.length?L.slice(0,4).map(x=>esc(lgTxt(x))).join('<br>')+(L.length>4?`<br>… and ${L.length-4} more`:''):esc(e.lines||''))}${(()=>{const t=[e.from?e.from+' → '+e.to:e.to,e.split,e.note,e.reason&&'Reason: '+e.reason].filter(Boolean).join(' · ');return t?'<br><small class="note">'+esc(t)+'</small>':''})()}</td><td style="white-space:nowrap">${e.undone?`<small class="note">undone by ${esc(e.undone.by)}</small>`:e.u?`<button class="lnk" data-lgu="${i}">Undo</button>`:''}</td></tr>`).join('')}</tbody></table>${G.length>CAP?`<p class="note">The first ${CAP} of ${G.length.toLocaleString()} in this order are shown. Every decision is in the DECISION LOG sheet of the Excel download.</p>`:''}${S.logCut?`<p class="note">${S.logCut.toLocaleString()} older decision${S.logCut>1?'s were':' was'} removed to save space; they are in any Excel file downloaded before then.</p>`:''}<p class="note">Times are Lagos time (WAT).</p>`:'<p class="note">No decisions yet.</p>';
 }
 function clsRender(R){
   const U=unclassified(),P=pendSet(),here=R.unc.filter(x=>!P.has(x.id)),pend=R.unc.length-here.length,L=lab();

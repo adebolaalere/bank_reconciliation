@@ -379,10 +379,38 @@ async function uiTests(page, hybrid) {
     });
     rec('UI', 'T23 the Excel DECISION LOG gives reporting month, reference, description, both amounts, decision, officer, date and time, and reason',
       !t23.before && t23.last === 'DECISION LOG' && t23.rows === 3
-      && t23.head === 'Reporting month|Reference|Description|Cash book amount|Bank amount|Decision|Officer|Date and time|Reason or note'
+      && t23.head === 'Reporting month|Reference|Description|Cash book amount|Bank amount|Decision|Officer|Date and time (WAT)|Reason or note'
       && t23.r2[0] === 'Jan 2026' && t23.r2[1] === 'Cash book: FMR 1210155185 | Bank: —' && /^Cash book: 30-Jan-2026 Receiv Misc Rec .* \| Bank: 30-Jan-2026 Account Maintenance Charge/.test(t23.r2[2])
       && t23.r2[3] === -864288.69 && t23.r2[4] === -864288.69 && t23.r2[5] === 'Confirmed · One-to-one' && t23.r2[6] === 'Test Officer' && t23.r2[7] === 'agreed to bank advice'
       && t23.f3 === 'Classified: Schedule 1 (Unpresented Payments)', JSON.stringify(t23));
+  }
+
+  // T25 (Task 5) the decision log names the lines by date, details and reference, gives Lagos time, shows the amount a
+  // knock-off reverses, and says when older decisions have been removed to save space
+  if (hybrid) {
+    const t25 = await page.evaluate(async () => {
+      const B = window.__BRS, k = v => Math.round(v * 100), A = B.api;
+      B.S = Object.assign(B.empty(), { info: {}, codes: { C1: { lb: 0, ends: {} } }, ob: 0, mv: 6, officer: 'Test Officer' });
+      const S = B.S, mk = (r, bk) => ({ id: r[0], date: r[1], desc: r[2], ref: r[4] || '', amt: k(r[3]), g: 0, ...(bk ? { code: 'C1' } : {}) });
+      S.bank = [['B1', '2026-01-30', 'Account Maintenance Charge', -864288.69]].map(r => mk(r));
+      S.book = [['L1', '2026-01-30', 'Receiv Misc Rec Receipt No: FMR', -864288.69, 'FMR 1210155185'], ['L5', '2026-01-12', 'Receipt No 77 rates', 50000, 'R77'], ['L6', '2026-01-14', 'REVERSAL rates', -50000, 'X12']].map(r => mk(r, 1));
+      B.reconcile(false); S.mon = '2026-01';
+      for (const s of A.suggestions()) A.confirm(s.id, s.options ? { option: 0 } : {});
+      B.render(); document.getElementById('lgBox').open = true;
+      const rows = [...document.querySelectorAll('#lgList tbody tr')].map(t => [...t.cells].map(c => c.innerText));
+      const one = rows.find(r => /Account Maintenance/.test(r[6])), ko = rows.find(r => /REVERSAL/.test(r[6]));
+      const at = S.log[0].at, wat = new Date(Date.parse(at) + 36e5).toISOString().slice(11, 16);
+      const sh = B.workbook('2026-01', false).find(x => x.name === 'DECISION LOG'), xr = sh.rows.find(r => /REVERSAL/.test(JSON.stringify(r)));
+      // the cap: fill the log to just below it, then two more decisions
+      const n0 = S.log.length; for (let i = n0; i < 4999; i++) S.log.unshift({ at, by: 'Test Officer', act: 'classify', lines: 'X' + i });
+      S.book.push(mk(['L7', '2026-01-20', 'PV 12 supplier', -7000], 1), mk(['L8', '2026-01-21', 'PV 13 supplier', -9000], 1));
+      A.classify('L7', 1, {}); A.classify('L8', 1, {}); B.render(); await new Promise(r => setTimeout(r, 50));
+      return { one: one && one[6], kocb: ko && ko[4], time: one && one[0], wat, xcb: xr && xr[3], xnote: xr && xr[8], len: S.log.length, cut: S.logCut, note: document.getElementById('lgList').innerText.includes('1 older decision was removed'), toast: document.getElementById('toast').textContent };
+    });
+    rec('UI', 'T25 the decision log reads lines by date, details and reference, in Lagos time, shows the amount a knock-off reverses, and reports removed entries',
+      /Cash book: 30-Jan-2026 Receiv Misc Rec Receipt No: FMR \(ref FMR 1210155185\)/.test(t25.one) && /Bank: 30-Jan-2026 Account Maintenance Charge/.test(t25.one) && !/\bL1\b|\bB1\b/.test(t25.one)
+      && t25.time.endsWith(t25.wat + ' WAT') && /50,000\.00\s*reversed/.test(t25.kocb) && t25.xcb && t25.xcb.v === 50000 && /^Knock-off: the amount shown is the amount reversed/.test(t25.xnote)
+      && t25.len === 5000 && t25.cut === 1 && t25.note && /decision log holds 5,000 decisions/.test(t25.toast), JSON.stringify(t25));
   }
 
   // T16 replacing an uploaded file after the officer has confirmed matches (outside the Task 3 scope: recorded only)

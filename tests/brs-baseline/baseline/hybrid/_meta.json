@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-11T08:24:36.845Z",
+ "generated": "2026-12-11T19:16:53.270Z",
  "app": {
-  "sha256": "d692315c9f10b5f75d9f151a78dbd665b35fef60c9dd71554cbae74d663d11f7",
-  "commit": "bc5237a",
+  "sha256": "e5b832082fb092886f60ec6733fa59b0b85749887129e2b82dd3a7c01ac1ede2",
+  "commit": "eec76f7",
   "indexHtmlEdited": true
  },
  "engine": "hybrid",
@@ -56,6 +56,11 @@
   "T17b-charges-and-reversals-both-sides",
   "T18a-batch-by-amount-only",
   "T18b-batch-by-amount-two-ways",
-  "T18c-batch-by-amount-far-apart"
+  "T18c-batch-by-amount-far-apart",
+  "T24a-bulk-posted-same-month",
+  "T24b-bulk-posted-next-month",
+  "T24c-identical-duplicate-pairs",
+  "T24d-bank-charges-month-batch",
+  "T24e-same-month-before-next-month"
  ]
 }

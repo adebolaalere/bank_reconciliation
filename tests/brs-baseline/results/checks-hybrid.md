@@ -1,13 +1,13 @@
 # BRS checks: hybrid engine
 
-Generated 2026-12-11T18:25:17.031Z. index.html commit `1200162` (with uncommitted edits), sha256 `3a77a1f7a70b594a`.
+Generated 2026-12-11T19:24:10.327Z. index.html commit `eec76f7` (with uncommitted edits), sha256 `5362e5171f055d6e`.
 
 | Check | Passed | Failed | Not run |
 |---|---:|---:|---:|
-| INV | 49 | 0 | 0 |
-| R1 | 98 | 0 | 0 |
-| X1 | 98 | 0 | 0 |
-| UI | 18 | 0 | 1 |
+| INV | 54 | 0 | 0 |
+| R1 | 108 | 0 | 0 |
+| X1 | 108 | 0 | 0 |
+| UI | 19 | 0 | 1 |
 
 ## INV
 
@@ -62,6 +62,11 @@ Generated 2026-12-11T18:25:17.031Z. index.html commit `1200162` (with uncommitte
 | pass | T18a-batch-by-amount-only |  |
 | pass | T18b-batch-by-amount-two-ways |  |
 | pass | T18c-batch-by-amount-far-apart |  |
+| pass | T24a-bulk-posted-same-month |  |
+| pass | T24b-bulk-posted-next-month |  |
+| pass | T24c-identical-duplicate-pairs |  |
+| pass | T24d-bank-charges-month-batch |  |
+| pass | T24e-same-month-before-next-month |  |
 
 ## R1
 
@@ -165,6 +170,16 @@ Generated 2026-12-11T18:25:17.031Z. index.html commit `1200162` (with uncommitte
 | pass | T18b-batch-by-amount-two-ways (reviewed) | 3 month(s) |
 | pass | T18c-batch-by-amount-far-apart (engine) | 3 month(s) |
 | pass | T18c-batch-by-amount-far-apart (reviewed) | 3 month(s) |
+| pass | T24a-bulk-posted-same-month (engine) | 1 month(s) |
+| pass | T24a-bulk-posted-same-month (reviewed) | 1 month(s) |
+| pass | T24b-bulk-posted-next-month (engine) | 2 month(s) |
+| pass | T24b-bulk-posted-next-month (reviewed) | 2 month(s) |
+| pass | T24c-identical-duplicate-pairs (engine) | 1 month(s) |
+| pass | T24c-identical-duplicate-pairs (reviewed) | 1 month(s) |
+| pass | T24d-bank-charges-month-batch (engine) | 1 month(s) |
+| pass | T24d-bank-charges-month-batch (reviewed) | 1 month(s) |
+| pass | T24e-same-month-before-next-month (engine) | 2 month(s) |
+| pass | T24e-same-month-before-next-month (reviewed) | 2 month(s) |
 
 ## X1
 
@@ -268,6 +283,16 @@ Generated 2026-12-11T18:25:17.031Z. index.html commit `1200162` (with uncommitte
 | pass | T18b-batch-by-amount-two-ways (reviewed) | 7 sheets |
 | pass | T18c-batch-by-amount-far-apart (engine) | 4 sheets |
 | pass | T18c-batch-by-amount-far-apart (reviewed) | 7 sheets |
+| pass | T24a-bulk-posted-same-month (engine) | 2 sheets |
+| pass | T24a-bulk-posted-same-month (reviewed) | 3 sheets |
+| pass | T24b-bulk-posted-next-month (engine) | 3 sheets |
+| pass | T24b-bulk-posted-next-month (reviewed) | 7 sheets |
+| pass | T24c-identical-duplicate-pairs (engine) | 2 sheets |
+| pass | T24c-identical-duplicate-pairs (reviewed) | 3 sheets |
+| pass | T24d-bank-charges-month-batch (engine) | 2 sheets |
+| pass | T24d-bank-charges-month-batch (reviewed) | 3 sheets |
+| pass | T24e-same-month-before-next-month (engine) | 3 sheets |
+| pass | T24e-same-month-before-next-month (reviewed) | 4 sheets |
 
 ## UI
 
@@ -290,5 +315,6 @@ Generated 2026-12-11T18:25:17.031Z. index.html commit `1200162` (with uncommitte
 | pass | T20 an item in a schedule can be set back to Not classified | {"hasOpt":true,"cls":null,"toClassify":true} |
 | pass | T21 the tab bar, status line and To review count the selected month, and the status line says what makes up the difference | {"sugs":3,"status":"Status: In Progress · provisional · differs by 298,850.00 · 2 suggestions (3 lines) waiting under To review (accounts for all of the difference)","tab":"Matching3 open in Mar · 2 to review · all months 6 open, 3 to review","month":2,"page":"matching","all":3} |
 | pass | T22 the decision log shows cash book and bank amounts side by side, sorts by month and by amount, and Undo keeps to its row | {"month":["Jan 2026/−864,288.69/−864,288.69","Feb 2026/−7,000.00/","Mar 2026/298,850.00/298,850.00"],"amount":["Jan 2026/−864,288.69/−864,288.69","Mar 2026/298,850.00/298,850.00","Feb 2026/−7,000.00/"],"l4":null,"b1":true} |
-| pass | T23 the Excel DECISION LOG gives reporting month, reference, description, both amounts, decision, officer, date and time, and reason | {"before":false,"last":"DECISION LOG","rows":3,"head":"Reporting month/Reference/Description/Cash book amount/Bank amount/Decision/Officer/Date and time/Reason or note","r2":["Jan 2026","Cash book: FMR 1210155185 / Bank: —","Cash book: 30-Jan-2026 Receiv Misc Rec 1210155185 Misc Rece Receipt No: FMR / Bank: 30-Jan-2026 Account Maintenance Charge 1310007068",-864288.69,-864288.69,"Confirmed · One-to-one","Test Officer","agreed to bank advice"],"f3":"Classified: Schedule 1 (Unpresented Payments)"} |
+| pass | T23 the Excel DECISION LOG gives reporting month, reference, description, both amounts, decision, officer, date and time, and reason | {"before":false,"last":"DECISION LOG","rows":3,"head":"Reporting month/Reference/Description/Cash book amount/Bank amount/Decision/Officer/Date and time (WAT)/Reason or note","r2":["Jan 2026","Cash book: FMR 1210155185 / Bank: —","Cash book: 30-Jan-2026 Receiv Misc Rec 1210155185 Misc Rece Receipt No: FMR / Bank: 30-Jan-2026 Account Maintenance Charge 1310007068",-864288.69,-864288.69,"Confirmed · One-to-one","Test Officer","agreed to bank advice"],"f3":"Classified: Schedule 1 (Unpresented Payments)"} |
+| pass | T25 the decision log reads lines by date, details and reference, in Lagos time, shows the amount a knock-off reverses, and reports removed entries | {"one":"Cash book: 30-Jan-2026 Receiv Misc Rec Receipt No: FMR (ref FMR 1210155185)\nBank: 30-Jan-2026 Account Maintenance Charge","kocb":"50,000.00\nreversed","time":"11-Dec-2026 20:24 WAT","wat":"20:24","xcb":{"t":"n","v":50000},"xnote":"Knock-off: the amount shown is the amount reversed; the entries net to 0","len":5000,"cut":1,"note":true,"toast":"The decision log holds 5,000 decisions. From 5,000 the oldest are removed to save space: download the Excel file now to keep a full copy."} |
 | not run | T16 confirmed matches survive replacing an uploaded file (not in Task 3 scope; not automated) | Not run: replacing a file re-reads every line, and keeping confirmations across a replaced file was not part of Task 3 |
