@@ -1,6 +1,6 @@
 # BRS matching results: classic
 
-Generated 2026-12-10T22:16:14.301Z. App index.html sha256 `137fba62ef6b4d73`, commit `c3c241b`.
+Generated 2026-12-11T04:03:18.992Z. App index.html sha256 `00760b760b4047c6`, commit `fa60d32` (index.html has uncommitted edits).
 
 ## 1. Summary
 

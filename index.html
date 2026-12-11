@@ -228,7 +228,7 @@ tr.pick{cursor:pointer}tr.pick.on{background:var(--sel)}td.ck{width:2.2em}td.ck 
     </div>
   </div>
   <details data-pg="files" class="adv bfb" id="bfBox"><summary>Brought forward items <span id="bfN"></span></summary>
-    <p class="note">Open items from the reconciliation before your first upload, such as last December's unpresented cheques. They stay on the schedules every month until they clear, and are kept out of the balances because the opening balances already include them.</p>
+    <p class="note">Open items from the reconciliation before your first upload, such as last December's unpresented payments. They stay on the schedules every month until they clear, and are kept out of the balances because the opening balances already include them.</p>
     <div class="tools"><select id="bfFrom" aria-label="Reconciliation to bring forward from"></select><button id="bfGet">Bring forward open items</button></div>
     <div class="tools"><input type="date" id="bfD" aria-label="Date"><input type="text" id="bfT" class="grow" placeholder="Details" aria-label="Details"><input type="text" id="bfA" inputmode="decimal" placeholder="Amount" aria-label="Amount" style="width:9em"><select id="bfS" aria-label="Schedule"></select><button id="bfAdd">Add item</button></div>
     <div class="tools"><span class="note" style="margin:0">Or upload a list from Excel or CSV for</span><select id="bfUS" aria-label="Schedule the list is for"></select><button id="bfUp">Upload list</button><input type="file" id="bfFile" accept=".xlsx,.xls,.csv,.txt" hidden></div>
@@ -850,7 +850,7 @@ const monEnd=k=>{const[y,m]=k.split('-').map(Number);return`${k}-${pad(new Date(
 const monName=k=>{const[y,m]=k.split('-');return MF[+m-1]+' '+y};
 function curMon(){if(!/^\d{4}-\d{2}$/.test(S.mon||'')){const ms=months(),t=new Date(),both=S.bank.length&&S.book.length?ms.filter(k=>cover(k).bank&&cover(k).book):[];S.mon=both[both.length-1]||ms[ms.length-1]||`${t.getFullYear()}-${pad(t.getMonth()+1)}`}return S.mon}
 const shiftMon=(k,n)=>{let[y,m]=k.split('-').map(Number);m+=n;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return`${y}-${pad(m)}`};
-const DEFLAB={1:'Unpresented Lodgements',2:'Uncredited Lodgements',3:'Direct Debits',4:'Bank Charges',5:'Direct Credits'};
+const DEFLAB={1:'Unpresented Payments',2:'Uncredited Lodgements',3:'Direct Debits',4:'Bank Charges',5:'Direct Credits'};
 // Each open item sits in one of five schedules. Add: 1 and 5. Less: 2, 3 and 4.
 const REVW=/\b(REV|RVSL|REVERSAL|REVERSED|REVERSE|CANCEL+ED|CANCELLATION|VOID|VOIDED)\b/i;
 const dkey=s=>String(s||'').toUpperCase().replace(/\b(REV|RVSL|REVERSAL|REVERSED|REVERSE|CANCEL+ED|CANCELLATION|VOID|VOIDED|OF)\b/g,' ').replace(/[^A-Z0-9]+/g,' ').trim();
@@ -921,7 +921,7 @@ function recon0(kk){
   for(const x of S.bank){if(x.date>E)continue;if(!x.bf)bsum+=x.amt;if(x.bal!=null)printed=x.bal;if(open(x)){if(!x.bf&&cL&&x.date<cL)preB.push(x);else uB.push(x)}}
   const cb=Object.entries(S.codes||{}).map(([code,C])=>({code,name:C.name||'',bal:(C.lb||0)+(cbal[code]||0),end:(C.ends||{})[k]}));
   const lc=cb.reduce((a,x)=>a+x.bal,0),bc=S.ob+bsum;
-  const L=lab(),D={1:'Payments in the cashbook not yet presented at the bank',2:'Receipts in the cashbook not yet credited by the bank',3:'Debits by the bank not yet in the cashbook (transfers, deductions, shares)',4:'Bank charges not yet in the cashbook (COMM, VAT, EMTL, SMS alerts, COT, stamp duty)',5:'Credits in the bank not yet receipted in the cashbook'};
+  const L=lab(),D={1:'Payments recorded in the Oracle cashbook but not yet reflected as debits in the bank statement as at the reporting date (cheques, electronic funds transfers, bank transfers and other payment methods)',2:'Receipts in the cashbook not yet credited by the bank',3:'Debits by the bank not yet in the cashbook (transfers, deductions, shares)',4:'Bank charges not yet in the cashbook (COMM, VAT, EMTL, SMS alerts, COT, stamp duty)',5:'Credits in the bank not yet receipted in the cashbook'};
   const sch=[1,2,3,4,5].map(n=>({n,t:L[n],d:D[n],add:ADDC.includes(n),items:[]}));
   for(const x of uL)if(x.amt)sch[catOfS(x,true)-1].items.push(x);for(const x of uB)if(x.amt)sch[catOfS(x,false)-1].items.push(x);
   const abs=a=>a.reduce((s,r)=>s+Math.abs(r.amt),0);
@@ -940,7 +940,7 @@ function stmtRows(R){
   const L=lab(),o=[];
   if(R.cb.length>1){o.push({l:'Balance as per Cashbook',cls:'lb',role:'cbh'});R.cb.forEach((x,i)=>o.push({l:'Code '+(x.code||'(none)')+(x.name?' · '+x.name:''),a:x.bal,b:i===R.cb.length-1?R.lc:null,cls:'ind'+(i===R.cb.length-1?' subt':''),role:i===R.cb.length-1?'cb':'cbsub'}))}
   else o.push({l:'Balance as per Cashbook',b:R.lc,cls:'lb',role:'cb'});
-  // Unpresented and Uncredited Lodgements always show; the other schedules only when they are not zero; the last line shown in each section carries its total
+  // Unpresented Payments and Uncredited Lodgements always show; the other schedules only when they are not zero; the last line shown in each section carries its total
   for(const[ns,head,tot,role]of[[[1,5],'Add:',R.add,'add'],[[2,3,4],'Less:',-R.less,'less']]){
     const xs=ns.filter(n=>n<=2||R.sch[n-1].tot);if(!xs.length)continue;o.push({l:head,cls:'hd',role:role+'h'});
     xs.forEach((n,i)=>{const last=i===xs.length-1;o.push({l:`${L[n]} (Schedule ${n})`,a:R.sch[n-1].tot,b:last?tot:undefined,n,cls:'ind'+(last?' subt':''),role:last?role+'t':role,k:xs.length})})}

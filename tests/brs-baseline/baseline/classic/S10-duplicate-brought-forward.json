@@ -41,7 +41,7 @@
    "schedules": [
     {
      "n": 1,
-     "label": "Unpresented Lodgements",
+     "label": "Unpresented Payments",
      "total": 14000000,
      "items": [
       "F01",
@@ -96,7 +96,7 @@
    "schedules": [
     {
      "n": 1,
-     "label": "Unpresented Lodgements",
+     "label": "Unpresented Payments",
      "total": 10000000,
      "items": [
       "F01-again",

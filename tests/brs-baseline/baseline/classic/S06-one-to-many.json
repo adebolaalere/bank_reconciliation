@@ -63,7 +63,7 @@
    "schedules": [
     {
      "n": 1,
-     "label": "Unpresented Lodgements",
+     "label": "Unpresented Payments",
      "total": 0,
      "items": []
     },
@@ -112,7 +112,7 @@
    "schedules": [
     {
      "n": 1,
-     "label": "Unpresented Lodgements",
+     "label": "Unpresented Payments",
      "total": 0,
      "items": []
     },
@@ -161,7 +161,7 @@
    "schedules": [
     {
      "n": 1,
-     "label": "Unpresented Lodgements",
+     "label": "Unpresented Payments",
      "total": 0,
      "items": []
     },
