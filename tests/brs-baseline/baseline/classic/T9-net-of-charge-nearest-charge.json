@@ -1,0 +1,144 @@
+{
+ "counts": {
+  "bank": 4,
+  "book": 2,
+  "broughtForward": 0,
+  "matchedBank": 1,
+  "matchedBook": 1,
+  "groups": 1
+ },
+ "groups": [
+  {
+   "how": "auto",
+   "bank": [
+    "B00"
+   ],
+   "book": [
+    "L00"
+   ]
+  }
+ ],
+ "months": [
+  {
+   "month": "2026-01",
+   "cashbookBalance": 1000100000,
+   "bankBalance": 1000095000,
+   "bankFromLines": 1000095000,
+   "bankPrinted": null,
+   "add": 0,
+   "less": 5000,
+   "adjustedCashbook": 1000095000,
+   "difference": 0,
+   "schedules": [
+    {
+     "n": 1,
+     "label": "Unpresented Payments",
+     "total": 0,
+     "items": []
+    },
+    {
+     "n": 2,
+     "label": "Uncredited Lodgements",
+     "total": 0,
+     "items": []
+    },
+    {
+     "n": 3,
+     "label": "Direct Debits",
+     "total": 0,
+     "items": []
+    },
+    {
+     "n": 4,
+     "label": "Bank Charges",
+     "total": 5000,
+     "items": [
+      "B1"
+     ]
+    },
+    {
+     "n": 5,
+     "label": "Direct Credits",
+     "total": 0,
+     "items": []
+    }
+   ],
+   "excludedBeforeOtherFileStarts": {
+    "book": [],
+    "bank": []
+   },
+   "cashbookOpening": 1000000000,
+   "bankOpening": 1000000000
+  },
+  {
+   "month": "2026-02",
+   "cashbookBalance": 1025095000,
+   "bankBalance": 1025090000,
+   "bankFromLines": 1025090000,
+   "bankPrinted": null,
+   "add": 25000000,
+   "less": 25005000,
+   "adjustedCashbook": 1025090000,
+   "difference": 0,
+   "schedules": [
+    {
+     "n": 1,
+     "label": "Unpresented Payments",
+     "total": 0,
+     "items": []
+    },
+    {
+     "n": 2,
+     "label": "Uncredited Lodgements",
+     "total": 24995000,
+     "items": [
+      "L1"
+     ]
+    },
+    {
+     "n": 3,
+     "label": "Direct Debits",
+     "total": 0,
+     "items": []
+    },
+    {
+     "n": 4,
+     "label": "Bank Charges",
+     "total": 10000,
+     "items": [
+      "B1",
+      "B3"
+     ]
+    },
+    {
+     "n": 5,
+     "label": "Direct Credits",
+     "total": 25000000,
+     "items": [
+      "B2"
+     ]
+    }
+   ],
+   "excludedBeforeOtherFileStarts": {
+    "book": [],
+    "bank": []
+   },
+   "cashbookOpening": 1000100000,
+   "bankOpening": 1000095000
+  }
+ ],
+ "settings": {
+  "windowMonths": 6,
+  "bankOpening": 1000000000,
+  "cashbookOpening": 1000000000,
+  "codes": [
+   "C1"
+  ]
+ },
+ "engineSummary": {
+  "one": 1,
+  "bat": 0,
+  "late": 0,
+  "ko": 0
+ }
+}

@@ -22,11 +22,16 @@ function score(sc, snap) {
   const byLine = new Map();
   snap.groups.forEach(g => [...g.bank, ...g.book].forEach(x => byLine.set(x, g)));
   const truthKeys = new Set((ex.groups || []).map(t => key([...t.bank, ...t.book])));
+  // Suggestions (hybrid engine only): matches the engine proposes and the officer still has to confirm.
+  // A "choice" suggestion offers several candidates for one line; each option counts as a suggestion.
+  const sugs = (snap.suggestions || []).flatMap(s => s.options ? s.options.map(o => ({ kind: 'choice', lines: o.lines })) : [{ kind: s.kind, lines: s.lines }]);
+  out.suggested = []; out.wrongSuggestions = [];
 
   for (const t of ex.groups || []) {
     const lines = [...t.bank, ...t.book], gs = [...new Set(lines.map(x => byLine.get(x)).filter(Boolean))];
     let status;
-    if (!gs.length) status = 'missed';
+    if (!gs.length && sugs.some(sg => key(sg.lines) === key(lines))) status = 'suggested';
+    else if (!gs.length) status = 'missed';
     else if (gs.length === 1 && key([...gs[0].bank, ...gs[0].book]) === key(lines)) status = 'correct';
     else if (gs.some(g => [...g.bank, ...g.book].some(x => !lines.includes(x)))) status = 'wrong';
     else status = 'partial';
@@ -40,27 +45,42 @@ function score(sc, snap) {
     const k = key([...g.bank, ...g.book]);
     if (!truthKeys.has(k)) out.unexpected.push({ lines: k, how: g.how });
   }
+  for (const sg of sugs) if (!truthKeys.has(key(sg.lines))) out.wrongSuggestions.push({ lines: key(sg.lines), kind: sg.kind });
   for (const set of ex.mustNotAutoMatch || []) {
     const g = snap.groups.find(g => set.every(x => [...g.bank, ...g.book].includes(x)) && isAuto(g.how));
     if (g) out.mustNot.push({ lines: key(set), how: g.how, issue: 'Unrelated transactions matched automatically' });
   }
+  // Schedules, duplicates and balances are checked on the statement after the officer's review where the engine
+  // has a review step (snap.reviewed, see the harness), otherwise on the engine's own statement.
+  const fin = snap.reviewed || snap;
   for (const o of ex.open || []) for (const mon of o.months) {
-    const m = snap.months.find(m => m.month === mon);
+    const m = fin.months.find(m => m.month === mon);
     const sch = m && m.schedules.find(s => s.items.includes(o.id));
     const ok = !!sch && sch.n === o.schedule;
-    out.open.push({ id: o.id, month: mon, expected: o.schedule, actual: sch ? sch.n : (byLine.get(o.id) ? 'matched' : 'not listed'), ok, note: o.note });
+    const fg = fin.groups.find(g => [...g.bank, ...g.book].includes(o.id));
+    out.open.push({ id: o.id, month: mon, expected: o.schedule, actual: sch ? sch.n : (fg ? 'matched' : 'not listed'), ok, note: o.note });
   }
-  const ids = lineIds(snap);
+  const ids = lineIds(fin);
   for (const [a, b2] of ex.duplicates || []) out.duplicates.push({ lines: a + ' / ' + b2, prevented: !(ids.has(a) && ids.has(b2)) });
-  for (const m of snap.months) out.balance.push({ month: m.month, difference: m.difference, ok: m.difference === 0 });
+  for (const m of fin.months) out.balance.push({ month: m.month, difference: m.difference, ok: m.difference === 0 });
+  // Schedule totals after review (for example the unpaid balance of a partial settlement)
+  out.totals = (ex.scheduleTotals || []).map(t => {
+    const m = fin.months.find(m => m.month === t.month), sc = m && m.schedules.find(x => x.n === t.schedule), got = sc ? sc.total : null;
+    return { month: t.month, schedule: t.schedule, expected: Math.round(t.total * 100), actual: got, ok: got === Math.round(t.total * 100), note: t.note };
+  });
+  // Lines that must not reach a final schedule before the officer has decided their treatment: checked on the
+  // engine's own statement, before any review
+  out.unreviewed = (ex.notInFinalSchedule || []).map(id => ({ id, inSchedule: snap.months.some(m => m.schedules.some(s => s.items.includes(id))) }));
 
   const n = s => out.groups.filter(g => g.status === s).length;
   out.summary = {
-    expectedGroups: out.groups.length, correct: n('correct'), partial: n('partial'), missed: n('missed'), wrong: n('wrong'),
-    unexpectedMatches: out.unexpected.length, policyBreaches: out.policy.length + out.mustNot.length,
+    expectedGroups: out.groups.length, correct: n('correct'), suggested: n('suggested'), partial: n('partial'), missed: n('missed'), wrong: n('wrong'),
+    unexpectedMatches: out.unexpected.length, wrongSuggestions: out.wrongSuggestions.length, policyBreaches: out.policy.length + out.mustNot.length,
     openItemChecks: out.open.length, openItemFailures: out.open.filter(x => !x.ok).length,
     duplicatesNotPrevented: out.duplicates.filter(x => !x.prevented).length,
     monthsNotBalancing: out.balance.filter(x => !x.ok).length,
+    totalsWrong: out.totals.filter(x => !x.ok).length,
+    unreviewedInSchedules: out.unreviewed.filter(x => x.inSchedule).length,
   };
   return out;
 }
@@ -80,9 +100,9 @@ function diffEngines(a, b) {
 }
 
 const SUMMARY_COLS = [
-  ['expectedGroups', 'Expected matches'], ['correct', 'Correct'], ['partial', 'Partial'], ['missed', 'Missed'], ['wrong', 'Wrong lines'],
-  ['unexpectedMatches', 'Unexpected matches'], ['policyBreaches', 'Policy breaches'], ['openItemFailures', 'Schedule errors'],
-  ['duplicatesNotPrevented', 'Duplicates kept'], ['monthsNotBalancing', 'Months not balancing'],
+  ['expectedGroups', 'Expected matches'], ['correct', 'Correct (automatic)'], ['suggested', 'Correct (suggested)'], ['partial', 'Partial'], ['missed', 'Missed'], ['wrong', 'Wrong lines'],
+  ['unexpectedMatches', 'Unexpected matches'], ['wrongSuggestions', 'Wrong suggestions'], ['policyBreaches', 'Policy breaches'], ['openItemFailures', 'Schedule errors'],
+  ['duplicatesNotPrevented', 'Duplicates kept'], ['monthsNotBalancing', 'Months not balancing'], ['totalsWrong', 'Schedule totals wrong'], ['unreviewedInSchedules', 'Unreviewed in schedules'],
 ];
 
 // Markdown report. engines = [{name, scores: [...], snaps: {id: snap}}], one or two of them.
@@ -101,7 +121,7 @@ function markdown({ title, meta, scenarios, engines }) {
   L.push('|---|' + engines.map(() => '---:').join('|') + '|' + engines.map(() => '---').join('|') + '|');
   for (const sc of scenarios) {
     const ss = engines.map(e => e.scores.find(s => s.id === sc.id).summary);
-    const issues = ss.map(s => [s.missed && `${s.missed} missed`, s.wrong && `${s.wrong} wrong`, s.partial && `${s.partial} partial`, s.unexpectedMatches && `${s.unexpectedMatches} unexpected`, s.policyBreaches && `${s.policyBreaches} policy`, s.openItemFailures && `${s.openItemFailures} schedule`, s.duplicatesNotPrevented && `${s.duplicatesNotPrevented} duplicate`, s.monthsNotBalancing && `${s.monthsNotBalancing} not balancing`].filter(Boolean).join(', ') || 'none');
+    const issues = ss.map(s => [s.missed && `${s.missed} missed`, s.wrong && `${s.wrong} wrong`, s.partial && `${s.partial} partial`, s.unexpectedMatches && `${s.unexpectedMatches} unexpected`, s.policyBreaches && `${s.policyBreaches} policy`, s.openItemFailures && `${s.openItemFailures} schedule`, s.duplicatesNotPrevented && `${s.duplicatesNotPrevented} duplicate`, s.monthsNotBalancing && `${s.monthsNotBalancing} not balancing`, s.totalsWrong && `${s.totalsWrong} totals`, s.unreviewedInSchedules && `${s.unreviewedInSchedules} unreviewed`, s.wrongSuggestions && `${s.wrongSuggestions} wrong suggestions`].filter(Boolean).join(', ') || 'none');
     L.push(`| ${sc.id} | ` + ss.map(s => `${s.correct} / ${s.expectedGroups}`).join(' | ') + ' | ' + issues.join(' | ') + ' |');
   }
   L.push('', '## 3. Detail', '');
@@ -116,8 +136,11 @@ function markdown({ title, meta, scenarios, engines }) {
       const bad = s.open.filter(o => !o.ok);
       if (s.open.length) L.push('', `Schedule checks: ${s.open.length - bad.length} of ${s.open.length} correct` + (bad.length ? '. Wrong: ' + bad.map(o => `${o.id} ${o.month} expected Schedule ${o.expected}, got ${o.actual}`).join('; ') : ''));
       s.duplicates.forEach(d => L.push('', `Duplicate ${d.lines}: ${d.prevented ? 'prevented' : 'NOT prevented: both copies count in the statement'}`));
-      L.push('', 'Statement by month:', '', '| Month | Cash book opening | Cash book closing | Bank opening | Bank closing | Add | Less | Adjusted cash book | Difference | Sch 1 | Sch 2 | Sch 3 | Sch 4 | Sch 5 |', '|---|' + '---:|'.repeat(13));
-      for (const m of e.snaps[sc.id].months) {
+      if (s.wrongSuggestions.length) L.push('', 'Suggestions that are not in the expected outcome (the officer would reject them): ' + s.wrongSuggestions.map(u => `${u.lines} (${u.kind})`).join('; '));
+      s.totals.forEach(t => L.push('', `Schedule ${t.schedule} total at ${t.month}: expected ${naira(t.expected)}, got ${naira(t.actual)}${t.ok ? '' : ' (WRONG)'}. ${t.note || ''}`));
+      s.unreviewed.forEach(u => L.push('', `${u.id}: ${u.inSchedule ? 'placed in a final schedule without review (WRONG)' : 'kept out of the schedules until reviewed'}`));
+      L.push('', e.snaps[sc.id].reviewed ? 'Statement by month, after the simulated officer review:' : 'Statement by month:', '', '| Month | Cash book opening | Cash book closing | Bank opening | Bank closing | Add | Less | Adjusted cash book | Difference | Sch 1 | Sch 2 | Sch 3 | Sch 4 | Sch 5 |', '|---|' + '---:|'.repeat(13));
+      for (const m of (e.snaps[sc.id].reviewed || e.snaps[sc.id]).months) {
         const t = n => { const x = m.schedules.find(s => s.n === n); return x && x.items.length ? `${naira(x.total)} (${x.items.length})` : '-'; };
         L.push(`| ${m.month} | ${naira(m.cashbookOpening)} | ${naira(m.cashbookBalance)} | ${naira(m.bankOpening)} | ${naira(m.bankBalance)} | ${naira(m.add)} | ${naira(m.less)} | ${naira(m.adjustedCashbook)} | ${naira(m.difference)} | ${t(1)} | ${t(2)} | ${t(3)} | ${t(4)} | ${t(5)} |`);
       }

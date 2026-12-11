@@ -1,9 +1,9 @@
 {
- "generated": "2026-12-11T04:03:17.646Z",
+ "generated": "2026-12-11T04:31:40.843Z",
  "app": {
   "sha256": "00760b760b4047c6c35bc4eea867eb04a748fd89506ddeb3bb53fdf072edf2db",
-  "commit": "fa60d32",
-  "indexHtmlEdited": true
+  "commit": "1c396a1",
+  "indexHtmlEdited": false
  },
  "engine": "classic",
  "scenarios": [
@@ -16,6 +16,41 @@
   "S07-reversals",
   "S08-charges-net",
   "S09-cleared-later",
-  "S10-duplicate-brought-forward"
+  "S10-duplicate-brought-forward",
+  "A1-exact-amount-and-matching-reference",
+  "A2-exact-amount-different-references-two-ca",
+  "A3-different-transaction-dates-bank-9-days-",
+  "A4-month-end-oracle-posting-vs-actual-bank-",
+  "A5-similar-descriptions-different-amounts",
+  "A6-identical-amounts-several-times-narratio",
+  "B1-one-oracle-payment-several-bank-debits-s",
+  "B2-several-oracle-receipts-one-bank-lodgeme",
+  "B3-partial-settlement-pv-n1-000-000-bank-pa",
+  "B3b-partial-settlement-never-completed-in-th",
+  "B4-grouped-transactions-that-balance-exactl",
+  "B5-grouped-transactions-that-do-not-balance",
+  "C1-missing-references-on-both-sides-two-equ",
+  "C2-different-reference-formats-leading-zero",
+  "C3-abbreviated-descriptions-min-of-hlth-vs-",
+  "C4-similar-descriptions-different-transacti",
+  "D1-same-transaction-date",
+  "D2-oracle-posted-mid-month-bank-cleared-nex",
+  "D3-unrelated-items-6-and-10-months-apart-wi",
+  "E1-open-at-jan-end-carried-to-feb-and-mar-o",
+  "E2-brought-forward-item-with-two-possible-c",
+  "E3-brought-forward-cheque-cleared-automatic",
+  "E4-duplicate-carry-forward-entry-loaded-twi",
+  "F5-several-plausible-candidates-one-receipt",
+  "K1-classification-of-unmatched-items-of-eve",
+  "T2-crossed-references-four-formats",
+  "T3-equal-candidates-nothing-to-choose",
+  "T4-window-0",
+  "T4-window-1",
+  "T4-window-3",
+  "T4-window-6",
+  "T5-coincidental-subsets-2000-lines",
+  "T9-net-of-charge-nearest-charge",
+  "T10-partial-settlement-outstanding-balance",
+  "T13-unmatched-reversals-need-review"
  ]
 }

@@ -1,20 +1,23 @@
 #!/usr/bin/env node
 // BRS baseline runner
-//   node run.js record            run every scenario through the classic engine and save the results as the baseline
-//   node run.js check             run again and fail if anything differs from the saved baseline (regression test)
-//   node run.js report [b]        score engine "classic" (and engine b, e.g. hybrid, when it exists) against the expected outcomes
+//   node run.js record [engine]   run every scenario through the engine (classic by default) and save the results as its baseline
+//   node run.js check [engine]    run again and fail if anything differs from that saved baseline (regression test)
+//   node run.js report [b]        score engine "classic" (recorded) and engine b (e.g. hybrid, run live) against the expected outcomes
 //   node run.js real [manifest]   run real MDA files (data/real-files.json, never committed) and save results in results/real
-// Options: --only S03   run one scenario
+// Options: --only S03   run one scenario;  --set original|assessment|extra   run one set of scenarios
 'use strict';
 const fs = require('fs'), path = require('path');
 const { launch, addOpenings, appInfo } = require('./lib/harness');
 const { score, markdown, diffEngines } = require('./compare');
-const scenarios = require('./scenarios');
+const scenarios = require('./scenarios/all');
 
 const DIR = __dirname, BASE = p => path.join(DIR, 'baseline', p), RES = path.join(DIR, 'results');
 const args = process.argv.slice(2), cmd = args[0] || 'check';
-const only = (args.indexOf('--only') >= 0 && args[args.indexOf('--only') + 1]) || '';
-const list = scenarios.filter(s => !only || s.id.startsWith(only));
+const opt = k => (args.indexOf(k) >= 0 && args[args.indexOf(k) + 1]) || '';
+const only = opt('--only'), set = opt('--set');
+const list = scenarios.filter(s => (!only || s.id.startsWith(only)) && (!set || s.set === set));
+// The engine a command records or checks: "classic" by default, or "hybrid"
+const engName = args[1] && !args[1].startsWith('--') && cmd !== 'report' && cmd !== 'real' ? args[1] : 'classic';
 const engine = name => require(`./engines/${name}`);
 const write = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, typeof o === 'string' ? o : JSON.stringify(o, null, 1) + '\n'); };
 
@@ -40,40 +43,42 @@ function firstDiff(a, b, p = '') {
   const meta = { generated: new Date().toISOString(), app: appInfo() };
 
   if (cmd === 'record') {
-    const snaps = await runAll(engine('classic'));
-    for (const [id, s] of Object.entries(snaps)) write(BASE(`classic/${id}.json`), s);
-    write(BASE('classic/_meta.json'), { ...meta, engine: 'classic', scenarios: Object.keys(snaps) });
-    console.log(`Recorded ${Object.keys(snaps).length} scenario(s) in baseline/classic`);
+    const snaps = await runAll(engine(engName));
+    for (const [id, s] of Object.entries(snaps)) write(BASE(`${engName}/${id}.json`), s);
+    const prev = fs.existsSync(BASE(`${engName}/_meta.json`)) ? JSON.parse(fs.readFileSync(BASE(`${engName}/_meta.json`), 'utf8')).scenarios || [] : [];
+    write(BASE(`${engName}/_meta.json`), { ...meta, engine: engName, scenarios: [...new Set([...prev, ...Object.keys(snaps)])] });
+    console.log(`Recorded ${Object.keys(snaps).length} scenario(s) in baseline/${engName}`);
     for (const [id, s] of Object.entries(snaps)) console.log(`  ${id.padEnd(32)} groups ${String(s.groups.length).padStart(2)}  months ${s.months.length}  difference ${s.months.map(m => m.difference).join(',')}`);
 
   } else if (cmd === 'check') {
-    const saved = JSON.parse(fs.readFileSync(BASE('classic/_meta.json'), 'utf8'));
+    const saved = JSON.parse(fs.readFileSync(BASE(`${engName}/_meta.json`), 'utf8'));
     if (saved.app.sha256 !== meta.app.sha256) console.log(`index.html has changed since the baseline was recorded (${saved.app.commit} → ${meta.app.commit}). Any difference below comes from that change.`);
-    const snaps = await runAll(engine('classic'));
+    const snaps = await runAll(engine(engName));
     let bad = 0;
     for (const [id, s] of Object.entries(snaps)) {
-      const f = BASE(`classic/${id}.json`);
+      const f = BASE(`${engName}/${id}.json`);
       if (!fs.existsSync(f)) { console.log(`NEW   ${id} (no baseline: run record)`); bad++; continue; }
       const d = firstDiff(s, JSON.parse(fs.readFileSync(f, 'utf8')));
       console.log(d ? `DIFF  ${id}  ${d}` : `ok    ${id}`); if (d) bad++;
     }
-    console.log(bad ? `${bad} scenario(s) differ from the classic baseline` : `All ${list.length} scenario(s) match the classic baseline`);
+    console.log(bad ? `${bad} scenario(s) differ from the ${engName} baseline` : `All ${list.length} scenario(s) match the ${engName} baseline`);
     process.exitCode = bad ? 1 : 0;
 
   } else if (cmd === 'report') {
-    const names = ['classic', ...args.slice(1).filter(a => !a.startsWith('--') && a !== only)];
+    const names = ['classic', ...args.slice(1).filter(a => !a.startsWith('--') && a !== only && a !== set)];
     const engines = [];
     for (const name of names) {
-      const snaps = name === 'classic' && fs.existsSync(BASE('classic/_meta.json')) && !args.includes('--fresh')
-        ? Object.fromEntries(list.map(s => [s.id, JSON.parse(fs.readFileSync(BASE(`classic/${s.id}.json`), 'utf8'))]))
+      const rec = name === 'classic' && !args.includes('--fresh') && list.every(s => fs.existsSync(BASE(`classic/${s.id}.json`)));
+      const snaps = rec ? Object.fromEntries(list.map(s => [s.id, JSON.parse(fs.readFileSync(BASE(`classic/${s.id}.json`), 'utf8'))]))
         : await runAll(engine(name));
       engines.push({ name, snaps, scores: list.map(sc => score(sc, snaps[sc.id])) });
     }
     const md = markdown({ title: `BRS matching results: ${names.join(' vs ')}`, meta, scenarios: list, engines });
-    write(path.join(RES, `report-${names.join('-vs-')}.md`), md);
-    write(path.join(RES, `report-${names.join('-vs-')}.json`), { meta, engines: engines.map(e => ({ name: e.name, scores: e.scores })) });
+    const rname = `report-${names.join('-vs-')}${set ? '-' + set : ''}${only ? '-' + only : ''}`;
+    write(path.join(RES, `${rname}.md`), md);
+    write(path.join(RES, `${rname}.json`), { meta, engines: engines.map(e => ({ name: e.name, scores: e.scores })) });
     console.log(md.split('## 3.')[0]);
-    console.log(`Full report: results/report-${names.join('-vs-')}.md`);
+    console.log(`Full report: results/${rname}.md`);
 
   } else if (cmd === 'real') {
     // Manifest: [{ name, bankName?, bankOpening?, book: [files], bank: [files], broughtForward: [{schedule, file}], expect?: file }]

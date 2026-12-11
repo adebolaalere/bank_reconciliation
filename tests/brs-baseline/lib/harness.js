@@ -11,7 +11,9 @@ const REPO = path.resolve(__dirname, '../../..');
 const APP = path.join(REPO, 'index.html');
 
 // The only line added to the temporary copy: references to existing functions, nothing redefined
-const HOOK = "\nwindow.__BRS={get S(){return S},set S(v){S=v},empty,reconcile,recon0,months,bfPut,lab};\n";
+// BRSAPI is the review interface of the hybrid engine (suggestions, confirmation, classification, status); it is
+// passed as null for an app version that has none, so the same harness runs both.
+const HOOK = "\nwindow.__BRS={get S(){return S},set S(v){S=v},empty,reconcile,recon0,months,bfPut,lab,workbook,toSheet,load,XLIB,render,summary,api:typeof BRSAPI!=='undefined'?BRSAPI:null};\n";
 
 function appInfo() {
   const src = fs.readFileSync(APP, 'utf8');
@@ -72,7 +74,16 @@ function snapshotInPage() {
     };
   });
   const lb = Object.values(S.codes || {}).reduce((t, c) => t + (c.lb || 0), 0);
-  return {
+  // Hybrid engine only: what still waits for the officer. Left out for an engine without a review step, so the
+  // classic snapshot (and its recorded baseline) keeps exactly its old shape.
+  const review = B.api ? {
+    suggestions: B.api.suggestions().map(s => ({ kind: s.kind, lines: [...s.bank, ...s.book].sort(), score: s.score,
+      ...(s.options ? { options: s.options.map(o => ({ lines: [...o.bank, ...o.book].sort(), score: o.score })) } : {}) }))
+      .sort((a, b) => a.lines[0] < b.lines[0] ? -1 : 1),
+    unclassified: B.api.unclassified().map(u => ({ id: u.id, proposed: u.proposed })).sort((a, b) => a.id < b.id ? -1 : 1),
+    status: months.map(m => ({ month: m.month, status: B.api.status(m.month).status })),
+  } : {};
+  return { ...review,
     counts: { bank: S.bank.length, book: S.book.length, broughtForward: [...S.bank, ...S.book].filter(x => x.bf).length,
       matchedBank: S.bank.filter(x => x.g).length, matchedBook: S.book.filter(x => x.g).length, groups: groups.length },
     groups, months,
@@ -81,7 +92,7 @@ function snapshotInPage() {
 }
 
 // Runs one scenario through the classic engine and returns its snapshot (amounts in kobo)
-async function runScenario(page, sc) {
+async function runScenario(page, sc, opts = {}) {
   const engineSummary = await page.evaluate(sc => {
     const B = window.__BRS, k = n => Math.round(n * 100);
     B.S = B.empty();
@@ -103,7 +114,25 @@ async function runScenario(page, sc) {
     return B.reconcile(false);
   }, sc);
   const snap = await page.evaluate(snapshotInPage);
-  return { ...snap, engineSummary };
+  if (!snap.suggestions || opts.noReview) return { ...snap, engineSummary };
+  // Hybrid engine: also record the statement after a simulated officer review (reviewInPage), which the scorer
+  // uses for the schedule, duplicate and balance checks. The matching checks use the engine's own output above.
+  await page.evaluate(reviewInPage, sc.expect || {});
+  const reviewed = await page.evaluate(snapshotInPage);
+  return { ...snap, engineSummary, reviewed: { groups: reviewed.groups, months: reviewed.months, unclassified: reviewed.unclassified, status: reviewed.status } };
+}
+
+// Simulated officer, used only to see the statement an engine leads to once its suggestions are decided.
+// Runs inside the page. Confirms a suggestion only when it is exactly one of the scenario's expected groups and
+// rejects every other one; then accepts the engine's proposed treatment for every item still unclassified.
+function reviewInPage(expect) {
+  const api = window.__BRS.api, key = a => [...a].sort().join('+');
+  const want = new Set((expect.groups || []).map(g => key([...g.bank, ...g.book])));
+  for (const s of api.suggestions()) {
+    if (s.options) { const i = s.options.findIndex(o => want.has(key([...o.bank, ...o.book]))); if (i >= 0) api.confirm(s.id, { option: i, by: 'Test officer' }); continue; }
+    if (want.has(key([...s.bank, ...s.book]))) api.confirm(s.id, { by: 'Test officer' }); else api.reject(s.id, { by: 'Test officer', reason: 'Not in the expected outcome' });
+  }
+  for (const u of api.unclassified()) api.classify(u.id, u.proposed, { by: 'Test officer', reason: 'Accepted the proposed treatment' });
 }
 
 // Real files: loads them through the app's own import screens, exactly as an officer would, then reads the result.
@@ -138,7 +167,8 @@ async function runFiles(page, job) {
 function addOpenings(snap) {
   let cb = snap.settings.cashbookOpening, bk = snap.settings.bankOpening;
   for (const m of snap.months) { m.cashbookOpening = cb; m.bankOpening = bk; cb = m.cashbookBalance; bk = m.bankBalance; }
+  if (snap.reviewed) addOpenings({ settings: snap.settings, months: snap.reviewed.months });
   return snap;
 }
 
-module.exports = { launch, runScenario, runFiles, addOpenings, appInfo, APP, REPO };
+module.exports = { launch, runScenario, runFiles, addOpenings, appInfo, reviewInPage, snapshotInPage, APP, REPO };

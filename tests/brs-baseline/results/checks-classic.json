@@ -1,0 +1,898 @@
+{
+ "app": {
+  "sha256": "00760b760b4047c6c35bc4eea867eb04a748fd89506ddeb3bb53fdf072edf2db",
+  "commit": "1c396a1",
+  "indexHtmlEdited": false
+ },
+ "engine": "classic",
+ "results": [
+  {
+   "check": "INV",
+   "id": "S01-date-differences",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "S01-date-differences (engine)",
+   "ok": true,
+   "detail": "3 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "S01-date-differences (engine)",
+   "ok": true,
+   "detail": "6 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "S02-month-end-bulk",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "S02-month-end-bulk (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "S02-month-end-bulk (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "S03-references",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "S03-references (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "S03-references (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "S04-descriptions",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "S04-descriptions (engine)",
+   "ok": true,
+   "detail": "3 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "S04-descriptions (engine)",
+   "ok": true,
+   "detail": "6 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "S05-identical-amounts",
+   "ok": false,
+   "detail": "5 schedule entries (item-months) are unreviewed unmatched lines; status \"Reconciled\" while 0 suggestion(s) and 5 unreviewed item(s) remain"
+  },
+  {
+   "check": "R1",
+   "id": "S05-identical-amounts (engine)",
+   "ok": true,
+   "detail": "2 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "S05-identical-amounts (engine)",
+   "ok": true,
+   "detail": "6 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "S06-one-to-many",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "S06-one-to-many (engine)",
+   "ok": true,
+   "detail": "3 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "S06-one-to-many (engine)",
+   "ok": true,
+   "detail": "4 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "S07-reversals",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "S07-reversals (engine)",
+   "ok": true,
+   "detail": "2 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "S07-reversals (engine)",
+   "ok": true,
+   "detail": "3 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "S08-charges-net",
+   "ok": false,
+   "detail": "13 schedule entries (item-months) are unreviewed unmatched lines; status \"Reconciled\" while 0 suggestion(s) and 13 unreviewed item(s) remain"
+  },
+  {
+   "check": "R1",
+   "id": "S08-charges-net (engine)",
+   "ok": true,
+   "detail": "2 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "S08-charges-net (engine)",
+   "ok": true,
+   "detail": "9 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "S09-cleared-later",
+   "ok": false,
+   "detail": "brought-forward item F01 cleared without the officer (group auto)"
+  },
+  {
+   "check": "R1",
+   "id": "S09-cleared-later (engine)",
+   "ok": true,
+   "detail": "3 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "S09-cleared-later (engine)",
+   "ok": true,
+   "detail": "7 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "S10-duplicate-brought-forward",
+   "ok": false,
+   "detail": "brought-forward item F01 cleared without the officer (group auto)"
+  },
+  {
+   "check": "R1",
+   "id": "S10-duplicate-brought-forward (engine)",
+   "ok": true,
+   "detail": "2 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "S10-duplicate-brought-forward (engine)",
+   "ok": true,
+   "detail": "5 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "A1-exact-amount-and-matching-reference",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "A1-exact-amount-and-matching-reference (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "A1-exact-amount-and-matching-reference (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "A2-exact-amount-different-references-two-ca",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "A2-exact-amount-different-references-two-ca (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "A2-exact-amount-different-references-two-ca (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "A3-different-transaction-dates-bank-9-days-",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "A3-different-transaction-dates-bank-9-days- (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "A3-different-transaction-dates-bank-9-days- (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "A4-month-end-oracle-posting-vs-actual-bank-",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "A4-month-end-oracle-posting-vs-actual-bank- (engine)",
+   "ok": true,
+   "detail": "2 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "A4-month-end-oracle-posting-vs-actual-bank- (engine)",
+   "ok": true,
+   "detail": "4 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "A5-similar-descriptions-different-amounts",
+   "ok": false,
+   "detail": "2 schedule entries (item-months) are unreviewed unmatched lines; status \"Reconciled\" while 0 suggestion(s) and 2 unreviewed item(s) remain"
+  },
+  {
+   "check": "R1",
+   "id": "A5-similar-descriptions-different-amounts (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "A5-similar-descriptions-different-amounts (engine)",
+   "ok": true,
+   "detail": "4 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "A6-identical-amounts-several-times-narratio",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "A6-identical-amounts-several-times-narratio (engine)",
+   "ok": true,
+   "detail": "3 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "A6-identical-amounts-several-times-narratio (engine)",
+   "ok": true,
+   "detail": "5 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "B1-one-oracle-payment-several-bank-debits-s",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "B1-one-oracle-payment-several-bank-debits-s (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "B1-one-oracle-payment-several-bank-debits-s (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "B2-several-oracle-receipts-one-bank-lodgeme",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "B2-several-oracle-receipts-one-bank-lodgeme (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "B2-several-oracle-receipts-one-bank-lodgeme (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "B3-partial-settlement-pv-n1-000-000-bank-pa",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "B3-partial-settlement-pv-n1-000-000-bank-pa (engine)",
+   "ok": true,
+   "detail": "2 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "B3-partial-settlement-pv-n1-000-000-bank-pa (engine)",
+   "ok": true,
+   "detail": "5 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "B3b-partial-settlement-never-completed-in-th",
+   "ok": false,
+   "detail": "2 schedule entries (item-months) are unreviewed unmatched lines; status \"Reconciled\" while 0 suggestion(s) and 2 unreviewed item(s) remain"
+  },
+  {
+   "check": "R1",
+   "id": "B3b-partial-settlement-never-completed-in-th (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "B3b-partial-settlement-never-completed-in-th (engine)",
+   "ok": true,
+   "detail": "4 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "B4-grouped-transactions-that-balance-exactl",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "B4-grouped-transactions-that-balance-exactl (engine)",
+   "ok": true,
+   "detail": "2 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "B4-grouped-transactions-that-balance-exactl (engine)",
+   "ok": true,
+   "detail": "3 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "B5-grouped-transactions-that-do-not-balance",
+   "ok": false,
+   "detail": "3 schedule entries (item-months) are unreviewed unmatched lines; status \"Reconciled\" while 0 suggestion(s) and 3 unreviewed item(s) remain"
+  },
+  {
+   "check": "R1",
+   "id": "B5-grouped-transactions-that-do-not-balance (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "B5-grouped-transactions-that-do-not-balance (engine)",
+   "ok": true,
+   "detail": "4 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "C1-missing-references-on-both-sides-two-equ",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "C1-missing-references-on-both-sides-two-equ (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "C1-missing-references-on-both-sides-two-equ (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "C2-different-reference-formats-leading-zero",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "C2-different-reference-formats-leading-zero (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "C2-different-reference-formats-leading-zero (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "C3-abbreviated-descriptions-min-of-hlth-vs-",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "C3-abbreviated-descriptions-min-of-hlth-vs- (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "C3-abbreviated-descriptions-min-of-hlth-vs- (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "C4-similar-descriptions-different-transacti",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "C4-similar-descriptions-different-transacti (engine)",
+   "ok": true,
+   "detail": "4 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "C4-similar-descriptions-different-transacti (engine)",
+   "ok": true,
+   "detail": "8 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "D1-same-transaction-date",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "D1-same-transaction-date (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "D1-same-transaction-date (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "D2-oracle-posted-mid-month-bank-cleared-nex",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "D2-oracle-posted-mid-month-bank-cleared-nex (engine)",
+   "ok": true,
+   "detail": "2 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "D2-oracle-posted-mid-month-bank-cleared-nex (engine)",
+   "ok": true,
+   "detail": "4 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "D3-unrelated-items-6-and-10-months-apart-wi",
+   "ok": false,
+   "detail": "1 schedule entries (item-months) are unreviewed unmatched lines; status \"Reconciled\" while 0 suggestion(s) and 1 unreviewed item(s) remain"
+  },
+  {
+   "check": "R1",
+   "id": "D3-unrelated-items-6-and-10-months-apart-wi (engine)",
+   "ok": true,
+   "detail": "11 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "D3-unrelated-items-6-and-10-months-apart-wi (engine)",
+   "ok": true,
+   "detail": "29 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "E1-open-at-jan-end-carried-to-feb-and-mar-o",
+   "ok": false,
+   "detail": "3 schedule entries (item-months) are unreviewed unmatched lines; status \"Reconciled\" while 0 suggestion(s) and 3 unreviewed item(s) remain"
+  },
+  {
+   "check": "R1",
+   "id": "E1-open-at-jan-end-carried-to-feb-and-mar-o (engine)",
+   "ok": true,
+   "detail": "3 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "E1-open-at-jan-end-carried-to-feb-and-mar-o (engine)",
+   "ok": true,
+   "detail": "9 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "E2-brought-forward-item-with-two-possible-c",
+   "ok": false,
+   "detail": "brought-forward item F1 cleared without the officer (group auto); 1 schedule entries (item-months) are unreviewed unmatched lines; status \"Reconciled\" while 0 suggestion(s) and 1 unreviewed item(s) remain"
+  },
+  {
+   "check": "R1",
+   "id": "E2-brought-forward-item-with-two-possible-c (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "E2-brought-forward-item-with-two-possible-c (engine)",
+   "ok": true,
+   "detail": "3 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "E3-brought-forward-cheque-cleared-automatic",
+   "ok": false,
+   "detail": "brought-forward item F1 cleared without the officer (group auto)"
+  },
+  {
+   "check": "R1",
+   "id": "E3-brought-forward-cheque-cleared-automatic (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "E3-brought-forward-cheque-cleared-automatic (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "E4-duplicate-carry-forward-entry-loaded-twi",
+   "ok": false,
+   "detail": "1 schedule entries (item-months) are unreviewed unmatched lines"
+  },
+  {
+   "check": "R1",
+   "id": "E4-duplicate-carry-forward-entry-loaded-twi (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "E4-duplicate-carry-forward-entry-loaded-twi (engine)",
+   "ok": true,
+   "detail": "4 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "F5-several-plausible-candidates-one-receipt",
+   "ok": false,
+   "detail": "1 schedule entries (item-months) are unreviewed unmatched lines; status \"Reconciled\" while 0 suggestion(s) and 1 unreviewed item(s) remain"
+  },
+  {
+   "check": "R1",
+   "id": "F5-several-plausible-candidates-one-receipt (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "F5-several-plausible-candidates-one-receipt (engine)",
+   "ok": true,
+   "detail": "3 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "K1-classification-of-unmatched-items-of-eve",
+   "ok": false,
+   "detail": "9 schedule entries (item-months) are unreviewed unmatched lines; status \"Reconciled\" while 0 suggestion(s) and 9 unreviewed item(s) remain"
+  },
+  {
+   "check": "R1",
+   "id": "K1-classification-of-unmatched-items-of-eve (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "K1-classification-of-unmatched-items-of-eve (engine)",
+   "ok": true,
+   "detail": "7 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "T2-crossed-references-four-formats",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "T2-crossed-references-four-formats (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T2-crossed-references-four-formats (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "T3-equal-candidates-nothing-to-choose",
+   "ok": false,
+   "detail": "2 schedule entries (item-months) are unreviewed unmatched lines; status \"Reconciled\" while 0 suggestion(s) and 2 unreviewed item(s) remain"
+  },
+  {
+   "check": "R1",
+   "id": "T3-equal-candidates-nothing-to-choose (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T3-equal-candidates-nothing-to-choose (engine)",
+   "ok": true,
+   "detail": "3 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "T4-window-0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "T4-window-0 (engine)",
+   "ok": true,
+   "detail": "13 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T4-window-0 (engine)",
+   "ok": true,
+   "detail": "26 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "T4-window-1",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "T4-window-1 (engine)",
+   "ok": true,
+   "detail": "13 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T4-window-1 (engine)",
+   "ok": true,
+   "detail": "26 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "T4-window-3",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "T4-window-3 (engine)",
+   "ok": true,
+   "detail": "13 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T4-window-3 (engine)",
+   "ok": true,
+   "detail": "26 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "T4-window-6",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "T4-window-6 (engine)",
+   "ok": true,
+   "detail": "13 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T4-window-6 (engine)",
+   "ok": true,
+   "detail": "26 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "T5-coincidental-subsets-2000-lines",
+   "ok": false,
+   "detail": "1987 schedule entries (item-months) are unreviewed unmatched lines; status \"Reconciled\" while 0 suggestion(s) and 1987 unreviewed item(s) remain"
+  },
+  {
+   "check": "R1",
+   "id": "T5-coincidental-subsets-2000-lines (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T5-coincidental-subsets-2000-lines (engine)",
+   "ok": true,
+   "detail": "4 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "T9-net-of-charge-nearest-charge",
+   "ok": false,
+   "detail": "5 schedule entries (item-months) are unreviewed unmatched lines; status \"Reconciled\" while 0 suggestion(s) and 5 unreviewed item(s) remain"
+  },
+  {
+   "check": "R1",
+   "id": "T9-net-of-charge-nearest-charge (engine)",
+   "ok": true,
+   "detail": "2 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T9-net-of-charge-nearest-charge (engine)",
+   "ok": true,
+   "detail": "7 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "T10-partial-settlement-outstanding-balance",
+   "ok": false,
+   "detail": "2 schedule entries (item-months) are unreviewed unmatched lines; status \"Reconciled\" while 0 suggestion(s) and 2 unreviewed item(s) remain"
+  },
+  {
+   "check": "R1",
+   "id": "T10-partial-settlement-outstanding-balance (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T10-partial-settlement-outstanding-balance (engine)",
+   "ok": true,
+   "detail": "4 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "T13-unmatched-reversals-need-review",
+   "ok": false,
+   "detail": "2 schedule entries (item-months) are unreviewed unmatched lines; status \"Reconciled\" while 0 suggestion(s) and 2 unreviewed item(s) remain"
+  },
+  {
+   "check": "R1",
+   "id": "T13-unmatched-reversals-need-review (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T13-unmatched-reversals-need-review (engine)",
+   "ok": true,
+   "detail": "4 sheets"
+  },
+  {
+   "check": "UI",
+   "id": "T11a manual match of a bank debit with a cashbook receipt is refused",
+   "ok": false,
+   "detail": "auto:B00+L00 | manual:B1+L1"
+  },
+  {
+   "check": "UI",
+   "id": "T11b unequal amounts cannot be matched without a reason",
+   "ok": false,
+   "detail": "button read \"Match anyway\"; groups before 2, after 3"
+  },
+  {
+   "check": "UI",
+   "id": "T11c unequal amounts can be matched with a reason, and the reason and officer are recorded",
+   "ok": false,
+   "detail": "no reason field or not recorded"
+  },
+  {
+   "check": "UI",
+   "id": "T11d an already-matched line cannot be selected again",
+   "ok": true,
+   "detail": "not shown in the open list"
+  },
+  {
+   "check": "UI",
+   "id": "T12 schedule overrides offer only treatments that suit the side and sign",
+   "ok": false,
+   "detail": "payment 1,5; receipt 2,3,4; bank debit 2,3,4; bank credit 1,5"
+  },
+  {
+   "check": "UI",
+   "id": "T6a the same item added twice by hand is kept once",
+   "ok": false,
+   "detail": "2 copies kept"
+  },
+  {
+   "check": "UI",
+   "id": "T6b the same list uploaded twice is kept once",
+   "ok": false,
+   "detail": "4 items kept from two uploads of a 2-item list"
+  },
+  {
+   "check": "UI",
+   "id": "T6c each brought-forward item keeps its origin",
+   "ok": false,
+   "detail": "none; none; none; none; none; none"
+  },
+  {
+   "check": "UI",
+   "id": "T8 copying from a reconciliation that does not balance gives a warning",
+   "ok": false,
+   "detail": "Brought forward 3 items open at the end of December 2025 from Account A December"
+  },
+  {
+   "check": "UI",
+   "id": "T6d copying the same reconciliation twice does not duplicate",
+   "ok": true,
+   "detail": "3 brought-forward items after two copies"
+  },
+  {
+   "check": "UI",
+   "id": "T14 a zero-difference month with wrong or unconfirmed matches is not shown as Reconciled or Completed",
+   "ok": false,
+   "detail": "{\"summary\":\"Reconciled\",\"month\":null,\"pending\":0,\"diff\":0}"
+  },
+  {
+   "check": "UI",
+   "id": "T15 reopening a reconciliation saved by an older engine does not change its matches",
+   "ok": false,
+   "detail": "{\"groups\":2,\"o2\":3,\"p2\":3}"
+  },
+  {
+   "check": "UI",
+   "id": "T16 confirmed matches survive replacing an uploaded file (not in Task 3 scope; not automated)",
+   "ok": null,
+   "detail": "Not run: replacing a file re-reads every line, and keeping confirmations across a replaced file was not part of Task 3"
+  }
+ ]
+}

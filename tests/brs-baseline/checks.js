@@ -1,0 +1,322 @@
+#!/usr/bin/env node
+// BRS checks that go beyond the scenario scores. They run against whatever index.html is in the repository
+// (the classic engine, or the hybrid engine when it has a review step) and record the results honestly.
+//
+//   node checks.js            all checks except performance
+//   node checks.js --perf     also P1: matching time for a 500,000-line cashbook
+//   node checks.js --only R1  one check (R1, X1, INV, UI, P1)
+//
+// R1   Independent recalculation of every month of every scenario (cashbook and bank closing, schedule membership,
+//      side and sign, schedule totals, adjusted balance, difference).
+// X1   Excel round trip: the app's own workbook for every scenario, written as .xlsx, read back, formulas evaluated
+//      and compared with the screen (X2 is included: scenarios with brought-forward items and officer decisions).
+// INV  Safeguard invariants on every scenario: no line in two groups, no group joining opposite directions, no
+//      brought-forward item cleared without the officer, no unreviewed item in a final schedule, no "Reconciled" or
+//      "Completed" status while items are unreviewed.
+// UI   Page tests through the real screens: T11 manual matching, T12 schedule override options, T6 duplicate
+//      brought-forward loads, T8 copy from an unbalanced reconciliation, T14 status, T15 reopening after an engine
+//      upgrade, T16 replacing a file after confirmed matches.
+// P1   Performance (only with --perf).
+// X3 (opening one workbook in Microsoft Excel against the office template) is a manual check and is not automated.
+'use strict';
+const fs = require('fs'), path = require('path'), os = require('os');
+const { launch, runScenario, appInfo, reviewInPage } = require('./lib/harness');
+const scenarios = require('./scenarios/all');
+
+const args = process.argv.slice(2), only = (args.indexOf('--only') >= 0 && args[args.indexOf('--only') + 1]) || '';
+const want = k => (!only || only === k) && (k !== 'P1' || args.includes('--perf') || only === 'P1');
+const RES = path.join(__dirname, 'results');
+const results = [];
+const rec = (check, id, ok, detail) => results.push({ check, id, ok, detail });
+
+// ---------- R1: independent recalculation (runs in the page; reads only the raw lines and the app's own output)
+function recalcInPage() {
+  const B = window.__BRS, S = B.S, hybrid = !!B.api, res = [];
+  const gmax = {}; for (const x of [...S.bank, ...S.book]) if (x.g && !(gmax[x.g] >= x.date)) gmax[x.g] = x.date;
+  const nb = S.bank.filter(x => !x.bf), nl = S.book.filter(x => !x.bf);
+  const first = a => a.length ? a.map(x => x.date).sort()[0].slice(0, 7) + '-01' : '';
+  const bS = first(nb), lS = first(nl);
+  // Which open items belong in the schedules: every open item (classic), or only reviewed ones (hybrid): matched
+  // later, brought forward from a list, or classified by the officer
+  const reviewed = x => !hybrid || !!x.g || (x.bf && typeof x.cls !== 'string') || typeof x.cls === 'number';
+  for (const m of B.months()) {
+    const [y, mo] = m.split('-').map(Number), E = `${m}-${String(new Date(y, mo, 0).getDate()).padStart(2, '0')}`, R = B.recon0(m), e = [];
+    const cb = Object.values(S.codes).reduce((t, c) => t + (c.lb || 0), 0) + nl.filter(x => x.date <= E).reduce((t, x) => t + x.amt, 0);
+    let printed = null; for (const x of S.bank) if (x.date <= E && x.bal != null) printed = x.bal;
+    const bank = printed ?? (S.ob + nb.filter(x => x.date <= E).reduce((t, x) => t + x.amt, 0));
+    const openAt = x => x.date <= E && x.amt && (!x.g || gmax[x.g] > E);
+    const oL = S.book.filter(x => openAt(x) && !(!x.bf && bS && x.date < bS) && reviewed(x)), oB = S.bank.filter(x => openAt(x) && !(!x.bf && lS && x.date < lS) && reviewed(x));
+    const sch = {};
+    R.sch.forEach(s => {
+      sch[s.n] = s.items.reduce((t, x) => t + Math.abs(x.amt), 0);
+      if (sch[s.n] !== s.tot) e.push(`schedule ${s.n} total ${s.tot} differs from its items ${sch[s.n]}`);
+      for (const x of s.items) {
+        const bk = S.book.includes(x);
+        if ((s.n <= 2) !== bk && !(s.n === 4 && x.fee)) e.push(`${x.id} is on the wrong side for schedule ${s.n}`);
+        if (s.n === 1 && !(bk && x.amt < 0) && !x.cat) e.push(`${x.id} in schedule 1 is not a cashbook payment`);
+        if (s.n === 5 && !(x.amt > 0)) e.push(`${x.id} in schedule 5 is not a credit`);
+        if ((s.n === 3 || s.n === 4) && !(x.amt < 0) && !x.fee) e.push(`${x.id} in schedule ${s.n} is not a debit`);
+      }
+    });
+    const inSch = new Set(R.sch.flatMap(s => s.items));
+    for (const x of [...oL, ...oB]) if (!inSch.has(x)) e.push(`${x.id} is open but in no schedule`);
+    for (const x of inSch) if (!oL.includes(x) && !oB.includes(x)) e.push(`${x.id} is in a schedule but should not be`);
+    const calc = cb + sch[1] + sch[5] - sch[2] - sch[3] - sch[4];
+    if (cb !== R.lc) e.push(`cashbook ${R.lc} vs independent ${cb}`);
+    if (bank !== R.actual) e.push(`bank ${R.actual} vs independent ${bank}`);
+    if (calc !== R.calc) e.push(`adjusted ${R.calc} vs independent ${calc}`);
+    if (bank - calc !== R.diff) e.push(`difference ${R.diff} vs independent ${bank - calc}`);
+    if (R.add !== sch[1] + sch[5] || R.less !== sch[2] + sch[3] + sch[4]) e.push('add or less total');
+    res.push({ m, diff: (bank - calc) / 100, errors: e });
+  }
+  return res;
+}
+
+// ---------- X1: Excel round trip (in the page: the app's own workbook code and the bundled xlsx library)
+function excelInPage() {
+  const B = window.__BRS, ms = B.months(), sheets = B.workbook(ms[ms.length - 1], true);
+  const wb = XLSX.utils.book_new(); sheets.forEach(sh => XLSX.utils.book_append_sheet(wb, B.toSheet(sh), sh.name));
+  const back = XLSX.read(XLSX.write(wb, { type: 'base64', bookType: 'xlsx' }), { type: 'base64' }), out = {};
+  for (const n of back.SheetNames) { out[n] = {}; const ws = back.Sheets[n]; for (const a in ws) if (a[0] !== '!') out[n][a] = { v: ws[a].v, f: ws[a].f } }
+  const screen = ms.map(m => { const R = B.recon0(m); return { m, lc: R.lc, calc: R.calc, actual: R.actual, diff: R.diff, sch: R.sch.map(s => ({ n: s.n, t: s.t, tot: s.tot, k: s.items.length })) } });
+  return { names: back.SheetNames, out, screen };
+}
+function evalWB(sheets) {
+  const cache = {};
+  const val = (sh, a) => { const k = sh + '!' + a; if (k in cache) return cache[k]; const c = (sheets[sh] || {})[a]; return cache[k] = !c ? 0 : c.f ? ev(sh, c.f) : typeof c.v === 'number' ? c.v : 0 };
+  const ev = (sh, f) => {
+    let s = f.replace(/SUM\(([A-Z]+)(\d+):([A-Z]+)(\d+)\)/g, (_, c1, r1, c2, r2) => { let t = 0; for (let r = +r1; r <= +r2; r++) t += val(sh, c1 + r); return '(' + t + ')' });
+    s = s.replace(/'([^']+)'!([A-Z]+\d+)/g, (_, s2, a) => '(' + val(s2, a) + ')').replace(/\b([A-Z]{1,2}\d+)\b/g, (_, a) => '(' + val(sh, a) + ')');
+    return Function('return ' + s)();
+  };
+  return val;
+}
+function excelCheck(r) {
+  const val = evalWB(r.out), e = [], MN = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'], near = (a, b) => Math.abs(a - b) < 0.005;
+  for (const M of r.screen) {
+    const tag = MN[+M.m.slice(5) - 1] + ' ' + M.m.slice(0, 4), brs = r.names.find(n => n === 'BRS ' + tag);
+    if (!brs) { e.push('no BRS sheet for ' + tag); continue }
+    const cells = r.out[brs], rowOf = t => Object.keys(cells).filter(a => a[0] === 'A' && String(cells[a].v).startsWith(t)).map(a => +a.slice(1))[0];
+    const fin = rowOf('Balance as per Bank Statement'), cb = rowOf('Balance as per Cashbook'), chk = rowOf('Balance on the bank statement (check)'), dif = rowOf('Difference');
+    if (!near(val(brs, 'C' + fin), M.calc / 100)) e.push(`${tag} adjusted balance: Excel ${val(brs, 'C' + fin)}, screen ${M.calc / 100}`);
+    if (!near(val(brs, 'C' + cb), M.lc / 100)) e.push(`${tag} cashbook balance`);
+    if (!near(val(brs, 'C' + chk), M.actual / 100)) e.push(`${tag} bank balance`);
+    if (!near(val(brs, 'C' + dif), M.diff / 100)) e.push(`${tag} difference: Excel ${val(brs, 'C' + dif)}, screen ${M.diff / 100}`);
+    for (const s of M.sch) {
+      const row = rowOf(`${s.t} (Schedule ${s.n})`);
+      if (row) { if (!near(val(brs, 'B' + row), s.tot / 100)) e.push(`${tag} schedule ${s.n} line`) } else if (s.tot) e.push(`${tag} schedule ${s.n} missing on the BRS sheet`);
+      if (!s.k) continue;
+      const sn = r.names.find(n => n.startsWith(s.t.toUpperCase().slice(0, 20)) && n.endsWith(tag));
+      if (!sn) { e.push(`${tag} no sheet for schedule ${s.n}`); continue }
+      const c = r.out[sn], totRow = Object.keys(c).filter(a => a[0] === 'B' && c[a].v === 'TOTAL').map(a => +a.slice(1))[0];
+      const items = Object.keys(c).filter(a => a[0] === 'C' && !c[a].f && typeof c[a].v === 'number').reduce((t, a) => t + c[a].v, 0);
+      if (!Object.values(c).some(x => String(x.v).startsWith(`SCHEDULE ${s.n}: ${s.t.toUpperCase()}`))) e.push(`${sn} title`);
+      if (!near(val(sn, 'C' + totRow), s.tot / 100)) e.push(`${sn} TOTAL formula ${val(sn, 'C' + totRow)} vs screen ${s.tot / 100}`);
+      if (!near(items, s.tot / 100)) e.push(`${sn} items ${items} vs screen ${s.tot / 100}`);
+    }
+  }
+  if (JSON.stringify(r.out).match(/Unpresented Lodgements|UNPRESENTED LODGEMENTS/)) e.push('old Schedule 1 name in the workbook');
+  return e;
+}
+
+// ---------- INV: safeguard invariants on the engine's own result (before any review)
+function invariantsInPage() {
+  const B = window.__BRS, S = B.S, api = B.api, e = [], seen = new Map();
+  const lines = [...S.bank, ...S.book], isBank = new Set(S.bank);
+  for (const x of lines) if (x.g) { if (!S.groups[x.g]) e.push(`${x.id} points to a missing group`) }
+  // A line belongs to at most one group by construction (one group field); check no group shares a line object
+  for (const [g] of Object.entries(S.groups)) for (const x of lines.filter(r => String(r.g) === g)) { if (seen.has(x)) e.push(`${x.id} in two groups`); seen.set(x, g) }
+  const auto = how => !/^manual/.test(how) && !(S.groups && false);
+  for (const [g, G] of Object.entries(S.groups)) {
+    const ls = lines.filter(r => String(r.g) === g), bk = ls.filter(r => isBank.has(r)), cb = ls.filter(r => !isBank.has(r));
+    const sb = bk.reduce((t, r) => t + r.amt, 0), sc = cb.reduce((t, r) => t + r.amt, 0);
+    if (bk.length && cb.length && Math.sign(sb) !== Math.sign(sc)) e.push(`group ${g} (${G.how}) joins a bank ${sb > 0 ? 'credit' : 'debit'} with a cashbook ${sc > 0 ? 'receipt' : 'payment'}`);
+    const officer = /^manual/.test(G.how) || G.st === 'ok';
+    if (!officer && ls.some(r => r.bf)) e.push(`brought-forward item ${ls.find(r => r.bf).id} cleared without the officer (group ${G.how})`);
+  }
+  // Items in the final schedules that nobody reviewed: never matched, not from a brought-forward list, not classified
+  const ms = B.months(); let unrev = 0;
+  for (const m of ms) for (const s of B.recon0(m).sch) for (const x of s.items) if (!x.g && !x.bf && typeof x.cls !== 'number') unrev++;
+  if (unrev) e.push(`${unrev} schedule entries (item-months) are unreviewed unmatched lines`);
+  // Status: never "Reconciled" or "Completed" while anything is unreviewed or pending
+  const pending = api ? api.suggestions().length : 0, unclass = api ? api.unclassified().length : unrev;
+  const st = api ? ms.map(m => api.status(m).status) : [B.summary().status];
+  if ((pending || unclass) && st.some(s => s === 'Reconciled' || s === 'Completed')) e.push(`status "${st.find(s => s === 'Reconciled' || s === 'Completed')}" while ${pending} suggestion(s) and ${unclass} unreviewed item(s) remain`);
+  return e;
+}
+
+// ---------- UI page tests
+async function uiTests(page, hybrid) {
+  const b = (id, date, desc, amt, ref) => ({ id, date, desc, amt, ref: ref || '' });
+  const setS = sc => page.evaluate(sc => {
+    const B = window.__BRS, k = n => Math.round(n * 100); B.S = Object.assign(B.empty(), { info: {}, codes: { C1: { lb: k(10000000), ends: {} } }, ob: k(10000000) });
+    const S = B.S, mk = (r, bk) => ({ id: r.id, date: r.date, desc: r.desc, ref: r.ref || '', amt: k(r.amt), g: 0, ...(bk ? { code: 'C1' } : {}) });
+    S.bank = sc.bank.map(r => mk(r)); S.book = sc.book.map(r => mk(r, 1)); B.reconcile(false); B.render();
+  }, sc);
+  const st = () => page.evaluate(() => { const S = window.__BRS.S; return { groups: Object.entries(S.groups).map(([g, G]) => G.how + ':' + [...S.bank, ...S.book].filter(x => String(x.g) === g).map(x => x.id).sort().join('+')), match: document.getElementById('match').textContent, disabled: document.getElementById('match').disabled } });
+  const click = id => page.evaluate(id => { const r = document.querySelector(`.row[data-id="${id}"]`); if (!r) return false; r.click(); return true }, id);
+  const toastText = () => page.evaluate(() => (document.querySelector('.toast,#toast') || {}).textContent || '');
+  await page.evaluate(() => document.getElementById('goBrs').click()); await page.waitForTimeout(300);
+
+  // T11 manual matching safeguards
+  const data = { book: [b('L00', '2026-01-02', 'Receipt 0001', 1000, 'A1'), b('L1', '2026-01-10', 'Receipt No 9 rates', 50000, '9'), b('L3', '2026-01-12', 'Receipt No 11', 20000, '11')],
+    bank: [b('B00', '2026-01-02', 'TRF', 1000, 'A1'), b('B1', '2026-01-15', 'TRF TO SUPPLIER', -50000), b('B2', '2026-01-16', 'CASH DEPOSIT', 65000)] };
+  await setS(data); await page.evaluate(() => { document.querySelector('[data-page="matching"]').click() });
+  await click('B1'); await click('L1'); await page.evaluate(() => document.getElementById('match').click()); await page.waitForTimeout(100);
+  let s = await st();
+  rec('UI', 'T11a manual match of a bank debit with a cashbook receipt is refused', !s.groups.some(g => g.includes('B1+L1')), s.groups.join(' | '));
+  await page.evaluate(() => { window.__BRS.render() });
+  await page.evaluate(() => { for (const id of ['B1', 'L1']) document.querySelectorAll('.row.on').forEach(() => 0) });
+  await page.evaluate(() => document.getElementById('selClr') && document.getElementById('selClr').click());
+  await click('B2'); await click('L3'); s = await st();
+  const before = s.groups.length; await page.evaluate(() => document.getElementById('match').click()); await page.waitForTimeout(100);
+  const s2 = await st(), noReason = s2.groups.length === before;
+  let withReason = false;
+  if (noReason && await page.evaluate(() => !!document.getElementById('mReason'))) {
+    await page.fill('#mReason', 'Teller deposit includes another receipt; investigating').catch(() => page.evaluate(() => { const i = document.getElementById('mReason'); i.value = 'Teller deposit includes another receipt; investigating'; i.dispatchEvent(new Event('input', { bubbles: true })) }));
+    await page.evaluate(() => document.getElementById('match').click()); await page.waitForTimeout(100);
+    const s3 = await page.evaluate(() => { const S = window.__BRS.S; const g = Object.values(S.groups).find(G => G.reason); return g ? { reason: g.reason, by: g.by } : null });
+    withReason = !!(s3 && s3.reason);
+  }
+  rec('UI', 'T11b unequal amounts cannot be matched without a reason', noReason, `button read "${s.match}"; groups before ${before}, after ${s2.groups.length}`);
+  rec('UI', 'T11c unequal amounts can be matched with a reason, and the reason and officer are recorded', withReason, withReason ? 'reason recorded' : 'no reason field or not recorded');
+  const matchedRow = await page.evaluate(() => { const S = window.__BRS.S, x = [...S.bank, ...S.book].find(r => r.g); if (!x) return 'none'; const r = document.querySelector(`.row[data-id="${x.id}"]`); if (!r) return 'not shown in the open list'; r.click(); return window.__BRS.S && document.querySelectorAll('.row.on').length ? 'selectable' : 'not selectable' });
+  rec('UI', 'T11d an already-matched line cannot be selected again', matchedRow !== 'selectable', matchedRow);
+
+  // T12 schedule override options offered for each kind of open line
+  const k12 = { book: [b('L00', '2026-01-02', 'Receipt 0001', 1000, 'A1'), b('LP', '2026-01-10', 'PV 702 Supplier', -30000, '702'), b('LR', '2026-01-11', 'Receipt No 701 remittance', 40000, '701')],
+    bank: [b('B00', '2026-01-02', 'TRF', 1000, 'A1'), b('BD', '2026-01-13', 'NAPS PAYMENT FIRS', -5000), b('BC', '2026-01-14', 'INTEREST ON CURRENT ACCT', 310)] };
+  await setS(k12);
+  const opts = await page.evaluate(() => {
+    const B = window.__BRS; if (B.api) for (const u of B.api.unclassified()) B.api.classify(u.id, u.proposed, { by: 'Test officer' });
+    B.render(); document.querySelector('[data-page="schedules"]').click(); B.render();
+    const o = {}; for (const id of ['LP', 'LR', 'BD', 'BC']) { const sel = document.querySelector(`select[data-cat="${id}"]`); o[id] = sel ? [...sel.options].map(x => x.value).filter(v => /^\d$/.test(v)).join(',') : 'no selector' } return o });
+  const ok12 = opts.LP === '1' && opts.LR === '2' && opts.BD === '3,4' && (opts.BC === '5' || opts.BC === 'no selector');
+  rec('UI', 'T12 schedule overrides offer only treatments that suit the side and sign', ok12, `payment ${opts.LP}; receipt ${opts.LR}; bank debit ${opts.BD}; bank credit ${opts.BC}`);
+
+  // T6 duplicate brought-forward loads: manual add twice, the same list file twice
+  await setS({ book: [b('L00', '2026-01-02', 'Receipt 0001', 1000, 'A1')], bank: [b('B00', '2026-01-02', 'TRF', 1000, 'A1')] });
+  await page.evaluate(() => { document.querySelector('[data-page="files"]').click(); document.getElementById('bfBox').open = true; window.__BRS.render() });
+  for (let i = 0; i < 2; i++) {
+    await page.fill('#bfD', '2025-12-18'); await page.fill('#bfT', 'PV 1999 Supplier payment'); await page.fill('#bfA', '80,000'); await page.selectOption('#bfS', '1');
+    await page.click('#bfAdd'); await page.waitForTimeout(150);
+  }
+  const nAdd = await page.evaluate(() => window.__BRS.S.book.filter(x => x.bf).length);
+  rec('UI', 'T6a the same item added twice by hand is kept once', nAdd === 1, `${nAdd} copies kept`);
+  const csv = path.join(os.tmpdir(), `brs-bf-${process.pid}.csv`);
+  fs.writeFileSync(csv, 'Date,Description,Amount\n2025-12-20,PV 1777 Supplier payment,40000\n2025-12-22,PV 1778 Supplier payment,25000\n');
+  for (let i = 0; i < 2; i++) { await page.selectOption('#bfUS', '1'); await page.evaluate(() => { document.getElementById('bfFile').value = '' }); await page.setInputFiles('#bfFile', csv); await page.waitForTimeout(500) }
+  fs.rmSync(csv, { force: true });
+  const nFile = await page.evaluate(() => window.__BRS.S.book.filter(x => x.bf && /177[78]/.test(x.desc)).length);
+  rec('UI', 'T6b the same list uploaded twice is kept once', nFile === 2, `${nFile} items kept from two uploads of a 2-item list`);
+  const origin = await page.evaluate(() => window.__BRS.S.book.filter(x => x.bf).map(x => x.org ? (x.org.src || JSON.stringify(x.org)) : 'none'));
+  rec('UI', 'T6c each brought-forward item keeps its origin', origin.every(o => o !== 'none'), origin.join('; '));
+
+  // T8 copy from a saved reconciliation that does not balance; T6d the copy repeated
+  const saved = await page.evaluate(async () => {
+    const B = window.__BRS, k = n => Math.round(n * 100);
+    // Reconciliation A for December 2025, left with a difference: saved through the app's own storage
+    B.S = Object.assign(B.empty(), { info: { name: 'Account A December' }, codes: { C1: { lb: k(1000000), ends: {} } }, ob: k(1000000) });
+    const S = B.S; S.book = [{ id: 'a1', date: '2025-12-10', desc: 'PV 1999 Supplier payment', ref: '1999', amt: k(-80000), g: 0, code: 'C1' }];
+    S.bank = [{ id: 'a2', date: '2025-12-05', desc: 'SMS ALERT', ref: '', amt: k(-50), g: 0 }, { id: 'a3', date: '2025-12-28', desc: 'UNKNOWN CREDIT', ref: '', amt: k(5000), g: 0 }];
+    S.ob = k(1000000) + 777; // a wrong opening balance leaves an unexplained difference
+    B.reconcile(false); if (B.api) for (const u of B.api.unclassified()) B.api.classify(u.id, u.proposed, { by: 'Test officer' });
+    B.render(); return true });
+  await page.waitForTimeout(700);
+  await page.evaluate(() => { location.hash = '#home' }); await page.waitForTimeout(300);
+  await page.evaluate(() => document.getElementById('goBrs').click()); await page.waitForTimeout(300);
+  await setS({ book: [b('L00', '2026-01-02', 'Receipt 0001', 1000, 'A1')], bank: [b('B00', '2026-01-02', 'TRF', 1000, 'A1')] });
+  await page.evaluate(() => { document.querySelector('[data-page="files"]').click(); document.getElementById('bfBox').open = true; window.__BRS.render() });
+  const hasFrom = await page.evaluate(() => [...document.getElementById('bfFrom').options].some(o => o.value));
+  let warn = '', nCopy = -1;
+  if (saved && hasFrom) {
+    await page.evaluate(() => { const o = [...document.getElementById('bfFrom').options].find(o => /Account A/.test(o.textContent)); if (o) document.getElementById('bfFrom').value = o.value });
+    await page.click('#bfGet'); await page.waitForTimeout(500); warn = await toastText();
+    await page.click('#bfGet'); await page.waitForTimeout(500);
+    nCopy = await page.evaluate(() => window.__BRS.S.book.filter(x => x.bf).length + window.__BRS.S.bank.filter(x => x.bf).length);
+  }
+  rec('UI', 'T8 copying from a reconciliation that does not balance gives a warning', /not (complete|balance|reconciled)|difference|warning|In Progress/i.test(warn), warn || (hasFrom ? 'no message' : 'saved reconciliation not offered'));
+  rec('UI', 'T6d copying the same reconciliation twice does not duplicate', nCopy >= 0 && nCopy <= 3, `${nCopy} brought-forward items after two copies`);
+
+  // T14 status of a balancing reconciliation with unreviewed items or pending suggestions (A2: wrong but balancing)
+  const a2 = scenarios.find(x => x.id.startsWith('A2'));
+  await runScenario(page, a2, { noReview: true });
+  const t14 = await page.evaluate(() => { const B = window.__BRS; return { summary: B.summary().status, month: B.api ? B.api.status('2026-01').status : null, pending: B.api ? B.api.suggestions().length : 0, diff: B.recon0('2026-01').diff } });
+  rec('UI', 'T14 a zero-difference month with wrong or unconfirmed matches is not shown as Reconciled or Completed', !/^(Reconciled|Completed)$/.test(t14.summary) && t14.month !== 'Completed', JSON.stringify(t14));
+
+  // T15 reopening a reconciliation saved by an older engine version: its matches must not change
+  const t15 = await page.evaluate(async () => {
+    const id = 'wT15' + Date.now().toString(36), B = window.__BRS, k = n => Math.round(n * 100);
+    const st = Object.assign(B.empty(), { info: { name: 'Old version' }, codes: { C1: { lb: 0, ends: {} } }, mv: 4, next: 3 });
+    st.book = [{ id: 'o1', date: '2026-01-05', desc: 'Receipt 1', ref: '', amt: k(100), g: 1, code: 'C1' }, { id: 'o2', date: '2026-01-06', desc: 'Receipt 2', ref: '', amt: k(100), g: 0, code: 'C1' }];
+    st.bank = [{ id: 'p1', date: '2026-01-20', desc: 'DEPOSIT', ref: '', amt: k(100), g: 1 }, { id: 'p2', date: '2026-01-21', desc: 'DEPOSIT', ref: '', amt: k(100), g: 0 }];
+    st.groups = { 1: { how: 'manual', n: 2 } };
+    st.book[0].g = 1; st.bank[0].g = 1;
+    // o2 and p2 were left open on purpose by the officer; the old engine would pair them on reopening
+    const req = indexedDB.open('recon', 1); const db = await new Promise(ok => { req.onsuccess = () => ok(req.result) });
+    await new Promise(ok => { const t = db.transaction('ws', 'readwrite'); t.objectStore('ws').put(st, id); t.oncomplete = ok });
+    await window.loadWS(id);
+    const S = window.__BRS.S; return { groups: Object.keys(S.groups).length, o2: S.book.find(x => x.id === 'o2').g, p2: S.bank.find(x => x.id === 'p2').g };
+  });
+  rec('UI', 'T15 reopening a reconciliation saved by an older engine does not change its matches', t15.groups === 1 && !t15.o2 && !t15.p2, JSON.stringify(t15));
+
+  // T16 replacing an uploaded file after the officer has confirmed matches (outside the Task 3 scope: recorded only)
+  rec('UI', 'T16 confirmed matches survive replacing an uploaded file (not in Task 3 scope; not automated)', null, 'Not run: replacing a file re-reads every line, and keeping confirmations across a replaced file was not part of Task 3');
+}
+
+// ---------- P1 performance: 500,000-line cashbook, 500,000-line bank statement
+async function perf(page) {
+  const r = await page.evaluate(() => {
+    const B = window.__BRS, k = n => Math.round(n * 100); B.S = Object.assign(B.empty(), { codes: { C1: { lb: 0, ends: {} } } });
+    const S = B.S, N = 500000; let seed = 7; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+    for (let i = 0; i < N; i++) {
+      const m = 1 + (i % 12), d = 1 + (i % 28), amt = k(1000 + Math.floor(rnd() * 900000)) * (i % 3 ? 1 : -1), ref = String(100000 + i);
+      S.book.push({ id: 'L' + i, date: `2026-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`, desc: (amt > 0 ? 'Receipt No ' : 'PV ') + ref + ' MDA', ref, amt, g: 0, code: 'C1' });
+      if (i % 10) S.bank.push({ id: 'B' + i, date: `2026-${String(m).padStart(2, '0')}-${String(Math.min(28, d + 2)).padStart(2, '0')}`, desc: (amt > 0 ? 'NIP FROM ' : 'TRF ') + ref, ref: '00' + ref, amt, g: 0 });
+      else S.bank.push({ id: 'B' + i, date: `2026-${String(m).padStart(2, '0')}-15`, desc: 'POS SETTLEMENT', ref: '', amt: k(500 + (i % 997)), g: 0 });
+    }
+    const t0 = performance.now(), out = B.reconcile(false), ms = performance.now() - t0;
+    const t1 = performance.now(); B.recon0('2026-12'); const ms2 = performance.now() - t1;
+    return { lines: S.book.length + S.bank.length, matchMs: Math.round(ms), statementMs: Math.round(ms2), summary: out, matched: S.book.filter(x => x.g).length };
+  });
+  rec('P1', '500,000-line cashbook and 500,000-line bank statement', r.matchMs < 60000, `${r.lines.toLocaleString()} lines; matching ${(r.matchMs / 1000).toFixed(1)} s; December statement ${r.statementMs} ms; ${r.matched.toLocaleString()} cashbook lines matched automatically; ${JSON.stringify(r.summary)}`);
+}
+
+(async () => {
+  const app = await launch(), page = app.page, info = appInfo();
+  const hybrid = await page.evaluate(() => !!window.__BRS.api);
+  const engineName = hybrid ? 'hybrid' : 'classic';
+  console.log(`Checks on index.html ${info.commit}${info.indexHtmlEdited ? ' (edited)' : ''}, ${engineName} engine`);
+  try {
+    if (want('R1') || want('X1') || want('INV')) {
+      if (want('X1')) await page.evaluate(() => window.__BRS.load(window.__BRS.XLIB));
+      for (const sc of scenarios) {
+        // State 1: the engine's own result. State 2 (hybrid): after the simulated officer review.
+        await runScenario(page, sc, { noReview: true });
+        const states = [['engine', null]];
+        if (want('INV')) { const e = await page.evaluate(invariantsInPage); rec('INV', sc.id, !e.length, e.join('; ')) }
+        if (hybrid) states.push(['reviewed', true]);
+        for (const [label, rev] of states) {
+          if (rev) await page.evaluate(reviewInPage, sc.expect || {});
+          if (want('R1')) { const r = await page.evaluate(recalcInPage), bad = r.filter(x => x.errors.length); rec('R1', `${sc.id} (${label})`, !bad.length, `${r.length} month(s)` + (bad.length ? ': ' + bad.map(x => x.m + ' ' + x.errors.join(', ')).join(' / ') : '')); }
+          if (want('X1')) { const r = await page.evaluate(excelInPage), e = excelCheck(r); rec('X1', `${sc.id} (${label})`, !e.length, `${r.names.length} sheets` + (e.length ? ': ' + e.join('; ') : '')); }
+        }
+      }
+    }
+    if (want('UI')) await uiTests(page, hybrid);
+    if (want('P1')) await perf(page);
+  } finally { if (app.errors.length) rec('PAGE', 'page errors', false, app.errors.join('; ')); await app.close() }
+
+  // Report
+  const by = {}; for (const r of results) (by[r.check] = by[r.check] || []).push(r);
+  const L = [`# BRS checks: ${engineName} engine`, '', `Generated ${new Date().toISOString()}. index.html commit \`${info.commit}\`${info.indexHtmlEdited ? ' (with uncommitted edits)' : ''}, sha256 \`${info.sha256.slice(0, 16)}\`.`, '', '| Check | Passed | Failed | Not run |', '|---|---:|---:|---:|'];
+  for (const [k, rs] of Object.entries(by)) L.push(`| ${k} | ${rs.filter(r => r.ok === true).length} | ${rs.filter(r => r.ok === false).length} | ${rs.filter(r => r.ok == null).length} |`);
+  for (const [k, rs] of Object.entries(by)) { L.push('', `## ${k}`, '', '| Result | Test | Detail |', '|---|---|---|'); for (const r of rs) L.push(`| ${r.ok === true ? 'pass' : r.ok === false ? '**FAIL**' : 'not run'} | ${r.id} | ${String(r.detail || '').replace(/\|/g, '/').slice(0, 600)} |`) }
+  const name = `checks-${engineName}${only ? '-' + only : ''}`;
+  fs.mkdirSync(RES, { recursive: true });
+  fs.writeFileSync(path.join(RES, name + '.md'), L.join('\n') + '\n');
+  fs.writeFileSync(path.join(RES, name + '.json'), JSON.stringify({ app: info, engine: engineName, results }, null, 1) + '\n');
+  console.log(L.slice(0, 6 + Object.keys(by).length).join('\n'));
+  for (const r of results) if (r.ok === false) console.log(`FAIL ${r.check} ${r.id}: ${String(r.detail).slice(0, 300)}`);
+  console.log(`Full report: results/${name}.md`);
+})().catch(e => { console.error(e); process.exitCode = 2 });

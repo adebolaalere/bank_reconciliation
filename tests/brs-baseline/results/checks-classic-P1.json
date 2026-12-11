@@ -1,0 +1,16 @@
+{
+ "app": {
+  "sha256": "00760b760b4047c6c35bc4eea867eb04a748fd89506ddeb3bb53fdf072edf2db",
+  "commit": "1c396a1",
+  "indexHtmlEdited": false
+ },
+ "engine": "classic",
+ "results": [
+  {
+   "check": "P1",
+   "id": "500,000-line cashbook and 500,000-line bank statement",
+   "ok": true,
+   "detail": "1,000,000 lines; matching 14.6 s; December statement 282 ms; 450,438 cashbook lines matched automatically; {\"one\":450033,\"bat\":405,\"late\":0,\"ko\":0}"
+  }
+ ]
+}
