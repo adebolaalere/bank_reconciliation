@@ -138,10 +138,26 @@ function invariantsInPage() {
   const ms = B.months(); let unrev = 0;
   for (const m of ms) for (const s of B.recon0(m).sch) for (const x of s.items) if (!x.g && !x.bf && typeof x.cls !== 'number') unrev++;
   if (unrev) e.push(`${unrev} schedule entries (item-months) are unreviewed unmatched lines`);
-  // Status: never "Reconciled" or "Completed" while anything is unreviewed or pending
-  const pending = api ? api.suggestions().length : 0, unclass = api ? api.unclassified().length : unrev;
-  const st = api ? ms.map(m => api.status(m).status) : [B.summary().status];
-  if ((pending || unclass) && st.some(s => s === 'Reconciled' || s === 'Completed')) e.push(`status "${st.find(s => s === 'Reconciled' || s === 'Completed')}" while ${pending} suggestion(s) and ${unclass} unreviewed item(s) remain`);
+  // Status: never "Reconciled" or "Completed" while anything is unreviewed or pending.
+  // Status is set month by month (decision of 11 Dec 2026), so each month is tested on its own: a month may not be
+  // Completed while a line dated in or before it is unclassified, or is an unmatched line in a pending suggestion.
+  // Brought-forward items are left out: they carry the treatment they had at the end of the earlier period.
+  // Engines without a per-month status (classic) are tested on the workspace as a whole, as before.
+  if (api) {
+    const byId = new Map(lines.map(x => [x.id, x])), sugLines = new Set();
+    for (const s of api.suggestions()) for (const o of [s, ...(s.options || [])]) for (const id of [...(o.bank || []), ...(o.book || [])]) sugLines.add(id);
+    const unc = api.unclassified();
+    for (const m of ms) {
+      const st = api.status(m).status; if (st !== 'Reconciled' && st !== 'Completed') continue;
+      const upTo = x => x && !x.bf && String(x.date).slice(0, 7) <= m;
+      const pend = [...sugLines].map(id => byId.get(id)).filter(x => upTo(x) && !x.g && typeof x.cls !== 'number').length;
+      const un = unc.filter(u => upTo(byId.get(u.id) || u)).length;
+      if (pend || un) e.push(`${m}: status "${st}" while ${pend} line(s) in pending suggestions and ${un} unreviewed item(s) dated in or before that month remain`);
+    }
+  } else {
+    const st = B.summary().status;
+    if (unrev && (st === 'Reconciled' || st === 'Completed')) e.push(`status "${st}" while ${unrev} unreviewed item(s) remain`);
+  }
   return e;
 }
 

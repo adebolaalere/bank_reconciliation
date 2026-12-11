@@ -1,10 +1,10 @@
 # BRS checks: hybrid engine
 
-Generated 2026-12-11T04:58:58.246Z. index.html commit `6b0a0b9` (with uncommitted edits), sha256 `762705f4d8f98b39`.
+Generated 2026-12-11T06:30:58.467Z. index.html commit `3f5a4a6`, sha256 `762705f4d8f98b39`.
 
 | Check | Passed | Failed | Not run |
 |---|---:|---:|---:|
-| INV | 43 | 2 | 0 |
+| INV | 45 | 0 | 0 |
 | R1 | 90 | 0 | 0 |
 | X1 | 90 | 0 | 0 |
 | UI | 12 | 0 | 1 |
@@ -19,7 +19,7 @@ Generated 2026-12-11T04:58:58.246Z. index.html commit `6b0a0b9` (with uncommitte
 | pass | S04-descriptions |  |
 | pass | S05-identical-amounts |  |
 | pass | S06-one-to-many |  |
-| **FAIL** | S07-reversals | status "Completed" while 1 suggestion(s) and 0 unreviewed item(s) remain |
+| pass | S07-reversals |  |
 | pass | S08-charges-net |  |
 | pass | S09-cleared-later |  |
 | pass | S10-duplicate-brought-forward |  |
@@ -33,7 +33,7 @@ Generated 2026-12-11T04:58:58.246Z. index.html commit `6b0a0b9` (with uncommitte
 | pass | B2-several-oracle-receipts-one-bank-lodgeme |  |
 | pass | B3-partial-settlement-pv-n1-000-000-bank-pa |  |
 | pass | B3b-partial-settlement-never-completed-in-th |  |
-| **FAIL** | B4-grouped-transactions-that-balance-exactl | status "Completed" while 0 suggestion(s) and 4 unreviewed item(s) remain |
+| pass | B4-grouped-transactions-that-balance-exactl |  |
 | pass | B5-grouped-transactions-that-do-not-balance |  |
 | pass | C1-missing-references-on-both-sides-two-equ |  |
 | pass | C2-different-reference-formats-leading-zero |  |
