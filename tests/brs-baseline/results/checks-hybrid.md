@@ -1,12 +1,12 @@
 # BRS checks: hybrid engine
 
-Generated 2026-12-11T06:30:58.467Z. index.html commit `3f5a4a6`, sha256 `762705f4d8f98b39`.
+Generated 2026-12-11T06:54:08.401Z. index.html commit `6615c99` (with uncommitted edits), sha256 `cd93ee9681d5382d`.
 
 | Check | Passed | Failed | Not run |
 |---|---:|---:|---:|
-| INV | 45 | 0 | 0 |
-| R1 | 90 | 0 | 0 |
-| X1 | 90 | 0 | 0 |
+| INV | 47 | 0 | 0 |
+| R1 | 94 | 0 | 0 |
+| X1 | 94 | 0 | 0 |
 | UI | 12 | 0 | 1 |
 
 ## INV
@@ -58,6 +58,8 @@ Generated 2026-12-11T06:30:58.467Z. index.html commit `3f5a4a6`, sha256 `762705f
 | pass | T9-net-of-charge-nearest-charge |  |
 | pass | T10-partial-settlement-outstanding-balance |  |
 | pass | T13-unmatched-reversals-need-review |  |
+| pass | T17a-charges-posted-both-sides |  |
+| pass | T17b-charges-and-reversals-both-sides |  |
 
 ## R1
 
@@ -153,6 +155,10 @@ Generated 2026-12-11T06:30:58.467Z. index.html commit `3f5a4a6`, sha256 `762705f
 | pass | T10-partial-settlement-outstanding-balance (reviewed) | 1 month(s) |
 | pass | T13-unmatched-reversals-need-review (engine) | 1 month(s) |
 | pass | T13-unmatched-reversals-need-review (reviewed) | 1 month(s) |
+| pass | T17a-charges-posted-both-sides (engine) | 1 month(s) |
+| pass | T17a-charges-posted-both-sides (reviewed) | 1 month(s) |
+| pass | T17b-charges-and-reversals-both-sides (engine) | 2 month(s) |
+| pass | T17b-charges-and-reversals-both-sides (reviewed) | 2 month(s) |
 
 ## X1
 
@@ -248,6 +254,10 @@ Generated 2026-12-11T06:30:58.467Z. index.html commit `3f5a4a6`, sha256 `762705f
 | pass | T10-partial-settlement-outstanding-balance (reviewed) | 3 sheets |
 | pass | T13-unmatched-reversals-need-review (engine) | 2 sheets |
 | pass | T13-unmatched-reversals-need-review (reviewed) | 2 sheets |
+| pass | T17a-charges-posted-both-sides (engine) | 2 sheets |
+| pass | T17a-charges-posted-both-sides (reviewed) | 2 sheets |
+| pass | T17b-charges-and-reversals-both-sides (engine) | 3 sheets |
+| pass | T17b-charges-and-reversals-both-sides (reviewed) | 3 sheets |
 
 ## UI
 

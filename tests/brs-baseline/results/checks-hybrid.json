@@ -1,8 +1,8 @@
 {
  "app": {
-  "sha256": "762705f4d8f98b39cdb429d4a3cc8265b50f72366ae507d0489f6b990acaa631",
-  "commit": "3f5a4a6",
-  "indexHtmlEdited": false
+  "sha256": "cd93ee9681d5382d2f87bc95d1a36381b19032b8e26ae695cd609dceafcb6412",
+  "commit": "6615c99",
+  "indexHtmlEdited": true
  },
  "engine": "hybrid",
  "results": [
@@ -1355,6 +1355,66 @@
    "id": "T13-unmatched-reversals-need-review (reviewed)",
    "ok": true,
    "detail": "2 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "T17a-charges-posted-both-sides",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "T17a-charges-posted-both-sides (engine)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T17a-charges-posted-both-sides (engine)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "T17a-charges-posted-both-sides (reviewed)",
+   "ok": true,
+   "detail": "1 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T17a-charges-posted-both-sides (reviewed)",
+   "ok": true,
+   "detail": "2 sheets"
+  },
+  {
+   "check": "INV",
+   "id": "T17b-charges-and-reversals-both-sides",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "R1",
+   "id": "T17b-charges-and-reversals-both-sides (engine)",
+   "ok": true,
+   "detail": "2 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T17b-charges-and-reversals-both-sides (engine)",
+   "ok": true,
+   "detail": "3 sheets"
+  },
+  {
+   "check": "R1",
+   "id": "T17b-charges-and-reversals-both-sides (reviewed)",
+   "ok": true,
+   "detail": "2 month(s)"
+  },
+  {
+   "check": "X1",
+   "id": "T17b-charges-and-reversals-both-sides (reviewed)",
+   "ok": true,
+   "detail": "3 sheets"
   },
   {
    "check": "UI",

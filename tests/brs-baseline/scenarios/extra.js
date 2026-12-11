@@ -98,4 +98,31 @@ module.exports = [
     purpose: 'A receipt reversal and a payment reversal in the cashbook with no original in the period',
     book: [b('L1', '2026-01-12', 'Receipt reversal 7031 duplicate posting', -15000, '7031'), b('L2', '2026-01-13', 'Payment reversal PV 7032 cancelled', 12000, '7032')],
     expect: { notInFinalSchedule: ['L1', 'L2'] } }),
+
+  // T17: bank charges posted in the cashbook as negative miscellaneous receipts on the day the bank debits them.
+  // The reference numbers differ (receipt number against account number) and the wording shares nothing, so only the
+  // amount and date tie them; each pair is the only one of its amount. Reported on live data, 11 Dec 2026.
+  base({ id: 'T17a-charges-posted-both-sides', category: 'Extra T17 charges on both sides',
+    purpose: 'Account maintenance charge and VAT debited by the bank and posted in the cashbook the same day as misc receipts',
+    book: [b('L1', '2026-01-30', 'Receiv Misc Rec 1210155185 Misc Rece Receipt No: FMR', -864288.69), b('L2', '2026-01-30', 'Receiv Misc Rec 1239804535 Misc Rece Receipt No: BANK', -64821.65)],
+    bank: [b('B1', '2026-01-30', 'Account Maintenance Charge 1310007068', -864288.69), b('B2', '2026-01-30', 'Value Added Tax', -64821.65)],
+    expect: {
+      groups: [grp(['B1'], ['L1'], 'one-to-one', 'confirm', 'Maintenance charge in both files, same day'), grp(['B2'], ['L2'], 'one-to-one', 'confirm', 'VAT in both files, same day')],
+      scheduleTotals: [{ month: '2026-01', schedule: 1, total: 0, note: 'Nothing unpresented once the charges are paired' }, { month: '2026-01', schedule: 4, total: 0, note: 'No bank charge left out of the cashbook' }],
+    } }),
+  // The same charges, both reversed on 19 February in both files. Each entry pairs with the other file's entry, and each
+  // reversal with the other file's reversal; knocking each entry off against its own reversal would leave both January
+  // lines outstanding in Schedules 1 and 4.
+  base({ id: 'T17b-charges-and-reversals-both-sides', category: 'Extra T17 charges on both sides',
+    purpose: 'The T17a charges reversed on 19 February in both the bank statement and the cashbook',
+    book: [b('L1', '2026-01-30', 'Receiv Misc Rec 1210155185 Misc Rece Receipt No: FMR', -864288.69), b('L2', '2026-01-30', 'Receiv Misc Rec 1239804535 Misc Rece Receipt No: BANK', -64821.65),
+      b('L3', '2026-02-19', 'Reversal Receiv Misc Rec 1210155185', 864288.69), b('L4', '2026-02-19', 'Reversal Receiv Misc Rec 1239804535', 64821.65)],
+    bank: [b('B1', '2026-01-30', 'Account Maintenance Charge 1310007068', -864288.69), b('B2', '2026-01-30', 'Value Added Tax', -64821.65),
+      b('B3', '2026-02-19', 'Reversal Account Maintenance Charge 1310007068', 864288.69), b('B4', '2026-02-19', 'Reversal Value Added Tax', 64821.65)],
+    expect: {
+      groups: [grp(['B1'], ['L1'], 'one-to-one', 'confirm', 'Maintenance charge, January'), grp(['B2'], ['L2'], 'one-to-one', 'confirm', 'VAT, January'),
+        grp(['B3'], ['L3'], 'one-to-one', 'confirm', 'Maintenance charge reversed, February'), grp(['B4'], ['L4'], 'one-to-one', 'confirm', 'VAT reversed, February')],
+      mustNotAutoMatch: [['L1', 'L3'], ['L2', 'L4'], ['B1', 'B3'], ['B2', 'B4']],
+      scheduleTotals: [{ month: '2026-01', schedule: 1, total: 0, note: 'Charges paired across the files' }, { month: '2026-01', schedule: 4, total: 0, note: 'Charges paired across the files' }],
+    } }),
 ];

@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-11T04:58:58.287Z",
+ "generated": "2026-12-11T06:53:58.833Z",
  "app": {
-  "sha256": "762705f4d8f98b39cdb429d4a3cc8265b50f72366ae507d0489f6b990acaa631",
-  "commit": "6b0a0b9",
+  "sha256": "cd93ee9681d5382d2f87bc95d1a36381b19032b8e26ae695cd609dceafcb6412",
+  "commit": "6615c99",
   "indexHtmlEdited": true
  },
  "engine": "hybrid",
@@ -51,6 +51,8 @@
   "T5-coincidental-subsets-2000-lines",
   "T9-net-of-charge-nearest-charge",
   "T10-partial-settlement-outstanding-balance",
-  "T13-unmatched-reversals-need-review"
+  "T13-unmatched-reversals-need-review",
+  "T17a-charges-posted-both-sides",
+  "T17b-charges-and-reversals-both-sides"
  ]
 }

@@ -28,6 +28,8 @@ h2{font-size:clamp(22px,2.6vw,28px)}
 h3{font-size:19px}
 .sub{color:var(--mute);margin:6px 0 0;max-width:70ch}
 .note{color:var(--mute);font-size:14px}
+.lnk{background:none;border:0;padding:0;margin-left:4px;font:inherit;color:var(--sl);font-size:14px;text-decoration:underline;cursor:pointer}
+@media print{.lnk{display:none}}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
 .step{background:var(--pale);padding:16px;display:flex;flex-direction:column;gap:8px}
 .step .n{font-size:14px;color:var(--mute);font-weight:600}
@@ -804,7 +806,7 @@ function pairByDate(bank,book,win){
 // officer; where several lines fit almost equally well, the officer chooses. Batches, knock-offs, part settlements and
 // net-of-charge pairs are always suggestions. Nothing is paired outside the officer's month window, except that a
 // brought-forward item may be suggested against a line in the first two months after it.
-const SC={AMT:40,REF:25,REFW:15,AUTO:90,SUG:65,MARGIN:10,NETMAX:500000,NETPCT:0.01,LOOK:2};
+const SC={AMT:40,REF:25,REFW:15,AUTO:90,SUG:65,MARGIN:10,NETMAX:500000,NETPCT:0.01,LOOK:2,UNQ:15,UNQD:7};
 const HKIND={one:'One-to-one',choice:'Choose one',batch:'Batch',rev:'Knock-off',net:'Net of charges',partial:'Part settlement'};
 const STAT={ip:'In Progress',ok:'Completed',ex:'Completed with Exceptions'};
 // Document numbers in a line: every run of digits (two or more once leading zeros are dropped), and groups joined by
@@ -867,12 +869,17 @@ function sugAdd(kind,bank,book,score,why,extra){
   return s}
 // Knock-offs on one side: automatic only with the same reference (or the same details and a reversal word) when the pair
 // is the only one possible for both lines; otherwise suggested
-function hyKO(res){const rej=S.rej||{};
+// With defer, a pair is left for the cross-side passes when both its lines have an exact counterpart on the other side
+// within 7 days (a charge posted and reversed on both sides): the entry then pairs with the bank line, and the reversal
+// with the bank's reversal. Whatever is still open is knocked off in a second call at the end.
+function hyKO(res,defer){const rej=S.rej||{};
+  const mir=new Map();if(defer)for(const key of['book','bank'])for(const x of S[key])if(!x.g&&x.amt){const k=key+'|'+x.amt;mir.has(k)?mir.get(k).push(x):mir.set(k,[x])}
+  const twin=(x,key)=>(mir.get((key==='book'?'bank':'book')+'|'+x.amt)||[]).some(y=>!y.g&&Math.abs(dn(y.date)-dn(x.date))<=7);
   for(const key of['book','bank']){const A=S[key].filter(x=>!x.g&&x.amt),c=[];
     const neg=new Map();for(const b of A)if(b.amt<0){const k=-b.amt;neg.has(k)?neg.get(k).push(b):neg.set(k,[b])}
     for(const a of A)if(a.amt>0)for(const b of neg.get(a.amt)||[])if(sameDoc(a,b)){const d=Math.abs(dn(a.date)-dn(b.date));if(d>400)continue;const w=words(dkOf(a));let sh=0;for(const x of words(dkOf(b)))if(w.has(x))sh++;if(ndOf(a)===ndOf(b))sh+=100;c.push([d*1000-sh,a,b])}
     c.sort((x,y)=>x[0]-y[0]);const cnt=new Map();for(const[,a,b]of c){cnt.set(a,(cnt.get(a)||0)+1);cnt.set(b,(cnt.get(b)||0)+1)}
-    for(const[,a,b]of c)if(!a.g&&!b.g){if(rej[idKey([a.id,b.id])])continue;
+    for(const[,a,b]of c)if(!a.g&&!b.g){if(rej[idKey([a.id,b.id])])continue;if(defer&&twin(a,key)&&twin(b,key))continue;
       const r=refScore(a,b),strong=r.s===SC.REF||!!dkOf(a)&&dkOf(a)===dkOf(b)&&(REVW.test(a.desc||'')||REVW.test(b.desc||''));
       if(strong&&cnt.get(a)===1&&cnt.get(b)===1&&!a.bf&&!b.bf){key==='book'?group([],[a,b],'rev'):group([a,b],[],'rev');res.ko++}
       else sugAdd('rev',key==='bank'?[a,b]:[],key==='book'?[a,b]:[],strong?80:70,['an entry and its reversal on the same side',r.why||(REVW.test(a.desc+' '+b.desc)?'a reversal word in the details':'')].filter(Boolean))}}}
@@ -888,7 +895,9 @@ function hyOne(win,first,res){
   for(const{b,l}of B.values()){if(!l.length)continue;
     if(b.length===1&&l.length===1){const x=b[0],y=l[0];if(!okW(x,y)||isRej(x,y))continue;const p=pairScore(x,y);
       if(p.s>=SC.AUTO&&!p.conflict&&!x.bf&&!y.bf){const g=group([x],[y],'auto');S.groups[g].sc=p.s;res.one++}
-      else if(p.s>=SC.SUG)sugAdd('one',[x],[y],p.s,pWhy(p));continue}
+      else if(p.s>=SC.SUG)sugAdd('one',[x],[y],p.s,pWhy(p));
+      // The only open cashbook line and the only open bank line of this amount, within a week: suggested, never automatic
+      else if(p.days<=SC.UNQD&&!p.d.mconf&&p.s+SC.UNQ>=SC.SUG)sugAdd('one',[x],[y],Math.min(SC.AUTO-1,p.s+SC.UNQ),[...pWhy(p),'the only cashbook and bank lines of this amount']);continue}
     const P=[],cand=new Map();
     const add=(x,y)=>{if(!okW(x,y)||isRej(x,y))return;const p=pairScore(x,y);p.x=x;p.y=y;P.push(p);for(const z of[x,y]){const a=cand.get(z);a?a.push(p):cand.set(z,[p])}};
     if(b.length*l.length<=2500){for(const x of b)for(const y of l)add(x,y)}
@@ -1021,7 +1030,7 @@ function reconcile(keepManual){
   S.sugs=[];S.rej=S.rej||{};
   const tol=S.win??6,res={auto:0,sug:0,one:0,bat:0,late:0,ko:0,net:0};
   const nb=all().filter(x=>!x.bf);let first=Infinity;for(const x of nb){const v=mi(x.date);if(v<first)first=v}
-  try{hyKO(res);hyOne(tol,first,res);hyBatch(tol,res);hyLump();hyNet(tol,res)}
+  try{hyKO(res,true);hyOne(tol,first,res);hyBatch(tol,res);hyLump();hyNet(tol,res);hyKO(res,false)}
   finally{for(const a of[S.bank,S.book])for(const r of a)if(r.g<0)r.g=0}
   res.auto=res.one+res.ko;res.sug=S.sugs.length;return res;
 }
@@ -1126,7 +1135,7 @@ function lumpFor(x,A,strict,skip){
 }
 const sameDoc=(a,b)=>{if(ltype(a)&&ltype(a)===ltype(b))return true;const r1=String(a.ref||'').trim().toLowerCase(),r2=String(b.ref||'').trim().toLowerCase();if(r1&&r1===r2)return true;
   const k=dkOf(a);return(!!k&&k===dkOf(b)&&/\d{3,}/.test(k))||REVW.test(a.desc||'')||REVW.test(b.desc||'')};
-const ADDC=[1,5],LESSC=[2,3,4],CHG=/\b(COMM(ISSION)?|VAT|EMTL|LEVY|SMS|CHARGES?|FEES?|STAMP DUTY|COT|MAINT(ENANCE)?|TOKEN|ALERT)\b/i;
+const ADDC=[1,5],LESSC=[2,3,4],CHG=/\b(COMM(ISSION)?|VAT|VALUE ADDED TAX|EMTL|LEVY|SMS|CHARGES?|FEES?|STAMP DUTY|COT|MAINT(ENANCE)?|TOKEN|ALERT)\b/i;
 let IBa=null,IBn=-1,IBs=null;const inBook=x=>{if(IBa!==S.book||IBn!==S.book.length){IBa=S.book;IBn=S.book.length;IBs=new Set(S.book)}return IBs.has(x)},isAdd=x=>inBook(x)?x.amt<0:x.amt>0;
 // Bank charge: a charge word in the narration. A payment out of the account (NAPS, NIP, transfer, cheque) is a direct debit
 // even when it names VAT, stamp duty, a levy or a commission being remitted; only a fee or charge word makes it a charge.
@@ -1258,7 +1267,7 @@ function render0(){
   const mname=k=>{const[y,m]=k.split('-');return MF[+m-1].toUpperCase()+' '+y};
   $('scheds').innerHTML=(R.sch.some(sc=>sc.items.length)?'':'<p class="none">No open items this month, so there are no schedules.</p>')+R.sch.filter(sc=>sc.items.length).map(sc=>`<div class="sc"><div class="sh"><h3>Schedule ${sc.n}: ${esc(sc.t)}</h3><b class="r">${esc(ab(sc.tot))}</b></div><p class="note" style="margin:0 0 6px">${esc(sc.d)}</p>`+
     (sc.items.length?sc.months.map(m=>`<details class="mo"${m.items.length<=12?' open':''}><summary><span>SCHEDULE OF ${esc(sc.t.toUpperCase())} ${esc(mname(m.k))}</span><span class="note">${m.items.length} item${m.items.length>1?'s':''}</span><b class="r">${esc(ab(m.tot))}</b></summary><div class="scroll"><table><tbody>`+
-    (schAll.has(sc.n+'|'+m.k)?m.items:m.items.slice(0,SCAP)).map(x=>`<tr${sel.has(x.id)?' class="on"':''}><td class="ck">${x.g?'':`<input type="checkbox" data-sel="${esc(x.id)}"${sel.has(x.id)?' checked':''} aria-label="Tick to match">`}</td><td class="d">${esc(fdy(x.date))}</td><td class="nar"${x.desc.length>140?` title="${esc(x.desc)}"`:''}>${x.code!=null&&multi()?`<span class="ctag">${esc(x.code||'No code')}</span>`:''}${esc(x.desc.length>140?x.desc.slice(0,137)+'…':x.desc)}${x.g?`<small class="note" style="white-space:nowrap"> · cleared ${esc(fdy(R.gmax[x.g]))}</small>`:''}</td><td class="cat">${catSel(x)}</td><td class="r">${esc(ab(x.amt))}</td></tr>`).join('')+
+    (schAll.has(sc.n+'|'+m.k)?m.items:m.items.slice(0,SCAP)).map(x=>`<tr${sel.has(x.id)?' class="on"':''}><td class="ck">${x.g?'':`<input type="checkbox" data-sel="${esc(x.id)}"${sel.has(x.id)?' checked':''} aria-label="Tick to match">`}</td><td class="d">${esc(fdy(x.date))}</td><td class="nar"${x.desc.length>140?` title="${esc(x.desc)}"`:''}>${x.code!=null&&multi()?`<span class="ctag">${esc(x.code||'No code')}</span>`:''}${esc(x.desc.length>140?x.desc.slice(0,137)+'…':x.desc)}${x.g?`<small class="note" style="white-space:nowrap"> · cleared ${esc(fdy(R.gmax[x.g]))} <button class="lnk" data-un="${x.g}" title="Unmatch M${x.g} so that its lines can be paired differently on the Matching page">Unmatch</button></small>`:''}</td><td class="cat">${catSel(x)}</td><td class="r">${esc(ab(x.amt))}</td></tr>`).join('')+
     (m.items.length>SCAP&&!schAll.has(sc.n+'|'+m.k)?`<tr><td></td><td colspan="4"><button data-schall="${sc.n}|${m.k}">Show all ${m.items.length.toLocaleString()} items</button> <span class="note">The first ${SCAP} are shown. The total and the Excel download include every item.</span></td></tr>`:'')+
     `</tbody><tfoot><tr><td></td><td></td><td>Total ${esc(mname(m.k).toLowerCase().replace(/^./,c=>c.toUpperCase()))}</td><td></td><td class="r">${esc(ab(m.tot))}</td></tr></tfoot></table></div></details>`).join(''):'<p class="none">None</p>')+'</div>').join('');
   side('book');side('bank');bfRender();koRender();cmRender();rvRender();clsRender(R);
@@ -1401,7 +1410,10 @@ function afterImport(){
 
 document.addEventListener('click',e=>{
   const un=e.target.closest('[data-un]');
-  if(un){snap();const g=+un.dataset.un,G=S.groups[g];unmatch(g);logAdd({act:'unmatch',kind:G&&(G.kind||G.how),lines:'M'+g});render();toast('Unmatched');return}
+  if(un){snap();const g=+un.dataset.un,G=S.groups[g],ids=all().filter(r=>r.g===g).map(r=>r.id);unmatch(g);
+    // An automatic match the officer breaks is not made again when Match is pressed
+    if(G&&!/^(manual|confirmed)/.test(G.how)&&G.st!=='ok'&&ids.length)(S.rej=S.rej||{})[idKey(ids)]=1;
+    logAdd({act:'unmatch',kind:G&&(G.kind||G.how),lines:'M'+g+(ids.length?' ('+ids.join('+')+')':'')});render();toast(`Unmatched M${g}. Its lines are open again: pair them on the Matching page, or press Match to see suggestions.`,6000);return}
   const row=e.target.closest('.row');
   if(row&&!row.classList.contains('m')){const id=row.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);render(true);return}
   const f=e.target.closest('[data-f]');if(f){filt=f.dataset.f;render(true);return}
