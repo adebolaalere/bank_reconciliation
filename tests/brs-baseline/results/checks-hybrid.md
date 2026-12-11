@@ -1,6 +1,6 @@
 # BRS checks: hybrid engine
 
-Generated 2026-12-11T18:22:54.577Z. index.html commit `ed0a39c` (with uncommitted edits), sha256 `af652473da24dc2b`.
+Generated 2026-12-11T18:25:17.031Z. index.html commit `1200162` (with uncommitted edits), sha256 `3a77a1f7a70b594a`.
 
 | Check | Passed | Failed | Not run |
 |---|---:|---:|---:|
@@ -290,5 +290,5 @@ Generated 2026-12-11T18:22:54.577Z. index.html commit `ed0a39c` (with uncommitte
 | pass | T20 an item in a schedule can be set back to Not classified | {"hasOpt":true,"cls":null,"toClassify":true} |
 | pass | T21 the tab bar, status line and To review count the selected month, and the status line says what makes up the difference | {"sugs":3,"status":"Status: In Progress · provisional · differs by 298,850.00 · 2 suggestions (3 lines) waiting under To review (accounts for all of the difference)","tab":"Matching3 open in Mar · 2 to review · all months 6 open, 3 to review","month":2,"page":"matching","all":3} |
 | pass | T22 the decision log shows cash book and bank amounts side by side, sorts by month and by amount, and Undo keeps to its row | {"month":["Jan 2026/−864,288.69/−864,288.69","Feb 2026/−7,000.00/","Mar 2026/298,850.00/298,850.00"],"amount":["Jan 2026/−864,288.69/−864,288.69","Mar 2026/298,850.00/298,850.00","Feb 2026/−7,000.00/"],"l4":null,"b1":true} |
-| pass | T23 the Excel download has a DECISION LOG sheet, oldest first, with numeric cash book and bank amounts | {"before":false,"last":"DECISION LOG","rows":3,"c2":-864288.69,"d2":-864288.69,"c3":"Classified"} |
+| pass | T23 the Excel DECISION LOG gives reporting month, reference, description, both amounts, decision, officer, date and time, and reason | {"before":false,"last":"DECISION LOG","rows":3,"head":"Reporting month/Reference/Description/Cash book amount/Bank amount/Decision/Officer/Date and time/Reason or note","r2":["Jan 2026","Cash book: FMR 1210155185 / Bank: —","Cash book: 30-Jan-2026 Receiv Misc Rec 1210155185 Misc Rece Receipt No: FMR / Bank: 30-Jan-2026 Account Maintenance Charge 1310007068",-864288.69,-864288.69,"Confirmed · One-to-one","Test Officer","agreed to bank advice"],"f3":"Classified: Schedule 1 (Unpresented Payments)"} |
 | not run | T16 confirmed matches survive replacing an uploaded file (not in Task 3 scope; not automated) | Not run: replacing a file re-reads every line, and keeping confirmations across a replaced file was not part of Task 3 |

@@ -369,15 +369,20 @@ async function uiTests(page, hybrid) {
       const S = B.S, mk = (r, bk) => ({ id: r[0], date: r[1], desc: r[2], ref: '', amt: k(r[3]), g: 0, ...(bk ? { code: 'C1' } : {}) });
       S.bank = [['B1', '2026-01-30', 'Account Maintenance Charge 1310007068', -864288.69]].map(r => mk(r));
       S.book = [['L1', '2026-01-30', 'Receiv Misc Rec 1210155185 Misc Rece Receipt No: FMR', -864288.69], ['L4', '2026-01-11', 'PV 9 supplier', -7000]].map(r => mk(r, 1));
-      B.reconcile(false); const before = B.workbook('2026-01', false).some(x => x.name === 'DECISION LOG');
-      A.confirm(A.suggestions()[0].id, {}); A.classify('L4', 1, {});
+      B.reconcile(false); S.mon = '2026-01'; S.book[0].ref = 'FMR 1210155185'; const before = B.workbook('2026-01', false).some(x => x.name === 'DECISION LOG');
+      A.confirm(A.suggestions()[0].id, { reason: 'agreed to bank advice' }); A.classify('L4', 1, {});
       const sh = B.workbook('2026-01', false), lg = sh.find(x => x.name === 'DECISION LOG');
       await B.load(B.XLIB); const wb = XLSX.utils.book_new(); sh.forEach(x => XLSX.utils.book_append_sheet(wb, B.toSheet(x), x.name));
       const back = XLSX.read(XLSX.write(wb, { type: 'array', bookType: 'xlsx' }), { type: 'array' }), ws = back.Sheets['DECISION LOG'];
-      return { before, last: sh[sh.length - 1].name, rows: lg ? lg.rows.length : 0, c2: ws && ws.E2 && ws.E2.v, d2: ws && ws.F2 && ws.F2.v, c3: ws && ws.C3 && ws.C3.v };
+      const v = a => ws && ws[a] ? ws[a].v : null;
+      return { before, last: sh[sh.length - 1].name, rows: lg ? lg.rows.length : 0, head: ['A1', 'B1', 'C1', 'D1', 'E1', 'F1', 'G1', 'H1', 'I1'].map(v).join('|'), r2: ['A2', 'B2', 'C2', 'D2', 'E2', 'F2', 'G2', 'I2'].map(v), f3: v('F3') };
     });
-    rec('UI', 'T23 the Excel download has a DECISION LOG sheet, oldest first, with numeric cash book and bank amounts',
-      !t23.before && t23.last === 'DECISION LOG' && t23.rows === 3 && t23.c2 === -864288.69 && t23.d2 === -864288.69 && t23.c3 === 'Classified', JSON.stringify(t23));
+    rec('UI', 'T23 the Excel DECISION LOG gives reporting month, reference, description, both amounts, decision, officer, date and time, and reason',
+      !t23.before && t23.last === 'DECISION LOG' && t23.rows === 3
+      && t23.head === 'Reporting month|Reference|Description|Cash book amount|Bank amount|Decision|Officer|Date and time|Reason or note'
+      && t23.r2[0] === 'Jan 2026' && t23.r2[1] === 'Cash book: FMR 1210155185 | Bank: —' && /^Cash book: 30-Jan-2026 Receiv Misc Rec .* \| Bank: 30-Jan-2026 Account Maintenance Charge/.test(t23.r2[2])
+      && t23.r2[3] === -864288.69 && t23.r2[4] === -864288.69 && t23.r2[5] === 'Confirmed · One-to-one' && t23.r2[6] === 'Test Officer' && t23.r2[7] === 'agreed to bank advice'
+      && t23.f3 === 'Classified: Schedule 1 (Unpresented Payments)', JSON.stringify(t23));
   }
 
   // T16 replacing an uploaded file after the officer has confirmed matches (outside the Task 3 scope: recorded only)

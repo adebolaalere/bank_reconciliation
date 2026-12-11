@@ -858,7 +858,7 @@ let BYI=null;
 const byId=id=>{let x=BYI&&BYI.a===S.bank&&BYI.b===S.book&&BYI.n===S.bank.length+S.book.length?BYI.m.get(id):null;if(x&&x.id===id)return x;
   const m=new Map();for(const a of[S.bank,S.book])for(const r of a)m.set(r.id,r);BYI={a:S.bank,b:S.book,n:S.bank.length+S.book.length,m};return m.get(id)};
 const officer=()=>String(S.officer||(S.info&&S.info.pn)||'').trim()||'Officer (name not entered)';
-function logAdd(e){const L=S.log=S.log||[];L.push(Object.assign({at:new Date().toISOString(),by:officer()},e));if(L.length>5000)L.splice(0,L.length-5000)}
+function logAdd(e){const L=S.log=S.log||[];L.push(Object.assign({at:new Date().toISOString(),by:officer(),...(/^\d{4}-\d{2}$/.test(S.mon||'')?{rm:S.mon}:{})},e));if(L.length>5000)L.splice(0,L.length-5000)}
 // A suggestion holds line ids; its lines are held back (g = -1) while the rest of the matching runs, so that no line is
 // offered in two suggestions of different kinds
 function sugAdd(kind,bank,book,score,why,extra){
@@ -1413,12 +1413,19 @@ function workbook(k,allMonths){
   const typ=G=>G.how==='confirmed'?'Confirmed '+(HKIND[G.kind]||'').toLowerCase():G.how==='rev'||G.ko?'Knock-off':G.how==='batch'?'Batch':G.how==='late'?'Late':G.how==='manual'?'Manual':'One-to-one';
   Object.keys(S.groups).map(Number).sort((a,b)=>a-b).forEach(g=>{const G=S.groups[g],by=G.by||(G.how==='auto'||G.how==='rev'?'Automatic':''),note=G.reason||(G.sc?'Score '+G.sc:'');for(const[kk,n]of[['book','Cashbook'],['bank','Bank']])((GL[g]||{})[kk]||[]).forEach(x=>mt.push(['M'+g,typ(G),n,{t:'d',v:dn(x.date)+25569},kk==='book'?ctxt(x):x.desc,x.ref,{t:'n',v:x.amt/100},by,note]))});
   out.push({name:'MATCHED LINES',rows:mt,w:[8,20,10,13,70,16,18,22,30],font:{name:'Calibri',sz:11},plain:mt.length>20000});
-  // The officer's decisions, oldest first (an audit trail), with the cash book and bank amounts side by side
+  // The officer's decisions, oldest first (an audit trail): reporting month, the lines' references and descriptions,
+  // cash book and bank amounts, the decision, who made it and when, and the reason or note
   const LG=S.log||[];if(LG.length){
-    const lg=[['Decided','Officer','Decision','Month of the lines','Cash book','Bank statement','Lines and details','Undone'].map(h=>T(h,hs))];
-    LG.forEach(e=>{const r=logLines(e);lg.push([fdy(e.at.slice(0,10))+' '+e.at.slice(11,16),e.by||'',(LOGACT[e.act]||e.act)+(e.kind?' · '+(HKIND[e.kind]||e.kind):''),r.d?MF[+r.d.slice(5,7)-1].slice(0,3)+' '+r.d.slice(0,4):'',
-      r.cb==null?'':{t:'n',v:r.cb/100},r.bk==null?'':{t:'n',v:r.bk/100},[e.lines,e.from?e.from+' → '+e.to:e.to,e.split,e.note,e.reason&&'Reason: '+e.reason].filter(Boolean).join(' · '),e.undone?'Undone by '+e.undone.by+' on '+fdy(e.undone.at.slice(0,10)):''])});
-    out.push({name:'DECISION LOG',rows:lg,w:[18,22,28,12,18,18,70,30],font:{name:'Calibri',sz:11},plain:lg.length>20000})}
+    const mn=k=>k?MF[+k.slice(5,7)-1].slice(0,3)+' '+k.slice(0,4):'',L0=lab();
+    const each=(L,f)=>{const a=L.slice(0,20).map(x=>(inBook(x)?'Cash book: ':'Bank: ')+f(x));if(L.length>20)a.push(`… and ${L.length-20} more`);return a.join(' | ')};
+    const sch=t=>{const m=/^Schedule (\d)$/.exec(t||'');return m?t+' ('+L0[m[1]]+')':t||''};
+    const lg=[['Reporting month','Reference','Description','Cash book amount','Bank amount','Decision','Officer','Date and time','Reason or note','Lines','Undone'].map(h=>T(h,hs))];
+    LG.forEach(e=>{const r=logLines(e),L=r.L||[];
+      const dec=(LOGACT[e.act]||e.act)+(e.kind?' · '+(HKIND[e.kind]||e.kind):'')+(e.to?': '+(e.from?sch(e.from)+' → ':'')+sch(e.to):'');
+      lg.push([e.rm?mn(e.rm):mn(r.d&&r.d.slice(0,7)),each(L,x=>x.ref||'—'),each(L,x=>(x.date?fdy(x.date)+' ':'')+(inBook(x)?ctxt(x):x.desc)),
+        r.cb==null?'':{t:'n',v:r.cb/100},r.bk==null?'':{t:'n',v:r.bk/100},dec,e.by||'',fdy(e.at.slice(0,10))+' '+e.at.slice(11,16),
+        [e.reason,e.note,e.split].filter(Boolean).join(' · '),e.lines||'',e.undone?'Undone by '+e.undone.by+' on '+fdy(e.undone.at.slice(0,10)):''])});
+    out.push({name:'DECISION LOG',rows:lg,w:[12,30,60,18,18,36,20,18,40,24,30],font:{name:'Calibri',sz:11},plain:lg.length>20000})}
   return out;
 }
 function toSheet(sh){
@@ -1766,7 +1773,7 @@ function useLines(addTo){if(!parsed)return;
   toast(`${parsed.out.length} lines added`+(dupN?` · ${dupN} already uploaded skipped (the files overlap ${fdy(ovl[0])} to ${fdy(ovl[1])})`:'')+span+(addTo&&ms0&&nm!==ms0?` · showing ${monName(nm)}`:'')+``+(imp==='book'&&multi()?` to code ${code||'(none)'}`:'')+(r?` · matched ${r.auto} automatically, ${r.sug} suggestion${r.sug===1?'':'s'} to review`:` · now upload the ${imp==='bank'?'Oracle cash book':'bank statement'}`));
 }
 // ===== Review panels =====
-const LOGACT={confirm:'Confirmed',reject:'Rejected',classify:'Classified',unclassify:'Classification removed',manual:'Matched by hand',trim:'Corrected a match made by hand',keepmanual:'Kept a match made by hand',unmatch:'Unmatched','unmatch all':'Unmatched everything','bring forward':'Brought forward',upgrade:'Opened with new rules',undo:'Undo',undone:'Undid a decision'};
+const LOGACT={confirm:'Confirmed',reject:'Rejected',classify:'Classified',unclassify:'Classification removed',manual:'Manually matched',trim:'Corrected a match made by hand',keepmanual:'Kept a match made by hand',unmatch:'Unmatched','unmatch all':'Unmatched everything','bring forward':'Brought forward',upgrade:'Opened with new rules',undo:'Undo',undone:'Undid a decision'};
 // Undo one decision from the decision log, if nothing has changed its lines since. The entry stays in the log, marked
 // as undone, and the undoing is logged as a decision of its own.
 // The lines a log entry is about, from its undo record where it has one, else from the ids written in it,
@@ -1776,7 +1783,7 @@ function logLines(e){const u=e.u||{};let ids=u.ids||(u.keys?u.keys.flatMap(k=>k.
   if(!ids)ids=String(e.lines||'').split(/[\s+\/(),]+/);
   const L=[...new Set(ids)].map(byId).filter(Boolean);if(!L.length)return{};
   const b=L.filter(x=>!inBook(x)),c=L.filter(x=>inBook(x));
-  return{d:L.map(x=>x.date||'').filter(Boolean).sort()[0]||'',cb:c.length?sum(c):null,bk:b.length?sum(b):null}}
+  return{L:[...c,...b],d:L.map(x=>x.date||'').filter(Boolean).sort()[0]||'',cb:c.length?sum(c):null,bk:b.length?sum(b):null}}
 function logUndo(i){const e=(S.log||[])[i];if(!e||!e.u)return'That decision cannot be undone from the log';if(e.undone)return'That decision has already been undone';
   const u=e.u,by=officer(),cur=g=>all().filter(r=>r.g===g).map(r=>r.id).sort().join('+'),key=ids=>[...ids].sort().join('+');let msg;
   if(u.t==='grp'){if(!S.groups[u.g]||cur(u.g)!==key(u.ids))return`M${u.g} has changed since, so it cannot be undone from the log`;snap();unmatch(u.g);msg=`Undone: M${u.g} is unmatched and its lines are open again`}

@@ -1,7 +1,7 @@
 {
  "app": {
-  "sha256": "af652473da24dc2b4da3e4d8ccc7dc888a0d933a3adfe93b427160ca0f3dbe07",
-  "commit": "ed0a39c",
+  "sha256": "3a77a1f7a70b594a7655509e2cf37f731a57552605e5c777bc72d823f603c59b",
+  "commit": "1200162",
   "indexHtmlEdited": true
  },
  "engine": "hybrid",
@@ -1580,9 +1580,9 @@
   },
   {
    "check": "UI",
-   "id": "T23 the Excel download has a DECISION LOG sheet, oldest first, with numeric cash book and bank amounts",
+   "id": "T23 the Excel DECISION LOG gives reporting month, reference, description, both amounts, decision, officer, date and time, and reason",
    "ok": true,
-   "detail": "{\"before\":false,\"last\":\"DECISION LOG\",\"rows\":3,\"c2\":-864288.69,\"d2\":-864288.69,\"c3\":\"Classified\"}"
+   "detail": "{\"before\":false,\"last\":\"DECISION LOG\",\"rows\":3,\"head\":\"Reporting month|Reference|Description|Cash book amount|Bank amount|Decision|Officer|Date and time|Reason or note\",\"r2\":[\"Jan 2026\",\"Cash book: FMR 1210155185 | Bank: —\",\"Cash book: 30-Jan-2026 Receiv Misc Rec 1210155185 Misc Rece Receipt No: FMR | Bank: 30-Jan-2026 Account Maintenance Charge 1310007068\",-864288.69,-864288.69,\"Confirmed · One-to-one\",\"Test Officer\",\"agreed to bank advice\"],\"f3\":\"Classified: Schedule 1 (Unpresented Payments)\"}"
   },
   {
    "check": "UI",
