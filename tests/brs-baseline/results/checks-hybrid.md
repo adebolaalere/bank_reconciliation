@@ -1,13 +1,13 @@
 # BRS checks: hybrid engine
 
-Generated 2026-12-11T08:26:24.900Z. index.html commit `bc5237a` (with uncommitted edits), sha256 `b36e82f501481ead`.
+Generated 2026-12-11T11:16:08.217Z. index.html commit `e54ca08` (with uncommitted edits), sha256 `133eeb5102da0107`.
 
 | Check | Passed | Failed | Not run |
 |---|---:|---:|---:|
 | INV | 49 | 0 | 0 |
 | R1 | 98 | 0 | 0 |
 | X1 | 98 | 0 | 0 |
-| UI | 16 | 0 | 1 |
+| UI | 17 | 0 | 1 |
 
 ## INV
 
@@ -289,4 +289,5 @@ Generated 2026-12-11T08:26:24.900Z. index.html commit `bc5237a` (with uncommitte
 | pass | T19 each decision (confirm, reject, classify) can be undone from the decision log, once | {"decisions":5,"undone":5,"sameAsStart":true,"again":"That decision has already been undone"} |
 | pass | T20 an item in a schedule can be set back to Not classified | {"hasOpt":true,"cls":null,"toClassify":true} |
 | pass | T21 the tab bar, status line and To review count the selected month, and the status line says what makes up the difference | {"sugs":3,"status":"Status: In Progress · provisional · differs by 298,850.00 · 2 suggestions (3 lines) waiting under To review (accounts for all of the difference)","tab":"Matching3 open in Mar · 2 to review · all months 6 open, 3 to review","month":2,"page":"matching","all":3} |
+| pass | T22 the decision log shows cash book and bank amounts side by side, sorts by month and by amount, and Undo keeps to its row | {"month":["Jan 2026/−864,288.69/−864,288.69","Feb 2026/−7,000.00/","Mar 2026/298,850.00/298,850.00"],"amount":["Jan 2026/−864,288.69/−864,288.69","Mar 2026/298,850.00/298,850.00","Feb 2026/−7,000.00/"],"l4":null,"b1":true} |
 | not run | T16 confirmed matches survive replacing an uploaded file (not in Task 3 scope; not automated) | Not run: replacing a file re-reads every line, and keeping confirmations across a replaced file was not part of Task 3 |

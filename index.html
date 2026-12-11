@@ -1763,6 +1763,14 @@ function useLines(addTo){if(!parsed)return;
 const LOGACT={confirm:'Confirmed',reject:'Rejected',classify:'Classified',unclassify:'Classification removed',manual:'Matched by hand',trim:'Corrected a match made by hand',keepmanual:'Kept a match made by hand',unmatch:'Unmatched','unmatch all':'Unmatched everything','bring forward':'Brought forward',upgrade:'Opened with new rules',undo:'Undo',undone:'Undid a decision'};
 // Undo one decision from the decision log, if nothing has changed its lines since. The entry stays in the log, marked
 // as undone, and the undoing is logged as a decision of its own.
+// The lines a log entry is about, from its undo record where it has one, else from the ids written in it,
+// with the cash book and bank totals and the earliest date (for the log's amount columns and its sorting)
+let lgSort='new';
+function logLines(e){const u=e.u||{};let ids=u.ids||(u.keys?u.keys.flatMap(k=>k.split('+')):u.id?[u.id]:null);
+  if(!ids)ids=String(e.lines||'').split(/[\s+\/(),]+/);
+  const L=[...new Set(ids)].map(byId).filter(Boolean);if(!L.length)return{};
+  const b=L.filter(x=>!inBook(x)),c=L.filter(x=>inBook(x));
+  return{d:L.map(x=>x.date||'').filter(Boolean).sort()[0]||'',cb:c.length?sum(c):null,bk:b.length?sum(b):null}}
 function logUndo(i){const e=(S.log||[])[i];if(!e||!e.u)return'That decision cannot be undone from the log';if(e.undone)return'That decision has already been undone';
   const u=e.u,by=officer(),cur=g=>all().filter(r=>r.g===g).map(r=>r.id).sort().join('+'),key=ids=>[...ids].sort().join('+');let msg;
   if(u.t==='grp'){if(!S.groups[u.g]||cur(u.g)!==key(u.ids))return`M${u.g} has changed since, so it cannot be undone from the log`;snap();unmatch(u.g);msg=`Undone: M${u.g} is unmatched and its lines are open again`}
@@ -1811,8 +1819,16 @@ function rvRender(R){
     const sp=s.split?(()=>{const x=byId(s.split.id);return x?`<div class="note">On confirming, ${inBook(x)?'the cashbook':'the bank'} line of ${esc(mo(x.amt))} is split: ${esc(mo(s.split.part))} is matched and ${esc(mo(x.amt-s.split.part))} stays open${s.kind==='net'?' as a bank charge (Schedule 4)':' as outstanding'}.</div>`:''})():'';
     return`<div class="rv">${head}${L.map(x=>ln(x.id)).join('')}${L.length>2||tb!==tl?`<div class="note">Cash book ${esc(mo(tl))} · Bank ${esc(mo(tb))}</div>`:''}${sp}<div class="bt">${rsn}<button class="pri" data-rv="ok|${esc(s.id)}|">Confirm</button><button data-rv="no|${esc(s.id)}|">Reject</button></div></div>`}).join('')+(A.length>150?`<p class="note">Showing the earliest 150 of ${A.length.toLocaleString()}. Decide these and the next ones appear.</p>`:''):M.length?'':`<p class="note">Nothing is waiting for review${W&&nAll?' in '+esc(monName(R.k)):''}.</p>`);
   const G=S.log||[];$('lgN').textContent=G.length?`· ${G.length} entr${G.length>1?'ies':'y'}`:'';
-  const ACT=LOGACT;
-  $('lgList').innerHTML=G.length?`<table><tbody>${G.slice(-100).reverse().map((e,j)=>`<tr><td style="white-space:nowrap">${esc(fdy(e.at.slice(0,10)))} ${esc(e.at.slice(11,16))}</td><td>${esc(e.by)}</td><td>${esc(ACT[e.act]||e.act)}${e.kind?' · '+esc(HKIND[e.kind]||e.kind):''}</td><td>${esc([e.lines,e.from?e.from+' → '+e.to:e.to,e.split,e.note,e.reason&&'Reason: '+e.reason].filter(Boolean).join(' · '))}</td><td style="white-space:nowrap">${e.undone?`<small class="note">undone by ${esc(e.undone.by)}</small>`:e.u?`<button class="lnk" data-lgu="${G.length-1-j}">Undo</button>`:''}</td></tr>`).join('')}</tbody></table>${G.length>100?'<p class="note">The latest 100 are shown.</p>':''}`:'<p class="note">No decisions yet.</p>';
+  const ACT=LOGACT,rows=G.map((e,i)=>Object.assign({e,i},logLines(e)));
+  const amt=r=>Math.max(Math.abs(r.cb||0),Math.abs(r.bk||0)),by={
+    new:(a,b)=>b.i-a.i, old:(a,b)=>a.i-b.i,
+    month:(a,b)=>(a.d||'9')<(b.d||'9')?-1:(a.d||'9')>(b.d||'9')?1:b.i-a.i,
+    amount:(a,b)=>amt(b)-amt(a)||b.i-a.i,
+    act:(a,b)=>String(ACT[a.e.act]||a.e.act).localeCompare(String(ACT[b.e.act]||b.e.act))||b.i-a.i};
+  const LR=rows.sort(by[lgSort]||by.new),CAP=300,cell=v=>v==null?'':esc(mo(v)),r=x=>`<td class="r" style="white-space:nowrap">${x}</td>`;
+  const opts=[['new','Newest decision first'],['old','Oldest decision first'],['month','Month of the lines'],['amount','Amount, largest first'],['act','Kind of decision']];
+  $('lgList').innerHTML=G.length?`<p class="note"><label>Sort by <select data-lgs aria-label="Sort the decision log">${opts.map(([v,t])=>`<option value="${v}"${v===lgSort?' selected':''}>${t}</option>`).join('')}</select></label></p>`+
+    `<table><thead><tr><th>Decided</th><th>Officer</th><th>Decision</th><th>Month</th><th class="r">Cash book</th><th class="r">Bank statement</th><th>Lines and details</th><th></th></tr></thead><tbody>${LR.slice(0,CAP).map(({e,i,d,cb,bk})=>`<tr><td style="white-space:nowrap">${esc(fdy(e.at.slice(0,10)))} ${esc(e.at.slice(11,16))}</td><td>${esc(e.by)}</td><td>${esc(ACT[e.act]||e.act)}${e.kind?' · '+esc(HKIND[e.kind]||e.kind):''}</td><td style="white-space:nowrap">${d?esc(MF[+d.slice(5,7)-1].slice(0,3)+' '+d.slice(0,4)):''}</td>${r(cell(cb))}${r(cell(bk))}<td>${esc([e.lines,e.from?e.from+' → '+e.to:e.to,e.split,e.note,e.reason&&'Reason: '+e.reason].filter(Boolean).join(' · '))}</td><td style="white-space:nowrap">${e.undone?`<small class="note">undone by ${esc(e.undone.by)}</small>`:e.u?`<button class="lnk" data-lgu="${i}">Undo</button>`:''}</td></tr>`).join('')}</tbody></table>${G.length>CAP?`<p class="note">The first ${CAP} of ${G.length.toLocaleString()} in this order are shown.</p>`:''}`:'<p class="note">No decisions yet.</p>';
 }
 function clsRender(R){
   const U=unclassified(),P=pendSet(),here=R.unc.filter(x=>!P.has(x.id)),pend=R.unc.length-here.length,L=lab();
@@ -1823,6 +1839,7 @@ function clsRender(R){
   $('excBox').hidden=!R.exc.length;$('excN').textContent=R.exc.length?`· ${R.exc.length}, ${mo(impactOf(R.exc))}`:'';
   $('excList').innerHTML=R.exc.length?`<table><tbody>${R.exc.slice(0,300).map(x=>`<tr><td style="white-space:nowrap">${esc(fdy(x.date))}</td><td>${inBook(x)?'Cash book':'Bank'}</td><td>${esc(x.desc)}</td><td class="r">${esc(mo(x.amt))}</td><td><select data-excv="${esc(x.id)}" aria-label="Treatment">${opt(x,x.cls)}<option value="">Not classified</option></select></td></tr>`).join('')}</tbody></table>`:'';
 }
+$('lgList').addEventListener('change',e=>{const t=e.target.closest('[data-lgs]');if(t){lgSort=t.value;render()}});
 $('lgList').addEventListener('click',e=>{const t=e.target.closest('[data-lgu]');if(t)toast(logUndo(+t.dataset.lgu),6000)});
 $('rvList').addEventListener('click',e=>{const f=e.target.closest('[data-rvall]');if(f){rvAll=f.dataset.rvall==='1';render();return}const m=e.target.closest('[data-bm]');if(m){const[act,gs]=m.dataset.bm.split('|');toast(manFix(+gs,act,(document.querySelector(`[data-bmwhy="${gs}"]`)||{}).value),6000);return}
   const t=e.target.closest('[data-rv]');if(!t)return;const[act,id,o]=t.dataset.rv.split('|'),option=o===''?undefined:+o;

@@ -1,7 +1,7 @@
 {
  "app": {
-  "sha256": "b36e82f501481ead8f72e155dd7fec8bf37832060f789b3daa5a70f6cd80c0a8",
-  "commit": "bc5237a",
+  "sha256": "133eeb5102da0107e9fac62871073bc6872f310fcd55cc3f13d96f269a5805cd",
+  "commit": "e54ca08",
   "indexHtmlEdited": true
  },
  "engine": "hybrid",
@@ -1571,6 +1571,12 @@
    "id": "T21 the tab bar, status line and To review count the selected month, and the status line says what makes up the difference",
    "ok": true,
    "detail": "{\"sugs\":3,\"status\":\"Status: In Progress · provisional · differs by 298,850.00 · 2 suggestions (3 lines) waiting under To review (accounts for all of the difference)\",\"tab\":\"Matching3 open in Mar · 2 to review · all months 6 open, 3 to review\",\"month\":2,\"page\":\"matching\",\"all\":3}"
+  },
+  {
+   "check": "UI",
+   "id": "T22 the decision log shows cash book and bank amounts side by side, sorts by month and by amount, and Undo keeps to its row",
+   "ok": true,
+   "detail": "{\"month\":[\"Jan 2026|−864,288.69|−864,288.69\",\"Feb 2026|−7,000.00|\",\"Mar 2026|298,850.00|298,850.00\"],\"amount\":[\"Jan 2026|−864,288.69|−864,288.69\",\"Mar 2026|298,850.00|298,850.00\",\"Feb 2026|−7,000.00|\"],\"l4\":null,\"b1\":true}"
   },
   {
    "check": "UI",
