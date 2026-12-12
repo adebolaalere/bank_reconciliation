@@ -680,6 +680,7 @@ body:has(#app:not([hidden])){background:var(--canvas)}
 #app .sumbar .kp::before{display:none}
 #app .sumbar .kp span{font-size:10.5px}
 #app .sumbar .kp b{font-size:17px}
+#app .sumbar #kSt{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}#app .sumbar #kBn.none{color:var(--mute);font-weight:600}
 #app .sumbar .kp.okk b{color:var(--g)}#app .sumbar .kp.wa b{color:var(--a)}
 @media (max-width:1100px){#app .sumbar{flex-wrap:wrap}#app .sumbar .wsm{flex:1 1 100%;border-right:0;border-bottom:1px solid var(--line);justify-content:center}
   #app .sumbar .kpis{flex:1 1 100%;grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -1956,6 +1957,10 @@ const span=a=>memoA(a,'span',()=>{let lo=null,hi=null;for(const x of a)if(!x.bf)
 // Months that have uploaded lines (brought forward items left out)
 const lineMonths=()=>{const f=()=>{const o=new Set();for(const x of S.bank)if(!x.bf)o.add(x.date.slice(0,7));for(const x of S.book)if(!x.bf)o.add(x.date.slice(0,7));return o};return memoA(S.bank,'lm|'+S.book.length,()=>memoA(S.book,'lm|'+S.bank.length,f))};
 function cover(k){const b=span(S.bank),l=span(S.book);return{bank:!!b&&k>=b[0]&&k<=b[1],book:!!l&&k>=l[0]&&k<=l[1]}}
+// A month the uploaded bank statement does not cover has no bank balance of its own: the figure the engine carries is the
+// last statement's, so it is not shown as the month's balance and no difference is worked out from it
+const noBank=k=>!!(k&&S.bank.length&&!cover(k).bank);
+const bankSpanTxt=()=>{const b=span(S.bank);return b?(b[0]===b[1]?monName(b[0]):monName(b[0])+' to '+monName(b[1])):''};
 let RC=null;
 // The latest date in each matched group, which is when its items cleared; worked out once per refresh
 function gMax(){if(RC&&RC.$g)return RC.$g;const g={};for(const a of[S.bank,S.book])for(const x of a)if(x.g&&!(g[x.g]>=x.date))g[x.g]=x.date;if(RC)RC.$g=g;return g}const SCAP=300,schAll=new Set();
@@ -2050,7 +2055,7 @@ function render0(){
   {const st=$('months'),on=st.querySelector('[aria-pressed=true]');if(on&&st.scrollWidth>st.clientWidth)st.scrollLeft=on.offsetLeft-st.offsetLeft-(st.clientWidth-on.offsetWidth)/2}
   const ml=R.k?monName(R.k):'';
   $('bkBal').textContent=hb?mo(R.lc):'Not uploaded';$('bkBal').classList.toggle('none',!hb);
-  $('bnBal').textContent=hn?mo(R.actual):'Not uploaded';$('bnBal').classList.toggle('none',!hn);
+  $('bnBal').textContent=hn?(noBank(R.k)?'Not uploaded for '+ml:mo(R.actual)):'Not uploaded';$('bnBal').classList.toggle('none',!hn||noBank(R.k));
   const cbE=R.cb.filter(x=>x.end!=null),cbOff=cbE.filter(x=>x.end!==x.bal),one=R.cb.length===1?S.codes[R.cb[0].code]:null;
   $('bkInfo').textContent=hb?`At ${longDate(R.E)} · ${S.book.length} lines`+(R.cb.length>1?` · ${R.cb.length} codes: `+R.cb.map(x=>(x.code||'none')+' '+mo(x.bal)).join(', '):one?.period?' · '+one.period:'')+(cbE.length?(cbOff.length?' · Oracle end balance differs for '+(R.cb.length>1?'code '+cbOff.map(x=>(x.code||'none')+' ('+mo(x.end)+')').join(', '):mo(cbOff[0].end)):' · agrees with Oracle end balance'+(cbE.length>1?'s':'')):''):'General Ledger report for the bank account, PDF or text. A month or a whole year. Drop it here or click Upload.';
   $('bnInfo').textContent=S.bank.length?`At ${longDate(R.E)} · ${S.bank.length} lines${R.printed!=null&&R.printed!==R.bc?' · lines add up to '+mo(R.bc)+', check the opening balance':''}`:'PDF (even password-protected), Excel or CSV for the same account and period. Drop it here or click Upload.';
@@ -2060,7 +2065,7 @@ function render0(){
   const stA=hb&&hn?msD.map(k=>statusOf(k).status):[],nIP=stA.filter(x=>x===STAT.ip).length,nEX=stA.filter(x=>x===STAT.ex).length,Q0=hb&&hn?statusOf(R.k):null,c0=Q0?Q0.checks:{};
   $('res').textContent=!(hb&&hn)?'Waiting for files':msD.length>1?(nIP?nIP+' of '+msD.length+' months in progress':nEX?msD.length+' months completed, '+nEX+' with exceptions':msD.length+' months completed'):Q0.status;$('res').className='big '+(!(hb&&hn)?'none':(msD.length>1?nIP||nEX:Q0.status!==STAT.ok)?'warn':'ok');
   const pl=(n,w)=>n+' '+w+(n===1?'':'s');
-  $('resInfo').textContent=!(hb&&hn)?'Upload both files for the same bank account. Monthly or yearly files are split into one statement per month.':`${ml}: ${Q0.status}${c0.pending?' · '+pl(c0.pending,'line')+' in suggestions to review':''}${c0.unclassified?' · '+pl(c0.unclassified,'item')+' to classify':''}${c0.openings?' · opening balance not supplied or not verified':''}${c0.ledger?' · Oracle report does not agree with its End Balance':''}${c0.exceptions?' · '+pl(c0.exceptions,'exception'):''}${R.diff?' · difference '+mo(R.diff):''}. ${m} of ${tot} lines matched overall${nb?`, ${nb} as batches`:''}.`;
+  $('resInfo').textContent=!(hb&&hn)?'Upload both files for the same bank account. Monthly or yearly files are split into one statement per month.':`${ml}: ${noBank(R.k)&&!Q0.locked?'Needs bank statement':Q0.status}${c0.pending?' · '+pl(c0.pending,'line')+' in suggestions to review':''}${c0.unclassified?' · '+pl(c0.unclassified,'item')+' to classify':''}${c0.openings?' · opening balance not supplied or not verified':''}${c0.ledger?' · Oracle report does not agree with its End Balance':''}${c0.exceptions?' · '+pl(c0.exceptions,'exception'):''}${noBank(R.k)?' · no bank statement uploaded for this month':R.diff?' · difference '+mo(R.diff):''}. ${m} of ${tot} lines matched overall${nb?`, ${nb} as batches`:''}.`;
   $('msg').textContent=!has?'Upload the Oracle cashbook and the bank statement for one account. Send a single month or a whole year: the app matches the lines and splits them into a statement for each month.':'Matching runs on its own after each upload. Pick a month at the top to see its statement and schedules.';
   $('smp').hidden=!S.sample;
   if(document.activeElement!==$('ob')){const bo=S.obSt&&OPBAD[S.obSt.st];$('ob').value=bo?'':NF.format(S.ob/100);$('ob').placeholder=bo?'Not supplied':''}
@@ -2085,7 +2090,7 @@ function render0(){
   const c=S.cur==='NGN'||!S.cur?'₦':esc(S.cur),f=v=>v==null?'':v<0?'('+esc(ab(v))+')':esc(ab(v));
   $('rs').innerHTML=`<thead><tr><th></th><th class="r">${c}</th><th class="r">${c}</th></tr></thead><tbody>`+stmtRows(R).map(({l,a,b,cls:cl})=>`<tr class="${cl}"><td class="${cl.includes('lb')?'lb':''}${cl.includes('ind')?' ind':''}">${esc(l)}</td><td class="r">${a!=null?esc(ab(a)):''}</td><td class="r">${f(b)}</td></tr>`).join('')+'</tbody>';
   headRender(R);histRender();
-  $('chk').innerHTML=stHTML(R)+(R.preL.length||R.preB.length?`<span style="display:block;margin-bottom:6px">${R.preL.length?`${R.preL.length} cashbook line${R.preL.length>1?'s':''} (net ${esc(mo(sum(R.preL)))}) dated before the bank statement starts`:''}${R.preL.length&&R.preB.length?' and ':''}${R.preB.length?`${R.preB.length} bank line${R.preB.length>1?'s':''} dated before the cashbook starts`:''} are left out of the schedules: they are already in the opening balance. Upload the earlier statement, or enter the open items from the last reconciliation under Brought forward items, to bring them in.</span>`:'')+(!all().length?'':!inData?`<b>No lines dated in ${esc(monName(R.k))}.</b> ${first&&R.k<first?'This is before the first uploaded month, so only the opening balances show. ':''}Upload that month's Oracle report and bank statement, or pick another month. `+(ms.length?`Uploaded data covers ${esc(monName(ms[0]))} to ${esc(monName(ms[ms.length-1]))}.`:''):R.k?`Balance on the bank statement at ${esc(longDate(R.E))}: <b>${esc(mo(R.actual))}</b>${R.printed!=null?' (printed running balance)':''} · `+(R.diff?`<b class="warn">differs by ${esc(mo(R.diff))}</b>`:'<b class="ok">agrees</b>'):'');
+  $('chk').innerHTML=stHTML(R)+(R.preL.length||R.preB.length?`<span style="display:block;margin-bottom:6px">${R.preL.length?`${R.preL.length} cashbook line${R.preL.length>1?'s':''} (net ${esc(mo(sum(R.preL)))}) dated before the bank statement starts`:''}${R.preL.length&&R.preB.length?' and ':''}${R.preB.length?`${R.preB.length} bank line${R.preB.length>1?'s':''} dated before the cashbook starts`:''} are left out of the schedules: they are already in the opening balance. Upload the earlier statement, or enter the open items from the last reconciliation under Brought forward items, to bring them in.</span>`:'')+(!all().length?'':!inData?`<b>No lines dated in ${esc(monName(R.k))}.</b> ${first&&R.k<first?'This is before the first uploaded month, so only the opening balances show. ':''}Upload that month's Oracle report and bank statement, or pick another month. `+(ms.length?`Uploaded data covers ${esc(monName(ms[0]))} to ${esc(monName(ms[ms.length-1]))}.`:''):R.k&&noBank(R.k)?`<b class="warn">No bank statement for ${esc(monName(R.k))} yet.</b> The bank statement uploaded covers ${esc(bankSpanTxt())}. Upload the statement for ${esc(monName(R.k))} in <button class="lnk" data-go="files">step 1, Upload</button>, to reconcile this month; until then there is no bank balance or difference for it.`:R.k?`Balance on the bank statement at ${esc(longDate(R.E))}: <b>${esc(mo(R.actual))}</b>${R.printed!=null?' (printed running balance)':''} · `+(R.diff?`<b class="warn">differs by ${esc(mo(R.diff))}</b>`:'<b class="ok">agrees</b>'):'');
   const mname=k=>{const[y,m]=k.split('-');return MF[+m-1].toUpperCase()+' '+y};
   // Summary of all five schedules, then one section per schedule that has items (Task 7 step 3)
   const nIt=n=>`${n.toLocaleString()} item${n===1?'':'s'}`,nUnc=R.unc.length,nPend=(P0=>R.unc.filter(x=>P0.has(x.id)).length)(pendSet()),anyS=R.sch.some(sc=>sc.items.length);
@@ -2107,7 +2112,7 @@ function render0(){
       manual:tb(3,'Match',mO?bd('n',mO+' open'):bd('g','✓'),R.k?`${mO} open lines in ${mn}`:ol+' open lines'),
       schedules:tb(4,'Classify',nU?bd('a',nU+' to classify'):bd('g','✓'),nU?nU+' to classify':'nothing to classify'),
       lists:tb(5,'Schedules',bd('n',openN),openN+' item'+(openN===1?'':'s')),
-      statement:tb(6,'Statement',R.k?(R.diff?bd('a','differs'):bd('g','agrees')):'',''),
+      statement:tb(6,'Statement',R.k?(noBank(R.k)?bd('a','needs bank'):R.diff?bd('a','differs'):bd('g','agrees')):'',''),
       history:tb(0,'History',(S.log||[]).length?bd('n',(S.log||[]).length):'',(S.log||[]).length?(S.log||[]).length+' decision'+((S.log||[]).length===1?'':'s'):'')};
     {const pt=$('ptabs'),on=pt.querySelector(`[data-page="${page}"]`);if(on&&pt.scrollWidth>pt.clientWidth)requestAnimationFrame(()=>{if(on.offsetLeft<pt.scrollLeft||on.offsetLeft+on.offsetWidth>pt.scrollLeft+pt.clientWidth)pt.scrollLeft=on.offsetLeft-16})}
     document.querySelectorAll('#ptabs [data-page]').forEach(b=>{b.innerHTML=lbl[b.dataset.page];b.setAttribute('aria-pressed',b.dataset.page===page);b.disabled=!has&&b.dataset.page!=='files'});
@@ -2125,8 +2130,8 @@ function render0(){
 // Status line of the month on the statement page: provisional until every item is decided
 // Workspace header: account, month and status of the selected month (Task 7)
 function headRender(R){const I=S.info||{},has=S.bank.length&&S.book.length;
-  if(has&&R.k){const Q0=statusOf(R.k);$('kBk').textContent=mo(R.lc);$('kBn').textContent=mo(R.actual);$('kDf').textContent=R.diff?mo(R.diff):'Agrees';
-    $('kDfBox').className='kp '+(R.diff?'wa':'okk');{const t=Q0.status===STAT.ok?'st-ok':Q0.status===STAT.ex?'st-ex':(Q0.issues||[]).length?'st-err':'st-ip';$('mPickS').innerHTML=`<span class="${t}" aria-hidden="true"></span><b>${esc(monName(R.k))}</b>`}$('kSt').textContent=Q0.status+(Q0.locked?' · protected':'');$('kStBox').className='kp '+(Q0.status===STAT.ok?'okk':Q0.status===STAT.ex?'ex':'wa')}
+  if(has&&R.k){const Q0=statusOf(R.k);$('kBk').textContent=mo(R.lc);const nb=noBank(R.k);$('kBn').textContent=nb?'Not uploaded':mo(R.actual);$('kBn').classList.toggle('none',nb);$('kDf').textContent=nb?'—':R.diff?mo(R.diff):'Agrees';
+    $('kDfBox').className='kp '+(nb?'':R.diff?'wa':'okk');{const t=Q0.status===STAT.ok?'st-ok':Q0.status===STAT.ex?'st-ex':(Q0.issues||[]).length?'st-err':'st-ip';$('mPickS').innerHTML=`<span class="${t}" aria-hidden="true"></span><b>${esc(monName(R.k))}</b>`}$('kSt').textContent=nb?'Needs bank statement':Q0.status+(Q0.locked?' · protected':'');$('kStBox').className='kp '+(Q0.status===STAT.ok?'okk':Q0.status===STAT.ex?'ex':'wa')}
   $('hAcct').textContent=I.name||'Bank reconciliation';
   $('hSub').textContent=[I.bank,I.acct?'Account '+I.acct:'',R.k?monName(R.k):''].filter(Boolean).join(' · ');
   const h=$('hSt');if(!has||!R.k){h.className='hst';h.textContent='';return}
@@ -2147,7 +2152,7 @@ function histRender(){const V=[];
     (RO.length?`<p class="note"><b>Open after reopening:</b> ${RO.map(([k,r])=>`${esc(monName(k))} (from version ${esc(String(r.from||''))}, reason: ${esc(r.reason||'')})`).join('; ')}. Complete the month again on the Statement page.</p>`:'')}
 function stHTML(R){if(!(S.bank.length&&S.book.length)||!R.k)return'';const Q=statusOf(R.k),c=Q.checks,P=pendSet(),u=R.unc.filter(x=>!P.has(x.id)),pu=R.unc.filter(x=>P.has(x.id)),W=monWait(R);
   const pl=(n,w)=>n+' '+w+(n===1?'':'s'),go=(to,t)=>`<button class="lnk" data-go="${to}">${t}</button>`,part=v=>v?` (accounts for ${v===R.diff?'all':esc(mo(v))} of the difference)`:'';
-  const ip=impactOf(pu),iu=impactOf(u),rest=R.diff-ip-iu,P1=[];
+  const nb=noBank(R.k),ip=nb?0:impactOf(pu),iu=nb?0:impactOf(u),rest=nb?0:R.diff-ip-iu,P1=[];
   if(W.A.length)P1.push(go('review',`${pl(W.A.length,'suggestion')} (${pl(pu.length,'line')}) waiting under To review`)+part(ip));
   if(W.M.length)P1.push(go('review',`${W.M.length} match${W.M.length>1?'es':''} made by hand to check under To review`));
   if(u.length)P1.push(go('classify',`${pl(u.length,'item')} not yet classified`)+part(iu));
@@ -2159,16 +2164,17 @@ function stHTML(R){if(!(S.bank.length&&S.book.length)||!R.k)return'';const Q=sta
   else if(L&&Q.checks.issuesAfterCompletion){const n=Q.checks.issuesAfterCompletion;P1.length=0;
     P1.push(`<b class="bad">Since this month was completed on ${esc(wat(L.at))}, a file or the account number changed and ${n>1?'these problems':'this problem'} appeared. Put ${n>1?'them':'it'} right (for example, upload the correct file again with Replace), or reopen the month to review.</b>`,...Q.issues.map(i=>`<b class="bad">${esc(i.msg)}</b>`))}
   else if(L){P1.length=0;if(Q.checks.flagged)P1.push(go('review',`${pl(Q.checks.flagged,'line')} of this month ${Q.checks.flagged===1?'is':'are'} in new suggestions`)+': flagged for review only; reopen the month to act on them')}
-  const head=Q.status===STAT.ok?' · every item is matched, confirmed or classified and the statement agrees with the bank':' · provisional'+(R.diff?` · <b>differs by ${esc(mo(R.diff))}</b>`:'');
+  const head=Q.status===STAT.ok?' · every item is matched, confirmed or classified and the statement agrees with the bank':' · provisional'+(nb?` · <b>no bank statement uploaded for ${esc(monName(R.k))}</b>`:R.diff?` · <b>differs by ${esc(mo(R.diff))}</b>`:'');
   const prot=L?` · <b>protected</b> since ${esc(wat(L.at))}, version ${L.v}`+(reopenAsk===k?`<span class="tools" style="padding:6px 0 0"><input type="text" id="ropWhy" class="grow" placeholder="Reason for reopening ${esc(monName(k))} (required)"><button class="pri" data-ropgo="${k}">Reopen</button><button data-ropno="1">Cancel</button></span>`:` <button class="lnk" data-reopen="${k}">Reopen this month</button>`)
     :RO?` · <b>reopened</b> on ${esc(wat(RO.at))} by ${esc(RO.by)} (${esc(RO.reason)}); every change is recorded in the decision log`+(statusLive(k).status!==STAT.ip?` <button class="lnk" data-cagain="${k}">Mark as completed again</button>`:''):'';
-  return`<span class="stbox ${(Q.issues||[]).length||L&&Q.checks.changedAfterCompletion?'st-err':Q.status===STAT.ok?'ok st-ok':Q.status===STAT.ex?'st-ex':'st-ip'}"><b>Status: ${esc(Q.status)}</b>${head}${prot}${P1.map(t=>' · '+t).join('')}</span>`}
+  return`<span class="stbox ${(Q.issues||[]).length||L&&Q.checks.changedAfterCompletion?'st-err':Q.status===STAT.ok?'ok st-ok':Q.status===STAT.ex?'st-ex':'st-ip'}"><b>Status: ${esc(nb&&!L?'Needs bank statement':Q.status)}</b>${head}${prot}${P1.map(t=>' · '+t).join('')}</span>`}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-reopen],[data-ropgo],[data-ropno],[data-cagain]');if(!t)return;
   if(t.dataset.reopen){reopenAsk=t.dataset.reopen;render(true);setTimeout(()=>$('ropWhy')&&$('ropWhy').focus());return}
   if(t.dataset.ropno){reopenAsk=null;render(true);return}
   if(t.dataset.ropgo){const k=t.dataset.ropgo,m=reopenMonth(k,($('ropWhy')||{}).value);if(m){toast(m,4000);return}reopenAsk=null;render();toast(`${monName(k)} reopened. Its completed version is kept; changes are recorded.`,5000);return}
   if(t.dataset.cagain){const k=t.dataset.cagain,m=completeAgain(k);render();toast(m||`${monName(k)} completed again and protected.`,5000)}});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(!t)return;const to=t.dataset.go;
+  if(to==='files'){page='files';render(true);scrollTo(0,0);return}
   page=to==='review'?'matching':'schedules';if(to==='review')rvAll=false;render(true);
   const box=$(to==='review'?'rvBox':to==='classify'?'clsBox':'excBox');if(box){box.open=true;box.scrollIntoView({block:'start'})}});
 function bar(){
@@ -2236,11 +2242,11 @@ function workbook(k,allMonths){
     });
     const it={font:{italic:true,sz:11}};
     // An opening balance that was not supplied is said so, not shown as a figure built on zero (F6)
-    const FI=finIssues(kk,R),bkBad=FI.some(i=>i.t==='open'&&i.side==='bank'),cbBad=FI.some(i=>i.t==='open'&&i.side==='book'),NA=w=>T('Not available: '+w,{font:{italic:true,sz:11,bold:true}});
-    st.push([],[T('Balance on the bank statement (check)',it),'',bkBad?NA('bank statement opening balance not supplied'):NUM(R.actual/100,null,it)],[T('Difference',it),'',bkBad||cbBad?NA((bkBad&&cbBad?'opening balances':bkBad?'bank statement opening balance':'cashbook opening balance')+' not supplied'):NUM(R.diff/100,`C${r0+L.length+1}-C${at('fin')}`,it)]);
+    const FI=finIssues(kk,R),nbk=noBank(kk),bkBad=FI.some(i=>i.t==='open'&&i.side==='bank'),cbBad=FI.some(i=>i.t==='open'&&i.side==='book'),NA=w=>T('Not available: '+w,{font:{italic:true,sz:11,bold:true}});
+    st.push([],[T('Balance on the bank statement (check)',it),'',nbk?NA('no bank statement uploaded for this month'):bkBad?NA('bank statement opening balance not supplied'):NUM(R.actual/100,null,it)],[T('Difference',it),'',nbk?NA('no bank statement uploaded for this month'):bkBad||cbBad?NA((bkBad&&cbBad?'opening balances':bkBad?'bank statement opening balance':'cashbook opening balance')+' not supplied'):NUM(R.diff/100,`C${r0+L.length+1}-C${at('fin')}`,it)]);
     // Status of the month: anything short of Completed is marked provisional, with what keeps it open
     {const Q=statusOf(kk),P=pendSet(),u=R.unc.filter(x=>!P.has(x.id)),p=R.unc.filter(x=>P.has(x.id));
-      st.push([T('Status',it),T(Q.status===STAT.ok?'Completed':'PROVISIONAL: '+Q.status+(Q.status===STAT.ex?' (not fully reconciled)':''),{font:{italic:true,bold:Q.status!==STAT.ok}})]);
+      st.push([T('Status',it),T(Q.status===STAT.ok?'Completed':'PROVISIONAL: '+(nbk?'Needs bank statement (no bank statement uploaded for this month)':Q.status+(Q.status===STAT.ex?' (not fully reconciled)':'')),{font:{italic:true,bold:Q.status!==STAT.ok}})]);
       if(cbBad)st.push([T('The Balance as per Cashbook above is worked out from a cashbook opening balance of zero, because the opening balance was not supplied; it is not the cashbook balance.',{font:{italic:true,bold:true,sz:11}})]);
       for(const i of FI)st.push([T('Not reconciled: '+i.msg,it)]);
       if(p.length)st.push([T(`Lines in suggestions awaiting the officer, not in the schedules (${p.length})`,it),'',NUM(impactOf(p)/100,null,it)]);
