@@ -696,7 +696,10 @@ body:has(#app:not([hidden])){background:var(--canvas)}
 .snf .who button{flex:none;min-height:32px;padding:0 10px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:none;color:#fff;font-size:13px;font-weight:600;cursor:pointer}
 .snf .who button:hover{background:rgba(255,255,255,.12)}
 #app .wsh .off input[readonly]{background:var(--surf);cursor:default}
-@media print{.snf .who{display:none!important}}
+.snf .whoL{display:flex;gap:6px;margin:-6px 0 12px}.snf .whoL[hidden],.snf .whoL [hidden]{display:none}
+.snf .whoL a{flex:1;text-align:center;padding:6px 8px;border-radius:8px;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.85);text-decoration:none;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14)}
+.snf .whoL a:hover{background:rgba(255,255,255,.12);color:#fff}
+@media print{.snf .who,.snf .whoL{display:none!important}}
 </style>
 </head>
 <body>
@@ -709,7 +712,7 @@ body:has(#app:not([hidden])){background:var(--canvas)}
       <button type="button" data-start="clr"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h11a2 2 0 0 1 2 2v16H8a2 2 0 0 1-2-2zM6 19a2 2 0 0 1 2-2h11M10 7h5M10 11h5"/></svg><span>New ledger reconciliation</span></button>
     </nav>
     <div class="snr" id="navRecent" hidden></div>
-    <div class="snf"><form class="who" method="post" action="/logout" hidden><span class="whoN"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span><small>Signed in as</small><b></b></span></span><button type="submit">Sign out</button></form>
+    <div class="snf"><form class="who" method="post" action="/logout" hidden><span class="whoN"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span><small>Signed in as</small><b></b></span></span><button type="submit">Sign out</button></form><nav class="whoL" aria-label="Account" hidden><a href="/account">My account</a><a href="/users" data-adm hidden>Users</a></nav>
       <p class="priv"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Saved in this browser only. Nothing is sent to a server.</span></p>
       <div class="thm" role="group" aria-label="Appearance"><button data-thm="light" title="Light" aria-label="Light">☀</button><button data-thm="" title="Follow the computer's setting" aria-label="Automatic">Auto</button><button data-thm="dark" title="Dark" aria-label="Dark">☾</button></div>
     </div>
@@ -742,7 +745,7 @@ body:has(#app:not([hidden])){background:var(--canvas)}
   <nav class="snl"><a href="#home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Dashboard</span></a></nav>
   <p class="snh">This reconciliation</p>
   <nav class="ptabs" id="ptabs" aria-label="Steps"><button data-page="files">Upload</button><button data-page="matching">Review</button><button data-page="manual">Match</button><button data-page="schedules">Classify</button><button data-page="lists">Schedules</button><button data-page="statement">Statement</button><button data-page="history">History</button></nav>
-  <div class="snf"><form class="who" method="post" action="/logout" hidden><span class="whoN"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span><small>Signed in as</small><b></b></span></span><button type="submit">Sign out</button></form><p class="priv"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Saved in this browser only. Nothing is sent to a server.</span></p><div class="thm" role="group" aria-label="Appearance"><button data-thm="light" title="Light" aria-label="Light">☀</button><button data-thm="" title="Follow the computer's setting" aria-label="Automatic">Auto</button><button data-thm="dark" title="Dark" aria-label="Dark">☾</button></div></div>
+  <div class="snf"><form class="who" method="post" action="/logout" hidden><span class="whoN"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span><small>Signed in as</small><b></b></span></span><button type="submit">Sign out</button></form><nav class="whoL" aria-label="Account" hidden><a href="/account">My account</a><a href="/users" data-adm hidden>Users</a></nav><p class="priv"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Saved in this browser only. Nothing is sent to a server.</span></p><div class="thm" role="group" aria-label="Appearance"><button data-thm="light" title="Light" aria-label="Light">☀</button><button data-thm="" title="Follow the computer's setting" aria-label="Automatic">Auto</button><button data-thm="dark" title="Dark" aria-label="Dark">☾</button></div></div>
 </aside>
 <div class="amain">
 <header class="wsh" id="wsHead"><div class="wrap">
@@ -3089,7 +3092,9 @@ addEventListener('beforeprint',()=>document.querySelectorAll('#scheds details.mo
 window.claude?.use?.('downloads').then(d=>{dl=d}).catch(()=>{});
 if(/^https?:$/.test(location.protocol))fetch('/auth/me',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null).then(a=>{
   if(!a||!a.signedIn)return;const on=String(a.oracle||a.username||''),nm=String(a.name||on);AUTH={name:on&&nm!==on?`${nm} (Oracle no. ${on})`:nm};
-  document.querySelectorAll('.who').forEach(f=>{f.hidden=false;f.querySelector('b').textContent=nm;f.querySelector('small').textContent=on?'Oracle no. '+on:'Signed in'});
+  const rl=a.roleLabel&&a.role!=='user'?' · '+a.roleLabel:'';
+  document.querySelectorAll('.who').forEach(f=>{f.hidden=false;f.querySelector('b').textContent=nm;f.querySelector('small').textContent=(on?'Oracle no. '+on:'Signed in')+rl});
+  document.querySelectorAll('.whoL').forEach(n=>{n.hidden=false;n.querySelector('[data-adm]').hidden=!a.canManageUsers});
   if(!$('app').hidden)render();else document.querySelectorAll('[data-off]').forEach(i=>{i.readOnly=true;i.value=AUTH.name});
 }).catch(()=>{});
 }

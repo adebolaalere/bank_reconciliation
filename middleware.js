@@ -1,82 +1,216 @@
-// Sign-in for Reconciliation Suite (Vercel Routing Middleware).
+// Sign-in, roles and user management for Reconciliation Suite (Vercel Routing Middleware).
 //
 // Every request is checked here before any file of the app is sent. Without a valid session the visitor gets the
 // sign-in page; the app itself, its scripts and every other file in the project stay on the server.
 //
 // Settings, in the Vercel project's Environment Variables (never in this repository):
-//   BRS_USERS   the officers who may sign in, as JSON:
-//               {"<Oracle number>":{"n":"Full name","s":"<salt>","h":"<hash>","i":210000}, ...}
-//               Officers sign in with their Oracle number (digits only) and their own password.
-//               Make an entry for each officer with /setup-user (it works in the browser; the password never leaves it).
-//   BRS_SECRET  a long random value that signs sessions. /setup-user can make one. Changing it signs everyone out.
-// If either is missing or unreadable, nobody can sign in and the app is not served.
+//   BRS_SECRET    a long random value that signs sessions. /setup-user can make one. Changing it signs everyone out.
+//   BRS_USERS     emergency-access officers, as JSON: {"<Oracle number>":{"n":"Full name","s":"<salt>","h":"<hash>","i":210000}}
+//                 Made with /setup-user (the password never leaves the browser). They are always super admins and can
+//                 sign in even when the database cannot be reached. They cannot be changed from the web app.
+//   DATABASE_URL  the Neon connection string for the database holding the officers and officer_audit tables
+//                 (db/schema.sql). Without it only the emergency-access officers can sign in and nobody can add users.
+// If BRS_SECRET or BRS_USERS is missing or unreadable, nobody can sign in and the app is not served.
 //
-// Sessions last 8 hours. Removing an officer from BRS_USERS ends their session at their next request.
+// Roles: user (reconciliation only); admin (also adds users, disables them, resets their passwords and unlocks them,
+// but cannot touch admins or super admins); super admin (all of that for every account, and changes roles). There is
+// always at least one active super admin. Nobody changes their own role or status.
+//
+// Sessions last 8 hours. Disabling an officer, or resetting or changing their password, ends their sessions at their
+// next request. Five wrong passwords in a row lock an account for 15 minutes.
 
 const COOKIE = 'brs_s';
 const HOURS = 8;
+const ITER = 210000;
+const MAX_FAILS = 5;
+const LOCK_MINUTES = 15;
+const ROLES = { user: 'User', admin: 'Admin', super_admin: 'Super admin' };
+const ROLE_HELP = {
+  user: 'Reconciliation work only.',
+  admin: 'Also adds users, disables them, resets their passwords and unlocks them. Cannot change admins or super admins.',
+  super_admin: 'Everything, including managing admins and super admins and changing roles.',
+};
 
 const enc = new TextEncoder();
-const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const b64u = buf => b64(buf).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const next = () => new Response(null, { headers: { 'x-middleware-next': '1' } });
+const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const ORACLE = /^[0-9]{3,20}$/;
+const cleanOracle = v => String(v || '').replace(/\s+/g, '').toLowerCase().slice(0, 64);
 
 function settings() {
   const secret = process.env.BRS_SECRET || '';
   let users = null;
   try { users = JSON.parse(process.env.BRS_USERS || ''); } catch { users = null; }
   if (!users || typeof users !== 'object' || Array.isArray(users) || secret.length < 32) return null;
-  return { secret, users };
+  let db = null;
+  try {
+    const u = new URL(process.env.DATABASE_URL || '');
+    if (/^postgres(ql)?:$/.test(u.protocol) && u.hostname) db = process.env.DATABASE_URL;
+  } catch { db = null; }
+  return { secret, users, db };
 }
+const envUser = (cfg, u) => (own(cfg.users, u) ? cfg.users[u] : null);
 
-async function hmacKey(secret) {
-  return crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
+// ---- Database: Neon's SQL-over-HTTPS endpoint (the same one the @neondatabase/serverless driver uses) ----
+const INT_TYPES = [20, 21, 23];
+function rowsOf(r) {
+  const f = (r && r.fields) || [];
+  return ((r && r.rows) || []).map(a => {
+    const o = {};
+    f.forEach((x, i) => {
+      let v = Array.isArray(a) ? a[i] : a[x.name];
+      if (v !== null && v !== undefined) {
+        if (x.dataTypeID === 16) v = v === true || v === 't' || v === 'true';
+        else if (INT_TYPES.includes(x.dataTypeID)) v = Number(v);
+      }
+      o[x.name] = v;
+    });
+    return o;
+  });
 }
+async function neon(conn, body) {
+  const host = new URL(conn).hostname;
+  const res = await fetch('https://' + host.replace(/^[^.]+\./, 'api.') + '/sql', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Neon-Connection-String': conn, 'Neon-Raw-Text-Output': 'true', 'Neon-Array-Mode': 'true' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(10000),
+  });
+  let j = null;
+  try { j = await res.json(); } catch { j = null; }
+  if (!res.ok) { const e = new Error('Database: ' + ((j && j.message) || res.status)); e.code = j && j.code; throw e; }
+  return j;
+}
+const P = ps => ps.map(p => (p === null || p === undefined ? null : String(p)));
+const q = async (cfg, query, params = []) => rowsOf(await neon(cfg.db, { query, params: P(params) }));
+// Several statements in one transaction: all of them happen or none does
+const tx = async (cfg, list) => (await neon(cfg.db, { queries: list.map(([query, params = []]) => ({ query, params: P(params) })) })).results.map(rowsOf);
+const AUDIT = 'INSERT INTO officer_audit (actor, action, target, detail) VALUES ($1, $2, $3, $4)';
+const isDuplicate = e => e && (e.code === '23505' || /duplicate key|already exists/i.test(e.message || ''));
 
+// ---- Passwords: PBKDF2-SHA256, 210,000 rounds; only the salt and hash are stored ----
 async function pbkdf2(password, salt, iterations) {
   const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
   return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, key, 256));
 }
-
 function sameBytes(a, b) {
   if (a.length !== b.length) return false;
   let d = 0;
   for (let i = 0; i < a.length; i++) d |= a[i] ^ b[i];
   return d === 0;
 }
-
-// The password is checked against the officer's stored hash. An unknown username costs the same work, so the time
-// taken does not tell whether a username exists.
-async function checkPassword(cfg, username, password) {
-  const u = Object.prototype.hasOwnProperty.call(cfg.users, username) ? cfg.users[username] : null;
-  const salt = u && u.s ? unb64(u.s) : enc.encode('no-such-officer-salt');
-  const its = u && Number.isInteger(u.i) && u.i >= 100000 ? u.i : 210000;
-  const got = await pbkdf2(password, salt, its);
-  if (!u || !u.h) return null;
-  return sameBytes(got, unb64(u.h)) ? u : null;
+async function matches(password, salt, hash, its) {
+  try { return sameBytes(await pbkdf2(password, unb64(salt), Number(its) >= 100000 ? Number(its) : ITER), unb64(hash)); } catch { return false; }
+}
+// The same work for an Oracle number with no account, so the time taken does not tell whether it exists
+const burn = password => pbkdf2(password, enc.encode('no-such-officer-salt'), ITER);
+async function newHash(password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  return { salt: b64(salt), hash: b64(await pbkdf2(password, salt, ITER)), iterations: ITER };
+}
+// Temporary passwords: 12 characters that are easy to read out (no 0/O, 1/l/I), grouped in fours
+function tempPassword() {
+  const A = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789', out = [];
+  while (out.length < 12) for (const x of crypto.getRandomValues(new Uint8Array(24))) if (x < A.length * 4 && out.length < 12) out.push(A[x % A.length]);
+  return out.join('').replace(/(.{4})(?=.)/g, '$1-');
+}
+function passwordProblem(pw, oracle) {
+  if (pw.length < 10) return 'Use at least 10 characters.';
+  if (pw.length > 256) return 'Use at most 256 characters.';
+  if (pw.replace(/\s+/g, '') === oracle) return 'Do not use your Oracle number as your password.';
+  return '';
 }
 
-async function makeSession(cfg, username) {
-  const body = b64u(enc.encode(JSON.stringify({ u: username, e: Date.now() + HOURS * 3600e3 })));
+// ---- Sessions: a signed cookie naming the officer and a fingerprint of their current password hash ----
+async function hmacKey(secret) {
+  return crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
+}
+const fingerprint = async hash => b64u(await crypto.subtle.digest('SHA-256', enc.encode('v1:' + hash))).slice(0, 16);
+async function makeSession(cfg, username, kind, hash) {
+  const body = b64u(enc.encode(JSON.stringify({ u: username, k: kind, v: await fingerprint(hash), e: Date.now() + HOURS * 3600e3 })));
   const sig = await crypto.subtle.sign('HMAC', await hmacKey(cfg.secret), enc.encode(body));
   return body + '.' + b64u(sig);
 }
-
+// Returns the signed-in officer, or null. Throws if the database cannot be reached (the caller shows a 503 page).
 async function readSession(cfg, request) {
   const m = (request.headers.get('cookie') || '').match(new RegExp('(?:^|;\\s*)' + COOKIE + '=([^;]+)'));
   if (!m) return null;
   const [body, sig] = m[1].split('.');
   if (!body || !sig) return null;
+  let p;
   try {
-    const ok = await crypto.subtle.verify('HMAC', await hmacKey(cfg.secret), unb64u(sig), enc.encode(body));
-    if (!ok) return null;
-    const p = JSON.parse(new TextDecoder().decode(unb64u(body)));
-    if (!p || typeof p.u !== 'string' || !(p.e > Date.now())) return null;
-    const u = Object.prototype.hasOwnProperty.call(cfg.users, p.u) ? cfg.users[p.u] : null;
-    return u ? { username: p.u, name: u.n || p.u } : null;
+    if (!(await crypto.subtle.verify('HMAC', await hmacKey(cfg.secret), unb64u(sig), enc.encode(body)))) return null;
+    p = JSON.parse(new TextDecoder().decode(unb64u(body)));
   } catch { return null; }
+  if (!p || typeof p.u !== 'string' || typeof p.v !== 'string' || !(p.e > Date.now())) return null;
+  if (p.k === 'env') {
+    const eu = envUser(cfg, p.u);
+    if (!eu || !eu.h || p.v !== (await fingerprint(eu.h))) return null;
+    return { username: p.u, name: eu.n || p.u, role: 'super_admin', src: 'env', mustChange: false };
+  }
+  if (p.k !== 'db' || !cfg.db) return null;
+  const [r] = await q(cfg, 'SELECT oracle_no, full_name, role, hash, active, must_change_password FROM officers WHERE oracle_no = $1', [p.u]);
+  if (!r || !r.active || p.v !== (await fingerprint(r.hash))) return null;
+  return { username: r.oracle_no, name: r.full_name, role: r.role, src: 'db', mustChange: !!r.must_change_password };
+}
+
+const LOCKED_MSG = `Too many wrong passwords. This account is locked for ${LOCK_MINUTES} minutes. An administrator can unlock it sooner.`;
+const WRONG_MSG = 'The Oracle number or password is not right. Check them and try again.';
+const DB_DOWN_MSG = 'Sign-in cannot reach the user database right now. Try again in a minute.';
+
+async function signIn(cfg, username, password) {
+  const valid = ORACLE.test(username);
+  let row = null, dbDown = false;
+  if (valid && cfg.db) {
+    try {
+      [row] = await q(cfg, `SELECT oracle_no, full_name, role, salt, hash, iterations, active, failed_attempts,
+        (locked_until IS NOT NULL AND locked_until > now()) AS locked FROM officers WHERE oracle_no = $1`, [username]);
+    } catch { dbDown = true; }
+  }
+  const eu = valid ? envUser(cfg, username) : null;
+  if (row && row.locked) { await burn(password); return { error: LOCKED_MSG }; }
+  // Emergency access (BRS_USERS): always a super admin; works even when the database is down
+  if (eu && eu.s && eu.h && (await matches(password, eu.s, eu.h, eu.i))) {
+    if (cfg.db && !dbDown) {
+      try {
+        await tx(cfg, [
+          [`INSERT INTO officers (oracle_no, full_name, role, salt, hash, iterations, must_change_password, created_by, updated_by, last_sign_in)
+            VALUES ($1, $2, 'super_admin', $3, $4, $5, false, 'emergency access', 'emergency access', now())
+            ON CONFLICT (oracle_no) DO UPDATE SET role = 'super_admin', active = true, failed_attempts = 0, locked_until = NULL, last_sign_in = now()`,
+            [username, String(eu.n || username).slice(0, 120), eu.s, eu.h, eu.i || ITER]],
+          [AUDIT, [username, 'sign_in', username, 'emergency access']],
+        ]);
+      } catch { /* signing in matters more than the record */ }
+    }
+    return { ok: true, username, kind: 'env', hash: eu.h };
+  }
+  if (row) {
+    if (await matches(password, row.salt, row.hash, row.iterations)) {
+      if (!row.active) return { error: 'This account has been disabled. Contact your system administrator.' };
+      await tx(cfg, [
+        ['UPDATE officers SET failed_attempts = 0, locked_until = NULL, last_sign_in = now() WHERE oracle_no = $1', [username]],
+        [AUDIT, [username, 'sign_in', username, null]],
+      ]);
+      return { ok: true, username, kind: 'db', hash: row.hash };
+    }
+    if (row.failed_attempts + 1 >= MAX_FAILS) {
+      await tx(cfg, [
+        [`UPDATE officers SET failed_attempts = 0, locked_until = now() + interval '${LOCK_MINUTES} minutes' WHERE oracle_no = $1`, [username]],
+        [AUDIT, [username, 'locked', username, `${MAX_FAILS} wrong passwords in a row`]],
+      ]);
+      return { error: LOCKED_MSG };
+    }
+    await q(cfg, 'UPDATE officers SET failed_attempts = failed_attempts + 1 WHERE oracle_no = $1', [username]);
+    return { error: WRONG_MSG };
+  }
+  if (!eu) await burn(password);
+  if (dbDown && !eu) return { error: DB_DOWN_MSG, status: 503 };
+  return { error: WRONG_MSG };
 }
 
 const cookie = (value, maxAge) => `${COOKIE}=${value}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
@@ -237,16 +371,350 @@ function notConfigured() {
 <p class="help">Administrator: <a href="/setup-user">create officer entries</a>.</p></div>`, 503);
 }
 
+function unavailable() {
+  return page('Try again shortly', `<div class="card"><p class="hi">Please wait</p><h1>We can't reach the user database</h1>
+<p class="sub">Your work is safe. Wait a minute, then reload this page. If it keeps happening, contact your system administrator.</p>
+<p class="help"><a href="">Reload</a></p></div>`, 503, { 'Retry-After': '30' });
+}
+
+// ---- Pages for signed-in officers: My account and Users ----
+const isAdmin = who => who.role === 'admin' || who.role === 'super_admin';
+const parseTs = s => {
+  if (!s) return null;
+  const d = new Date(String(s).replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00'));
+  return isNaN(d) ? null : d;
+};
+const when = s => {
+  const d = parseTs(s);
+  return d ? d.toLocaleString('en-GB', { timeZone: 'Africa/Lagos', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+};
+
+function shell(title, who, inner, status = 200, extra = {}) {
+  const here = t => (t === title ? ' aria-current="page"' : '');
+  const nav = who.mustChange ? '' : `<a href="/">Reconciliation</a>${isAdmin(who) ? `<a href="/users"${here('Users')}>Users</a>` : ''}<a href="/account"${here('My account')}>My account</a>`;
+  return new Response(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)} · Reconciliation Suite</title><meta name="robots" content="noindex"><meta name="color-scheme" content="light dark">
+<style>
+:root{--brand:#0b5d35;--brand2:#0e7a45;--nav:#0a3f25;--nav2:#06301b;--gold:#c9971c;--gold2:#e2b546;--ink:#16201b;--mute:#5d6b63;--line:#d6ded9;--card:#fff;--canvas:#f4f6f5;--field:#fbfcfb;--bad:#a3261b;--warn:#8a5a00;--focus:rgba(11,93,53,.22);--soft:#eef3f0}
+@media (prefers-color-scheme:dark){:root{--brand:#3fb77a;--brand2:#56c78c;--ink:#e6ece8;--mute:#9aa8a0;--line:#2b3832;--card:#151d19;--canvas:#0d1310;--field:#111814;--bad:#ff8a7a;--warn:#e2b546;--focus:rgba(63,183,122,.28);--soft:#1a2520}}
+*{box-sizing:border-box}html,body{margin:0}
+body{font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--canvas);-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
+.ic{width:18px;height:18px;flex:none}
+header{background:linear-gradient(165deg,var(--nav),var(--nav2));color:#fff}
+.bar{max-width:1180px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;margin-right:auto}
+.mark{width:38px;height:38px;border-radius:10px;background:linear-gradient(160deg,var(--gold2),var(--gold));color:#1d1606;font-weight:800;display:grid;place-items:center;flex:none}
+.brand b{font-size:13px;letter-spacing:.14em}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:rgba(255,255,255,.82);text-decoration:none;padding:8px 12px;border-radius:8px;font-weight:600;font-size:14px}
+nav a:hover{background:rgba(255,255,255,.1);color:#fff}nav a[aria-current]{background:rgba(255,255,255,.14);color:#fff}
+.me{display:flex;align-items:center;gap:12px;font-size:13px;color:rgba(255,255,255,.75)}
+.me b{color:#fff;font-weight:650}
+.me button{min-height:34px;padding:0 12px;border-radius:8px;border:1px solid rgba(255,255,255,.28);background:none;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.me button:hover{background:rgba(255,255,255,.12)}
+main{flex:1;width:100%;max-width:1180px;margin:0 auto;padding:30px 24px 56px}
+h1{font-size:28px;line-height:1.2;letter-spacing:-.02em;margin:0 0 6px}
+h2{font-size:18px;margin:0 0 4px}
+.lead{color:var(--mute);margin:0 0 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:0 0 20px;box-shadow:0 1px 2px rgba(16,24,20,.04)}
+.card>.sub{color:var(--mute);margin:0 0 16px;font-size:14px}
+.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 20px}
+.roles div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:13.5px;color:var(--mute)}
+.roles b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr) auto;gap:14px;align-items:end}
+label{display:block;font-weight:600;font-size:13.5px;margin:0 0 6px}
+input,select{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:9px;font:inherit;color:inherit;background:var(--field)}
+input:focus,select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px var(--focus)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:9px;border:0;background:linear-gradient(180deg,var(--brand2),var(--brand));color:#fff;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
+@media (prefers-color-scheme:dark){.btn{color:#04170c}}
+.btn.q{background:none;border:1px solid var(--line);color:var(--ink);font-weight:600;min-height:36px;padding:0 12px;font-size:13.5px}
+.btn.q:hover{border-color:var(--brand);color:var(--brand)}
+.btn.bad{color:var(--bad)}.btn.bad:hover{border-color:var(--bad);color:var(--bad)}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.msg{display:flex;gap:10px;align-items:flex-start;border-radius:10px;padding:12px 14px;margin:0 0 20px;font-size:14px}
+.msg .ic{margin-top:1px}
+.err{background:color-mix(in srgb,var(--bad) 9%,var(--card));border:1px solid color-mix(in srgb,var(--bad) 30%,transparent);color:var(--bad)}
+.ok{background:color-mix(in srgb,var(--brand) 9%,var(--card));border:1px solid color-mix(in srgb,var(--brand) 28%,transparent);color:var(--brand)}
+.note{background:color-mix(in srgb,var(--gold) 12%,var(--card));border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);color:var(--ink)}
+.temp{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0 4px}
+.temp code{font:600 20px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.06em;padding:8px 14px;border-radius:8px;background:var(--card);border:1px dashed var(--brand);color:var(--ink);user-select:all}
+.tw{overflow-x:auto;margin:0 -24px;padding:0 24px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:700;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td small{display:block;color:var(--mute);font-size:12.5px}
+.num{font-variant-numeric:tabular-nums}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;margin:0 4px 4px 0;border:1px solid transparent}
+.t-super_admin{background:color-mix(in srgb,var(--gold) 18%,var(--card));color:var(--warn);border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
+.t-admin{background:color-mix(in srgb,var(--brand) 12%,var(--card));color:var(--brand);border-color:color-mix(in srgb,var(--brand) 35%,transparent)}
+.t-user{background:var(--soft);color:var(--mute);border-color:var(--line)}
+.s-on{color:var(--brand)}.s-off{color:var(--bad)}.s-wait{color:var(--warn)}
+.s-on,.s-off,.s-wait{font-weight:650;font-size:13.5px}
+details.mg summary{cursor:pointer;color:var(--brand);font-weight:650;font-size:13.5px;list-style:none;padding:4px 0}
+details.mg summary::-webkit-details-marker{display:none}
+details.mg summary::after{content:" ▾"}details.mg[open] summary::after{content:" ▴"}
+.acts{display:grid;gap:10px;margin-top:10px;min-width:260px}
+.acts form{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.acts input,.acts select{min-height:36px;flex:1 1 140px;width:auto;font-size:14px}
+.none{color:var(--mute);font-size:13px}
+.log td{font-size:13.5px}.log td:first-child{white-space:nowrap;color:var(--mute)}
+.narrow{max-width:520px}
+.fld{margin-bottom:16px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0 0 4px;font-size:14px}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:600}
+.hint{color:var(--mute);font-size:13px;margin:6px 0 0}
+footer{color:var(--mute);font-size:12.5px;text-align:center;padding:18px}
+@media (max-width:860px){.grid{grid-template-columns:1fr 1fr}.roles{grid-template-columns:1fr}}
+@media (max-width:560px){.grid{grid-template-columns:1fr}.bar{padding:12px 16px}main{padding:22px 16px 40px}.card{padding:18px 16px}.tw{margin:0 -16px;padding:0 16px}}
+</style></head><body>
+<header><div class="bar"><a class="brand" href="/"><span class="mark" aria-hidden="true">RS</span><b>RECONCILIATION SUITE</b></a><nav aria-label="Main">${nav}</nav>
+<form class="me" method="post" action="/logout"><span><b>${esc(who.name)}</b> · ${esc(ROLES[who.role] || who.role)}</span><button type="submit">Sign out</button></form></div></header>
+<main>${inner}</main>
+<footer>Reconciliation Suite · Authorised officers only</footer>
+<script>
+document.addEventListener('submit',e=>{const m=e.target.getAttribute('data-confirm');if(m&&!confirm(m))e.preventDefault()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;navigator.clipboard&&navigator.clipboard.writeText(b.getAttribute('data-copy')).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)})});
+</script>
+</body></html>`, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', ...NOSTORE, ...extra } });
+}
+
+const flashHTML = f => {
+  if (!f) return '';
+  if (f.error) return `<p class="msg err" role="alert">${ic('alert')}<span>${esc(f.error)}</span></p>`;
+  let h = `<div class="msg ok" role="status">${ic('check')}<div><span>${esc(f.ok)}</span>`;
+  if (f.temp) h += `<div class="temp"><code>${esc(f.temp)}</code><button class="btn q" type="button" data-copy="${esc(f.temp)}">Copy</button></div>
+<span style="color:var(--ink)">Give this temporary password to ${esc(f.forName)} in person or by phone, not by email. They will choose their own password when they first sign in. It will not be shown again.</span>`;
+  return h + '</div></div>';
+};
+
+// What the signed-in officer may do to an account
+function canManage(cfg, who, t) {
+  if (t.oracle_no === who.username) return false;     // own account: only through My account
+  if (envUser(cfg, t.oracle_no)) return false;          // emergency access: managed in Vercel
+  return who.role === 'super_admin' || (who.role === 'admin' && t.role === 'user');
+}
+const rolesFor = who => (who.role === 'super_admin' ? ['user', 'admin', 'super_admin'] : ['user']);
+const ACTION_TEXT = {
+  add: 'Added', role: 'Changed role of', disable: 'Disabled', enable: 'Enabled', reset_password: 'Reset the password of',
+  unlock: 'Unlocked', rename: 'Renamed', change_password: 'Changed own password', sign_in: 'Signed in', locked: 'Account locked',
+};
+
+async function usersPage(cfg, who, flash = null, status = 200) {
+  const envList = Object.keys(cfg.users);
+  if (!cfg.db) {
+    return shell('Users', who, `<h1>Users</h1><p class="lead">Add officers and choose what each one can do.</p>${flashHTML(flash)}
+<div class="card"><h2>The user database is not connected yet</h2><p class="sub">To add officers from here, the administrator adds DATABASE_URL (the Neon connection string) to the Vercel project's Environment Variables and redeploys.</p>
+<p class="sub" style="margin:0">Until then only the emergency-access officers set in Vercel can sign in: ${envList.map(esc).join(', ') || 'none'}.</p></div>`, status);
+  }
+  const rows = await q(cfg, `SELECT oracle_no, full_name, role, active, must_change_password, (locked_until IS NOT NULL AND locked_until > now()) AS locked,
+    last_sign_in, created_at, created_by FROM officers`);
+  const order = { super_admin: 0, admin: 1, user: 2 };
+  rows.sort((a, b) => (b.active - a.active) || (order[a.role] - order[b.role]) || String(a.full_name).localeCompare(String(b.full_name)));
+  for (const k of envList) if (!rows.some(r => r.oracle_no === k)) rows.unshift({ oracle_no: k, full_name: cfg.users[k].n || k, role: 'super_admin', active: true, env: true, never: true });
+  const names = Object.fromEntries(rows.map(r => [r.oracle_no, r.full_name]));
+  const log = await q(cfg, 'SELECT at, actor, action, target, detail FROM officer_audit ORDER BY id DESC LIMIT 40');
+  const roleOpts = (sel, list) => list.map(r => `<option value="${r}"${r === sel ? ' selected' : ''}>${ROLES[r]}</option>`).join('');
+  const hid = (act, o) => `<input type="hidden" name="do" value="${act}"><input type="hidden" name="oracle" value="${esc(o)}">`;
+
+  const body = rows.map(r => {
+    const env = r.env || !!envUser(cfg, r.oracle_no);
+    const status = !r.active ? '<span class="s-off">Disabled</span>' : r.locked ? '<span class="s-off">Locked</span>'
+      : r.must_change_password ? '<span class="s-wait">Must choose a password</span>' : '<span class="s-on">Active</span>';
+    let acts;
+    if (r.oracle_no === who.username) acts = '<span class="none">You. Use <a href="/account">My account</a>.</span>';
+    else if (env) acts = '<span class="none">Emergency access, set in Vercel</span>';
+    else if (!canManage(cfg, who, r)) acts = '<span class="none">Only a super admin can change this account</span>';
+    else {
+      const first = esc(String(r.full_name).split(' ')[0]);
+      acts = `<details class="mg"><summary>Manage</summary><div class="acts">
+${who.role === 'super_admin' ? `<form method="post" action="/users">${hid('role', r.oracle_no)}<select name="role" aria-label="Role for ${esc(r.full_name)}">${roleOpts(r.role, rolesFor(who))}</select><button class="btn q" type="submit">Change role</button></form>` : ''}
+<form method="post" action="/users">${hid('rename', r.oracle_no)}<input name="full_name" value="${esc(r.full_name)}" maxlength="120" aria-label="Full name for ${esc(r.oracle_no)}" required><button class="btn q" type="submit">Rename</button></form>
+<form method="post" action="/users" data-confirm="Make a new temporary password for ${esc(r.full_name)}? Their current password stops working and they are signed out.">${hid('reset', r.oracle_no)}<button class="btn q" type="submit">Reset password</button></form>
+${r.locked ? `<form method="post" action="/users">${hid('unlock', r.oracle_no)}<button class="btn q" type="submit">Unlock</button></form>` : ''}
+${r.active ? `<form method="post" action="/users" data-confirm="Disable ${esc(r.full_name)}? ${first} is signed out and cannot sign in until enabled again.">${hid('disable', r.oracle_no)}<button class="btn q bad" type="submit">Disable</button></form>`
+          : `<form method="post" action="/users">${hid('enable', r.oracle_no)}<button class="btn q" type="submit">Enable</button></form>`}
+</div></details>`;
+    }
+    return `<tr><td><b>${esc(r.full_name)}</b>${r.oracle_no === who.username ? ' <small style="display:inline">(you)</small>' : ''}<small class="num">Oracle no. ${esc(r.oracle_no)}</small></td>
+<td><span class="tag t-${r.role}">${ROLES[r.role] || esc(r.role)}</span>${env ? '<span class="tag t-user">Emergency access</span>' : ''}</td><td>${status}</td>
+<td class="num">${r.never ? '<span class="none">Not yet</span>' : esc(when(r.last_sign_in)) || '<span class="none">Not yet</span>'}</td><td>${acts}</td></tr>`;
+  }).join('');
+
+  const logRows = log.map(l => `<tr><td class="num">${esc(when(l.at))}</td><td>${esc(names[l.actor] || l.actor)}</td><td>${esc(ACTION_TEXT[l.action] || l.action)}${l.target && l.target !== l.actor ? ' ' + esc(names[l.target] || l.target) + ` <small style="display:inline">(${esc(l.target)})</small>` : ''}${l.detail ? `<small>${esc(l.detail)}</small>` : ''}</td></tr>`).join('');
+
+  return shell('Users', who, `<h1>Users</h1><p class="lead">Add officers and choose what each one can do. Officers sign in with their Oracle number.</p>
+${flashHTML(flash)}
+<div class="roles">${Object.keys(ROLES).map(r => `<div><b>${ROLES[r]}</b>${ROLE_HELP[r]}</div>`).join('')}</div>
+<section class="card" aria-labelledby="addh"><h2 id="addh">Add an officer</h2><p class="sub">They get a temporary password to give them in person. They choose their own password when they first sign in.</p>
+<form method="post" action="/users" class="grid" autocomplete="off"><input type="hidden" name="do" value="add">
+<div><label for="ao">Oracle number</label><input id="ao" name="oracle" inputmode="numeric" pattern="[0-9 ]{3,24}" required placeholder="e.g. 100234"></div>
+<div><label for="an">Full name</label><input id="an" name="full_name" maxlength="120" required placeholder="As it should appear on reports"></div>
+<div><label for="ar">Role</label><select id="ar" name="role">${roleOpts('user', rolesFor(who))}</select></div>
+<div><button class="btn" type="submit">Add officer</button></div></form></section>
+<section class="card" aria-labelledby="listh"><h2 id="listh">Officers</h2><p class="sub">${rows.length} account${rows.length === 1 ? '' : 's'}.</p>
+<div class="tw"><table><thead><tr><th>Officer</th><th>Role</th><th>Status</th><th>Last sign-in</th><th>Actions</th></tr></thead><tbody>${body}</tbody></table></div></section>
+<section class="card" aria-labelledby="logh"><h2 id="logh">Recent activity</h2><p class="sub">The last 40 sign-ins and account changes. Times are Lagos time.</p>
+${log.length ? `<div class="tw"><table class="log"><tbody>${logRows}</tbody></table></div>` : '<p class="none">Nothing yet.</p>'}</section>`, status);
+}
+
+async function usersAction(cfg, who, f) {
+  const act = String(f.get('do') || '');
+  const oracle = cleanOracle(f.get('oracle'));
+  const fail = error => ({ error });
+  if (act === 'add') {
+    const name = String(f.get('full_name') || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+    const role = String(f.get('role') || 'user');
+    if (!ORACLE.test(oracle)) return fail('Enter the Oracle number: digits only, 3 to 20 of them.');
+    if (!name) return fail('Enter the officer\'s full name.');
+    if (!rolesFor(who).includes(role)) return fail('Only a super admin can add admins or super admins.');
+    if (envUser(cfg, oracle)) return fail(`Oracle number ${oracle} is an emergency-access account set in Vercel.`);
+    const temp = tempPassword(), h = await newHash(temp);
+    try {
+      await tx(cfg, [
+        [`INSERT INTO officers (oracle_no, full_name, role, salt, hash, iterations, must_change_password, created_by, updated_by)
+          VALUES ($1, $2, $3, $4, $5, $6, true, $7, $7)`, [oracle, name, role, h.salt, h.hash, h.iterations, who.username]],
+        [AUDIT, [who.username, 'add', oracle, ROLES[role]]],
+      ]);
+    } catch (e) {
+      if (isDuplicate(e)) return fail(`Oracle number ${oracle} already has an account. Find it in the list below.`);
+      throw e;
+    }
+    return { ok: `Added ${name} (Oracle no. ${oracle}) as ${(ROLES[role] === 'Admin' ? 'an ' : 'a ') + ROLES[role]}.`, temp, forName: name };
+  }
+
+  const [t] = ORACLE.test(oracle) ? await q(cfg, 'SELECT oracle_no, full_name, role, active FROM officers WHERE oracle_no = $1', [oracle]) : [];
+  if (!t) return fail('That account was not found. It may have been changed by someone else; the list below is up to date.');
+  if (!canManage(cfg, who, t)) return fail(t.oracle_no === who.username ? 'You cannot change your own account here. Use My account.' : 'Only a super admin can change admins and super admins.');
+  // Never leave the suite without an active super admin. Emergency-access officers in Vercel count.
+  const others = Object.keys(cfg.users).filter(k => k !== t.oracle_no).length;
+  const keepSuper = n => `(role <> 'super_admin' OR $${n}::int + (SELECT count(*) FROM officers WHERE role = 'super_admin' AND active AND oracle_no <> $1) > 0)`;
+  const one = async (sql, params, action, detail, okText) => {
+    const [res] = await tx(cfg, [[sql, params]]);
+    if (!res.length) return null;
+    await q(cfg, AUDIT, [who.username, action, t.oracle_no, detail]);
+    return { ok: okText };
+  };
+  const aAn = r => (ROLES[r] === 'Admin' ? 'an' : 'a') + ' ' + ROLES[r];
+
+  if (act === 'role') {
+    const role = String(f.get('role') || '');
+    if (who.role !== 'super_admin') return fail('Only a super admin can change roles.');
+    if (!ROLES[role]) return fail('Choose a role.');
+    if (role === t.role) return { ok: `${t.full_name} is already ${aAn(role)}.` };
+    // "AND role = $3": a change someone else made meanwhile is not overwritten
+    return (await one(`UPDATE officers SET role = $4, updated_at = now(), updated_by = $2 WHERE oracle_no = $1 AND role = $3 AND ${keepSuper(5)} RETURNING oracle_no`,
+      [t.oracle_no, who.username, t.role, role, others], 'role', `${ROLES[t.role]} to ${ROLES[role]}`, `${t.full_name} is now ${aAn(role)}.`))
+      || fail('There must always be at least one active super admin, so this role cannot be changed.');
+  }
+  if (act === 'disable') {
+    if (!t.active) return { ok: `${t.full_name} is already disabled.` };
+    return (await one(`UPDATE officers SET active = false, updated_at = now(), updated_by = $2 WHERE oracle_no = $1 AND role = $3 AND active AND ${keepSuper(4)} RETURNING oracle_no`,
+      [t.oracle_no, who.username, t.role, others], 'disable', null, `${t.full_name} is disabled and has been signed out.`))
+      || fail('There must always be at least one active super admin, so this account cannot be disabled.');
+  }
+  if (act === 'enable') {
+    return (await one('UPDATE officers SET active = true, failed_attempts = 0, locked_until = NULL, updated_at = now(), updated_by = $2 WHERE oracle_no = $1 AND NOT active RETURNING oracle_no',
+      [t.oracle_no, who.username], 'enable', null, `${t.full_name} can sign in again.`)) || { ok: `${t.full_name} is already enabled.` };
+  }
+  if (act === 'unlock') {
+    return (await one('UPDATE officers SET failed_attempts = 0, locked_until = NULL, updated_at = now(), updated_by = $2 WHERE oracle_no = $1 RETURNING oracle_no',
+      [t.oracle_no, who.username], 'unlock', null, `${t.full_name} is unlocked and can try again now.`)) || fail('That account was not found.');
+  }
+  if (act === 'rename') {
+    const name = String(f.get('full_name') || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+    if (!name) return fail('Enter the full name.');
+    if (name === t.full_name) return { ok: 'The name is unchanged.' };
+    return (await one('UPDATE officers SET full_name = $3, updated_at = now(), updated_by = $2 WHERE oracle_no = $1 RETURNING oracle_no',
+      [t.oracle_no, who.username, name], 'rename', `${t.full_name} to ${name}`, `Renamed to ${name}.`)) || fail('That account was not found.');
+  }
+  if (act === 'reset') {
+    const temp = tempPassword(), h = await newHash(temp);
+    const r = await one(`UPDATE officers SET salt = $3, hash = $4, iterations = $5, must_change_password = true, failed_attempts = 0, locked_until = NULL,
+      updated_at = now(), updated_by = $2 WHERE oracle_no = $1 RETURNING oracle_no`, [t.oracle_no, who.username, h.salt, h.hash, h.iterations], 'reset_password', null,
+      `New temporary password for ${t.full_name} (Oracle no. ${t.oracle_no}). Their old password no longer works and they have been signed out.`);
+    return r ? { ...r, temp, forName: t.full_name } : fail('That account was not found.');
+  }
+  return fail('Unknown action.');
+}
+
+async function accountPage(cfg, who, flash = null, status = 200, extra = {}) {
+  let row = null;
+  if (cfg.db) [row] = await q(cfg, 'SELECT last_sign_in, created_at FROM officers WHERE oracle_no = $1', [who.username]);
+  const canChange = !!(cfg.db && row);
+  const first = who.mustChange;
+  return shell('My account', who, `<div class="narrow"><h1>${first ? 'Choose your password' : 'My account'}</h1>
+<p class="lead">${first ? 'You signed in with a temporary password. Choose your own password to continue.' : 'Your details and your password.'}</p>
+${flashHTML(flash)}
+${first ? '' : `<section class="card"><dl class="kv"><dt>Name</dt><dd>${esc(who.name)}</dd><dt>Oracle number</dt><dd class="num">${esc(who.username)}</dd>
+<dt>Role</dt><dd><span class="tag t-${who.role}">${ROLES[who.role]}</span></dd>${row && row.created_at ? `<dt>Account since</dt><dd>${esc(when(row.created_at))}</dd>` : ''}</dl>
+<p class="hint">${ROLE_HELP[who.role]}${who.role === 'user' ? ' To change your name or role, contact your system administrator.' : ''}</p></section>`}
+<section class="card"><h2>${first ? 'Your new password' : 'Change your password'}</h2>
+${canChange ? `<p class="sub">At least 10 characters. A short sentence is easy to remember and hard to guess.${who.src === 'env' ? ' Your emergency-access password, set in Vercel, keeps working as well.' : ''}</p>
+<form method="post" action="/account" autocomplete="on">
+<input type="text" name="username" value="${esc(who.username)}" autocomplete="username" hidden>
+<div class="fld"><label for="c0">${first ? 'Temporary password' : 'Current password'}</label><input id="c0" name="current" type="password" autocomplete="current-password" required${first ? ' autofocus' : ''}></div>
+<div class="fld"><label for="c1">New password</label><input id="c1" name="new1" type="password" autocomplete="new-password" minlength="10" required></div>
+<div class="fld"><label for="c2">New password again</label><input id="c2" name="new2" type="password" autocomplete="new-password" minlength="10" required></div>
+<button class="btn" type="submit">${first ? 'Save and continue' : 'Change password'}</button></form>`
+    : `<p class="sub" style="margin:0">Your password is an emergency-access password set in Vercel. ${cfg.db ? 'Sign out and sign in again once, then you can change it here.' : 'Make a new entry with /setup-user and update BRS_USERS in Vercel.'}</p>`}
+</section></div>`, status, extra);
+}
+
+async function accountAction(cfg, who, f) {
+  const current = String(f.get('current') || '').slice(0, 256), n1 = String(f.get('new1') || ''), n2 = String(f.get('new2') || '');
+  if (!cfg.db) return { flash: { error: 'Passwords cannot be changed here until the user database is connected.' } };
+  const [row] = await q(cfg, 'SELECT salt, hash, iterations FROM officers WHERE oracle_no = $1', [who.username]);
+  if (!row) return { flash: { error: 'Your account was not found in the user database. Sign out and sign in again.' } };
+  if (!(await matches(current, row.salt, row.hash, row.iterations))) {
+    await new Promise(r => setTimeout(r, 800));
+    return { flash: { error: (who.mustChange ? 'The temporary password' : 'Your current password') + ' is not right.' }, status: 400 };
+  }
+  if (n1 !== n2) return { flash: { error: 'The two new passwords are not the same.' }, status: 400 };
+  const bad = passwordProblem(n1, who.username);
+  if (bad) return { flash: { error: bad }, status: 400 };
+  if (n1 === current) return { flash: { error: 'Choose a password different from the ' + (who.mustChange ? 'temporary' : 'current') + ' one.' }, status: 400 };
+  const h = await newHash(n1);
+  await tx(cfg, [
+    [`UPDATE officers SET salt = $2, hash = $3, iterations = $4, must_change_password = false, failed_attempts = 0, locked_until = NULL,
+      updated_at = now(), updated_by = $1 WHERE oracle_no = $1`, [who.username, h.salt, h.hash, h.iterations]],
+    [AUDIT, [who.username, 'change_password', who.username, null]],
+  ]);
+  // A database session is tied to the password, so give this browser a new one; other browsers are signed out
+  const setCookie = who.src === 'db' ? { 'Set-Cookie': cookie(await makeSession(cfg, who.username, 'db', h.hash), HOURS * 3600) } : {};
+  return { done: true, setCookie };
+}
+
+const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', ...NOSTORE } });
+const wantsPage = request => request.method === 'GET' && (request.headers.get('accept') || '').includes('text/html');
+// Forms on this site only: a page on another site cannot post to it in an officer's name
+function crossSite(request, url) {
+  const o = request.headers.get('origin');
+  if (o && o !== 'null' && o !== url.origin) return true;
+  const s = request.headers.get('sec-fetch-site');
+  return !!(s && s !== 'same-origin' && s !== 'none');
+}
+
 export default async function middleware(request) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, '') || '/';
 
-  // The page that makes officer entries works in the browser and holds no secrets
+  // The page that makes emergency-access entries works in the browser and holds no secrets
   if (path === '/setup-user' || path === '/setup-user.html' || path === '/favicon.ico' || path === '/robots.txt') return next();
 
   const cfg = settings();
   if (!cfg) return notConfigured();
+  if (request.method === 'POST' && crossSite(request, url)) return new Response('Request refused', { status: 403, headers: NOSTORE });
 
+  try {
+    return await route(cfg, request, url, path);
+  } catch (e) {
+    console.error('brs-auth', e && e.message);
+    if (wantsPage(request) || request.method === 'POST') return unavailable();
+    return json({ error: 'unavailable' }, 503);
+  }
+}
+
+async function route(cfg, request, url, path) {
   if (path === '/logout') {
     if (request.method !== 'POST') return Response.redirect(new URL('/login', url), 303);
     return new Response(null, { status: 303, headers: { Location: '/login?out=1', 'Set-Cookie': cookie('', 0), ...NOSTORE } });
@@ -256,31 +724,64 @@ export default async function middleware(request) {
     if (request.method === 'POST') {
       let f;
       try { f = await request.formData(); } catch { f = new FormData(); }
-      const username = String(f.get('username') || '').replace(/\s+/g, '').toLowerCase().slice(0, 64); // the Oracle number
+      const username = cleanOracle(f.get('username')); // the Oracle number
       const password = String(f.get('password') || '').slice(0, 256);
       const nextPath = safeNext(String(f.get('next') || '/'));
-      const u = username && password ? await checkPassword(cfg, username, password) : null;
-      if (!u) {
-        await new Promise(r => setTimeout(r, 800)); // slows repeated guessing
-        return loginPage({ error: 'The Oracle number or password is not right. Check them and try again.', username, nextPath }, 401);
+      const r = username && password ? await signIn(cfg, username, password) : { error: WRONG_MSG };
+      if (!r.ok) {
+        await new Promise(res => setTimeout(res, 800)); // slows repeated guessing
+        return loginPage({ error: r.error, username, nextPath }, r.status || 401);
       }
-      return new Response(null, { status: 303, headers: { Location: nextPath, 'Set-Cookie': cookie(await makeSession(cfg, username), HOURS * 3600), ...NOSTORE } });
+      return new Response(null, { status: 303, headers: { Location: nextPath, 'Set-Cookie': cookie(await makeSession(cfg, r.username, r.kind, r.hash), HOURS * 3600), ...NOSTORE } });
     }
-    if (await readSession(cfg, request)) return Response.redirect(new URL(safeNext(url.searchParams.get('next') || '/'), url), 303);
+    let who = null;
+    try { who = await readSession(cfg, request); } catch { who = null; }
+    if (who) return Response.redirect(new URL(safeNext(url.searchParams.get('next') || '/'), url), 303);
     return loginPage({ info: url.searchParams.get('out') ? 'You have signed out.' : '', nextPath: safeNext(url.searchParams.get('next') || '/') });
   }
 
   const who = await readSession(cfg, request);
 
-  // Who is signed in, for the app's Officer field
   if (path === '/auth/me') {
-    if (!who) return new Response(JSON.stringify({ signedIn: false }), { status: 401, headers: { 'Content-Type': 'application/json', ...NOSTORE } });
-    return new Response(JSON.stringify({ signedIn: true, username: who.username, oracle: who.username, name: who.name }), { headers: { 'Content-Type': 'application/json', ...NOSTORE } });
+    if (!who) return json({ signedIn: false }, 401);
+    return json({ signedIn: true, username: who.username, oracle: who.username, name: who.name, role: who.role, roleLabel: ROLES[who.role], canManageUsers: isAdmin(who), mustChange: who.mustChange });
   }
 
-  if (who) return next();
-  const wantsPage = request.method === 'GET' && (request.headers.get('accept') || '').includes('text/html');
-  if (!wantsPage) return new Response('Sign in required', { status: 401, headers: NOSTORE });
-  const back = path === '/' ? '' : '?next=' + encodeURIComponent(url.pathname + url.search);
-  return Response.redirect(new URL('/login' + back, url), 303);
+  if (!who) {
+    if (!wantsPage(request)) return new Response('Sign in required', { status: 401, headers: NOSTORE });
+    const back = path === '/' ? '' : '?next=' + encodeURIComponent(url.pathname + url.search);
+    return Response.redirect(new URL('/login' + back, url), 303);
+  }
+
+  if (path === '/account') {
+    if (request.method === 'POST') {
+      const r = await accountAction(cfg, who, await request.formData());
+      if (r.done) {
+        if (who.mustChange) return new Response(null, { status: 303, headers: { Location: '/', ...r.setCookie, ...NOSTORE } });
+        return accountPage(cfg, { ...who, mustChange: false }, { ok: 'Your password has been changed. Other browsers where you were signed in have been signed out.' }, 200, r.setCookie);
+      }
+      return accountPage(cfg, who, r.flash, r.status || 200);
+    }
+    return accountPage(cfg, who);
+  }
+
+  // A temporary password must be replaced before anything else
+  if (who.mustChange) {
+    if (wantsPage(request)) return Response.redirect(new URL('/account', url), 303);
+    return new Response('Choose your password first', { status: 403, headers: NOSTORE });
+  }
+
+  if (path === '/users') {
+    if (!isAdmin(who)) {
+      return shell('Users', who, `<h1>Users</h1><p class="msg err" role="alert">${ic('alert')}<span>Only admins and super admins can manage users. Contact your system administrator if you need access.</span></p>`, 403);
+    }
+    if (request.method === 'POST') {
+      if (!cfg.db) return usersPage(cfg, who, { error: 'The user database is not connected.' }, 400);
+      const flash = await usersAction(cfg, who, await request.formData());
+      return usersPage(cfg, who, flash, flash.error ? 400 : 200);
+    }
+    return usersPage(cfg, who);
+  }
+
+  return next();
 }
