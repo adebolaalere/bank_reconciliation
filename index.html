@@ -2411,7 +2411,7 @@ $('wsBox').addEventListener('click',e=>{
   if(e.target.closest('[data-nocancel]')){renderHome();return}
   const d=e.target.closest('[data-del]');if(!d)return;
   // A reconciliation with completed months is archived with a reason, not deleted (F2)
-  {const w=WS.list.find(x=>x.id===d.dataset.del);if(w&&!d.dataset.chk){d.dataset.chk=1;
+  {const w=WS.list.find(x=>x.id===d.dataset.del);if(w&&w.prot===false)d.dataset.chk=1;if(w&&!d.dataset.chk){d.dataset.chk=1;
     (w.prot!=null?Promise.resolve(w.prot):wsGet(w.id).then(protOf,()=>true)).then(p=>{if(!p){d.click();return}
       d.parentNode.innerHTML=`<input type="text" data-why placeholder="Reason for archiving (required)" style="min-width:220px"><button class="pri" data-arch="${esc(w.id)}">Archive</button><button data-nocancel>Cancel</button>`;
       toast('This reconciliation has completed months, so it is archived instead of deleted. Give the reason; it can be restored later.',6000)});return}}

@@ -1,8 +1,8 @@
 {
  "app": {
-  "sha256": "2a7fb46bac32a2dd8fb80029f11d65554b3cb809ee639b175b6db95f096efff0",
-  "commit": "cd4d28a",
-  "indexHtmlEdited": false
+  "sha256": "8c8cd63e27af67012b3e94e882ff9d7e8f6d80ef885b253dfd14c7772d726205",
+  "commit": "69baba5",
+  "indexHtmlEdited": true
  },
  "engine": "hybrid",
  "results": [
@@ -1738,7 +1738,7 @@
    "check": "UI",
    "id": "T25 the decision log reads lines by date, details and reference, in Lagos time, shows the amount a knock-off reverses, and reports removed entries",
    "ok": false,
-   "detail": "{\"one\":\"Cash book: 30-Jan-2026 Receiv Misc Rec Receipt No: FMR (ref FMR 1210155185)\\nBank: 30-Jan-2026 Account Maintenance Charge\",\"kocb\":\"50,000.00\\nreversed\",\"time\":\"12-Dec-2026 08:29 WAT\",\"wat\":\"08:29\",\"xcb\":{\"t\":\"n\",\"v\":50000},\"xnote\":\"Knock-off: the amount shown is the amount reversed; the entries net to 0\",\"len\":4999,\"note\":false,\"toast\":\"Not done. This would change January 2026, which is completed and protected. Reopen January 2026 on the Statement page first, giving the reason.\"}"
+   "detail": "{\"one\":\"Cash book: 30-Jan-2026 Receiv Misc Rec Receipt No: FMR (ref FMR 1210155185)\\nBank: 30-Jan-2026 Account Maintenance Charge\",\"kocb\":\"50,000.00\\nreversed\",\"time\":\"12-Dec-2026 08:42 WAT\",\"wat\":\"08:42\",\"xcb\":{\"t\":\"n\",\"v\":50000},\"xnote\":\"Knock-off: the amount shown is the amount reversed; the entries net to 0\",\"len\":4999,\"note\":false,\"toast\":\"Not done. This would change January 2026, which is completed and protected. Reopen January 2026 on the Statement page first, giving the reason.\"}"
   },
   {
    "check": "UI",
