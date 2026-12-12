@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Officer accounts · Reconciliation Suite</title><meta name="robots" content="noindex">
+<style>
+:root{--brand:#0b5d35;--nav:#0a3f25;--gold:#c9971c;--ink:#16201b;--mute:#5d6b63;--line:#d9e0dc;--card:#fff;--canvas:#f2f4f3;--bad:#a3261b}
+@media (prefers-color-scheme:dark){:root{--brand:#3fb77a;--ink:#e6ece8;--mute:#9aa8a0;--line:#2c3a33;--card:#16201b;--canvas:#0e1512;--bad:#ff8a7a}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--canvas)}
+header{background:var(--nav);color:#fff;padding:16px clamp(16px,4vw,40px);display:flex;align-items:center;gap:12px}
+.mark{width:36px;height:36px;border-radius:8px;background:var(--gold);color:#1d1606;font-weight:800;display:grid;place-items:center}
+main{max-width:760px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:24px;margin:0 0 6px}h2{font-size:17px;margin:0 0 4px}.sub,.note{color:var(--mute)}.note{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;margin:18px 0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}@media (max-width:640px){.grid{grid-template-columns:1fr}}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+input,textarea{width:100%;min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;color:inherit;background:var(--card)}
+textarea{font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;min-height:110px;resize:vertical}
+button{min-height:42px;padding:0 18px;border:0;border-radius:8px;background:var(--brand);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+button.sec{background:none;color:var(--brand);border:1px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.err{color:var(--bad);font-weight:600}.ok{color:var(--brand);font-weight:600}
+ol{padding-left:20px}li{margin:4px 0}code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:color-mix(in srgb,var(--brand) 8%,transparent);padding:1px 5px;border-radius:4px}
+</style></head><body>
+<header><span class="mark" aria-hidden="true">RS</span><b>Reconciliation Suite · Officer accounts</b></header>
+<main>
+<h1>Add or change an officer's sign-in</h1>
+<p class="sub">For the administrator. Everything on this page is worked out in this browser: the password is never sent anywhere and is not stored. Only a one-way hash goes into the settings.</p>
+
+<section class="card">
+<h2>1. The officer</h2>
+<div class="grid" style="margin-top:12px">
+<div><label for="un">Username</label><input id="un" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="for example aadeyemi"></div>
+<div><label for="fn">Full name (shown as the Officer on decisions)</label><input id="fn" autocomplete="off" placeholder="for example A. Adeyemi"></div>
+<div><label for="p1">Password (at least 10 characters)</label><input id="p1" type="password" autocomplete="new-password"></div>
+<div><label for="p2">Password again</label><input id="p2" type="password" autocomplete="new-password"></div>
+</div>
+<h2 style="margin-top:20px">2. The current officer list (optional)</h2>
+<p class="note">To keep the officers already set up, paste the current value of <code>BRS_USERS</code> from Vercel here. Leave it empty for the first officer.</p>
+<textarea id="cur" spellcheck="false" placeholder='{"username":{"n":"Full name","s":"…","h":"…","i":210000}}'></textarea>
+<div class="row"><button id="go" type="button">Make the new officer list</button><button id="rm" class="sec" type="button">Remove this username from the list</button><span id="msg" role="status"></span></div>
+</section>
+
+<section class="card">
+<h2>3. The new value of BRS_USERS</h2>
+<p class="note">Copy all of it into the <code>BRS_USERS</code> environment variable in Vercel, replacing the old value.</p>
+<textarea id="out" readonly spellcheck="false"></textarea>
+<div class="row"><button id="cp" class="sec" type="button">Copy</button></div>
+</section>
+
+<section class="card">
+<h2>Session secret (first set-up only)</h2>
+<p class="note">Sessions are signed with a long random value kept in the <code>BRS_SECRET</code> environment variable. Make it once. Making a new one later signs every officer out.</p>
+<textarea id="sec" readonly spellcheck="false" style="min-height:60px"></textarea>
+<div class="row"><button id="mk" class="sec" type="button">Make a session secret</button><button id="cps" class="sec" type="button">Copy</button></div>
+</section>
+
+<section class="card">
+<h2>Putting it in Vercel</h2>
+<ol>
+<li>Open the project in Vercel, then <b>Settings</b>, <b>Environment Variables</b>.</li>
+<li>Add or edit <code>BRS_USERS</code> and <code>BRS_SECRET</code>. Tick <b>Production</b> and <b>Preview</b>, and mark them <b>Sensitive</b>.</li>
+<li>Redeploy the latest deployment so the change takes effect.</li>
+</ol>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id),enc=new TextEncoder();
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
+const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'err':'ok'};
+function current(){const t=$('cur').value.trim();if(!t)return{};const v=JSON.parse(t);if(!v||typeof v!=='object'||Array.isArray(v))throw new Error('not a list');return v}
+async function hash(pw,salt,i){const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);return crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:i},k,256)}
+$('go').onclick=async()=>{
+  const u=$('un').value.trim().toLowerCase(),n=$('fn').value.trim(),p=$('p1').value;
+  if(!/^[a-z0-9._-]{3,64}$/.test(u))return say('Username: 3 to 64 letters, numbers, dots, dashes or underscores, no spaces.',1);
+  if(!n)return say('Enter the full name.',1);
+  if(p.length<10)return say('The password needs at least 10 characters.',1);
+  if(p!==$('p2').value)return say('The two passwords are not the same.',1);
+  let L;try{L=current()}catch{return say('The current officer list could not be read. Paste the whole BRS_USERS value, or leave it empty.',1)}
+  const salt=crypto.getRandomValues(new Uint8Array(16)),i=210000,had=!!L[u];
+  L[u]={n,s:b64(salt),h:b64(await hash(p,salt,i)),i};
+  $('out').value=JSON.stringify(L);$('p1').value=$('p2').value='';
+  say((had?'Password changed for ':'Added ')+u+'. '+Object.keys(L).length+' officer'+(Object.keys(L).length>1?'s':'')+' in the list.');
+};
+$('rm').onclick=()=>{const u=$('un').value.trim().toLowerCase();let L;try{L=current()}catch{return say('Paste the current BRS_USERS value first.',1)}
+  if(!L[u])return say('That username is not in the list.',1);delete L[u];$('out').value=JSON.stringify(L);say('Removed '+u+'. '+Object.keys(L).length+' left.')};
+$('mk').onclick=()=>{$('sec').value=b64(crypto.getRandomValues(new Uint8Array(48))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const copy=id=>{const t=$(id);if(!t.value)return;navigator.clipboard.writeText(t.value).then(()=>say('Copied.'),()=>{t.select();document.execCommand('copy')})};
+$('cp').onclick=()=>copy('out');$('cps').onclick=()=>copy('sec');
+</script>
+</body></html>

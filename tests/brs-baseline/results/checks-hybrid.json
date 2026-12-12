@@ -1,7 +1,7 @@
 {
  "app": {
-  "sha256": "52f5a8610860dbc6f37ef6fff306287794b384d5eff21ce9ffb3052aca2425a1",
-  "commit": "6f06b86",
+  "sha256": "d528864576b02af8f5d0582ffece9e4e114e29b108a48c0af90d32934c8fbbfc",
+  "commit": "14763d2",
   "indexHtmlEdited": true
  },
  "engine": "hybrid",
@@ -1738,7 +1738,7 @@
    "check": "UI",
    "id": "T25 the decision log reads lines by date, details and reference, in Lagos time, shows the amount a knock-off reverses, and reports removed entries",
    "ok": true,
-   "detail": "{\"one\":\"Cash book: 30-Jan-2026 Receiv Misc Rec Receipt No: FMR (ref FMR 1210155185)Bank: 30-Jan-2026 Account Maintenance Charge\",\"kocb\":\"50,000.00reversed\",\"time\":\"12-Dec-2026 15:18 WAT\",\"wat\":\"15:18\",\"xcb\":{\"t\":\"n\",\"v\":50000},\"xnote\":\"Knock-off: the amount shown is the amount reversed; the entries net to 0\",\"len\":5000,\"cut\":1,\"note\":true,\"toast\":\"The decision log holds 5,000 decisions. From 5,000 the oldest are removed to save space: download the Excel file now to keep a full copy.\"}"
+   "detail": "{\"one\":\"Cash book: 30-Jan-2026 Receiv Misc Rec Receipt No: FMR (ref FMR 1210155185)Bank: 30-Jan-2026 Account Maintenance Charge\",\"kocb\":\"50,000.00reversed\",\"time\":\"12-Dec-2026 15:33 WAT\",\"wat\":\"15:33\",\"xcb\":{\"t\":\"n\",\"v\":50000},\"xnote\":\"Knock-off: the amount shown is the amount reversed; the entries net to 0\",\"len\":5000,\"cut\":1,\"note\":true,\"toast\":\"The decision log holds 5,000 decisions. From 5,000 the oldest are removed to save space: download the Excel file now to keep a full copy.\"}"
   },
   {
    "check": "UI",
