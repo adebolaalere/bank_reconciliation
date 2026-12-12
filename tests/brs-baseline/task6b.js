@@ -269,6 +269,38 @@ const totOf = (rows, ob) => (k(ob) + rows.reduce((t, r) => t + k(r[4]), 0)) / 10
     await imp('book', oracleText(feb, totOf(jl, D.OB), { period: 'FEB-26' }), 'add');
     const t3 = await S(`Object.values(S.codes)[0].ties.map(t=>t.from+'..'+t.to)`);
     rec('F4-3', 'F4', 'A report added for another period keeps the earlier period\'s check beside its own', JSON.stringify(t3), t3.length === 2, t3);
+
+    // Task 6B.1 V-F4-6: the first report misreads one receipt (30,000 for 33,000), so its check fails. A corrected report
+    // added with Add ties on its own, but Add keeps the misread line beside the right one. Even after the officer puts
+    // the extra line in a schedule, the month must not complete while the cashbook lines differ from the report.
+    const bad = jl.map(r => r[0] === 'l03' ? [r[0], r[1], r[2], r[3], 30000] : r), misread = async () => {
+      await fresh('0000000000');
+      await imp('book', oracleText(bad, D.OB, { endOverride: totOf(jl, D.OB) })); await imp('bank', csv(jb));
+      const L = await labels(); await settle(L, JANX); };
+    await misread();
+    await imp('book', oracleText(jl, D.OB), 'add'); await render();
+    L = await labels(); await settle(L, JANX);
+    const open = (await api('unclassified') || []).map(o => o.id || o).filter(Boolean);
+    for (const id of open) await api('classify', id, 2, { reason: 'lodgement not yet credited' });
+    const q4 = await status('2026-01'), lk4 = await S(`!!(S.lock&&S.lock['2026-01'])`), lc4 = await S(`window.__BRS.recon0('2026-01').lc`), lg4 = await logOf('oracle check');
+    const held = q4.issues.find(i => i.st === 'held');
+    rec('F4-4', 'F4', 'A corrected report added with Add while a misread line from the first upload stays in the cashbook: the check is not cleared, the month stays In Progress and unprotected even after the extra line is classified, and the reason (lines held differ from the report) is shown and logged',
+      `status ${q4.status}; protected ${lk4}; classified ${open.length}; cashbook ${lc4 / 100} vs End Balance ${totOf(jl, D.OB)}; issue "${held ? held.msg.slice(0, 220) : 'none'}"; log "${lg4.map(e => e.note).join(' / ').slice(0, 300)}"`,
+      q4.status === 'In Progress' && !lk4 && !!held && /Replace/.test(held.msg) && lg4.length === 1 && /do not match/.test(lg4[0].note), { q4, lg4 });
+    // Put right with Replace: the lines held are the report's lines, so the month can complete
+    await replace('book', oracleText(jl, D.OB), 'Corrected report replaces the misread one'); await render();
+    L = await labels(); await settle(L, JANX);
+    const q5 = await status('2026-01'), lc5 = await S(`window.__BRS.recon0('2026-01').lc`), n5 = await S(`S.book.filter(x=>!x.bf).length`);
+    rec('F4-5', 'F4', 'After the Add of F4-4, replacing the cashbook with the corrected report clears the issue: the cashbook agrees with the End Balance and the month completes',
+      `status ${q5.status}; cashbook ${lc5 / 100}; lines ${n5} (report ${jl.length}); issues ${JSON.stringify(q5.issues.map(i => i.st))}`,
+      q5.status !== 'In Progress' && lc5 === k(totOf(jl, D.OB)) && n5 === jl.length, q5);
+    // The same correction made with Replace straight away completes, as before
+    await misread();
+    await replace('book', oracleText(jl, D.OB), 'Corrected report'); await render();
+    L = await labels(); await settle(L, JANX);
+    const q6 = await status('2026-01'), lc6 = await S(`window.__BRS.recon0('2026-01').lc`);
+    rec('F4-6', 'F4', 'The misread report corrected with Replace: the cashbook agrees with the End Balance and the month completes', `status ${q6.status}; cashbook ${lc6 / 100}`,
+      q6.status !== 'In Progress' && lc6 === k(totOf(jl, D.OB)), q6);
   }
 
   // =====================================================================================================
