@@ -187,6 +187,47 @@ tr.pick{cursor:pointer}tr.pick.on{background:var(--sel)}td.ck{width:2.2em}td.ck 
 @media(max-width:900px){.steps{grid-template-columns:1fr 1fr}.steps .step:last-child{grid-column:1/-1}.info{grid-template-columns:1fr 1fr}.sides{grid-template-columns:1fr}}
 @media(max-width:560px){.rs{font-size:15px}.rs td.ind{padding-left:1.2em}.ttl div{font-size:16px}.ttl h3{font-size:18px}.steps{grid-template-columns:1fr}.info{grid-template-columns:1fr}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:4.2em minmax(0,1fr) auto}.st{grid-column:2/4;justify-self:start}}
 @media(prefers-reduced-motion:no-preference){.row{transition:background .15s}}
+/* ===== Design system (Task 7): tokens, status language, components =====
+   Status: green = matched / completed; amber = to review, to classify, in progress, completed with exceptions;
+   red = exceptions, failed checks, mismatches and other errors only; neutral = schedules and ordinary information.
+   Every status carries a symbol and a word as well as its colour. */
+:root{--g:light-dark(#1d7148,#5cc58f);--gt:light-dark(#e5f2ea,#13301f);--a:light-dark(#8f5300,#f0b04a);--at:light-dark(#fcefd9,#3a2a10);
+  --r:light-dark(#c0150c,#ff6b61);--rt:light-dark(#fdeceb,#3a1614);--n:light-dark(#4b5560,#a9b6bf);--nt:light-dark(#eef1f3,#1f2b33);
+  --surf:light-dark(#f5f7f8,#14212a);--red:var(--r);
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--rad:6px;--fs-s:13px;--fs-m:15px}
+body{font-size:var(--fs-m)}
+h1{font-size:clamp(24px,2.6vw,30px)}h2{font-size:clamp(19px,2vw,22px)}h3{font-size:17px}
+#home .tab,#app .tab{display:none}
+button,select,input[type=search],input[type=text],input[type=date]{border-radius:var(--rad)}
+button.pri:hover{background:color-mix(in srgb,var(--ink) 85%,var(--bg))}
+.bad{color:var(--r)}.ok{color:var(--g)}.warn{color:var(--a)}
+.big.ok{color:var(--g)}.big.warn{color:var(--a)}.big.bad{color:var(--r)}
+.step{background:var(--surf);border:1px solid var(--line);border-radius:8px}
+/* Status pills and status text: the symbol comes first, then the word */
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:var(--fs-s);font-weight:600;line-height:1.35;padding:2px 9px;border-radius:999px;white-space:nowrap;border:1px solid transparent;vertical-align:middle}
+.pill.g{color:var(--g);background:var(--gt)}.pill.a{color:var(--a);background:var(--at)}.pill.r{color:var(--r);background:var(--rt)}.pill.n{color:var(--n);background:var(--nt)}
+.st-ok,.st-ex,.st-ip,.st-err,.st-nl{font-weight:600}
+.st-ok{color:var(--g)}.st-ex,.st-ip{color:var(--a)}.st-err{color:var(--r)}.st-nl{color:var(--mute)}
+.st-ok::before{content:'✓ '}.st-ex::before{content:'▲ '}.st-ip::before{content:'● '}.st-err::before{content:'✕ '}.st-nl::before{content:'○ '}
+.mchip[aria-pressed=true] .st-ok,.mchip[aria-pressed=true] .st-ex,.mchip[aria-pressed=true] .st-ip,.mchip[aria-pressed=true] .st-err,.mchip[aria-pressed=true] .st-nl{color:var(--bg)}
+/* The month's status line on the statement: tinted by status; issues inside it stay red */
+.stbox{border-left-width:5px;border-radius:0 var(--rad) var(--rad) 0;padding:8px 12px}
+.stbox.st-ok{background:var(--gt);border-left-color:var(--g);color:var(--ink)}.stbox.st-ex,.stbox.st-ip{background:var(--at);border-left-color:var(--a);color:var(--ink)}.stbox.st-err{background:var(--rt);border-left-color:var(--r);color:var(--ink)}
+.stbox.st-ok::before,.stbox.st-ex::before,.stbox.st-ip::before,.stbox.st-err::before{font-weight:700}
+.stbox.st-ok::before{color:var(--g)}.stbox.st-ex::before,.stbox.st-ip::before{color:var(--a)}.stbox.st-err::before{color:var(--r)}
+.chk{border-radius:0 var(--rad) var(--rad) 0;border-left-color:var(--r);background:var(--rt)}.chk.okc{border-left-color:var(--g);background:var(--gt)}
+.chk::before{content:'✕ ';color:var(--r);font-weight:700}.chk.okc::before{content:'✓ ';color:var(--g)}label.chk::before{content:''}
+/* Matching marks: matched = green, needs a look = amber, open = amber ring */
+.chip{background:var(--gt);color:var(--g);border:1px solid color-mix(in srgb,var(--g) 35%,transparent)}
+.chip.b,.chip.c{background:var(--gt);color:var(--g)}.chip.k{background:var(--nt);color:var(--n);border-color:var(--line)}.chip.l{background:var(--at);color:var(--a);border-color:color-mix(in srgb,var(--a) 35%,transparent)}
+.chip:hover{border-color:currentColor}
+.sgt{color:var(--a);font-size:12px}.sgt::before{content:'◔ '}
+.dot{border-color:var(--a)}
+#odd{border-left-color:var(--a)!important}
+/* Tables */
+.sc table thead th,#lgList th,#clsList th,#excList th,#pv th{background:var(--surf)}
+/* Toast: bottom right, above the selection bar, away from the headings */
+.toast{top:auto;bottom:96px;left:auto;right:16px;transform:none;background:var(--ink);color:var(--bg);border-radius:var(--rad);max-width:min(440px,calc(100vw - 32px));box-shadow:0 4px 16px rgba(0,0,0,.18);font-size:14px}
 </style>
 </head>
 <body>
@@ -1478,7 +1519,7 @@ function render0(){
   document.querySelectorAll('[data-has]').forEach(x=>x.hidden=!has);$('smpB').hidden=has;
   $('upBook').textContent=hb?'Add or replace Oracle report':'Upload Oracle report';$('upBank').textContent=hn?'Add or replace bank statement':'Upload bank statement';
   const LM=lineMonths(),msL=ms0.filter(k=>k===R.k||LM.has(k));
-  $('months').innerHTML=msL.length>1?msL.map(k=>{const Q=recon(k),n=LM.has(k),cv=cover(k),need=!cv.bank?'Needs bank statement':!cv.book?'Needs cashbook':'';const T=need||!n?'':statusOf(k).status;return`<button class="mchip" data-mon="${k}" aria-pressed="${k===R.k}"><b>${esc(MN[+k.slice(5)-1]+' '+k.slice(0,4))}</b><span class="${need||!n?'nl':T===STAT.ok?'ok':'bad'}">${need||(!n?'No lines':T===STAT.ok?'Completed':T===STAT.ex?'With exceptions':'In progress'+(Q.diff?' · '+esc(mo(Q.diff)):''))}</span></button>`}).join(''):'';
+  $('months').innerHTML=msL.length>1?msL.map(k=>{const Q=recon(k),n=LM.has(k),cv=cover(k),need=!cv.bank?'Needs bank statement':!cv.book?'Needs cashbook':'';const T=need||!n?'':statusOf(k).status;return`<button class="mchip" data-mon="${k}" aria-pressed="${k===R.k}"><b>${esc(MN[+k.slice(5)-1]+' '+k.slice(0,4))}</b><span class="${need||!n?'st-nl':T===STAT.ok?'st-ok':T===STAT.ex?'st-ex':'st-ip'}">${need||(!n?'No lines':T===STAT.ok?'Completed':T===STAT.ex?'With exceptions':'In progress'+(Q.diff?' · '+esc(mo(Q.diff)):''))}</span></button>`}).join(''):'';
   const ml=R.k?monName(R.k):'';
   $('bkBal').textContent=hb?mo(R.lc):'Not uploaded';$('bkBal').classList.toggle('none',!hb);
   $('bnBal').textContent=hn?mo(R.actual):'Not uploaded';$('bnBal').classList.toggle('none',!hn);
@@ -1489,7 +1530,7 @@ function render0(){
   const oddL=[...memoA(S.book,'far',()=>farOff(S.book.filter(x=>!x.bf))),...memoA(S.bank,'far',()=>farOff(S.bank.filter(x=>!x.bf)))];$('odd').hidden=!oddL.length;
   if(oddL.length){const ys=[...new Set(oddL.map(x=>x.date.slice(0,4)))].sort();$('oddT').textContent=`${oddL.length} uploaded line${oddL.length>1?'s have':' has'} a date far from the rest (${ys[0]}${ys.length>1?' to '+ys[ys.length-1]:''}). These dates were misread from the file and are why months you did not upload appear. Remove them, or upload the file again to replace it.`}
   const stA=hb&&hn?msD.map(k=>statusOf(k).status):[],nIP=stA.filter(x=>x===STAT.ip).length,nEX=stA.filter(x=>x===STAT.ex).length,Q0=hb&&hn?statusOf(R.k):null,c0=Q0?Q0.checks:{};
-  $('res').textContent=!(hb&&hn)?'Waiting for files':msD.length>1?(nIP?nIP+' of '+msD.length+' months in progress':nEX?msD.length+' months completed, '+nEX+' with exceptions':msD.length+' months completed'):Q0.status;$('res').className='big '+(!(hb&&hn)?'none':(msD.length>1?nIP||nEX:Q0.status!==STAT.ok)?'bad':'ok');
+  $('res').textContent=!(hb&&hn)?'Waiting for files':msD.length>1?(nIP?nIP+' of '+msD.length+' months in progress':nEX?msD.length+' months completed, '+nEX+' with exceptions':msD.length+' months completed'):Q0.status;$('res').className='big '+(!(hb&&hn)?'none':(msD.length>1?nIP||nEX:Q0.status!==STAT.ok)?'warn':'ok');
   const pl=(n,w)=>n+' '+w+(n===1?'':'s');
   $('resInfo').textContent=!(hb&&hn)?'Upload both files for the same bank account. Monthly or yearly files are split into one statement per month.':`${ml}: ${Q0.status}${c0.pending?' · '+pl(c0.pending,'line')+' in suggestions to review':''}${c0.unclassified?' · '+pl(c0.unclassified,'item')+' to classify':''}${c0.openings?' · opening balance not supplied or not verified':''}${c0.ledger?' · Oracle report does not agree with its End Balance':''}${c0.exceptions?' · '+pl(c0.exceptions,'exception'):''}${R.diff?' · difference '+mo(R.diff):''}. ${m} of ${tot} lines matched overall${nb?`, ${nb} as batches`:''}.`;
   $('msg').textContent=!has?'Upload the Oracle cashbook and the bank statement for one account. Send a single month or a whole year: the app matches the lines and splits them into a statement for each month.':'Matching runs on its own after each upload. Pick a month below to see its statement and schedules.';
@@ -1515,7 +1556,7 @@ function render0(){
   const inData=LM.has(R.k)?1:0,first=ms[0];
   const c=S.cur==='NGN'||!S.cur?'₦':esc(S.cur),f=v=>v==null?'':v<0?'('+esc(ab(v))+')':esc(ab(v));
   $('rs').innerHTML=`<thead><tr><th></th><th class="r">${c}</th><th class="r">${c}</th></tr></thead><tbody>`+stmtRows(R).map(({l,a,b,cls:cl})=>`<tr class="${cl}"><td class="${cl.includes('lb')?'lb':''}${cl.includes('ind')?' ind':''}">${esc(l)}</td><td class="r">${a!=null?esc(ab(a)):''}</td><td class="r">${f(b)}</td></tr>`).join('')+'</tbody>';
-  $('chk').innerHTML=stHTML(R)+(R.preL.length||R.preB.length?`<span style="display:block;margin-bottom:6px">${R.preL.length?`${R.preL.length} cashbook line${R.preL.length>1?'s':''} (net ${esc(mo(sum(R.preL)))}) dated before the bank statement starts`:''}${R.preL.length&&R.preB.length?' and ':''}${R.preB.length?`${R.preB.length} bank line${R.preB.length>1?'s':''} dated before the cashbook starts`:''} are left out of the schedules: they are already in the opening balance. Upload the earlier statement, or enter the open items from the last reconciliation under Brought forward items, to bring them in.</span>`:'')+(!all().length?'':!inData?`<b>No lines dated in ${esc(monName(R.k))}.</b> ${first&&R.k<first?'This is before the first uploaded month, so only the opening balances show. ':''}Upload that month's Oracle report and bank statement, or pick another month. `+(ms.length?`Uploaded data covers ${esc(monName(ms[0]))} to ${esc(monName(ms[ms.length-1]))}.`:''):R.k?`Balance on the bank statement at ${esc(longDate(R.E))}: <b>${esc(mo(R.actual))}</b>${R.printed!=null?' (printed running balance)':''} · `+(R.diff?`<b class="bad">differs by ${esc(mo(R.diff))}</b>`:'<b class="ok">agrees</b>'):'');
+  $('chk').innerHTML=stHTML(R)+(R.preL.length||R.preB.length?`<span style="display:block;margin-bottom:6px">${R.preL.length?`${R.preL.length} cashbook line${R.preL.length>1?'s':''} (net ${esc(mo(sum(R.preL)))}) dated before the bank statement starts`:''}${R.preL.length&&R.preB.length?' and ':''}${R.preB.length?`${R.preB.length} bank line${R.preB.length>1?'s':''} dated before the cashbook starts`:''} are left out of the schedules: they are already in the opening balance. Upload the earlier statement, or enter the open items from the last reconciliation under Brought forward items, to bring them in.</span>`:'')+(!all().length?'':!inData?`<b>No lines dated in ${esc(monName(R.k))}.</b> ${first&&R.k<first?'This is before the first uploaded month, so only the opening balances show. ':''}Upload that month's Oracle report and bank statement, or pick another month. `+(ms.length?`Uploaded data covers ${esc(monName(ms[0]))} to ${esc(monName(ms[ms.length-1]))}.`:''):R.k?`Balance on the bank statement at ${esc(longDate(R.E))}: <b>${esc(mo(R.actual))}</b>${R.printed!=null?' (printed running balance)':''} · `+(R.diff?`<b class="warn">differs by ${esc(mo(R.diff))}</b>`:'<b class="ok">agrees</b>'):'');
   const mname=k=>{const[y,m]=k.split('-');return MF[+m-1].toUpperCase()+' '+y};
   $('scheds').innerHTML=(R.sch.some(sc=>sc.items.length)?'':'<p class="none">No open items this month, so there are no schedules.</p>')+R.sch.filter(sc=>sc.items.length).map(sc=>`<div class="sc"><div class="sh"><h3>Schedule ${sc.n}: ${esc(sc.t)}</h3><b class="r">${esc(ab(sc.tot))}</b></div><p class="note" style="margin:0 0 6px">${esc(sc.d)}</p>`+
     (sc.items.length?sc.months.map(m=>`<details class="mo"${m.items.length<=12?' open':''}><summary><span>SCHEDULE OF ${esc(sc.t.toUpperCase())} ${esc(mname(m.k))}</span><span class="note">${m.items.length} item${m.items.length>1?'s':''}</span><b class="r">${esc(ab(m.tot))}</b></summary><div class="scroll"><table><tbody>`+
@@ -1558,7 +1599,7 @@ function stHTML(R){if(!(S.bank.length&&S.book.length)||!R.k)return'';const Q=sta
   const head=Q.status===STAT.ok?' · every item is matched, confirmed or classified and the statement agrees with the bank':' · provisional'+(R.diff?` · <b>differs by ${esc(mo(R.diff))}</b>`:'');
   const prot=L?` · <b>protected</b> since ${esc(wat(L.at))}, version ${L.v}`+(reopenAsk===k?`<span class="tools" style="padding:6px 0 0"><input type="text" id="ropWhy" class="grow" placeholder="Reason for reopening ${esc(monName(k))} (required)"><button class="pri" data-ropgo="${k}">Reopen</button><button data-ropno="1">Cancel</button></span>`:` <button class="lnk" data-reopen="${k}">Reopen this month</button>`)
     :RO?` · <b>reopened</b> on ${esc(wat(RO.at))} by ${esc(RO.by)} (${esc(RO.reason)}); every change is recorded in the decision log`+(statusLive(k).status!==STAT.ip?` <button class="lnk" data-cagain="${k}">Mark as completed again</button>`:''):'';
-  return`<span class="stbox ${Q.status===STAT.ok?'ok':''}"><b>Status: ${esc(Q.status)}</b>${head}${prot}${P1.map(t=>' · '+t).join('')}</span>`}
+  return`<span class="stbox ${(Q.issues||[]).length||L&&Q.checks.changedAfterCompletion?'st-err':Q.status===STAT.ok?'ok st-ok':Q.status===STAT.ex?'st-ex':'st-ip'}"><b>Status: ${esc(Q.status)}</b>${head}${prot}${P1.map(t=>' · '+t).join('')}</span>`}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-reopen],[data-ropgo],[data-ropno],[data-cagain]');if(!t)return;
   if(t.dataset.reopen){reopenAsk=t.dataset.reopen;render(true);setTimeout(()=>$('ropWhy')&&$('ropWhy').focus());return}
   if(t.dataset.ropno){reopenAsk=null;render(true);return}
@@ -1857,7 +1898,7 @@ function bfRender(){
   const others=WS.list.filter(w=>w.type==='brs'&&w.id!==curId);
   $('bfFrom').innerHTML=others.length?others.map(w=>`<option value="${esc(w.id)}">${esc((w.name||'Untitled')+(w.span?' · '+w.span:''))}</option>`).join(''):'<option value="">No other reconciliation saved</option>';
   $('bfFrom').disabled=$('bfGet').disabled=!others.length;
-  $('bfList').innerHTML=bf.length?`<table><tbody>${bf.map(x=>`<tr><td>${esc(fdy(x.date))}</td><td>${esc(x.desc)}${x.org?`<br><small class="note">${esc(x.org.src==='copy'?'Copied from '+x.org.from+', '+monName(x.org.month)+(x.org.status&&x.org.status!==STAT.ok?' ('+x.org.status+')':''):x.org.src==='file'?'From the list '+x.org.file:x.org.src==='manual'?'Added by hand':'Entered')}${x.org.unreviewed?' · not reviewed in the source':''}</small>`:''}</td><td>${bfUnrev(x)?`<b class="bad">To classify</b><br><small class="note">proposed: ${esc(typeof propOf(x,inBook(x))==='number'?L[propOf(x,inBook(x))]:CLSL[propOf(x,inBook(x))]||'')}</small>`:esc(typeof x.cls==='string'?CLSL[x.cls]:L[c(x)])}</td><td class="r">${esc(ab(x.amt))}</td><td>${x.g?`Cleared ${esc(monName(all().filter(r=>r.g===x.g).map(r=>r.date).sort().pop().slice(0,7)))}`:'Open'}</td><td><button data-bfx="${esc(x.id)}" aria-label="Remove">×</button></td></tr>`).join('')}</tbody></table>`:'';
+  $('bfList').innerHTML=bf.length?`<table><tbody>${bf.map(x=>`<tr><td>${esc(fdy(x.date))}</td><td>${esc(x.desc)}${x.org?`<br><small class="note">${esc(x.org.src==='copy'?'Copied from '+x.org.from+', '+monName(x.org.month)+(x.org.status&&x.org.status!==STAT.ok?' ('+x.org.status+')':''):x.org.src==='file'?'From the list '+x.org.file:x.org.src==='manual'?'Added by hand':'Entered')}${x.org.unreviewed?' · not reviewed in the source':''}</small>`:''}</td><td>${bfUnrev(x)?`<b class="warn">To classify</b><br><small class="note">proposed: ${esc(typeof propOf(x,inBook(x))==='number'?L[propOf(x,inBook(x))]:CLSL[propOf(x,inBook(x))]||'')}</small>`:esc(typeof x.cls==='string'?CLSL[x.cls]:L[c(x)])}</td><td class="r">${esc(ab(x.amt))}</td><td>${x.g?`Cleared ${esc(monName(all().filter(r=>r.g===x.g).map(r=>r.date).sort().pop().slice(0,7)))}`:'Open'}</td><td><button data-bfx="${esc(x.id)}" aria-label="Remove">×</button></td></tr>`).join('')}</tbody></table>`:'';
 }
 let bfSeq=0;const bfId=()=>'f'+Date.now().toString(36)+(bfSeq++);
 // The same item (side, date, amount, details and reference) is never brought forward twice; each item keeps its origin
@@ -2400,7 +2441,7 @@ function renderHome(){
   const arch=WS.list.filter(w=>w.arch);
   $('wsArch').hidden=!arch.length;$('wsArchN').textContent=arch.length;
   $('wsArchList').innerHTML=arch.map(w=>`<div class="ws"><div><b>${esc(w.name)}</b><small>${esc([w.bank,w.acct&&'No. '+w.acct,w.span].filter(Boolean).join(' · '))}</small><small>Archived ${esc(watD(w.arch.at))} by ${esc(w.arch.by)}: ${esc(w.arch.reason)}</small></div><div class="act2"><button data-rest="${esc(w.id)}">Restore</button></div></div>`).join('');
-  $('wsList').innerHTML=WS.list.filter(w=>!w.arch).map(w=>`<div class="ws"><div><b>${esc(w.name)}</b><small>${w.type==='clr'?'Ledger reconciliation':'Bank reconciliation'}</small><small>${esc([w.bank,w.acct&&'No. '+w.acct,w.codes?.length?(w.codes.length>1?'Codes ':'Code ')+w.codes.join(', '):''].filter(Boolean).join(' · '))}</small><small>${esc(w.span||'')}${w.span?' · ':''}<span class="${w.ok?'ok':'bad'}">${esc(w.status||'')}</span>${w.upd?' · last changed '+esc(fdy(w.upd.slice(0,10))):''}</small></div><div class="act2"><button class="pri" data-open="${esc(w.id)}">Open</button><button data-del="${esc(w.id)}">Delete</button></div></div>`).join('');
+  $('wsList').innerHTML=WS.list.filter(w=>!w.arch).map(w=>`<div class="ws"><div><b>${esc(w.name)}</b><small>${w.type==='clr'?'Ledger reconciliation':'Bank reconciliation'}</small><small>${esc([w.bank,w.acct&&'No. '+w.acct,w.codes?.length?(w.codes.length>1?'Codes ':'Code ')+w.codes.join(', '):''].filter(Boolean).join(' · '))}</small><small>${esc(w.span||'')}${w.span?' · ':''}<span class="${w.ok?'st-ok':/exception/i.test(w.status||'')?'st-ex':/^Needs/.test(w.status||'')?'st-nl':'st-ip'}">${esc(w.status||'')}</span>${w.upd?' · last changed '+esc(fdy(w.upd.slice(0,10))):''}</small></div><div class="act2"><button class="pri" data-open="${esc(w.id)}">Open</button><button data-del="${esc(w.id)}">Delete</button></div></div>`).join('');
 }
 function route(){
   const h=location.hash,app=h==='#brs'&&curId&&curType==='brs',capp=/^#(ledgers|payables)$/.test(h)&&curId&&curType==='clr';
