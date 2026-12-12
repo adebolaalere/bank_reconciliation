@@ -554,6 +554,97 @@ body:has(#home:not([hidden])){background:var(--canvas);padding-bottom:0}
   #home .tiles{grid-template-columns:1fr}.hmain{padding-top:20px}}
 @media (max-width:560px){#home .flow{grid-template-columns:1fr}#home .dc{padding:14px 16px}#home .dc b{font-size:24px}#home .dc span{font-size:12px}#home .dstat{grid-template-columns:repeat(2,minmax(0,1fr))}.hact{width:100%}.hact button{flex:1 1 100%;justify-content:center}.htop h1{font-size:24px}}
 @media print{.snav{display:none!important}}
+/* ===== Redesign, part 2: workspace pages (six steps and History) ===== */
+#app,#home,.ov{--acc:var(--brand);--acc-h:var(--brand-h);--acc-ink:var(--brand-ink);--acc-t:var(--brand-t);--sl:var(--brand)}
+body:has(#app:not([hidden])){background:var(--canvas)}
+#app h1,#app h2,#app h3:not(#stTitle){font-family:Inter,system-ui,sans-serif;letter-spacing:-.01em}
+#app h2{font-size:22px;font-weight:700}#app h3{font-weight:650}
+#app .shell{grid-template-columns:248px minmax(0,1fr)}
+.amain{min-width:0;display:flex;flex-direction:column}
+#app .snav{gap:14px}
+#app .snh{margin:6px 0 -6px}
+#app .snav .ptabs{position:static;display:grid;gap:2px;margin:0;padding:0;border:0;background:none;overflow:visible}
+#app .snav .ptabs button{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:42px;padding:8px 10px;border:0;border-radius:8px;color:var(--nav-ink);font-size:14px;font-weight:500;text-align:left}
+#app .snav .ptabs button:hover:not(:disabled){background:rgba(255,255,255,.08);border:0}
+#app .snav .ptabs button[aria-pressed=true]{background:rgba(255,255,255,.13);box-shadow:inset 3px 0 0 var(--gold);color:#fff;font-weight:600}
+#app .snav .ptabs button:disabled{opacity:.45}
+#app .snav .ptabs .sn{width:24px;height:24px;background:rgba(255,255,255,.12);color:var(--nav-ink)}
+#app .snav .ptabs button[aria-pressed=true] .sn{background:var(--gold);color:#1d1606}
+#app .snav .ptabs button[data-page=history]{margin-top:10px;padding-left:44px;grid-template-columns:minmax(0,1fr) auto}
+#app .snav .ptabs button[data-page=history]::before{content:"";position:absolute}
+#app .snav .bdg{font-size:11px;padding:3px 7px}
+#app .snav .bdg.a{background:rgba(226,181,70,.2);color:#f3d58a}#app .snav .bdg.g{background:rgba(92,197,143,.18);color:#8fe0b5}#app .snav .bdg.n{background:rgba(255,255,255,.1);color:var(--nav-mute)}
+#app .wsh{position:relative;z-index:6;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px clamp(16px,3vw,32px) 14px}
+#app .wsh .wrap{max-width:1240px}
+#app .wsh .back{display:none}
+#app .wsid h1{font-size:20px;font-weight:700;max-width:40ch}
+#app .wsh .menu>summary{min-height:38px;border-radius:8px;background:var(--card)}
+#app .wsm{margin-top:6px}
+#app .mchip{background:var(--card);border-radius:10px;min-height:44px}
+#app .mchip[aria-pressed=true]{background:var(--brand-t);border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
+.kp{position:relative;display:flex;flex-direction:column;gap:2px;padding:10px 14px 10px 16px;background:var(--card);border:1px solid var(--line);border-radius:10px;min-width:0}
+.kp::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--brand)}
+.kp span{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.kp b{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kp.okk::before{background:var(--g)}.kp.okk b{color:var(--g)}
+.kp.wa::before{background:var(--a)}.kp.wa b{color:var(--a)}
+.kp.ex::before{background:var(--gold)}
+#app .band{padding:28px clamp(16px,3vw,32px)}
+#app #secSt{padding-top:0!important}
+#app .wrap.paper{padding-top:28px}
+#app .step{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:20px}
+#app .step .n{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+#app .big{font-family:Inter,system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;font-size:clamp(22px,2.2vw,30px)}
+#app details.adv{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:0 20px}
+#app details.adv details.adv{box-shadow:none}
+#app .rv{background:var(--card);border-radius:10px}
+#app .side{background:var(--card);border-radius:12px;box-shadow:var(--shadow)}
+#app .side .sh h3{font-size:16px}
+#app .rows{border-radius:8px}
+#app .rhd{background:var(--surf)}
+#app .row:hover:not(.m){background:color-mix(in srgb,var(--brand) 5%,var(--bg))}
+#app .row.on{background:var(--sel)}
+#app .ss{background:var(--card);border-radius:10px;box-shadow:var(--shadow)}
+#app .scheds .sc{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:20px}
+#app .sc>.sh{align-items:flex-start;text-align:left}#app .sc>.sh+p.note{text-align:left}
+#app .sc h3{font-size:17px}
+#app .sch-wait{border-radius:0 10px 10px 0}
+#app .nxt{border-top:1px solid var(--line)}
+#app .tools input[type=search]{background:var(--card)}
+#app .seg{background:var(--card)}
+#app #lgList,#app #hvList{background:var(--card)}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:4px;box-shadow:0 1px 3px rgba(16,24,20,.08),0 12px 32px rgba(16,24,20,.08);max-width:920px;margin:18px auto 0;padding:clamp(24px,5vw,56px) clamp(16px,5vw,64px)}
+.sheet .ttl div,#stTitle{font-family:"Source Serif 4",Georgia,serif}
+#app .stbox{border-radius:0 10px 10px 0}
+#app .bar{left:248px;background:var(--nav);color:var(--nav-ink);border-top:1px solid rgba(255,255,255,.1);box-shadow:0 -6px 20px rgba(0,0,0,.12)}
+#app .bar{padding:10px 24px}#app .bar .wrap{gap:8px 16px;max-width:none}#app #mReason{min-width:14em}
+#app .bar button.pri{background:var(--gold);border-color:var(--gold);color:#1d1606}
+#app .bar button.pri:hover{background:#e0b23c}
+#app button:focus-visible,#app a:focus-visible,#app input:focus-visible,#app select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#clsList td:nth-child(2){white-space:nowrap;color:var(--mute)}
+#clsList td:nth-child(3){overflow-wrap:anywhere;min-width:14em}
+#clsList select,#excList select{max-width:19em;min-height:36px;font-size:14px}
+#clsList button,#excList button{min-height:36px;padding:0 12px;font-size:14px}
+#clsList td,#excList td{vertical-align:middle;padding:8px 6px}
+#app .wsm .mstrip{padding:3px}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:860px){
+  #app .shell{grid-template-columns:1fr}
+  #app .snav{position:sticky;top:0;z-index:7;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 12px;gap:8px}
+  #app .snav .brand{flex:1}#app .snav .snl,#app .snav .snh,#app .snav .priv{display:none}
+  #app .snav .ptabs{order:5;flex:1 1 100%;display:flex;overflow-x:auto;gap:4px;padding-bottom:2px}
+  #app .snav .ptabs button{flex:0 0 auto;width:auto;grid-template-columns:auto auto;min-height:38px;padding:6px 10px}
+  #app .snav .ptabs .bdg{display:none}
+  #app .snav .ptabs button[data-page=history]{margin:0;padding-left:10px}
+  #app .wsh{position:static;padding:10px 12px}
+  #app .wsh .back{display:inline-block}
+  #app .bar{left:0}
+  #app .wsh,#app .wsh>.wrap{display:block}
+}
+@media (max-width:560px){#app .wsm .mchip{padding:4px 8px;min-height:40px}#app .wsm .mchip b{font-size:13px}#app .wsm .mchip span{font-size:11px}}
+@media (max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kp b{font-size:16px}.sheet{padding:20px 12px;border-radius:0;margin-left:-12px;margin-right:-12px}}
+@media print{#app .shell{display:block}#app .snav,.kpis{display:none!important}.sheet{border:0;box-shadow:none;padding:0;max-width:none;margin:0}body{background:#fff!important}}
 </style>
 </head>
 <body>
@@ -593,14 +684,21 @@ body:has(#home:not([hidden])){background:var(--canvas);padding-bottom:0}
   </main>
 </div></section>
 
-<div id="app" hidden>
+<div id="app" hidden><div class="shell">
+<aside class="snav" aria-label="Main">
+  <div class="brand"><span class="mark" aria-hidden="true">RS</span><span><b>Reconciliation Suite</b><small>Bank and ledger reconciliation</small></span></div>
+  <nav class="snl"><a href="#home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Dashboard</span></a></nav>
+  <p class="snh">This reconciliation</p>
+  <nav class="ptabs" id="ptabs" aria-label="Steps"><button data-page="files">Upload</button><button data-page="matching">Review</button><button data-page="manual">Match</button><button data-page="schedules">Classify</button><button data-page="lists">Schedules</button><button data-page="statement">Statement</button><button data-page="history">History</button></nav>
+  <div class="snf"><p class="priv"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Saved in this browser only. Nothing is sent to a server.</span></p><div class="thm" role="group" aria-label="Appearance"><button data-thm="light" title="Light" aria-label="Light">☀</button><button data-thm="" title="Follow the computer's setting" aria-label="Automatic">Auto</button><button data-thm="dark" title="Dark" aria-label="Dark">☾</button></div></div>
+</aside>
+<div class="amain">
 <header class="wsh" id="wsHead"><div class="wrap">
   <div class="wsr">
-    <a href="#home" class="back">← Home</a>
+    <a href="#home" class="back">← Dashboard</a>
     <div class="wsid"><span class="tab">Month-end close</span><h1 id="hAcct">Bank reconciliation</h1><span class="note" id="hSub"></span></div>
     <span id="hSt" class="hst" role="status"></span>
     <span class="grow"></span>
-    <div class="thm" role="group" aria-label="Appearance"><button data-thm="light" title="Light" aria-label="Light">☀</button><button data-thm="" title="Follow the computer's setting" aria-label="Automatic">Auto</button><button data-thm="dark" title="Dark" aria-label="Dark">☾</button></div>
     <label class="f off" title="Recorded with each decision you make">Officer <input type="text" id="offN" data-off placeholder="Your name"></label>
     <details class="menu" id="dlMenu" data-has><summary>Download Excel</summary><div class="mnu"><button class="pri" id="xl">Download this month</button><button id="xlAll">Download all months</button><button id="cpS">Copy for Excel</button><button data-xl="1" hidden>Download this month</button></div></details>
     <details class="menu" id="moreMenu" data-has><summary>More</summary><div class="mnu"><button id="reset" data-has>Start over</button></div></details>
@@ -611,7 +709,12 @@ body:has(#home:not([hidden])){background:var(--canvas);padding-bottom:0}
     <button id="mNext" aria-label="Next month">›</button>
     <details class="menu" id="jumpM"><summary>Other month</summary><div class="mnu"><select id="monM" aria-label="Month"></select><select id="monY" aria-label="Year"></select></div></details>
   </div>
-  <nav class="ptabs" id="ptabs" aria-label="Steps"><button data-page="files">Upload</button><button data-page="matching">Review</button><button data-page="manual">Match</button><button data-page="schedules">Classify</button><button data-page="lists">Schedules</button><button data-page="statement">Statement</button><button data-page="history">History</button></nav>
+  <div class="kpis" id="kpis" data-has aria-label="This month at a glance">
+    <div class="kp"><span>Cash book balance</span><b id="kBk"></b></div>
+    <div class="kp"><span>Bank statement balance</span><b id="kBn"></b></div>
+    <div class="kp" id="kDfBox"><span>Difference</span><b id="kDf"></b></div>
+    <div class="kp" id="kStBox"><span>Status</span><b id="kSt"></b></div>
+  </div>
 </div></header>
 <section class="band" data-pg="files" id="secF"><div class="wrap">
   <div class="sh"><h2>Upload your files</h2></div>
@@ -677,12 +780,14 @@ body:has(#home:not([hidden])){background:var(--canvas);padding-bottom:0}
     </div>
   </details>
   </details>
+  <div class="sheet" data-pg="statement">
   <div data-pg="statement" class="ttl"><div id="stSub"></div><h3 id="stTitle"></h3></div>
   <div data-pg="statement" class="scroll"><table class="rs" id="rs"></table></div>
   <p data-pg="statement" class="note" id="chk"></p>
   <div data-pg="statement" class="sign">
     <div><h3>Prepared by</h3><label class="f">Name<input type="text" id="pN" autocomplete="name"></label><label class="f">Designation<input type="text" id="pD"></label><label class="f">Date<input type="date" id="pT"></label><div class="sigl">Signature</div></div>
     <div><h3>Checked by</h3><label class="f">Name<input type="text" id="cN"></label><label class="f">Designation<input type="text" id="cD"></label><label class="f">Date<input type="date" id="cT"></label><div class="sigl">Signature</div></div>
+  </div>
   </div>
   <details data-pg="schedules" class="adv kob" id="clsBox" hidden open><summary>Items to classify <span id="clsN"></span></summary>
     <details class="how"><summary>How it works</summary><p class="note">An unmatched line goes into a schedule only when you decide its treatment: one of the schedules that suit its side and sign, Requires correction, or Leave unresolved. The proposed treatment is selected; press Accept to take it. Until then the line is kept out of the statement, which stays provisional. Lines in a suggestion are decided on the Review page first.</p></details>
@@ -746,7 +851,7 @@ body:has(#home:not([hidden])){background:var(--canvas);padding-bottom:0}
   <span style="flex:1"></span><input type="text" id="mReason" hidden placeholder="Reason for matching unequal amounts" aria-label="Reason for matching unequal amounts"><button id="selClr">Clear</button><button class="pri" id="match">Match</button>
 </div></div>
 
-</div>
+</div></div></div>
 <div id="cApp" hidden>
 <section class="band"><div class="wrap">
   <a href="#home" class="back">← Home</a><br>
@@ -1973,6 +2078,8 @@ function render0(){
 // Status line of the month on the statement page: provisional until every item is decided
 // Workspace header: account, month and status of the selected month (Task 7)
 function headRender(R){const I=S.info||{},has=S.bank.length&&S.book.length;
+  if(has&&R.k){const Q0=statusOf(R.k);$('kBk').textContent=mo(R.lc);$('kBn').textContent=mo(R.actual);$('kDf').textContent=R.diff?mo(R.diff):'Agrees';
+    $('kDfBox').className='kp '+(R.diff?'wa':'okk');$('kSt').textContent=Q0.status+(Q0.locked?' · protected':'');$('kStBox').className='kp '+(Q0.status===STAT.ok?'okk':Q0.status===STAT.ex?'ex':'wa')}
   $('hAcct').textContent=I.name||'Bank reconciliation';
   $('hSub').textContent=[I.bank,I.acct?'Account '+I.acct:'',R.k?monName(R.k):''].filter(Boolean).join(' · ');
   const h=$('hSt');if(!has||!R.k){h.className='hst';h.textContent='';return}
