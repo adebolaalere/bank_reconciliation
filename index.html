@@ -645,6 +645,48 @@ body:has(#app:not([hidden])){background:var(--canvas)}
 @media (max-width:560px){#app .wsm .mchip{padding:4px 8px;min-height:40px}#app .wsm .mchip b{font-size:13px}#app .wsm .mchip span{font-size:11px}}
 @media (max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kp b{font-size:16px}.sheet{padding:20px 12px;border-radius:0;margin-left:-12px;margin-right:-12px}}
 @media print{#app .shell{display:block}#app .snav,.kpis{display:none!important}.sheet{border:0;box-shadow:none;padding:0;max-width:none;margin:0}body{background:#fff!important}}
+/* ===== Calmer workspace header: one top row, one summary bar ===== */
+#app #hSt{display:none}
+#app .wsh{padding:14px clamp(16px,3vw,32px)}
+#app .wsh .wsr:first-child{flex-wrap:nowrap;gap:10px}
+#app .wsid{flex:1 1 auto;min-width:0}
+#app .wsid h1{max-width:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:19px}
+#app .wsh .grow{display:none}
+#app .wsh .off{position:relative;flex:0 1 200px;min-width:120px}
+#app .wsh .off .ic{position:absolute;left:10px;top:50%;width:16px;height:16px;transform:translateY(-50%);color:var(--mute);pointer-events:none}
+#app .wsh .off input{width:100%;min-height:38px;padding-left:32px;border-radius:8px}
+#app .wsh #dlMenu,#app .wsh #moreMenu{flex:none}
+.sumbar{display:flex;align-items:stretch;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+#app .sumbar .wsm{flex:none;display:flex!important;align-items:center;gap:4px;margin:0;padding:8px 10px;border-right:1px solid var(--line)}
+#app .sumbar .wsm>button{width:32px;height:32px;min-height:32px;border-radius:8px;border-color:transparent;background:none;font-size:18px}
+#app .sumbar .wsm>button:hover{background:var(--surf);border-color:var(--line)}
+.mpick>summary{min-height:38px!important;gap:8px;padding:0 12px!important;border-color:transparent!important;background:none!important;font-size:15px}
+.mpick>summary:hover{background:var(--surf)!important}
+.mpick>summary b{font-weight:700;white-space:nowrap}
+.mpick>summary [class^=st-]{font-size:14px}
+.mpick .mnu{left:0;right:auto;min-width:300px;max-height:min(70vh,520px);overflow:auto;padding:10px}
+.mph{margin:2px 4px 8px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+#app .mpick .mstrip{display:grid;gap:4px;margin:0;padding:0;overflow:visible}
+#app .mpick .mchip{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:40px;padding:6px 10px;border:0;border-radius:8px;background:none;box-shadow:none}
+#app .mpick .mchip:hover{background:var(--surf)}
+#app .mpick .mchip[aria-pressed=true]{background:var(--brand-t);box-shadow:inset 3px 0 0 var(--brand)}
+#app .mpick .mchip b{font-size:14px}#app .mpick .mchip span{font-size:12px;text-align:right}
+.mpo{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;padding:10px 4px 2px;border-top:1px solid var(--line)}
+.mpo .note{flex:1 1 100%;margin:0;font-size:12px}
+.mpo select{min-height:36px;font-size:14px;flex:1}
+#app .sumbar .kpis{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0}
+#app .sumbar .kp{border:0;border-radius:0;background:none;padding:10px 18px;box-shadow:none}
+#app .sumbar .kp+.kp{border-left:1px solid var(--line)}
+#app .sumbar .kp::before{display:none}
+#app .sumbar .kp span{font-size:10.5px}
+#app .sumbar .kp b{font-size:17px}
+#app .sumbar .kp.okk b{color:var(--g)}#app .sumbar .kp.wa b{color:var(--a)}
+@media (max-width:1100px){#app .sumbar{flex-wrap:wrap}#app .sumbar .wsm{flex:1 1 100%;border-right:0;border-bottom:1px solid var(--line);justify-content:center}
+  #app .sumbar .kpis{flex:1 1 100%;grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:860px){#app .wsh .wsr:first-child{flex-wrap:wrap}#app .wsid{flex:1 1 100%}#app .wsh .off{flex:1 1 160px}#app .wsh .back{flex:1 1 100%}}
+@media (max-width:700px){#app .sumbar .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#app .sumbar .kp:nth-child(3){border-left:0}#app .sumbar .kp:nth-child(n+3){border-top:1px solid var(--line)}
+  .mpick .mnu{position:fixed;left:12px;right:12px;top:auto;min-width:0}}
+@media print{.sumbar{display:none!important}}
 </style>
 </head>
 <body>
@@ -699,21 +741,26 @@ body:has(#app:not([hidden])){background:var(--canvas)}
     <div class="wsid"><span class="tab">Month-end close</span><h1 id="hAcct">Bank reconciliation</h1><span class="note" id="hSub"></span></div>
     <span id="hSt" class="hst" role="status"></span>
     <span class="grow"></span>
-    <label class="f off" title="Recorded with each decision you make">Officer <input type="text" id="offN" data-off placeholder="Your name"></label>
+    <label class="f off" title="Officer: recorded with each decision you make"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="vh">Officer</span><input type="text" id="offN" data-off placeholder="Officer name"></label>
     <details class="menu" id="dlMenu" data-has><summary>Download Excel</summary><div class="mnu"><button class="pri" id="xl">Download this month</button><button id="xlAll">Download all months</button><button id="cpS">Copy for Excel</button><button data-xl="1" hidden>Download this month</button></div></details>
     <details class="menu" id="moreMenu" data-has><summary>More</summary><div class="mnu"><button id="reset" data-has>Start over</button></div></details>
   </div>
-  <div class="wsr wsm" data-has>
-    <span class="note">Month</span><button id="mPrev" aria-label="Previous month">‹</button>
-    <div class="mstrip" id="months"></div>
+  <div class="sumbar" data-has>
+  <div class="wsr wsm">
+    <button id="mPrev" aria-label="Previous month">‹</button>
+    <details class="menu mpick" id="mPick"><summary id="mPickS" aria-label="Choose the month">Month</summary><div class="mnu">
+      <p class="mph">Months in this reconciliation</p>
+      <div class="mstrip" id="months"></div>
+      <div class="mpo"><span class="note">Another month</span><select id="monM" aria-label="Month"></select><select id="monY" aria-label="Year"></select></div>
+    </div></details>
     <button id="mNext" aria-label="Next month">›</button>
-    <details class="menu" id="jumpM"><summary>Other month</summary><div class="mnu"><select id="monM" aria-label="Month"></select><select id="monY" aria-label="Year"></select></div></details>
   </div>
-  <div class="kpis" id="kpis" data-has aria-label="This month at a glance">
+  <div class="kpis" id="kpis" aria-label="This month at a glance">
     <div class="kp"><span>Cash book balance</span><b id="kBk"></b></div>
     <div class="kp"><span>Bank statement balance</span><b id="kBn"></b></div>
     <div class="kp" id="kDfBox"><span>Difference</span><b id="kDf"></b></div>
     <div class="kp" id="kStBox"><span>Status</span><b id="kSt"></b></div>
+  </div>
   </div>
 </div></header>
 <section class="band" data-pg="files" id="secF"><div class="wrap">
@@ -2079,7 +2126,7 @@ function render0(){
 // Workspace header: account, month and status of the selected month (Task 7)
 function headRender(R){const I=S.info||{},has=S.bank.length&&S.book.length;
   if(has&&R.k){const Q0=statusOf(R.k);$('kBk').textContent=mo(R.lc);$('kBn').textContent=mo(R.actual);$('kDf').textContent=R.diff?mo(R.diff):'Agrees';
-    $('kDfBox').className='kp '+(R.diff?'wa':'okk');$('kSt').textContent=Q0.status+(Q0.locked?' · protected':'');$('kStBox').className='kp '+(Q0.status===STAT.ok?'okk':Q0.status===STAT.ex?'ex':'wa')}
+    $('kDfBox').className='kp '+(R.diff?'wa':'okk');{const t=Q0.status===STAT.ok?'st-ok':Q0.status===STAT.ex?'st-ex':(Q0.issues||[]).length?'st-err':'st-ip';$('mPickS').innerHTML=`<span class="${t}" aria-hidden="true"></span><b>${esc(monName(R.k))}</b>`}$('kSt').textContent=Q0.status+(Q0.locked?' · protected':'');$('kStBox').className='kp '+(Q0.status===STAT.ok?'okk':Q0.status===STAT.ex?'ex':'wa')}
   $('hAcct').textContent=I.name||'Bank reconciliation';
   $('hSub').textContent=[I.bank,I.acct?'Account '+I.acct:'',R.k?monName(R.k):''].filter(Boolean).join(' · ');
   const h=$('hSt');if(!has||!R.k){h.className='hst';h.textContent='';return}
@@ -2404,6 +2451,8 @@ for(const[k,v]of[['iOrg','org'],['iName','name'],['iBank','bank'],['iAcct','acct
 $('cpS').onclick=()=>{const cell=v=>v==null||v===''?'':typeof v!=='object'?String(v):!v.t?String(v.v):v.t==='d'?fdy(new Date((v.v-25569)*864e5).toISOString().slice(0,10)):v.t==='n'?Number(v.v).toFixed(2):String(v.v);
   const t=workbook(curMon(),false).filter(sh=>sh.name!=='MATCHED LINES'&&sh.name!=='DECISION LOG').flatMap(sh=>[...sh.rows,[],[]]).map(r=>r.map(cell).join('\t')).join('\n');copy(t,'Statement and schedules copied. Paste into Excel.')};
 $('xl').onclick=()=>excel(false);
+$('months').addEventListener('click',e=>{if(e.target.closest('[data-mon]'))$('mPick').open=false});
+document.addEventListener('click',e=>{const d=$('mPick');if(d&&d.open&&!d.contains(e.target))d.open=false});
 // Appearance: light, dark, or follow the computer (kept in this browser)
 function thmShow(){const t=document.documentElement.dataset.theme||'';document.querySelectorAll('[data-thm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.thm===t))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-thm]');if(!b)return;const t=b.dataset.thm;
