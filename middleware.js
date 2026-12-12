@@ -92,52 +92,57 @@ const IC = {
   sheet: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/>',
   shield: '<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>',
   alert: '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>',
+  join: '<circle cx="7" cy="12" r="4"/><circle cx="17" cy="12" r="4"/>',
+  diff: '<path d="M12 3v18M5 7h14"/><path d="M5 7l-3 7a3.5 3.5 0 0 0 6 0zM19 7l-3 7a3.5 3.5 0 0 0 6 0z"/>',
+  gauge: '<path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/><circle cx="12" cy="18" r="1"/>',
 };
 const ic = (n, c = 'ic') => `<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
 
 function page(title, inner, status = 200, extra = {}) {
   return new Response(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} · Reconciliation Suite</title><meta name="robots" content="noindex"><meta name="color-scheme" content="light dark">
+<meta name="description" content="Reconciliation Suite: clarity in every balance, confidence in every decision.">
 <style>
 :root{--brand:#0b5d35;--brand2:#0e7a45;--nav:#0a3f25;--nav2:#06301b;--gold:#c9971c;--gold2:#e2b546;--ink:#16201b;--mute:#5d6b63;--line:#d6ded9;--card:#fff;--canvas:#f4f6f5;--field:#fbfcfb;--bad:#a3261b;--focus:rgba(11,93,53,.22)}
 @media (prefers-color-scheme:dark){:root{--brand:#3fb77a;--brand2:#56c78c;--ink:#e6ece8;--mute:#9aa8a0;--line:#2b3832;--card:#151d19;--canvas:#0d1310;--field:#111814;--bad:#ff8a7a;--focus:rgba(63,183,122,.28)}}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%}
-body{font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--canvas);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);min-height:100vh;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}html,body{margin:0}
+body{font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--canvas);display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);min-height:100vh;-webkit-font-smoothing:antialiased}
 .ic{width:18px;height:18px;flex:none}
-/* Brand panel */
-.side{position:relative;overflow:hidden;color:#fff;padding:44px clamp(28px,5vw,72px);display:flex;flex-direction:column;gap:36px;
-  background:radial-gradient(1200px 600px at 110% -10%,rgba(201,151,28,.22),transparent 60%),radial-gradient(900px 700px at -20% 120%,rgba(63,183,122,.18),transparent 60%),linear-gradient(160deg,var(--nav),var(--nav2))}
-.side::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(180deg,#000 0%,transparent 75%);pointer-events:none}
-.side>*{position:relative}
-.brand{display:flex;align-items:center;gap:12px}
-.mark{width:44px;height:44px;border-radius:11px;background:linear-gradient(160deg,var(--gold2),var(--gold));color:#1d1606;font-weight:800;letter-spacing:.02em;display:grid;place-items:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 6px 18px rgba(0,0,0,.25)}
-.brand b{display:block;font-size:17px;letter-spacing:.01em}.brand small{opacity:.7;font-size:13px}
-.hero{margin-top:auto}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold2)}
-.eyebrow::before{content:"";width:22px;height:2px;background:currentColor;border-radius:2px}
-.hero h2{font-size:clamp(26px,2.6vw,36px);line-height:1.18;letter-spacing:-.015em;margin:14px 0 14px;max-width:15em;font-weight:750}
-.hero p{opacity:.8;max-width:32em;margin:0;font-size:15.5px}
-/* Product preview */
-.pv{margin-top:30px;max-width:460px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:16px 18px;backdrop-filter:blur(6px);box-shadow:0 20px 50px rgba(0,0,0,.25)}
-.pvh{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;opacity:.85;margin-bottom:12px}
-.pvh b{font-size:13.5px;opacity:1}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;background:rgba(63,183,122,.2);color:#9ff0c4;font-size:12px;font-weight:700}
-.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:#3fd08a}
+/* Story panel */
+.side{position:relative;overflow:hidden;color:#fff;padding:44px clamp(28px,5vw,76px) 56px;
+  background:radial-gradient(1200px 640px at 115% -10%,rgba(201,151,28,.22),transparent 60%),radial-gradient(900px 800px at -25% 110%,rgba(63,183,122,.16),transparent 60%),linear-gradient(165deg,var(--nav),var(--nav2))}
+.side::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(180deg,#000 0%,transparent 60%);pointer-events:none}
+.side>*{position:relative;max-width:620px}
+.brand{display:flex;align-items:center;gap:14px}
+.mark{width:46px;height:46px;border-radius:12px;background:linear-gradient(160deg,var(--gold2),var(--gold));color:#1d1606;font-weight:800;letter-spacing:.02em;display:grid;place-items:center;flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 6px 18px rgba(0,0,0,.25)}
+.brand b{display:block;font-size:14px;font-weight:800;letter-spacing:.16em}.brand i{display:block;font-size:13.5px;opacity:.75}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;margin-top:64px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2)}
+.eyebrow::before{content:"";width:24px;height:2px;background:currentColor;border-radius:2px}
+.side h2{font-size:clamp(30px,3vw,44px);line-height:1.12;letter-spacing:-.02em;margin:16px 0 18px;font-weight:780}
+.side h2 span{display:block;color:var(--gold2)}
+.lead{opacity:.82;margin:0;font-size:16px;max-width:36em}
+.strap{margin:22px 0 0;padding:14px 18px;border-left:3px solid var(--gold);background:rgba(255,255,255,.05);border-radius:0 10px 10px 0;font-weight:650;font-size:15px}
+.lbl{margin:52px 0 18px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
+.feat{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.feat li{padding:18px;border-radius:14px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1)}
+.feat .fi{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(201,151,28,.16);color:var(--gold2);margin-bottom:12px}
+.feat b{display:block;font-size:15px;margin-bottom:4px}.feat span{opacity:.72;font-size:13.5px;line-height:1.5;display:block}
+.cap{margin:-8px 0 16px;font-style:italic;opacity:.65;font-size:13.5px}
+.pv{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:18px 20px;backdrop-filter:blur(6px);box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.pvh{font-size:14px;font-weight:700;margin-bottom:14px}
 .pvg{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,255,255,.12);border-radius:10px;overflow:hidden}
-.pvg div{background:rgba(6,48,27,.55);padding:10px 12px}.pvg span{display:block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;opacity:.65}
-.pvg b{font-size:15px;font-variant-numeric:tabular-nums}.pvg .gd b{color:#9ff0c4}
-.bars{display:flex;gap:6px;align-items:flex-end;height:34px;margin-top:12px}.bars i{flex:1;border-radius:4px 4px 0 0;background:rgba(255,255,255,.16)}.bars i.g{background:linear-gradient(180deg,var(--gold2),var(--gold))}
-.feat{list-style:none;padding:0;margin:30px 0 0;display:grid;gap:14px;max-width:460px}
-.feat li{display:flex;gap:12px;align-items:flex-start;font-size:14.5px}
-.feat .fi{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:var(--gold2);flex:none}
-.feat b{display:block}.feat span{opacity:.72;font-size:13.5px}
-.ft{display:flex;align-items:center;gap:8px;font-size:12.5px;opacity:.62;margin-top:auto}
-/* Form side */
-main{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:40px 24px}
-.card{position:relative;width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:36px 34px 30px;box-shadow:0 1px 2px rgba(16,24,20,.04),0 18px 48px rgba(16,24,20,.08)}
-.card::before{content:"";position:absolute;left:34px;right:34px;top:-1px;height:3px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,var(--brand),var(--gold))}
-.hi{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand);margin:0 0 6px}
-h1{font-size:26px;line-height:1.2;letter-spacing:-.015em;margin:0 0 8px}
+.pvg div{background:rgba(6,48,27,.6);padding:12px 14px;min-width:0}.pvg span{display:block;font-size:10px;letter-spacing:.05em;text-transform:uppercase;opacity:.65;margin-bottom:3px;white-space:nowrap}
+.pvg b{white-space:nowrap}.pvg .gd b{font-size:14.5px}
+@media (max-width:1200px) and (min-width:961px){.pvg{grid-template-columns:1fr 1fr}.pvg .gd{grid-column:1/-1}}
+.pvg b{font-size:16px;font-variant-numeric:tabular-nums}.pvg .gd b{color:#9ff0c4;display:flex;align-items:center;gap:6px}.pvg .gd .ic{width:16px;height:16px}
+.bars{display:flex;gap:6px;align-items:flex-end;height:34px;margin-top:14px}.bars i{flex:1;border-radius:4px 4px 0 0;background:rgba(255,255,255,.16)}.bars i.g{background:linear-gradient(180deg,var(--gold2),var(--gold))}
+/* Sign-in panel: stays in view while the story scrolls */
+main{position:sticky;top:0;height:100vh;align-self:start;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:40px 24px}
+.mbar{display:none}
+.card{position:relative;width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:38px 34px 30px;box-shadow:0 1px 2px rgba(16,24,20,.04),0 18px 48px rgba(16,24,20,.08);overflow:hidden}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--brand),var(--gold))}
+.hi{font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--brand);margin:0 0 8px}
+h1{font-size:28px;line-height:1.15;letter-spacing:-.02em;margin:0 0 10px}
 .sub{color:var(--mute);margin:0 0 26px}
 .fld{margin-bottom:18px}
 label{display:block;font-weight:600;font-size:13.5px;margin:0 0 7px}
@@ -166,39 +171,55 @@ input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px var(--fo
 .err{background:color-mix(in srgb,var(--bad) 9%,var(--card));border:1px solid color-mix(in srgb,var(--bad) 30%,transparent);color:var(--bad)}
 .ok{background:color-mix(in srgb,var(--brand) 9%,var(--card));border:1px solid color-mix(in srgb,var(--brand) 28%,transparent);color:var(--brand)}
 .help{margin:22px 0 0;padding-top:18px;border-top:1px solid var(--line);color:var(--mute);font-size:13px}
-.sec{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:22px;color:var(--mute);font-size:12.5px}
+.sec{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:20px;color:var(--mute);font-size:12.5px;font-style:italic}
 .sec .ic{width:15px;height:15px;color:var(--brand)}
 a{color:var(--brand)}
-@media (max-width:960px){body{grid-template-columns:1fr;grid-template-rows:auto 1fr}.sec{text-align:center}.side{padding:22px 24px;gap:0}.hero,.feat,.ft,.pv{display:none}
-  main{justify-content:flex-start;padding:28px 16px 40px}.card{padding:30px 22px 26px}.card::before{left:22px;right:22px}}
+/* Footer */
+footer{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 32px;padding:26px clamp(28px,5vw,76px);background:var(--nav2);color:rgba(255,255,255,.7);font-size:13px;border-top:1px solid rgba(255,255,255,.08)}
+footer b{color:#fff;font-size:14px;margin-right:8px}
+@media (max-width:960px){body{grid-template-columns:1fr}
+  main{position:static;height:auto;order:1;padding:0 16px 36px;justify-content:flex-start}.side{order:2;padding:36px 22px 44px}footer{order:3;padding:22px}
+  .mbar{display:flex;align-self:stretch;margin:0 -16px 24px;padding:18px 22px;color:#fff;background:linear-gradient(165deg,var(--nav),var(--nav2))}
+  .side .brand{display:none}.eyebrow{margin-top:0}.feat{grid-template-columns:1fr}.lbl{margin-top:40px}
+  .card{padding:30px 22px 26px}.sec{text-align:center}}
+@media (max-width:520px){.pvg{grid-template-columns:1fr}}
 </style></head><body>
-<aside class="side"><div class="brand"><span class="mark" aria-hidden="true">RS</span><span><b>Reconciliation Suite</b><small>Bank and ledger reconciliation</small></span></div>
-<div class="hero"><span class="eyebrow">Month-end, made certain</span>
-<h2>Reconcile every bank account with confidence.</h2>
-<p>Match the bank statement to the Oracle cashbook, decide what remains, and produce the statement and schedules your auditors expect.</p>
-<div class="pv" aria-hidden="true"><div class="pvh"><b>Revenue Collection Account · October</b><span class="chip">Reconciled</span></div>
-<div class="pvg"><div><span>Cash book</span><b>2,519,750.00</b></div><div><span>Bank</span><b>2,605,650.00</b></div><div class="gd"><span>Difference</span><b>All explained</b></div></div>
-<div class="bars"><i style="height:45%"></i><i style="height:62%"></i><i style="height:50%"></i><i style="height:78%"></i><i style="height:66%"></i><i class="g" style="height:92%"></i></div></div>
+<aside class="side">
+<div class="brand"><span class="mark" aria-hidden="true">RS</span><span><b>RECONCILIATION SUITE</b><i>Clarity in every balance. Confidence in every decision.</i></span></div>
+<p class="eyebrow">Bank reconciliation, reimagined.</p>
+<h2>Bring the numbers together. <span>Make the position clear.</span></h2>
+<p class="lead">Bank statements and Oracle cashbook records should tell the same financial story. Reconciliation Suite brings them together in one structured workspace, helping officers identify differences, review potential matches, account for outstanding transactions and produce reliable Bank Reconciliation Statements.</p>
+<p class="strap">One workspace. Clearer decisions. Better financial control.</p>
+<p class="lbl">The reconciliation experience</p>
 <ul class="feat">
-<li><span class="fi">${ic('sheet')}</span><span><b>Matching that shows its working</b><span>Suggestions are reviewed by an officer before anything is final.</span></span></li>
-<li><span class="fi">${ic('log')}</span><span><b>Every decision on record</b><span>Each match and classification is logged under the officer's name.</span></span></li>
-<li><span class="fi">${ic('shield')}</span><span><b>Completed months are protected</b><span>Reopening needs a reason, and every change is kept.</span></span></li>
-</ul></div>
-<p class="ft">${ic('lock')} For authorised officers only.</p></aside>
-<main>${inner}</main></body></html>`, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', ...NOSTORE, ...extra } });
+<li><span class="fi">${ic('join')}</span><b>See the connection.</b><span>Intelligent matching brings related bank and cashbook transactions into view, helping officers identify potential matches and understand the evidence behind each suggestion.</span></li>
+<li><span class="fi">${ic('diff')}</span><b>Understand every difference.</b><span>Investigate unmatched transactions, resolve discrepancies and account for outstanding balances through structured reconciliation schedules.</span></li>
+<li><span class="fi">${ic('log')}</span><b>Keep every decision traceable.</b><span>Record matching, classification and adjustment decisions. Maintain a clear history of actions and the officers responsible for them.</span></li>
+<li><span class="fi">${ic('gauge')}</span><b>Know where you stand.</b><span>View your reconciliation position, monitor outstanding items and generate Bank Reconciliation Statements with their supporting schedules.</span></li>
+</ul>
+<p class="lbl">Your reconciliation snapshot</p>
+<p class="cap">A preview of the reconciliation workspace.</p>
+<div class="pv" role="img" aria-label="Preview: Revenue Collection Account, October. Cashbook balance 2,519,750.00 naira, bank statement balance 2,605,650.00 naira, difference explained.">
+<p class="pvh">Revenue Collection Account · October</p>
+<div class="pvg"><div><span>Cashbook balance</span><b>₦2,519,750.00</b></div><div><span>Bank statement balance</span><b>₦2,605,650.00</b></div><div class="gd"><span>Reconciliation difference</span><b>${ic('check')}Difference explained</b></div></div>
+<div class="bars"><i style="height:45%"></i><i style="height:62%"></i><i style="height:50%"></i><i style="height:78%"></i><i style="height:66%"></i><i class="g" style="height:92%"></i></div></div>
+</aside>
+<main><div class="mbar brand"><span class="mark" aria-hidden="true">RS</span><span><b>RECONCILIATION SUITE</b><i>Clarity in every balance. Confidence in every decision.</i></span></div>${inner}</main>
+<footer><span><b>Reconciliation Suite</b>A structured approach to bank reconciliation and financial accountability.</span><span>© 2026 Reconciliation Suite. All rights reserved.</span></footer>
+</body></html>`, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', ...NOSTORE, ...extra } });
 }
 
 function loginPage({ error = '', info = '', username = '', nextPath = '/' } = {}, status = 200) {
   return page('Sign in', `<form class="card" method="post" action="/login" autocomplete="on" id="f" novalidate>
-<p class="hi">Welcome back</p><h1>Sign in to your account</h1><p class="sub">Use the username and password your administrator gave you.</p>
+<p class="hi">Welcome back</p><h1>Your workspace awaits.</h1><p class="sub">Sign in to pick up your reconciliation work and manage your authorised bank accounts.</p>
 ${error ? `<p class="msg err" role="alert">${ic('alert')}<span>${esc(error)}</span></p>` : ''}${info ? `<p class="msg ok" role="status">${ic('check')}<span>${esc(info)}</span></p>` : ''}
 <input type="hidden" name="next" value="${esc(nextPath)}">
 <div class="fld"><label for="u">Username</label><div class="inp">${ic('user')}<input id="u" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="Your username" value="${esc(username)}"${username ? '' : ' autofocus'}></div></div>
 <div class="fld"><label for="p">Password</label><div class="inp pw">${ic('lock')}<input id="p" name="password" type="password" autocomplete="current-password" required placeholder="Your password"${username ? ' autofocus' : ''}><button class="eye" type="button" id="eye" aria-label="Show password" aria-pressed="false" aria-controls="p">${ic('eye')}</button></div>
 <p class="caps" id="caps" role="status">${ic('alert')} Caps Lock is on</p></div>
 <button class="go" type="submit" id="go"><span class="sp" aria-hidden="true"></span><span id="gt">Sign in</span></button>
-<p class="help">Forgotten your password, or need an account? Ask your administrator.</p>
-<p class="sec">${ic('shield')} Secure session · you are signed out after ${HOURS} hours</p>
+<p class="help">Forgot your password or having trouble accessing your account? Contact your system administrator.</p>
+<p class="sec">${ic('shield')} Secure access · Authorised officers only</p>
 </form>
 <script>
 (()=>{const f=document.getElementById('f'),p=document.getElementById('p'),u=document.getElementById('u'),e=document.getElementById('eye'),c=document.getElementById('caps'),g=document.getElementById('go');
