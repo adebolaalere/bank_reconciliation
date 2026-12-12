@@ -126,6 +126,7 @@ td.cat{white-space:nowrap;width:1%}td.ck{width:1%;padding-right:0}td.ck input{wi
 .chip.c{background:#2f6f4f}.sgt{font-size:11px;color:#6b4fa0;font-weight:600}
 #rs tr.exc td:not(:last-child){font-style:italic;color:var(--red)}#clsList table,#excList table,#lgList table{width:100%;font-size:14px;border-collapse:collapse}#clsList td,#excList td,#lgList td{padding:4px 6px;border-bottom:1px solid var(--pale);vertical-align:top}#clsList td.r,#excList td.r{text-align:right;white-space:nowrap}
 .stbox{display:block;margin-bottom:8px;padding:6px 10px;border-left:4px solid var(--red);background:var(--pale);color:var(--ink)}.stbox.ok{border-left-color:var(--sl)}
+.chk{display:block;margin:6px 0;padding:6px 10px;border-left:4px solid var(--red);background:var(--pale);color:var(--ink);font-size:14px}.chk.okc{border-left-color:var(--sl)}.chk input[type=text]{width:100%;margin-top:4px}
 #mReason{min-width:16em}
 .bfb #bfList table{width:100%;font-size:14px}.bfb #bfList td{padding:4px 6px;border-bottom:1px solid var(--pale)}.bfb .tools{flex-wrap:wrap}
 .dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--red);display:inline-block}
@@ -216,6 +217,7 @@ tr.pick{cursor:pointer}tr.pick.on{background:var(--sel)}td.ck{width:2.2em}td.ck 
       <span class="n">1 · Cashbook from Oracle</span>
       <span class="big" id="bkBal"></span>
       <span class="note" id="bkInfo"></span>
+      <span class="note" id="bkChk"></span>
       <div class="lbs" id="lbs" data-has></div>
       <div class="row2"><button class="pri" data-imp="book" id="upBook">Upload Oracle report</button></div>
     </div>
@@ -223,6 +225,7 @@ tr.pick{cursor:pointer}tr.pick.on{background:var(--sel)}td.ck{width:2.2em}td.ck 
       <span class="n">2 · Bank statement</span>
       <span class="big" id="bnBal"></span>
       <span class="note" id="bnInfo"></span>
+      <span class="note" id="bnChk"></span>
       <label class="ob" data-has>Opening balance <input type="text" inputmode="decimal" id="ob"></label>
       <div class="row2"><button class="pri" data-imp="bank" id="upBank">Upload bank statement</button></div>
     </div>
@@ -380,6 +383,7 @@ tr.pick{cursor:pointer}tr.pick.on{background:var(--sel)}td.ck{width:2.2em}td.ck 
   <div class="tools" id="pwRow" hidden><label class="ob" for="pw">Password</label><input type="text" id="pw" autocomplete="off" placeholder="PDF password"><button id="pwGo">Unlock</button></div>
   <p class="note" id="prev" aria-live="polite">Nothing read yet.</p>
   <div id="lay"></div><div id="pv"></div>
+  <div id="impChk" aria-live="polite"></div>
   <details class="adv"><summary>More options: paste text, date format, signs</summary>
     <textarea id="paste" aria-label="Paste report or CSV" placeholder="Paste the statement text, Oracle report text or CSV here"></textarea>
     <div class="tools">
@@ -427,6 +431,10 @@ function norm(x){
   if(x.winv!==2){if(x.win===1)x.win=6;x.winv=2}
   {const cl=v=>typeof v==='string'?v.replace(/\s*-*\s*\(continued\)\s*$/i,'').trim():v;for(const C of Object.values(x.codes||{}))if(C)C.name=cl(C.name);if(x.info)x.info.name=cl(x.info.name)}
   if(!x.labv){const o=x.labels||{},n={};if(o[1])n[1]=o[1];if(o[2])n[2]=o[2];if(o[3])n[4]=o[3];if(o[4])n[5]=o[4];x.labels=n;x.labv=2}
+  // Saved before the opening balances were checked (C1): an opening balance never read from a file nor entered is
+  // flagged as not supplied, instead of being taken as zero. Nothing else changes.
+  if(!x.obSt&&x.bank.some(r=>!r.bf))x.obSt={st:x.bmeta&&x.bmeta.open!=null||x.bank.some(r=>r.bal!=null)?'file':x.ob?'entered':'missing',legacy:1};
+  for(const[c,C]of Object.entries(x.codes||{}))if(C&&!C.lbSt&&x.book.some(r=>!r.bf&&r.code===c))C.lbSt={st:C.begin!==undefined?'file':C.lb?'entered':'missing',legacy:1};
   return x;
 }
 let WS=LS.get('recon-ws')||{list:[],cur:null};
@@ -468,7 +476,7 @@ const save=()=>{if(curType==='brs')persist(S,all().length?summary():null)};
 const cEmpty=()=>({type:'clr',v:2,lines:[],codes:{},next:1,mon:'',tol:31,info:{},man:{},no:{},notes:{}});
 // Matching rules version: a workspace matched by older rules is matched again once when opened (manual matches are kept)
 const MV=6;let rematched=null;
-async function loadWS(id){flushSave();const st=await wsGet(id);if(st&&st.type==='clr'){C=cMigrate(Object.assign(cEmpty(),st,{v:st.v||1}));curType='clr'}else{S=norm(st);curType='brs'}curId=id;WS.cur=id;LS.set('recon-ws',WS);undo=[];sel.clear();filt='open';
+async function loadWS(id){flushSave();GOOD=null;const st=await wsGet(id);if(st&&st.type==='clr'){C=cMigrate(Object.assign(cEmpty(),st,{v:st.v||1}));curType='clr'}else{S=norm(st);curType='brs'}curId=id;WS.cur=id;LS.set('recon-ws',WS);undo=[];sel.clear();filt='open';
   // A reconciliation saved by an older version is not matched again: its matches and schedules stay exactly as they were
   if(curType==='brs'&&all().length&&(S.mv||0)<MV){const n=legacyKeep();S.mv=MV;undo=[];persist(S,summary());setTimeout(()=>toast(`Opened with the new review rules. Your matches are kept as they were${n?`, and ${n} open item${n>1?'s stay in their schedules':' stays in its schedule'}`:''}. Press Match again to look for suggestions.`,6000),400)}
   page=curType==='brs'&&all().length?'statement':'files';
@@ -479,7 +487,7 @@ function newWS(type){
   const L=LS.get('recon-last-info')||{};
   curType=type||'brs';page='files';
   if(curType==='clr')C=cEmpty();else{S=empty();S.info={org:L.org||'',pn:L.pn||'',pd:L.pd||'',cn:L.cn||'',cd:L.cd||''}}
-  curId='w'+Date.now().toString(36);WS.cur=curId;LS.set('recon-ws',WS);undo=[];sel.clear();filt='open';
+  curId='w'+Date.now().toString(36);WS.cur=curId;LS.set('recon-ws',WS);undo=[];sel.clear();filt='open';GOOD=null;
 }
 const all=()=>[...S.bank,...S.book],real=()=>all().filter(x=>!x.bf);
 function legacyKeep(){let n=0;for(const[a,bk]of[[S.book,true],[S.bank,false]])for(const x of a)if(!x.g&&x.amt&&x.cls==null&&!x.bf){x.cls=catOfS(x,bk);x.legacy=1;n++}
@@ -487,7 +495,7 @@ function legacyKeep(){let n=0;for(const[a,bk]of[[S.book,true],[S.bank,false]])fo
 // Undo keeps the match number of every line in a compact array (a few MB for 500,000 lines), the last 20 steps
 // It also keeps the suggestions, rejections and classifications, so a confirmation or classification can be undone
 const snap=()=>{const A=all(),c=[];A.forEach((r,i)=>{if(r.cls!=null||r.cat!=null)c.push([i,r.cls,r.cat])});undo.push({n:A.length,g:Int32Array.from(A,r=>r.g>0?r.g:0),groups:JSON.stringify(S.groups),next:S.next,sugs:JSON.stringify(S.sugs||[]),rej:JSON.stringify(S.rej||{}),c});if(undo.length>20)undo.shift()};
-const toast=(t,ms)=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',ms||2600)};
+const toast=(t,ms,force)=>{if(!force&&toast.hold>Date.now())return;if(force)toast.hold=Date.now()+400;const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',ms||2600)};
 
 const toCents=s=>{s=String(s??'').trim();if(!s)return null;const neg=/^\(.*\)$/.test(s)||/^-|-$|−/.test(s)||/\bDR\b/i.test(s);const n=parseFloat(s.replace(/[^0-9.]/g,''));return isNaN(n)?null:Math.round(n*100)*(neg?-1:1)};
 const pad=n=>String(n).padStart(2,'0');
@@ -533,7 +541,11 @@ function oracle(t){
   for(const x of L){
     let m;
     if(m=x.match(/(?:Begin(?:ning)?|Opening) Balance:?\s*(-?[\d,]+\.\d{2})\s*(CR|DR)?/i)){if(meta.begin===undefined)meta.begin=signed(m[1],m[2]);continue}
-    if(m=x.match(/(?:End(?:ing)?|Closing) Balance:?\s*(-?[\d,]+\.\d{2})\s*(CR|DR)?/i)){meta.end=signed(m[1],m[2]);const pm=x.match(/\b([A-Za-z]{3})-(\d{2})\b/);if(pm){const k=MN.findIndex(z=>z.toLowerCase()===pm[1].toLowerCase());if(k>=0)(meta.ends=meta.ends||{})[`20${pm[2]}-${pad(k+1)}`]=meta.end}continue}
+    if(m=x.match(/(?:End(?:ing)?|Closing) Balance:?\s*(-?[\d,]+\.\d{2})\s*(CR|DR)?/i)){meta.end=signed(m[1],m[2]);delete meta.endBad;const pm=x.match(/\b([A-Za-z]{3})-(\d{2})\b/);if(pm){const k=MN.findIndex(z=>z.toLowerCase()===pm[1].toLowerCase());if(k>=0)(meta.ends=meta.ends||{})[`20${pm[2]}-${pad(k+1)}`]=meta.end}continue}
+    // A balance line whose amount cannot be read is kept as such: it is never taken as zero
+    const txl=/\d{1,2}-[A-Za-z]{3}-\d{2,4}\s+-?[\d,]+\.\d{2}/.test(x);
+    if(!txl&&/\b(?:Begin(?:ning)?|Opening) Balance\b/i.test(x)){if(meta.begin===undefined)meta.beginBad=x.slice(0,80);continue}
+    if(!txl&&/\b(?:End(?:ing)?|Closing) Balance\b/i.test(x)){meta.endBad=x.slice(0,80);continue}
     if(m=x.match(/^(\d{2,3}(?:-[\dA-Z]+){3,})\s+(.*)$/)){if(!meta.acct){meta.acct=m[1];meta.acctDesc=m[2].replace(/\s*-*\s*\(continued\)\s*$/i,'').trim()}continue}
     m=x.match(/^(.*?)\s(\d{1,2}-[A-Za-z]{3}-\d{2,4})\s+(-?[\d,]+\.\d{2})\s*(CR|DR)?(?:\s|$)/i);
     if(!m)continue;
@@ -615,7 +627,7 @@ function balFix(out,open){
 }
 let rid=0;const nid=()=>imp[0]+'p'+Date.now().toString(36)+(rid++);
 function bankCols(pages,dmy){
-  let L=null,out=[],open,close,last=null,cur=null;
+  let L=null,out=[],open,close,last=null,cur=null,openBad;
   for(const rows of pages){
     const hi=rows.findIndex(isHead);let start=0;
     if(hi>=0){const n=mkCols(rows[hi]);if(!L||n.sig===L.sig)L=n;start=hi+1}else if(!L)continue;
@@ -624,7 +636,7 @@ function bankCols(pages,dmy){
       const f=assign(r.cells,L.cols),t=r.cells.map(c=>c.s).join(' '),h=r.cells[0].h||8;
       const near=py!==null&&py-r.y<h*3.2;py=r.y;
       const mon=k=>f[k]&&MONEY.test(f[k].split(' ').pop())?f[k].split(' ').pop():'';
-      if(OPEN_RE.test(t)){const v=bankAmt(moneyAfter(t,OPEN_RE)||mon('bal')||lastMoney(t));if(v!==null&&open===undefined)open=v;cur=null;continue}
+      if(OPEN_RE.test(t)){const v=bankAmt(moneyAfter(t,OPEN_RE)||mon('bal')||lastMoney(t));if(v!==null&&open===undefined)open=v;else if(v===null&&open===undefined)openBad=t.slice(0,80);cur=null;continue}
       if(CLOSE_RE.test(t)){if(/closing|c\/?f|carried|end bal/i.test(t)){const v=bankAmt(moneyAfter(t,/closing balance|balance c\/?f|carried forward|end balance/i)||mon('bal')||lastMoney(t));if(v!==null)close=v}cur=null;continue}
       const d=toDate((f.date||f.vdate||'').match(DATE0)?.[0]||'',dmy),has=mon('dr')||mon('cr')||mon('amt');
       if(has&&(d||last)){
@@ -634,14 +646,14 @@ function bankCols(pages,dmy){
       else if(!near)cur=null;
     }
   }
-  return L?{out,open,close,L,mode:'columns'}:null;
+  return L?{out,open,close,L,mode:'columns',openBad}:null;
 }
 function bankLines(text,dmy){
-  const out=[];let open,close,cur=null,last=null;
+  const out=[];let open,close,cur=null,last=null,openBad;
   for(const raw of text.split(/\r?\n/)){
     const x=raw.replace(/\s+/g,' ').trim();if(!x)continue;
     const mon=x.match(/(?<![\w.,])\(?-?\d{1,3}(?:,\d{3})*\.\d{2}\)?(?:\s?(?:CR|DR)\b)?/gi)||[];
-    if(OPEN_RE.test(x)){if(mon.length&&open===undefined)open=bankAmt(moneyAfter(x,OPEN_RE)||mon[mon.length-1]);cur=null;continue}
+    if(OPEN_RE.test(x)){if(mon.length&&open===undefined)open=bankAmt(moneyAfter(x,OPEN_RE)||mon[mon.length-1]);else if(!mon.length&&open===undefined)openBad=x.slice(0,80);cur=null;continue}
     if(CLOSE_RE.test(x)){if(mon.length&&/closing|c\/?f|carried|end bal/i.test(x))close=bankAmt(moneyAfter(x,/closing balance|balance c\/?f|carried forward|end balance/i)||mon[mon.length-1]);cur=null;continue}
     const dm=x.match(DATE0),d=dm&&toDate(dm[0],dmy);
     if(d&&mon.length){
@@ -654,11 +666,11 @@ function bankLines(text,dmy){
     }else if(cur&&!mon.length&&!d&&cur.desc.length<400&&!/page \d|printed|thank you/i.test(x))cur.desc=(cur.desc+' '+x).trim();
     else cur=null;
   }
-  return{out,open,close,mode:'lines'};
+  return{out,open,close,mode:'lines',openBad};
 }
 function bankRead(pages,text){
   const dmy=$('dmy').checked,A=pages?bankCols(pages,dmy):null,B=bankLines(text,dmy);
-  const score=r=>{if(!r||!r.out.length)return-1;r.chk=balFix(r.out,r.open);if(r.open==null&&r.chk.open!=null)r.open=r.chk.open;return r.chk.ok*3+r.out.length};
+  const score=r=>{if(!r||!r.out.length)return-1;r.openFrom=r.open!=null?'line':'';r.chk=balFix(r.out,r.open);if(r.open==null&&r.chk.open!=null){r.open=r.chk.open;r.openFrom='running balance'}return r.chk.ok*3+r.out.length};
   const sa=score(A),sb=score(B),R=sa>=sb&&sa>=0?A:B;if(R.chk?.rev)R.out.reverse();return R;
 }
 const pCode=()=>{const c=codeOf(parsed?.meta?.acct),ks=Object.keys(S.codes||{});return c||(ks.length===1&&!S.sample?ks[0]:'')};
@@ -672,7 +684,61 @@ function impButtons(){
   $('impAdd').textContent=!parsed?'Add to cashbook':have?`Add to code ${c||'(none)'} lines`:`Add as another cashbook (code ${c||'none'})`;
   $('impGo').textContent=!parsed?'Replace cashbook':have&&multi()?`Replace code ${c||'(none)'} lines only`:'Replace current cashbook';
 }
-function readImport(){
+// ===== Checks on each uploaded file (Task 6A) =====
+// C1 an opening balance is read from the file, entered by the officer, or flagged as not supplied, unreadable or not
+// agreeing with the statement; it is never taken as zero. C2 an Oracle report is checked against its own End Balance.
+// H4 a bank statement's account number is checked against the reconciliation's.
+const digitsOf=s=>String(s||'').replace(/\D/g,'');
+const OPBAD={missing:1,unreadable:1,mismatch:1};
+// The lines above the first transaction line, where a statement prints its account number
+function headText(t){const o=[];for(const ln of String(t).split(/\r?\n/)){const z=ln.trim().replace(/^["',;\t ]+/,'');
+  if(/\d\.\d{2}\b/.test(ln)&&(DATE0.test(z)||/(?:^|[,;\t"])\s*"?(\d{1,2}[-\/. ](?:\d{1,2}|[A-Za-z]{3,9})[-\/. ,]+\d{2,4}|\d{4}-\d{2}-\d{2})/.test(ln)))break;o.push(ln)}return o.join('\n')}
+function acctRead(t){const h=headText(t),m=h.match(/\b(?:Account|Acct|A\/C)\.?\s*(?:No\b\.?|Number|Num\b\.?|#)\s*[:\-]?[ \t]*([^\n]{0,40})|\b(?:Account|Acct|A\/C)\s*:[ \t]*([^\n]{0,40})/i);
+  if(!m)return{st:'missing'};const v=String(m[1]??m[2]??'').trim().replace(/^["',;\t: ]+/,''),run=(v.match(/^[0-9Xx*\s\-]+/)||[''])[0].trim(),d=digitsOf(run);
+  return d.length===10&&!/[Xx*]/.test(run)?{st:'read',no:d}:{st:'unreadable',raw:(run||v).slice(0,24)}}
+// verified: the statement's number is the reconciliation's; mismatch: another account (refused); set: the
+// reconciliation has no number yet and takes the statement's; confirm: no number could be read, so the officer confirms
+function acctCheck(t){const r=acctRead(t),want=digitsOf((S.info||{}).acct);
+  if(r.st==='read')return want?{st:r.no===want?'verified':'mismatch',no:r.no,want}:{st:'set',no:r.no};
+  return{st:'confirm',why:r.st,raw:r.raw,want}}
+const acctTxt=a=>!a?'':a.st==='verified'?`Account number on the statement: ${a.no}. It matches this reconciliation's account (verified).`:
+  a.st==='mismatch'?`Not accepted: this statement is for account ${a.no}, but this reconciliation is for account ${a.want}. Upload the statement for account ${a.want}. If this reconciliation's account number is wrong, correct it under Account number on the Statement page first.`:
+  a.st==='set'?`Account number on the statement: ${a.no}. This reconciliation has no account number yet, so it will use ${a.no}.`:
+  (a.why==='unreadable'?`An account number on the statement could not be read${a.raw?` (“${a.raw}”)`:''}`:'The statement does not show an account number')+`, so it cannot be checked against ${a.want?'account '+a.want:'this reconciliation'}. It is not verified. Tick below only if you have checked that it belongs to ${a.want?'account '+a.want:'this reconciliation’s bank account'}; your confirmation is recorded in the decision log.`;
+// An Oracle report's own check: Begin Balance + debits − credits should equal the End Balance printed on it
+function tieOf(out,M){let dr=0,cr=0,lo=null,hi=null;for(const x of out){if(x.amt>0)dr+=x.amt;else cr-=x.amt;if(lo===null||x.date<lo)lo=x.date;if(hi===null||x.date>hi)hi=x.date}
+  return{from:lo,to:hi,n:out.length,dr,cr,begin:M.begin,end:M.end,beginBad:M.beginBad,endBad:M.endBad,period:M.period||''}}
+// open: the opening balance the officer entered, used when the report has no Begin Balance
+function tieEval(t,open){const b=t.begin!==undefined?t.begin:open;
+  if(t.endBad)return{st:'unreadable',b};if(t.end===undefined)return{st:'noEnd',b};if(b===undefined)return{st:t.beginBad?'beginBad':'noBegin'};
+  const calc=b+t.dr-t.cr;return{st:calc===t.end?'ok':'mismatch',b,calc,diff:t.end-calc,own:t.begin===undefined}}
+function tieTxt(t,e,who){const w=who?who+': ':'';
+  if(e.st==='ok')return`${w}Begin Balance ${mo(e.b)}${e.own?' (entered by the officer)':''} + debits ${mo(t.dr)} − credits ${mo(t.cr)} = ${mo(e.calc)}, which agrees with the End Balance on the report (${mo(t.end)}).`;
+  if(e.st==='mismatch')return`${w}the report does not agree with its End Balance. Calculated: Begin Balance ${mo(e.b)}${e.own?' (entered by the officer)':''} + debits ${mo(t.dr)} − credits ${mo(t.cr)} = ${mo(e.calc)}. End Balance on the report: ${mo(t.end)}. Difference: ${mo(e.diff)}. A line is missing or was misread: upload the full report again, or investigate it in Oracle. The figures are not adjusted, and the months it covers cannot be completed until this is resolved.`;
+  if(e.st==='unreadable')return`${w}the End Balance line could not be read (“${t.endBad}”), so the lines cannot be checked. Upload the full report again; the months it covers cannot be completed until then.`;
+  if(e.st==='noEnd')return`${w}the report has no End Balance, so its lines cannot be checked. Upload the full General Ledger report with its End Balance; the months it covers cannot be completed until then.`;
+  return`${w}the report has no${e.st==='beginBad'?' readable':''} Begin Balance, so its lines cannot be checked against the End Balance${t.end!==undefined?' ('+mo(t.end)+')':''}. Enter the cashbook opening balance under 1 · Cashbook (it is then used for this check), or upload the report with its Begin Balance.`}
+const opTxt=(st,side,v,how)=>{const n=side==='bank'?'Bank statement opening balance':'Cashbook opening balance';
+  return st==='file'?`${n} ${mo(v)} ${how==='running balance'?'worked out from the running balance':'read from the '+(side==='bank'?'statement':'report')}.`:
+    st==='entered'?`${n} ${mo(v)} entered by ${how||'the officer'}.`:
+    st==='mismatch'?`${n} ${mo(v)} printed on the statement does not agree with its first running balance. Check the statement and enter the correct opening balance under 2 · Bank statement; the month cannot be completed until then.`:
+    st==='unreadable'?`${n} could not be read from the ${side==='bank'?'statement':'report'}. Enter it under ${side==='bank'?'2 · Bank statement':'1 · Cashbook'}; the month cannot be completed until then.`:
+    `${n} not supplied: the ${side==='bank'?'statement has no opening balance and no running balance':'report has no Begin Balance'}. Enter it under ${side==='bank'?'2 · Bank statement':'1 · Cashbook'} from the previous ${side==='bank'?'statement':'reconciliation'}; the month cannot be completed until then. A genuine nil balance is entered as 0.00.`};
+// The panel under the preview: these checks, the account confirmation and the replacement warning
+let replPend=null;
+function impChk(){const P=parsed,o=[];if(!P||imp==='clr'){$('impChk').innerHTML='';return}
+  const box=(t,ok)=>`<p class="chk${ok?' okc':''}">${t}</p>`;
+  if(imp==='bank'){const M=P.meta||{};o.push(box(esc(opTxt(M.openSt,'bank',M.open,M.openFrom)),M.openSt==='file'));
+    const a=P.acct;if(a){o.push(box(esc(acctTxt(a)),a.st==='verified'||a.st==='set'));
+      if(a.st==='confirm')o.push(`<label class="chk"><input type="checkbox" id="acctOk"${P.acctOk?' checked':''}> I confirm this statement belongs to ${a.want?'account '+esc(a.want):'this reconciliation’s bank account'}</label>`)}}
+  else if(P.tie){const M=P.meta||{};o.push(box(esc(M.begin!==undefined?opTxt('file','book',M.begin):opTxt(M.beginBad?'unreadable':'missing','book')),M.begin!==undefined));
+    const e=tieEval(P.tie,undefined);o.push(box(esc(tieTxt(P.tie,e,'Check against the End Balance')),e.st==='ok'))}
+  if(replPend)o.push(replPend.html);
+  $('impChk').innerHTML=o.join('');
+  const blocked=imp==='bank'&&P.acct&&(P.acct.st==='mismatch'||P.acct.st==='confirm'&&!P.acctOk);
+  $('impGo').disabled=blocked||!!replPend||!P.out.length;$('impAdd').disabled=blocked||!P.out.length}
+$('impChk')?.addEventListener('change',e=>{if(e.target.id==='acctOk'&&parsed){parsed.acctOk=e.target.checked;impChk()}});
+function readImport(){replPend=null;$('impChk').innerHTML='';
   parsed=null;$('impGo').disabled=true;$('impAdd').disabled=true;$('lay').innerHTML='';$('pv').innerHTML='';
   const t=src?.text??$('paste').value;
   if(!t.trim()){$('prev').textContent=src?.n===0?'This PDF has no text in it (a scanned image), so it cannot be read here. Ask the bank for the e-statement PDF or an Excel export.':'Nothing read yet.';return}
@@ -683,19 +749,21 @@ function readImport(){
     res=ora;const M=res.meta;
     info=`Oracle ${isOra?'General Ledger report':'cashbook lines'}${M.acct?', account '+M.acct:''}${M.period?', period '+M.period:''}${M.cur?', '+M.cur:''}.`+
       (M.begin!==undefined?` Begin balance ${mo(M.begin)}`:'')+(M.end!==undefined?`, end balance ${mo(M.end)}`:'')+
-      (M.begin!==undefined&&M.end!==undefined?(M.begin+sum(res.out)===M.end?' (lines tie to the end balance).':` (lines do not tie: off by ${mo(M.end-M.begin-sum(res.out))}).`):M.begin!==undefined||M.end!==undefined?'.':'')+
-      (M.begin===undefined?' No begin balance found in the report: type the cashbook opening balance under step 1 after using these lines.':'');
+      (M.begin!==undefined||M.end!==undefined?'.':'');
   }else if(imp==='clr'){$('prev').textContent='This does not look like an Oracle General Ledger report. Upload the GL report for the account (PDF or text from the report page).';return}else{
     res=!src?.pdf&&/[,\t;]/.test(t.split('\n')[0])?table(parseCSV(t)):null;
-    if(res){info=res.cols;if(imp==='bank'&&res.out.some(x=>x.bal!=null)){const k=balFix(res.out,null);if(k.rev)res.out.reverse();res.meta={open:k.open,close:res.out[res.out.length-1].bal};info+=` Running balance check: ${k.ok} of ${k.n} lines agree.`+(k.open!=null?` Opening ${mo(k.open)}.`:'')}}
+    if(res){info=res.cols;if(imp==='bank'&&res.out.some(x=>x.bal!=null)){const k=balFix(res.out,null);if(k.rev)res.out.reverse();res.meta={open:k.open,close:res.out[res.out.length-1].bal,openFrom:k.open!=null?'running balance':''};info+=` Running balance check: ${k.ok} of ${k.n} lines agree.`+(k.open!=null?` Opening ${mo(k.open)}.`:'')}
+      // An opening balance line above the table (C1): read it, or flag it when its amount cannot be read
+      if(imp==='bank'){const hd=[];for(const l of t.split('\n')){if(/\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}|\d{1,2}-[A-Za-z]{3}-\d{2,4}/.test(l))break;hd.push(l)}
+        const ol=hd.find(l=>OPEN_RE.test(l));if(ol){const v=bankAmt(moneyAfter(ol,OPEN_RE)||'');const m=res.meta||(res.meta={});
+          if(v!=null){if(m.open==null){m.open=v;m.openFrom='line'}else if(m.open!==v){m.lineOpen=v}}else if(m.open==null)m.openBad=ol.slice(0,80)}}}
     else{
       res=bankRead(src?.pages,t);
       if(!res.out.length){$('prev').textContent='No transaction lines found. Check the date setting, or try an Excel or CSV export from the bank.';return}
       const k=res.chk;
       info=(res.mode==='columns'?'Read by column layout.':'Read line by line.')+(res.open!=null?` Opening ${mo(res.open)}.`:'')+(res.close!=null?` Closing ${mo(res.close)}.`:'')+
         (k.n?` Running balance check: ${k.ok} of ${k.n} lines agree${k.ok===k.n?'.':', so review the lines below.'}`:' No balance column, so signs could not be checked: use Flip signs if money in shows negative.')+(k.rev?' Statement is newest first.':'');
-      res.meta={open:res.open,close:res.close};
-      res.acctNo=(t.match(/Account\s*(?:No|Number)\.?\s*:?\s*(\d{10})/i)||[])[1];
+      res.meta={open:res.open,close:res.close,openFrom:res.openFrom,openBad:res.openBad};
       if(res.L)$('lay').innerHTML=`<p class="note" style="margin:0 0 6px">Columns found${res.L.saved?' (saved layout for this bank)':''}. Fix any that are wrong; the layout is remembered.</p><div class="lay">`+
         res.L.cols.map((c,i)=>`<label>${esc(c.label)}<select data-col="${i}">${ROLES.map(([v,n])=>`<option value="${v}"${v===c.role?' selected':''}>${n}</option>`).join('')}</select></label>`).join('')+'</div>';
       parsed=res;
@@ -705,12 +773,17 @@ function readImport(){
   const odd=farOff(res.out);if(odd.length){const o=new Set(odd);res.out=res.out.filter(x=>!o.has(x));res.bad=(res.bad||0)+odd.length;info+=` Left out ${odd.length} line${odd.length>1?'s':''} dated far from the rest of the file (for example ${fdy(odd[0].date)}: ${odd[0].desc.slice(0,60)}); the date was probably misread.`}
   if(!res.out.length){$('prev').textContent='No transaction lines found. Check the date setting, or try an Excel or CSV export from the bank.';return}
   res.out.forEach(r=>r.amt*=fl);if(res.meta&&fl<0){['begin','end'].forEach(k=>{if(res.meta[k]!==undefined)res.meta[k]*=-1})}
+  if(imp==='bank'){const M=res.meta=res.meta||{},f=res.out[0];
+    M.openSt=M.open!=null?(M.lineOpen!=null||M.openFrom==='line'&&f&&f.bal!=null&&Math.abs(f.bal-M.open)!==Math.abs(f.amt)?'mismatch':'file'):M.openBad?'unreadable':'missing';
+    res.acct=acctCheck(t)}
+  else if(imp==='book'&&res.meta&&res.meta.source==='Oracle GL')res.tie=tieOf(res.out,res.meta);
   parsed=res;$('impGo').disabled=!res.out.length;$('impAdd').disabled=!res.out.length;impButtons();
   $('prev').textContent=`${res.out.length} lines read${res.bad?`, ${res.bad} skipped`:''}. Net ${mo(sum(res.out))}. `+info;
   $('pv').innerHTML='<table><thead><tr><th>Date</th><th>Description</th><th class="r">Amount</th><th class="r">Balance</th></tr></thead><tbody>'+
     res.out.slice(0,8).map(r=>`<tr><td>${esc(fd(r.date))}</td><td>${esc(r.desc)}${r.ref?' · '+esc(r.ref):''}</td><td class="r">${esc(mo(r.amt))}</td><td class="r">${r.bal!=null?esc(mo(r.bal)):''}</td></tr>`).join('')+
     `</tbody></table>${res.out.length>8?`<p class="note">…and ${res.out.length-8} more.</p>`:''}`;
   if(imp==='book'&&!S.sample&&S.book.length&&!(pCode() in S.codes))$('prev').textContent+=` Note: this report is for code ${pCode()||'(none)'}, but the cashbook here is code ${codeList().join(', ')||'(none)'}. If it is sundry payables (20223) or an expense code, use Ledger reconciliation on the home page instead.`;
+  impChk();
 }
 const load=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>no(new Error('load'));document.head.appendChild(e)});
 const CDN='https://cdnjs.cloudflare.com/ajax/libs/',XLIB='vendor/xlsx-js-style.min.js';
@@ -1098,7 +1171,8 @@ let PSET=null;const pendSet=()=>{const a=liveSugs();if(PSET&&PSET.a===a)return P
 // Treatments an open line can have: the schedules that suit its side and sign, "requires correction" or "leave unresolved"
 const allowedOf=(x,bk)=>bk?(x.amt<0?[1]:x.fee?[2,4]:[2]):(x.amt>0?[5]:[3,4]);
 const CLSL={err:'Requires correction',hold:'Leave unresolved'},EXCL={err:'Items requiring correction',hold:'Items left unresolved'};
-const propOf=(x,bk)=>bk&&isCorr(x)&&REVW.test(x.desc||'')?'err':autoCatS(x,bk);
+const bfUnrev=x=>!!(x.bf&&x.org&&x.org.unreviewed&&x.cls==null);
+const propOf=(x,bk)=>x.bf&&x.org&&x.org.proposed!=null&&(x.org.proposed==='err'||x.org.proposed==='hold'||allowedOf(x,bk).includes(+x.org.proposed))?x.org.proposed:bk&&isCorr(x)&&REVW.test(x.desc||'')?'err':autoCatS(x,bk);
 const impactOf=a=>a.reduce((t,x)=>t+(inBook(x)?-x.amt:x.amt),0);
 // What waits for review in month R.k: suggestions holding a line that is open and kept out at the month end,
 // and matches made by hand to check with a line dated by the month end (the same tests as statusOf).
@@ -1121,12 +1195,55 @@ function balPart(bk,cb){if(bk.length>12||cb.length>12)return null;
   for(const[t,b]of B){const l=L.get(t);if(l&&(!best||b.n+l.n>best.n))best={n:b.n+l.n,b:b.k,l:l.k}}
   if(!best||best.n===bk.length+cb.length)return null;
   return{bank:bk.filter((x,i)=>best.b>>i&1),book:cb.filter((x,i)=>best.l>>i&1)}}
-function statusOf(k){
+// A month's status as worked out from its lines now. Opening balances that are not supplied (C1) and an Oracle
+// report that does not agree with its End Balance (C2) keep it In Progress, whatever the difference.
+function statusLive(k){
   const R=recon(k),cv=cover(k),P=pendSet(),pend=R.unc.filter(x=>P.has(x.id)).length,unc=R.unc.length-pend,exc=R.exc.length,imp=impactOf(R.exc);
-  const E=monEnd(k),man=badManual().filter(m=>[...m.bank,...m.book].some(x=>x.date<=E)).length;
-  const checks={files:cv.bank&&cv.book,pending:pend,unclassified:unc,manualToCheck:man,exceptions:exc,exceptionsImpact:imp,difference:R.diff};
-  const status=!checks.files||pend||unc||man||R.diff?STAT.ip:exc?STAT.ex:STAT.ok;
-  return{status,checks}}
+  const E=monEnd(k),man=badManual().filter(m=>[...m.bank,...m.book].some(x=>x.date<=E)).length,iss=finIssues(k,R);
+  const checks={files:cv.bank&&cv.book,pending:pend,unclassified:unc,manualToCheck:man,exceptions:exc,exceptionsImpact:imp,difference:R.diff,openings:iss.filter(i=>i.t==='open').length,ledger:iss.filter(i=>i.t==='ledger').length};
+  const status=!checks.files||pend||unc||man||R.diff||iss.length?STAT.ip:exc?STAT.ex:STAT.ok;
+  return{status,checks,issues:iss}}
+// A completed month keeps the status it was completed with (H2). Suggestions that would touch it are only flagged.
+// If its figures ever differ from the completed version, it is shown as changed and In Progress.
+function statusOf(k){const L=S.lock&&S.lock[k];if(!L)return statusLive(k);
+  const P=pendSet(),R=recon(k),fl=R.unc.filter(x=>P.has(x.id)).length;
+  if(fpOf(k)!==L.fp){const Q=statusLive(k);return{status:STAT.ip,checks:Object.assign({},Q.checks,{changedAfterCompletion:true}),issues:Q.issues,locked:L}}
+  return{status:L.status,checks:Object.assign({},L.checks,{flagged:fl}),issues:[],locked:L}}
+// Opening balances and the Oracle report's own check, for month k
+function finIssues(k,R){const o=[];if(!(S.bank.length&&S.book.length))return o;
+  const ob=S.obSt;if(ob&&OPBAD[ob.st]&&S.bank.some(x=>!x.bf))o.push({t:'open',side:'bank',st:ob.st,msg:opTxt(ob.st,'bank',S.ob,ob.how)});
+  for(const[code,C]of Object.entries(S.codes||{})){const who=multi()?' (code '+(code||'none')+')':'';
+    if(C.lbSt&&OPBAD[C.lbSt.st]&&S.book.some(x=>!x.bf&&x.code===code))o.push({t:'open',side:'book',code,st:C.lbSt.st,msg:opTxt(C.lbSt.st,'book',C.lb).replace('Cashbook opening balance','Cashbook opening balance'+who)});
+    for(const t of C.ties||[]){if(!t.from||k<t.from.slice(0,7)||k>t.to.slice(0,7))continue;
+      const e=tieEval(t,t.first&&C.lbSt&&C.lbSt.st==='entered'?C.lb:undefined);if(e.st!=='ok')o.push({t:'ledger',code,st:e.st,msg:tieTxt(t,e,'Oracle report'+who+(t.period?', period '+t.period:''))})}
+    // The report's End Balance for this month, where it prints one per month
+    const cb=R.cb.find(x=>x.code===code);if(cb&&cb.end!=null&&cb.end!==cb.bal)o.push({t:'ledger',code,st:'month',msg:`Oracle report${who}: the End Balance printed for ${monName(k)} is ${mo(cb.end)}, but the opening balance and the lines give ${mo(cb.bal)} (difference ${mo(cb.end-cb.bal)}). A line is missing or was misread, or the opening balance is wrong; the month cannot be completed until this is resolved.`})}
+  return o}
+// Completed months (H2): a fingerprint of the month's figures and of what is in each schedule and exception line
+const hashS=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)+t.length.toString(36)};
+function fpOf(k){const R=recon(k);return hashS(JSON.stringify([R.lc,R.actual,R.calc,R.diff,R.sch.map(sc=>sc.items.map(x=>x.id+':'+x.amt)),R.xl.map(x=>[x.t,x.add,x.items.map(i=>i.id+':'+i.amt)]),R.unc.map(x=>x.id)]))}
+function lockSnap(k,Q){const R=recon(k),it=x=>({id:x.id,date:x.date,desc:x.desc,ref:x.ref||'',amt:x.amt,side:inBook(x)?'book':'bank'});
+  return{status:Q.status,checks:Q.checks,fp:fpOf(k),at:new Date().toISOString(),by:officer(),
+    fig:{cashbook:R.lc,add:R.add,less:R.less,excAdd:R.xadd,excLess:R.xless,calculated:R.calc,bank:R.actual,difference:R.diff},
+    sch:R.sch.map(sc=>({n:sc.n,total:sc.tot,items:sc.items.map(it)})),exc:R.exc.map(x=>Object.assign(it(x),{cls:x.cls}))}}
+const figTxt=f=>`cashbook ${mo(f.cashbook)}, calculated bank ${mo(f.calculated)}, bank statement ${mo(f.bank)}, difference ${mo(f.difference)}`;
+// A month that reaches Completed or Completed with Exceptions is protected straight away; a reopened month is
+// protected again only when the officer marks it completed
+function autoLock(){if(S.sample||!(S.bank.length&&S.book.length))return;const LM=lineMonths();
+  for(const k of months()){if(!LM.has(k)||(S.lock&&S.lock[k])||(S.reopen&&S.reopen[k]))continue;const cv=cover(k);if(!(cv.bank&&cv.book))continue;
+    const Q=statusLive(k);if(Q.status===STAT.ip)continue;lockMonth(k,Q,false)}}
+function lockMonth(k,Q,again){const L=(S.lock=S.lock||{})[k]=lockSnap(k,Q),n=(S.lockHist||[]).filter(h=>h.k===k).length;L.v=n+1;if(S.reopen)delete S.reopen[k];
+  logAdd({act:'month completed',rm:k,note:`${monName(k)} ${again?'completed again after reopening':'completed'} (version ${L.v}): ${Q.status}; ${figTxt(L.fig)}. It is now protected: reopen it, with a reason, to change it.`})}
+function reopenMonth(k,why){const L=S.lock&&S.lock[k];why=String(why||'').trim();if(!L)return'That month is not completed';if(!why)return'Give the reason for reopening';
+  (S.lockHist=S.lockHist||[]).push(Object.assign({k},L,{reopened:{at:new Date().toISOString(),by:officer(),reason:why}}));
+  delete S.lock[k];(S.reopen=S.reopen||{})[k]={at:new Date().toISOString(),by:officer(),reason:why,from:L.v};
+  logAdd({act:'reopen',rm:k,reason:why,note:`${monName(k)} reopened. Version ${L.v}, completed on ${fdy(L.at.slice(0,10))} as ${L.status} (${figTxt(L.fig)}), is kept and can be compared with the revised position.`});return''}
+function completeAgain(k){if(!(S.reopen&&S.reopen[k]))return'That month is not reopened';const Q=statusLive(k);if(Q.status===STAT.ip)return'The month is still In Progress: finish it first';lockMonth(k,Q,true);return''}
+// Would this change a completed month? A line open in month k (classifying it), or lines that a new match would close
+// in month k
+function lockHitLine(x){if(!S.lock)return null;const gm=gMax();for(const k of Object.keys(S.lock).sort()){const E=monEnd(k);if(x.date<=E&&(!x.g||gm[x.g]>E))return k}return null}
+function lockHitMatch(lines){if(!S.lock||!lines.length)return null;const gn=lines.reduce((a,x)=>x.date>a?x.date:a,'');for(const k of Object.keys(S.lock).sort()){const E=monEnd(k);if(gn<=E&&lines.some(x=>x.date<=E))return k}return null}
+const lockWhy=k=>`This would change ${monName(k)}, which is completed and protected. Reopen ${monName(k)} on the Statement page first, giving the reason.`;
 function sDecide(id,o,yes){
   const s=liveSugs().find(z=>z.id===id);if(!s)return{ok:false,why:'That suggestion is no longer open'};
   const by=String((o&&o.by)||officer()),reason=String((o&&o.reason)||'').trim();
@@ -1137,6 +1254,7 @@ function sDecide(id,o,yes){
   let bank=s.bank,book=s.book,score=s.score;
   if(s.options){const p=s.options[o&&o.option!=null?o.option:-1];if(!p)return{ok:false,why:'Choose one of the options'};bank=p.bank;book=p.book;score=p.score}
   const b=bank.map(byId),l=book.map(byId);if([...b,...l].some(x=>!x||x.g))return{ok:false,why:'A line in it has been matched since'};
+  {const lk=lockHitMatch([...b,...l]);if(lk)return{ok:false,why:lockWhy(lk)}}
   const sb=sum(b),sl=sum(l);if(b.length&&l.length&&sb&&sl&&Math.sign(sb)!==Math.sign(sl))return{ok:false,why:'The bank and cashbook sides go in opposite directions'};
   let split=null;
   if(s.split){const x=byId(s.split.id),bk=inBook(x),arr=bk?S.book:S.bank,r=Object.assign({},x,{id:x.id+'~r',amt:x.amt-s.split.part,g:0,splitOf:x.id});delete r.bal;delete r.cat;delete r.cls;
@@ -1148,9 +1266,10 @@ function sDecide(id,o,yes){
   return{ok:true,group:g}}
 function unclassified(){
   const sb=span(S.bank),sl=span(S.book),cB=sb?sb[0]+'-01':'',cL=sl?sl[0]+'-01':'',P=pendSet(),out=[];
-  for(const[a,bk]of[[S.book,true],[S.bank,false]])for(const x of a)if(!x.g&&x.amt&&x.cls==null&&!x.bf&&!P.has(x.id)&&!(bk?cB&&x.date<cB:cL&&x.date<cL))out.push(x);
+  for(const[a,bk]of[[S.book,true],[S.bank,false]])for(const x of a)if(!x.g&&x.amt&&x.cls==null&&!P.has(x.id)&&(x.bf?bfUnrev(x):!(bk?cB&&x.date<cB:cL&&x.date<cL)))out.push(x);
   return out}
 function classify(id,cls,o){const x=byId(id);if(!x)return{ok:false,why:'No such line'};if(x.g)return{ok:false,why:'The line is matched'};
+  {const lk=lockHitLine(x);if(lk)return{ok:false,why:lockWhy(lk)}}
   const bk=inBook(x),by=String((o&&o.by)||officer()),reason=String((o&&o.reason)||'').trim();
   if(cls==null||cls===''){const was0=x.cls;delete x.cls;delete x.cat;logAdd({act:'unclassify',by,lines:id,reason,u:{t:'cls',id,was:was0}});return{ok:true}}
   const n=+cls;if(!(cls==='err'||cls==='hold'||allowedOf(x,bk).includes(n)))return{ok:false,why:'That treatment does not suit a '+(bk?(x.amt<0?'cashbook payment':'cashbook receipt'):(x.amt<0?'bank debit':'bank credit'))};
@@ -1246,7 +1365,8 @@ function recon0(kk){
   // An open item goes into a schedule only once reviewed: matched later, brought forward from a list, or classified by
   // the officer. Unmatched lines not yet classified (unc) and exceptions (exc) are kept out and reported.
   const preL=[],preB=[],uL=[],uB=[],unc=[],exc=[],cbal={};let bsum=0,printed=null;
-  const put=(x,u)=>{if(!x.amt||x.g||x.bf&&typeof x.cls!=='string'||typeof x.cls==='number')u.push(x);else(typeof x.cls==='string'?exc:unc).push(x)};
+  // A brought-forward item that was never reviewed in its source month waits under To classify until the officer decides
+  const put=(x,u)=>{if(!x.amt||x.g||x.bf&&typeof x.cls!=='string'&&!bfUnrev(x)||typeof x.cls==='number')u.push(x);else(typeof x.cls==='string'?exc:unc).push(x)};
   for(const x of S.book){if(x.date>E)continue;if(!x.bf)cbal[x.code]=(cbal[x.code]||0)+x.amt;if(open(x)){if(!x.bf&&cB&&x.date<cB)preL.push(x);else put(x,uL)}}
   for(const x of S.bank){if(x.date>E)continue;if(!x.bf)bsum+=x.amt;if(x.bal!=null)printed=x.bal;if(open(x)){if(!x.bf&&cL&&x.date<cL)preB.push(x);else put(x,uB)}}
   const cb=Object.entries(S.codes||{}).map(([code,C])=>({code,name:C.name||'',bal:(C.lb||0)+(cbal[code]||0),end:(C.ends||{})[k]}));
@@ -1306,7 +1426,15 @@ function side(key){
 // render(true): only the view changed (a tab, a tick, a filter), so nothing needs saving
 // A view-only refresh reuses the figures worked out at the last refresh (nothing they depend on has changed);
 // any other refresh works them out again
-let QUIET=false,RCkeep=null;function render(q){RC=q&&RCkeep?RCkeep:{};QUIET=!!q;try{render0()}finally{RCkeep=RC;RC=null;QUIET=false}}
+let QUIET=false,RCkeep=null;function render(q){RC=q&&RCkeep?RCkeep:{};QUIET=!!q;try{if(!q){lockGuard();autoLock()}render0()}finally{RCkeep=RC;RC=null;QUIET=false;if(!q){GOOD=S.lock&&Object.keys(S.lock).length&&!S.sample?structuredClone(S):null;GOODu=undo.length}}}
+// Completed months are protected (H2): after any change, a completed month whose figures or schedules would differ
+// from its completed version means the change is refused and everything is put back as it was before it. Reopening
+// the month (with a reason) is the way to change it.
+let GOOD=null,GOODu=0,reopenAsk=null;
+function lockGuard(){if(!GOOD||!S.lock||S.sample)return;
+  const bad=Object.keys(S.lock).filter(k=>GOOD.lock&&GOOD.lock[k]&&GOOD.lock[k].fp===S.lock[k].fp&&fpOf(k)!==S.lock[k].fp);if(!bad.length)return;
+  S=GOOD;GOOD=null;BYI=null;RC={};undo.length=Math.min(undo.length,GOODu);sel.clear();
+  toast('Not done. '+lockWhy(bad[0])+(bad.length>1?` (${bad.slice(1).map(monName).join(', ')} too.)`:''),9000,true)}
 function render0(){
   const R=recon(),B=S.bmeta||{},tot=S.bank.length+S.book.length;let m=0;for(const a of[S.bank,S.book])for(const r of a)if(r.g)m++;const nb=Object.values(S.groups).filter(g=>g.how==='batch'||g.kind==='batch').length;
   const has=tot>0,hb=S.book.length>0,hn=S.bank.length>0,ms0=months();
@@ -1327,11 +1455,16 @@ function render0(){
   const stA=hb&&hn?msD.map(k=>statusOf(k).status):[],nIP=stA.filter(x=>x===STAT.ip).length,nEX=stA.filter(x=>x===STAT.ex).length,Q0=hb&&hn?statusOf(R.k):null,c0=Q0?Q0.checks:{};
   $('res').textContent=!(hb&&hn)?'Waiting for files':msD.length>1?(nIP?nIP+' of '+msD.length+' months in progress':nEX?msD.length+' months completed, '+nEX+' with exceptions':msD.length+' months completed'):Q0.status;$('res').className='big '+(!(hb&&hn)?'none':(msD.length>1?nIP||nEX:Q0.status!==STAT.ok)?'bad':'ok');
   const pl=(n,w)=>n+' '+w+(n===1?'':'s');
-  $('resInfo').textContent=!(hb&&hn)?'Upload both files for the same bank account. Monthly or yearly files are split into one statement per month.':`${ml}: ${Q0.status}${c0.pending?' · '+pl(c0.pending,'line')+' in suggestions to review':''}${c0.unclassified?' · '+pl(c0.unclassified,'item')+' to classify':''}${c0.exceptions?' · '+pl(c0.exceptions,'exception'):''}${R.diff?' · difference '+mo(R.diff):''}. ${m} of ${tot} lines matched overall${nb?`, ${nb} as batches`:''}.`;
+  $('resInfo').textContent=!(hb&&hn)?'Upload both files for the same bank account. Monthly or yearly files are split into one statement per month.':`${ml}: ${Q0.status}${c0.pending?' · '+pl(c0.pending,'line')+' in suggestions to review':''}${c0.unclassified?' · '+pl(c0.unclassified,'item')+' to classify':''}${c0.openings?' · opening balance not supplied or not verified':''}${c0.ledger?' · Oracle report does not agree with its End Balance':''}${c0.exceptions?' · '+pl(c0.exceptions,'exception'):''}${R.diff?' · difference '+mo(R.diff):''}. ${m} of ${tot} lines matched overall${nb?`, ${nb} as batches`:''}.`;
   $('msg').textContent=!has?'Upload the Oracle cashbook and the bank statement for one account. Send a single month or a whole year: the app matches the lines and splits them into a statement for each month.':'Matching runs on its own after each upload. Pick a month below to see its statement and schedules.';
   $('smp').hidden=!S.sample;
-  if(document.activeElement!==$('ob'))$('ob').value=NF.format(S.ob/100);
-  if(!$('lbs').contains(document.activeElement)){const ce=Object.entries(S.codes||{});$('lbs').innerHTML=(ce.length?ce:[['',{lb:0}]]).map(([code,C])=>`<label class="ob">Opening balance${ce.length>1?' · code '+esc(code||'none'):''} <input type="text" inputmode="decimal" data-lb="${esc(code)}" value="${esc(NF.format((C.lb||0)/100))}"></label>`).join('')}
+  if(document.activeElement!==$('ob')){const bo=S.obSt&&OPBAD[S.obSt.st];$('ob').value=bo?'':NF.format(S.ob/100);$('ob').placeholder=bo?'Not supplied':''}
+  if(!$('lbs').contains(document.activeElement)){const ce=Object.entries(S.codes||{});$('lbs').innerHTML=(ce.length?ce:[['',{lb:0}]]).map(([code,C])=>`<label class="ob">Opening balance${ce.length>1?' · code '+esc(code||'none'):''} <input type="text" inputmode="decimal" data-lb="${esc(code)}" value="${C.lbSt&&OPBAD[C.lbSt.st]?'':esc(NF.format((C.lb||0)/100))}"${C.lbSt&&OPBAD[C.lbSt.st]?' placeholder="Not supplied"':''}></label>`).join('')}
+  {const chk=(t,ok)=>`<span class="chk${ok?' okc':''}">${esc(t)}</span>`,bk=[],bn=[];
+    if(hn){const ob=S.obSt;if(ob)bn.push(chk(opTxt(ob.st,'bank',S.ob,ob.st==='entered'?ob.by:ob.how),!OPBAD[ob.st]));for(const a of S.bacct||[])bn.push(chk(a.st==='verified'?`Account ${a.no} verified against the statement for ${fdy(a.from)} to ${fdy(a.to)}.`:a.st==='set'?`Account ${a.no} read from the statement for ${fdy(a.from)} to ${fdy(a.to)}.`:`Statement for ${fdy(a.from)} to ${fdy(a.to)}: account not verified (no readable account number on it); confirmed by ${a.by} on ${watD(a.at)} as ${a.no?'account '+a.no:'this reconciliation’s account'}.`,a.st!=='confirmed'))}
+    if(hb)for(const[code,C]of Object.entries(S.codes||{})){const who=multi()?' (code '+(code||'none')+')':'';if(C.lbSt)bk.push(chk(opTxt(C.lbSt.st,'book',C.lb,C.lbSt.by).replace('Cashbook opening balance','Cashbook opening balance'+who),!OPBAD[C.lbSt.st]));
+      for(const t of C.ties||[]){const e=tieEval(t,t.first&&C.lbSt&&C.lbSt.st==='entered'?C.lb:undefined);bk.push(chk(tieTxt(t,e,'Oracle report'+who+' '+fdy(t.from)+' to '+fdy(t.to)),e.st==='ok'))}}
+    $('bkChk').innerHTML=bk.join('');$('bnChk').innerHTML=bn.join('')}
   const I=S.info||{};for(const[k,v]of[['iOrg','org'],['iName','name'],['iBank','bank'],['iAcct','acct'],['iCode','code']])if(document.activeElement!==$(k))$(k).value=I[v]||'';
   $('iCode').placeholder=codeList().join(' / ');
   document.querySelectorAll('[data-lab]').forEach(x=>{if(document.activeElement!==x){x.value=(S.labels||{})[x.dataset.lab]||'';x.placeholder=DEFLAB[x.dataset.lab]}});
@@ -1380,8 +1513,19 @@ function stHTML(R){if(!(S.bank.length&&S.book.length)||!R.k)return'';const Q=sta
   if(u.length)P1.push(go('classify',`${pl(u.length,'item')} not yet classified`)+part(iu));
   if(R.exc.length)P1.push(go('exceptions',pl(R.exc.length,'exception'))+' shown on the statement, still to be corrected or resolved');
   if(R.diff&&rest)P1.push(`${esc(mo(rest))} of the difference is not explained by any item listed here`);
+  for(const i of(Q.issues||[]).slice().reverse())P1.unshift(`<b class="bad">${esc(i.msg)}</b>`);
+  const L=Q.locked,RO=S.reopen&&S.reopen[R.k],k=R.k;
+  if(L&&Q.checks.changedAfterCompletion)P1.unshift(`<b class="bad">The figures differ from the version completed on ${esc(wat(L.at))}. Reopen the month to review the change.</b>`);
+  else if(L){P1.length=0;if(Q.checks.flagged)P1.push(go('review',`${pl(Q.checks.flagged,'line')} of this month ${Q.checks.flagged===1?'is':'are'} in new suggestions`)+': flagged for review only; reopen the month to act on them')}
   const head=Q.status===STAT.ok?' · every item is matched, confirmed or classified and the statement agrees with the bank':' · provisional'+(R.diff?` · <b>differs by ${esc(mo(R.diff))}</b>`:'');
-  return`<span class="stbox ${Q.status===STAT.ok?'ok':''}"><b>Status: ${esc(Q.status)}</b>${head}${P1.map(t=>' · '+t).join('')}</span>`}
+  const prot=L?` · <b>protected</b> since ${esc(wat(L.at))}, version ${L.v}`+(reopenAsk===k?`<span class="tools" style="padding:6px 0 0"><input type="text" id="ropWhy" class="grow" placeholder="Reason for reopening ${esc(monName(k))} (required)"><button class="pri" data-ropgo="${k}">Reopen</button><button data-ropno="1">Cancel</button></span>`:` <button class="lnk" data-reopen="${k}">Reopen this month</button>`)
+    :RO?` · <b>reopened</b> on ${esc(wat(RO.at))} by ${esc(RO.by)} (${esc(RO.reason)}); every change is recorded in the decision log`+(statusLive(k).status!==STAT.ip?` <button class="lnk" data-cagain="${k}">Mark as completed again</button>`:''):'';
+  return`<span class="stbox ${Q.status===STAT.ok?'ok':''}"><b>Status: ${esc(Q.status)}</b>${head}${prot}${P1.map(t=>' · '+t).join('')}</span>`}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-reopen],[data-ropgo],[data-ropno],[data-cagain]');if(!t)return;
+  if(t.dataset.reopen){reopenAsk=t.dataset.reopen;render(true);setTimeout(()=>$('ropWhy')&&$('ropWhy').focus());return}
+  if(t.dataset.ropno){reopenAsk=null;render(true);return}
+  if(t.dataset.ropgo){const k=t.dataset.ropgo,m=reopenMonth(k,($('ropWhy')||{}).value);if(m){toast(m,4000);return}reopenAsk=null;render();toast(`${monName(k)} reopened. Its completed version is kept; changes are recorded.`,5000);return}
+  if(t.dataset.cagain){const k=t.dataset.cagain,m=completeAgain(k);render();toast(m||`${monName(k)} completed again and protected.`,5000)}});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(!t)return;const to=t.dataset.go;
   page=to==='review'?'matching':'schedules';if(to==='review')rvAll=false;render(true);
   const box=$(to==='review'?'rvBox':to==='classify'?'clsBox':'excBox');if(box){box.open=true;box.scrollIntoView({block:'start'})}});
@@ -1519,7 +1663,7 @@ const copy=(t,ok)=>{navigator.clipboard.writeText(t).then(()=>toast(ok),()=>toas
 function afterImport(){
   const I=S.info||(S.info={});
   if(imp==='book'){const first=Object.values(S.codes)[0]||{};if(first.name&&!I.name)I.name=first.name;I.code=codeList().join(' / ')}
-  if(imp==='bank'&&parsed?.acctNo&&!I.acct)I.acct=parsed.acctNo;
+  if(imp==='bank'&&parsed?.acct?.st==='set'&&!I.acct)I.acct=parsed.acct.no;
   S.mon='';
 }
 
@@ -1645,12 +1789,13 @@ $('undo').onclick=()=>{const o=undo.pop();if(!o)return;const A=all();if(A.length
   A.forEach((r,i)=>{r.g=o.g[i];delete r.cls;delete r.cat});for(const[i,c,k]of o.c){if(c!=null)A[i].cls=c;if(k!=null)A[i].cat=k}
   S.groups=JSON.parse(o.groups);S.next=o.next;S.sugs=JSON.parse(o.sugs);S.rej=JSON.parse(o.rej);logAdd({act:'undo'});render();toast('Undone')};
 $('clr').onclick=()=>{snap();const sp=Object.values(S.groups).some(G=>G.split);unmatchAll();logAdd({act:'unmatch all'});render();toast('All matches removed'+(sp?'':' · Undo to restore'))};
-$('smpB').onclick=()=>{S=sample();reconcile(false);undo=[];sel.clear();page='statement';render();toast('Sample loaded')};
+$('smpB').onclick=()=>{GOOD=null;S=sample();reconcile(false);undo=[];sel.clear();page='statement';render();toast('Sample loaded')};
 $('reset').onclick=e=>{const b=e.currentTarget;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Click again to clear everything';setTimeout(()=>{delete b.dataset.arm;b.textContent='Start over'},4000);return}
-  const keep=S.sample?{}:{org:S.info?.org,bank:S.info?.bank,pn:S.info?.pn,pd:S.info?.pd,cn:S.info?.cn,cd:S.info?.cd};S=empty();S.info=keep;undo=[];sel.clear();delete b.dataset.arm;b.textContent='Start over';render();toast('Cleared. Upload new files to begin.')};
-$('ob').onchange=e=>{const v=toCents(e.target.value);if(v!==null)S.ob=v;render()};
-$('lbs').addEventListener('change',e=>{const c=e.target.dataset.lb;if(c==null)return;const v=toCents(e.target.value);if(v!==null)(S.codes[c]=S.codes[c]||{ends:{}}).lb=v;e.target.blur();render()});
-for(const[k,v]of[['iOrg','org'],['iName','name'],['iBank','bank'],['iAcct','acct'],['iCode','code']])$(k).onchange=e=>{(S.info=S.info||{})[v]=e.target.value.trim();render()};
+  const keep=S.sample?{}:{org:S.info?.org,bank:S.info?.bank,pn:S.info?.pn,pd:S.info?.pd,cn:S.info?.cn,cd:S.info?.cd};S=empty();S.info=keep;undo=[];sel.clear();GOOD=null;delete b.dataset.arm;b.textContent='Start over';render();toast('Cleared. Upload new files to begin.')};
+const opWas=(st,v)=>st&&OPBAD[st.st]?(st.st==='mismatch'?mo(v)+', not agreeing with the statement':st.st==='unreadable'?'unreadable in the file':'not supplied'):mo(v);
+$('ob').onchange=e=>{const v=toCents(e.target.value);if(v!==null){const w=S.obSt,was=S.ob;S.ob=v;S.obSt={st:'entered',by:officer(),at:new Date().toISOString()};logAdd({act:'opening balance',lines:'Bank statement opening balance',note:`Entered ${mo(v)} (was ${opWas(w,was)})`})}render()};
+$('lbs').addEventListener('change',e=>{const c=e.target.dataset.lb;if(c==null)return;const v=toCents(e.target.value);if(v!==null){const C=S.codes[c]=S.codes[c]||{ends:{}},w=C.lbSt,was=C.lb||0;C.lb=v;C.lbSt={st:'entered',by:officer(),at:new Date().toISOString()};logAdd({act:'opening balance',lines:'Cashbook opening balance'+(multi()?' (code '+(c||'none')+')':''),note:`Entered ${mo(v)} (was ${opWas(w,was)})`})}e.target.blur();render()});
+for(const[k,v]of[['iOrg','org'],['iName','name'],['iBank','bank'],['iAcct','acct'],['iCode','code']])$(k).onchange=e=>{const I=S.info=S.info||{},was=I[v]||'';I[v]=e.target.value.trim();if(v==='acct'&&was!==I[v]&&S.bank.some(x=>!x.bf))logAdd({act:'account number',lines:'Reconciliation account number',from:was||'(none)',to:I[v]||'(none)',note:'Statements already uploaded were checked against the earlier number'});render()};
 $('cpS').onclick=()=>{const cell=v=>v==null||v===''?'':typeof v!=='object'?String(v):!v.t?String(v.v):v.t==='d'?fdy(new Date((v.v-25569)*864e5).toISOString().slice(0,10)):v.t==='n'?Number(v.v).toFixed(2):String(v.v);
   const t=workbook(curMon(),false).filter(sh=>sh.name!=='MATCHED LINES'&&sh.name!=='DECISION LOG').flatMap(sh=>[...sh.rows,[],[]]).map(r=>r.map(cell).join('\t')).join('\n');copy(t,'Statement and schedules copied. Paste into Excel.')};
 $('xl').onclick=()=>excel(false);
@@ -1664,7 +1809,7 @@ function bfRender(){
   const others=WS.list.filter(w=>w.type==='brs'&&w.id!==curId);
   $('bfFrom').innerHTML=others.length?others.map(w=>`<option value="${esc(w.id)}">${esc((w.name||'Untitled')+(w.span?' · '+w.span:''))}</option>`).join(''):'<option value="">No other reconciliation saved</option>';
   $('bfFrom').disabled=$('bfGet').disabled=!others.length;
-  $('bfList').innerHTML=bf.length?`<table><tbody>${bf.map(x=>`<tr><td>${esc(fdy(x.date))}</td><td>${esc(x.desc)}${x.org?`<br><small class="note">${esc(x.org.src==='copy'?'Copied from '+x.org.from+', '+monName(x.org.month)+(x.org.status&&x.org.status!==STAT.ok?' ('+x.org.status+')':''):x.org.src==='file'?'From the list '+x.org.file:x.org.src==='manual'?'Added by hand':'Entered')}${x.org.unreviewed?' · not reviewed in the source':''}</small>`:''}</td><td>${esc(L[c(x)])}</td><td class="r">${esc(ab(x.amt))}</td><td>${x.g?`Cleared ${esc(monName(all().filter(r=>r.g===x.g).map(r=>r.date).sort().pop().slice(0,7)))}`:'Open'}</td><td><button data-bfx="${esc(x.id)}" aria-label="Remove">×</button></td></tr>`).join('')}</tbody></table>`:'';
+  $('bfList').innerHTML=bf.length?`<table><tbody>${bf.map(x=>`<tr><td>${esc(fdy(x.date))}</td><td>${esc(x.desc)}${x.org?`<br><small class="note">${esc(x.org.src==='copy'?'Copied from '+x.org.from+', '+monName(x.org.month)+(x.org.status&&x.org.status!==STAT.ok?' ('+x.org.status+')':''):x.org.src==='file'?'From the list '+x.org.file:x.org.src==='manual'?'Added by hand':'Entered')}${x.org.unreviewed?' · not reviewed in the source':''}</small>`:''}</td><td>${bfUnrev(x)?`<b class="bad">To classify</b><br><small class="note">proposed: ${esc(typeof propOf(x,inBook(x))==='number'?L[propOf(x,inBook(x))]:CLSL[propOf(x,inBook(x))]||'')}</small>`:esc(typeof x.cls==='string'?CLSL[x.cls]:L[c(x)])}</td><td class="r">${esc(ab(x.amt))}</td><td>${x.g?`Cleared ${esc(monName(all().filter(r=>r.g===x.g).map(r=>r.date).sort().pop().slice(0,7)))}`:'Open'}</td><td><button data-bfx="${esc(x.id)}" aria-label="Remove">×</button></td></tr>`).join('')}</tbody></table>`:'';
 }
 let bfSeq=0;const bfId=()=>'f'+Date.now().toString(36)+(bfSeq++);
 // The same item (side, date, amount, details and reference) is never brought forward twice; each item keeps its origin
@@ -1684,13 +1829,13 @@ $('bfGet').onclick=async()=>{
     // Everything still outstanding comes across: the schedules, the exceptions, and items the officer had not yet
     // classified (marked as such); the source month's status is checked
     if(k){const R=recon(k),it=(x,e)=>Object.assign({date:x.date,desc:x.desc,ref:x.ref,amt:x.amt,code:x.code,side:inBook(x)?'book':'bank'},e);src=statusOf(k);
-      got=[...R.sch.flatMap(sc=>sc.items.map(x=>it(x,{cat:sc.n}))),...R.exc.map(x=>it(x,{cls:x.cls})),...R.unc.map(x=>{const p=propOf(x,inBook(x));return it(x,typeof p==='number'?{cat:p,org:{unreviewed:true}}:{cls:p,org:{unreviewed:true}})})]}}
+      got=[...R.sch.flatMap(sc=>sc.items.map(x=>it(x,{cat:sc.n}))),...R.exc.map(x=>it(x,{cls:x.cls})),...R.unc.map(x=>it(x,{org:{unreviewed:true,proposed:propOf(x,inBook(x))}}))]}}
   finally{S=keep;S.mon=ms0}
   if(!k){toast(target?`That reconciliation has no month before ${monName(first)}`:'That reconciliation has no data');return}
   const old=new Set(all().filter(x=>x.bf).map(x=>x.g).filter(Boolean));old.forEach(g=>unmatch(g));
   S.book=S.book.filter(x=>!x.bf);S.bank=S.bank.filter(x=>!x.bf);bfPut(got,{src:'copy',from:name||'another reconciliation',month:k,status:src.status});undo=[];reconcile(true);render();
-  const c=src.checks,warn=src.status!==STAT.ok;
-  toast(`Brought forward ${got.length} item${got.length===1?'':'s'} open at the end of ${monName(k)}${name?' from '+name:''}.`+(warn?` Warning: that month is ${src.status}${c.difference?', with a difference of '+mo(c.difference):''}${c.unclassified||c.pending?', and '+(c.unclassified+c.pending)+' item'+(c.unclassified+c.pending===1?' was':'s were')+' not yet reviewed':''}. Check the items before relying on them.`:''),warn?9000:4000);
+  const c=src.checks,warn=src.status!==STAT.ok,nu=got.filter(x=>x.org&&x.org.unreviewed).length;
+  toast(`Brought forward ${got.length} item${got.length===1?'':'s'} open at the end of ${monName(k)}${name?' from '+name:''}.`+(nu?` ${nu} of them ${nu===1?'was':'were'} never reviewed there, so ${nu===1?'it waits':'they wait'} under Items to classify on the Schedules page and ${nu===1?'is':'are'} not in the schedules until you decide.`:'')+(warn?` Warning: that month is ${src.status}${c.difference?', with a difference of '+mo(c.difference):''}${c.unclassified||c.pending?', and '+(c.unclassified+c.pending)+' item'+(c.unclassified+c.pending===1?' was':'s were')+' not yet reviewed':''}. Check the items before relying on them.`:''),warn?9000:4000);
 };
 $('bfAdd').onclick=()=>{
   const d=$('bfD').value,t=$('bfT').value.trim(),a=toCents($('bfA').value),n=+$('bfS').value;
@@ -1781,54 +1926,142 @@ function useSoon(addTo){if(!parsed)return;const n=parsed.out.length+S.bank.lengt
   setTimeout(()=>{try{useLines(addTo)}catch(e){console.error(e);$('prev').textContent='Matching stopped with an error ('+(e&&e.message||e)+'). Nothing was changed: try again, or upload the file in smaller parts.'}finally{$('impGo').disabled=$('impAdd').disabled=!parsed}},60)}
 $('impGo').onclick=()=>useSoon(false);
 $('impAdd').onclick=()=>useSoon(true);
-function useLines(addTo){if(!parsed)return;
+// Uploading a file. A replacement is first worked out on a copy, so the officer sees what it would do (decisions kept,
+// decisions that must be reviewed again, month statuses) and confirms it; nothing is discarded silently (H1).
+function useLines(addTo,o){if(!parsed)return;o=o||{};
   if(imp==='clr'){clrAdd();return}
-  if(imp==='bank'&&curBank){const P=BP[curBank]=BP[curBank]||{layouts:{}};P.layouts=P.layouts||{};P.dmy=$('dmy').checked;P.flip=$('flip').checked;if(parsed.L)P.layouts[parsed.L.sig]=parsed.L.cols.map(c=>c.role);saveBP()}
+  const P=parsed;
+  if(imp==='bank'&&P.acct&&(P.acct.st==='mismatch'||P.acct.st==='confirm'&&!P.acctOk)){impChk();toast(P.acct.st==='mismatch'?'Not accepted: the statement is for another bank account':'Confirm that the statement belongs to this account first',5000);return}
+  if(!addTo&&!o.confirmed&&!S.sample&&oldLines(P,false).length){replAsk();return}
+  if(imp==='bank'&&curBank){const B=BP[curBank]=BP[curBank]||{layouts:{}};B.layouts=B.layouts||{};B.dmy=$('dmy').checked;B.flip=$('flip').checked;if(P.L)B.layouts[P.L.sig]=P.L.cols.map(c=>c.role);saveBP()}
   const pickedBank=imp==='bank'&&curBank&&curBank!=='Other bank'?curBank:'';
-  if(S.sample){const I=S.info;S=empty();S.info={};S.sample=false}
-  const pm=parsed.meta||{},code=imp==='book'?pCode():null;
-  if(imp==='book')parsed.out.forEach(x=>x.code=code);
+  if(S.sample){S=empty();S.info={};S.sample=false}
+  for(const k of o.reopen||[])reopenMonth(k,o.reason);
+  const res=importCore(P,addTo,{reason:o.reason});
+  if(res.none){$('prev').textContent='Every line in this file is already uploaded, so nothing was added.';return}
+  afterImport();if(pickedBank)(S.info=S.info||{}).bank=pickedBank;undo=[];sel.clear();replPend=null;$('ov').classList.remove('show');
+  // Show the newest month that has both files, so lines added for another month are seen straight away
+  const ms0=S.mon;S.mon='';const nm=curMon(),ms=months(),span=ms.length>1?` · months now ${monName(ms[0])} to ${monName(ms[ms.length-1])}`:'';
+  const r=res.r;undo=[];render();
+  toast(`${P.out.length} lines ${addTo?'added':'uploaded'}`+(res.dupN?` · ${res.dupN} already uploaded skipped (the files overlap ${fdy(res.ovl[0])} to ${fdy(res.ovl[1])})`:'')+(res.imp?` · ${res.imp.kept} unchanged lines kept their decisions`:'')+span+(addTo&&ms0&&nm!==ms0?` · showing ${monName(nm)}`:'')+``+(imp==='book'&&multi()?` to code ${res.code||'(none)'}`:'')+(r?` · matched ${r.auto} automatically, ${r.sug} suggestion${r.sug===1?'':'s'} to review`:` · now upload the ${imp==='bank'?'Oracle cash book':'bank statement'}`));
+}
+// The lines a file would replace (or be added to): the bank statement's, or the cashbook's (one code, or all of them)
+function oldLines(P,addTo){if(imp==='bank')return S.bank.filter(x=>!x.bf);
+  const code=pCode(),fresh=!(code in S.codes),replAll=!addTo&&(fresh||!multi());return S.book.filter(x=>!x.bf&&(replAll||x.code===code))}
+const nDesc=x=>String(x.desc||'').replace(/\s+/g,' ').trim().toUpperCase();
+// What the officer has decided about the lines a replacement touches, and each month's status and outstanding items
+function impState(old){const ids=new Set(old.map(x=>x.id)),dec=[];
+  for(const[g,G]of Object.entries(S.groups)){if(!(G.how==='manual'||G.st==='ok'))continue;const L=all().filter(x=>x.g===+g);if(L.some(x=>ids.has(x.id)))dec.push({g:+g,how:G.how==='manual'?'manual':'confirmed',ids:L.map(x=>x.id)})}
+  const cls=old.filter(x=>x.cls!=null).map(x=>({id:x.id,cls:x.cls}));
+  const ms=S.bank.length&&S.book.length?months().filter(k=>cover(k).bank&&cover(k).book):[];
+  return{dec,cls,mon:Object.fromEntries(ms.map(k=>{const R=recon0(k);return[k,{st:statusLive(k).status,out:R.sch.reduce((a,sc)=>a+sc.items.length,0)+R.exc.length}]}))}}
+function importCore(P,addTo,o){o=o||{};
+  const pm=P.meta||{},code=imp==='book'?pCode():null;
+  if(imp==='book')P.out.forEach(x=>x.code=code);
   const fresh=imp==='book'&&!(code in S.codes),same=imp==='book'?S.book.filter(x=>!x.bf&&x.code===code):S.bank.filter(x=>!x.bf);
-  const old=same;
+  const old=same,rep=addTo?null:oldLines(P,false);
   const lo=d=>{let v=null;for(const x of d)if(v===null||x.date<v)v=x.date;return v},hi=d=>{let v=null;for(const x of d)if(v===null||x.date>v)v=x.date;return v};
+  const B0=rep&&rep.length?impState(rep):null,lock0=Object.keys(S.lock||{});
   // Files that overlap (Jul 1 to Nov 11, then Nov 1 to Dec 31): on the dates both files cover, a line already uploaded
   // is skipped. Lines are counted, so two genuine identical lines on one day (two SMS charges) are both kept.
   let dupN=0,ovl=null;
   if(addTo&&old.length){
-    const a=lo(parsed.out)>lo(old)?lo(parsed.out):lo(old),b=hi(parsed.out)<hi(old)?hi(parsed.out):hi(old);
+    const a=lo(P.out)>lo(old)?lo(P.out):lo(old),b=hi(P.out)<hi(old)?hi(P.out):hi(old);
     if(a<=b){ovl=[a,b];
       // The same line: same date, amount and details; or, for a line exported another way (PDF then Excel) whose details
       // read differently, the same date and amount with the same reference or the same running balance.
       // Each line already uploaded stands for one line only, so two genuine identical lines on one day are both kept.
-      const keys=x=>[x.date+'|'+x.amt+'|'+String(x.desc||'').replace(/\s+/g,' ').trim().toUpperCase(),String(x.ref||'').trim()?'r|'+x.date+'|'+x.amt+'|'+String(x.ref).trim():null,x.bal!=null?'b|'+x.date+'|'+x.amt+'|'+x.bal:null];
+      const keys=x=>[x.date+'|'+x.amt+'|'+nDesc(x),String(x.ref||'').trim()?'r|'+x.date+'|'+x.amt+'|'+String(x.ref).trim():null,x.bal!=null?'b|'+x.date+'|'+x.amt+'|'+x.bal:null];
       const at=new Map(),used=new Set();for(const x of old)if(x.date>=a&&x.date<=b)for(const k of keys(x))if(k)at.has(k)?at.get(k).push(x):at.set(k,[x]);
-      const keep=[];for(const x of parsed.out){let hit=null;if(x.date>=a&&x.date<=b)for(const k of keys(x)){if(!k)continue;hit=(at.get(k)||[]).find(o=>!used.has(o));if(hit)break}
+      const keep=[];for(const x of P.out){let hit=null;if(x.date>=a&&x.date<=b)for(const k of keys(x)){if(!k)continue;hit=(at.get(k)||[]).find(o=>!used.has(o));if(hit)break}
         if(hit){used.add(hit);dupN++}else keep.push(x)}
-      if(!keep.length){$('prev').textContent='Every line in this file is already uploaded, so nothing was added.';return}
-      parsed.out=keep}}
-  const earlier=addTo&&old.length&&lo(parsed.out)<lo(old),later=!addTo||!old.length||hi(parsed.out)>=hi(old);
-  if(!addTo)unmatchAll();
-  if(imp==='bank'){S.bank=addTo?S.bank.concat(parsed.out):S.bank.filter(x=>x.bf).concat(parsed.out);const B=S.bmeta=addTo?S.bmeta||{}:{};if(pm.open!=null&&(!addTo||earlier)){B.open=pm.open;S.ob=pm.open}if(pm.close!=null&&later)B.close=pm.close}
+      if(!keep.length)return{none:true};
+      P.out=keep}}
+  // A replacement keeps each line that is in the new file unchanged (same date, amount, details and reference), with
+  // its matches and classification. A line no longer in the file goes, and so does every match it was part of: the
+  // other lines of that match open again for review. Nothing else is undone.
+  let ins=P.out,lost=[],kept=0,gone=[];
+  if(!addTo&&rep.length){
+    const sp={};for(const G of Object.values(S.groups))if(G.split)sp[G.split.id]=G.split.amt;
+    const key=x=>x.date+'|'+(sp[x.id]??x.amt)+'|'+nDesc(x)+'|'+String(x.ref||'').trim().toUpperCase();
+    const pool=new Map();for(const x of rep)if(!x.splitOf){const k=key(x);pool.has(k)?pool.get(k).push(x):pool.set(k,[x])}
+    const pair=P.out.map(n=>{const a=pool.get(key(n));return a&&a.length?a.shift():null}),keepS=new Set(pair.filter(Boolean));
+    for(const x of rep)if(x.splitOf&&keepS.has(byId(x.splitOf)))keepS.add(x);
+    gone=rep.filter(x=>!keepS.has(x));
+    for(const g of new Set(gone.map(x=>x.g).filter(g=>g>0))){const G=S.groups[g];if(!G)continue;lost.push({g,how:G.how==='manual'?'manual':G.st==='ok'?'confirmed':'automatic',ids:all().filter(x=>x.g===g).map(x=>x.id)});unmatch(g)}
+    const live=new Set(all());ins=[];
+    P.out.forEach((n,i)=>{const x=pair[i];if(!x){ins.push(n);return}kept++;if(n.bal!=null)x.bal=n.bal;else delete x.bal;if(n.code!=null)x.code=n.code;ins.push(x);
+      for(const r of rep)if(r.splitOf===x.id&&live.has(r))ins.push(r)})}
+  const earlier=addTo&&old.length&&lo(P.out)<lo(old),later=!addTo||!old.length||hi(P.out)>=hi(old);
+  const by=officer(),at=new Date().toISOString();
+  if(imp==='bank'){
+    S.bank=addTo?S.bank.concat(P.out):S.bank.filter(x=>x.bf).concat(ins);const B=S.bmeta=addTo?S.bmeta||{}:{};
+    // The opening balance: from this file when it has one (C1); otherwise flagged, never taken as zero. An opening
+    // balance the officer entered stays.
+    if(!addTo||earlier||!old.length){
+      if(pm.open!=null){B.open=pm.open;S.ob=pm.open;S.obSt={st:pm.openSt||'file',how:pm.openFrom||''}}
+      else if(!(S.obSt&&S.obSt.st==='entered'))S.obSt={st:pm.openBad?'unreadable':'missing'}}
+    if(pm.close!=null&&later)B.close=pm.close;
+    if(P.acct){const A=P.acct,rec={st:A.st==='confirm'?'confirmed':A.st,no:A.no||A.want||'',at,by,lines:P.out.length,from:lo(P.out),to:hi(P.out)};
+      S.bacct=(addTo?S.bacct||[]:[]).concat(rec);
+      if(!o.dry)logAdd({act:'account check',lines:`Bank statement, ${fdy(rec.from)} to ${fdy(rec.to)}, ${rec.lines} lines`,note:A.st==='verified'?`Account ${A.no} verified: the number on the statement matches`:A.st==='set'?`Account ${A.no} read from the statement and used for this reconciliation (nothing to check it against)`:`Account not verified: ${A.why==='unreadable'?'the number on the statement could not be read':'the statement shows no account number'}; confirmed by the officer as belonging to ${A.want?'account '+A.want:'this reconciliation’s bank account'}`})}}
   if(imp==='book'){
-    const replAll=!addTo&&(fresh||!multi());
-    if(replAll){S.book=S.book.filter(x=>x.bf).concat(parsed.out);S.codes={}}
-    else S.book=addTo?S.book.concat(parsed.out):S.book.filter(x=>x.bf||x.code!==code).concat(parsed.out);
+    const replAll=!addTo&&(fresh||!multi()),prev=replAll?Object.values(S.codes)[0]:S.codes[code];
+    if(replAll){S.book=S.book.filter(x=>x.bf).concat(ins);S.codes={}}
+    else S.book=addTo?S.book.concat(P.out):S.book.filter(x=>x.bf||x.code!==code).concat(ins);
     const C=(!addTo||!S.codes[code])?(S.codes[code]={lb:0,ends:{}}):S.codes[code],newC=!old.length||!addTo;
     for(const k of['acct','acctDesc','cur'])if(pm[k])C[k==='acctDesc'?'name':k]=pm[k];
     if(pm.ends)C.ends=Object.assign(C.ends||{},pm.ends);
-    if(pm.begin!==undefined&&(newC||earlier)){C.begin=pm.begin;C.lb=pm.begin}if(pm.end!==undefined&&later)C.end=pm.end;
+    if(newC||earlier){
+      if(pm.begin!==undefined){C.begin=pm.begin;C.lb=pm.begin;C.lbSt={st:'file'}}
+      else if(prev&&prev.lbSt&&prev.lbSt.st==='entered'&&!addTo){C.lb=prev.lb;C.lbSt=prev.lbSt}
+      else if(!(C.lbSt&&C.lbSt.st==='entered'))C.lbSt={st:pm.beginBad?'unreadable':'missing'}}
+    if(pm.end!==undefined&&later)C.end=pm.end;
     if(pm.period)C.period=!newC&&C.period&&C.period!==pm.period?(earlier?pm.period.split(/\s+To\s+/i)[0]+' To '+C.period.split(/\s+To\s+/i).pop():C.period.split(/\s+To\s+/i)[0]+' To '+pm.period.split(/\s+To\s+/i).pop()):pm.period;
+    // The report's own check against its End Balance, kept for every file (C2)
+    if(P.tie){C.ties=(newC?[]:C.ties||[]).concat(Object.assign({},P.tie,{first:newC||!!earlier}))}else if(newC)delete C.ties;
     if(pm.cur)S.cur=pm.cur}
   // Lines are kept in date order (files added in any order); lines on the same date keep their order in the file
   if(addTo){const byDate=a=>a.map((x,i)=>[x,i]).sort((p,q)=>p[0].date<q[0].date?-1:p[0].date>q[0].date?1:p[1]-q[1]).map(p=>p[0]);if(imp==='bank')S.bank=byDate(S.bank);else S.book=byDate(S.book)}
-  afterImport();if(pickedBank)(S.info=S.info||{}).bank=pickedBank;undo=[];sel.clear();$('ov').classList.remove('show');
-  // Show the newest month that has both files, so lines added for another month are seen straight away
-  const ms0=S.mon;S.mon='';const nm=curMon(),ms=months(),span=ms.length>1?` · months now ${monName(ms[0])} to ${monName(ms[ms.length-1])}`:'';
-  const r=S.bank.length&&S.book.length?reconcile(addTo):null;undo=[];render();
-  toast(`${parsed.out.length} lines added`+(dupN?` · ${dupN} already uploaded skipped (the files overlap ${fdy(ovl[0])} to ${fdy(ovl[1])})`:'')+span+(addTo&&ms0&&nm!==ms0?` · showing ${monName(nm)}`:'')+``+(imp==='book'&&multi()?` to code ${code||'(none)'}`:'')+(r?` · matched ${r.auto} automatically, ${r.sug} suggestion${r.sug===1?'':'s'} to review`:` · now upload the ${imp==='bank'?'Oracle cash book':'bank statement'}`));
+  BYI=null;
+  // Matching runs again; the officer's confirmed and manual matches are kept
+  const r=S.bank.length&&S.book.length?reconcile(true):null;
+  let I=null;
+  if(B0){const B1=impState([]),gs=new Set(Object.keys(S.groups).map(Number)),live=new Map(all().map(x=>[x.id,x]));
+    const dk=B0.dec.filter(d=>gs.has(d.g)),cl=B0.cls.filter(c=>live.has(c.id)&&live.get(c.id).cls===c.cls),isX=c=>typeof c.cls==='string';
+    const ch=Object.keys({...B0.mon,...B1.mon}).sort().map(k=>({k,st0:B0.mon[k]?.st||'—',st1:B1.mon[k]?.st||'—',out0:B0.mon[k]?.out??0,out1:B1.mon[k]?.out??0}));
+    I={file:imp==='bank'?'Bank statement':'Oracle cashbook'+(multi()?' (code '+(code||'none')+')':''),from0:lo(rep),to0:hi(rep),n0:rep.length,from1:lo(P.out),to1:hi(P.out),n1:P.out.length,kept,gone:gone.length,added:P.out.length-kept,
+      conf:[B0.dec.filter(d=>d.how==='confirmed').length,dk.filter(d=>d.how==='confirmed').length],man:[B0.dec.filter(d=>d.how==='manual').length,dk.filter(d=>d.how==='manual').length],
+      cls:[B0.cls.filter(c=>!isX(c)).length,cl.filter(c=>!isX(c)).length],exc:[B0.cls.filter(isX).length,cl.filter(isX).length],lost:lost.filter(l=>l.how!=='automatic'),ch,
+      locked:lock0.filter(k=>S.lock&&S.lock[k]&&fpOf(k)!==S.lock[k].fp)}}
+  if(I&&!o.dry)logAdd({act:'replace file',lines:I.file,note:impTxt(I),reason:o.reason||''});
+  return{r,dupN,ovl,code,imp:I};
 }
+const impTxt=I=>`${I.file} for ${fdy(I.from0)} to ${fdy(I.to0)} (${I.n0} lines) replaced by a file for ${fdy(I.from1)} to ${fdy(I.to1)} (${I.n1} lines): ${I.kept} lines unchanged kept their decisions, ${I.gone} no longer in the file, ${I.added} new. `+
+  `Confirmed matches kept ${I.conf[1]} of ${I.conf[0]}; manual matches kept ${I.man[1]} of ${I.man[0]}; classified items kept ${I.cls[1]} of ${I.cls[0]}; exceptions kept ${I.exc[1]} of ${I.exc[0]}.`+
+  (I.lost.length?` Undone because a line in them changed or was removed: ${I.lost.map(l=>'M'+l.g+' ('+l.how+')').join(', ')}; their other lines are open for review again.`:'')+
+  (I.ch.some(c=>c.st0!==c.st1||c.out0!==c.out1)?' Months: '+I.ch.filter(c=>c.st0!==c.st1||c.out0!==c.out1).map(c=>`${monName(c.k)} ${c.st0}${c.st0!==c.st1?' → '+c.st1:' (unchanged)'}, outstanding items ${c.out0}${c.out1!==c.out0?' → '+c.out1:''}`).join('; ')+'.':' No month changes status.');
+// The replacement is tried on a copy first; the officer sees the result and confirms it
+function replAsk(){const keep=S,u=undo.length,P=structuredClone({out:parsed.out,meta:parsed.meta,acct:parsed.acct,tie:parsed.tie,acctOk:parsed.acctOk});let I=null;
+  try{S=structuredClone(keep);BYI=null;I=importCore(P,false,{dry:true}).imp}finally{S=keep;BYI=null;undo.length=Math.min(undo.length,u)}
+  if(!I){useLines(false,{confirmed:true});return}
+  const L=I.locked||[],li=t=>`<li>${t}</li>`;
+  replPend={I,html:`<div class="chk"><b>Replace the ${esc(I.file.toLowerCase())}? Check what it does first.</b><ul style="margin:4px 0;padding-left:18px">`+
+    li(`Now: ${esc(fdy(I.from0))} to ${esc(fdy(I.to0))}, ${I.n0} lines. New file: ${esc(fdy(I.from1))} to ${esc(fdy(I.to1))}, ${I.n1} lines.`)+
+    li(`${I.kept} lines are identical in the new file and keep their matches and classifications. ${I.gone} line${I.gone===1?' is':'s are'} not in the new file and will be removed; ${I.added} line${I.added===1?' is':'s are'} new.`)+
+    li(`Confirmed matches: ${I.conf[1]} of ${I.conf[0]} kept. Manual matches: ${I.man[1]} of ${I.man[0]} kept. Classified items: ${I.cls[1]} of ${I.cls[0]} kept. Exceptions: ${I.exc[1]} of ${I.exc[0]} kept.`)+
+    (I.lost.length?li(`To review again (a line in them changed or was removed): ${esc(I.lost.map(l=>'M'+l.g+' ('+l.how+')').join(', '))}.`):'')+
+    I.ch.map(c=>li(`${esc(monName(c.k))}: ${esc(c.st0)}${c.st0!==c.st1?' → <b>'+esc(c.st1)+'</b>':' (unchanged)'}; outstanding items ${c.out0}${c.out1!==c.out0?' → '+c.out1:''}.`)).join('')+
+    (L.length?li(`<b class="bad">${esc(L.map(monName).join(', '))} ${L.length>1?'are':'is'} completed and protected, and would change. Confirming reopens ${L.length>1?'them':'it'}; give the reason below.</b>`):'')+
+    `</ul><input type="text" id="replWhy" placeholder="Reason for replacing the file${L.length?' (required: it reopens a completed month)':' (optional)'}"><span class="tools" style="padding:6px 0 0"><button class="pri" id="replGo">Confirm replacement</button><button id="replNo">Keep the current file</button></span></div>`};
+  impChk();$('impChk').scrollIntoView({block:'nearest'})}
+$('impChk').addEventListener('click',e=>{
+  if(e.target.id==='replNo'){replPend=null;impChk();return}
+  if(e.target.id!=='replGo'||!replPend)return;const why=($('replWhy').value||'').trim(),L=replPend.I.locked||[];
+  if(L.length&&!why){toast('Give the reason: confirming reopens '+L.map(monName).join(', '),5000);$('replWhy').focus();return}
+  replPend=null;useLines(false,{confirmed:true,reason:why,reopen:L})});
 // ===== Review panels =====
-const LOGACT={confirm:'Confirmed',reject:'Rejected',classify:'Classified',unclassify:'Classification removed',manual:'Manually matched',trim:'Corrected a match made by hand',keepmanual:'Kept a match made by hand',unmatch:'Unmatched','unmatch all':'Unmatched everything','bring forward':'Brought forward',upgrade:'Opened with new rules',undo:'Undo',undone:'Undid a decision'};
+const LOGACT={confirm:'Confirmed',reject:'Rejected',classify:'Classified',unclassify:'Classification removed',manual:'Manually matched',trim:'Corrected a match made by hand',keepmanual:'Kept a match made by hand',unmatch:'Unmatched','unmatch all':'Unmatched everything','bring forward':'Brought forward',upgrade:'Opened with new rules',undo:'Undo',undone:'Undid a decision','replace file':'File replaced',reopen:'Month reopened','month completed':'Month completed and protected','opening balance':'Opening balance entered','account check':'Bank account check','account number':'Account number changed'};
 // Undo one decision from the decision log, if nothing has changed its lines since. The entry stays in the log, marked
 // as undone, and the undoing is logged as a decision of its own.
 // The lines a log entry is about, from its undo record where it has one, else from the ids written in it,
