@@ -229,16 +229,16 @@ button.pri:hover{background:color-mix(in srgb,var(--ink) 85%,var(--bg))}
 /* Toast: bottom right, above the selection bar, away from the headings */
 .toast{top:auto;bottom:96px;left:auto;right:16px;transform:none;background:var(--ink);color:var(--bg);border-radius:var(--rad);max-width:min(440px,calc(100vw - 32px));box-shadow:0 4px 16px rgba(0,0,0,.18);font-size:14px}
 /* Workspace header (Task 7 step 2) */
-.wsh{position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid var(--line);padding-top:8px}
+.wsh{position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(4vw,16px) 0}
 .wsh .wsr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:4px 0}
 .wsh .back{margin:0}
 .wsid{display:flex;flex-direction:column;min-width:0}
-.wsid h1{font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:42ch}
+.wsid h1{font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:34ch}
 .wsid .note{margin:0;font-size:var(--fs-s)}
 .hst{font-weight:600;font-size:var(--fs-s);padding:4px 10px;border-radius:999px;border:1px solid currentColor}
 .hst:empty{display:none}
 .wsh .off{margin:0;display:flex;align-items:center;gap:6px;font-size:var(--fs-s)}
-.wsh .off input{width:15em;min-height:36px}
+.wsh .off input{width:12em;min-height:36px}.hst{white-space:nowrap}
 .wsh .grow{flex:1}
 .menu{position:relative}
 .menu>summary{list-style:none;cursor:pointer;min-height:40px;display:flex;align-items:center;padding:0 14px;border:1px solid var(--line);border-radius:var(--rad);font-weight:600;background:var(--bg)}
@@ -253,9 +253,8 @@ button.pri:hover{background:color-mix(in srgb,var(--ink) 85%,var(--bg))}
 .wsh .ptabs{position:static;margin-top:4px;border-bottom:0;padding:0}
 .ptabs{flex-wrap:nowrap;overflow-x:auto}
 .ptabs button{flex:0 0 auto}
-#secH table.hv td{vertical-align:top}
+#secH table.hv td{vertical-align:top}#secH table.hv td:not(:last-child){white-space:nowrap}
 #lgList th:nth-child(2),#lgList td:nth-child(2){min-width:8em}
-@media (max-width:820px){.wsh{position:static}.wsh .ptabs{position:sticky;top:0;z-index:6;background:var(--bg)}.wsh .off input{width:11em}.wsid h1{max-width:24ch}}
 /* Matching and Schedules (Task 7 step 3) */
 .rows{overflow-x:auto}
 .row,.rhd{grid-template-columns:18px 4.6em minmax(8em,1fr) 6.5em 8.6em 6.8em;min-width:580px;gap:8px}
@@ -299,12 +298,79 @@ td.cat select{max-width:none}
 .sctot{display:flex;justify-content:space-between;gap:12px;border-top:2px solid var(--ink);border-bottom:3px double var(--ink);padding:8px 0;margin-top:6px;font-weight:600}
 .sctot b{font-variant-numeric:tabular-nums}
 .mo summary{grid-template-columns:minmax(0,1fr) auto 9em}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.scroll,.rows{position:relative}
 details.how{margin:4px 0 10px}
 details.how>summary{cursor:pointer;color:var(--sl);font-weight:600;font-size:var(--fs-s)}
 details.how p{margin:6px 0 0}
 @media (max-width:1100px){.ssum{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:640px){.ssum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Dashboard, responsive, print and import dialog (Task 7 step 4) */
+.dstat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 4px}
+.dstat:empty{display:none}
+.dc{border:1px solid var(--line);border-radius:var(--rad);padding:12px 14px;background:var(--surf);display:flex;flex-direction:column;gap:2px;min-width:0}
+.dc b{font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums}
+.dc b::before{font-size:17px;vertical-align:2px}
+.dc span{font-size:var(--fs-s);color:var(--mute)}
+.dnote{grid-column:1/-1;margin:2px 0 0}
+.saved b{color:var(--ink)}
+.wsl{border-top:0;grid-template-columns:minmax(0,1fr)}.wsl>.scroll{overflow-x:auto;min-width:0}
+.wst{width:100%;min-width:920px;border-collapse:collapse;font-size:14px}
+.wst th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute);padding:8px;background:var(--surf);font-weight:600}
+.wst td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.wst td b{font-size:15px}
+.wst td small{display:block;color:var(--mute);font-size:13px}
+.wst .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wst .mps{max-width:24em}
+.wst .act2{display:flex;gap:6px;flex-wrap:nowrap;justify-content:flex-end}.wst th{white-space:nowrap}
+.mp{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;margin:0 4px 4px 0;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.big{white-space:normal;overflow-wrap:anywhere;font-size:clamp(22px,2.6vw,32px)}
+.step{min-width:0}
+.dz{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;border:2px dashed var(--line);border-radius:var(--rad);padding:18px;margin:8px 0;background:var(--surf)}
+.dz.drag{border-color:var(--sl);background:color-mix(in srgb,var(--sl) 10%,var(--bg))}
+.dz .note{margin:0}
+.dz input[type=file]{max-width:100%}
+.dlg{max-width:860px}
+#clsList,#excList,#cmList,#koList,#lgList,#hvList{overflow-x:auto;max-width:100%}
+#pv{max-height:42vh;overflow:auto;border:1px solid var(--line);border-radius:var(--rad)}
+#pv:empty{display:none;border:0}
+.dlg .act{z-index:2;box-shadow:0 -6px 12px -8px rgba(0,0,0,.25)}
+.dlg .act button{min-width:8em}
+@media (max-width:1100px){.wsh .off input{width:11em}.wsid h1{max-width:26ch}}
+@media (max-width:820px){
+  .wsh,.wsh>.wrap{display:contents}
+  .wsh .wsr{padding:6px max(4vw,16px);background:var(--bg)}
+  .wsh .ptabs{position:sticky;top:0;z-index:6;background:var(--bg);padding:0 max(4vw,16px);border-bottom:1px solid var(--line);margin:0}
+  .wsh .grow{display:none}
+  .wsh .off{order:5;flex:1 1 100%}.wsh .off input{flex:1;width:auto;min-width:0}
+  .wsm{flex-wrap:wrap!important}.wsm .mstrip{flex:1 1 100%}
+  .wsid{flex:1 1 auto}.wsid h1{max-width:none;white-space:normal}
+  .dstat{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sides{grid-template-columns:minmax(0,1fr)}
+  .bar .wrap{gap:6px 12px}
+}
+@media (max-width:560px){.row .st{grid-column:auto;justify-self:start}}
+@media (max-width:480px){
+  .wsh .back{font-size:14px}
+  .wsm .note{display:none}
+  .wsm select{max-width:8.5em}
+  .toast{left:16px;right:16px;bottom:120px}
+  .rv .bt input{flex:1 1 100%}
+  .sctot{font-size:14px}
+}
+@media print{
+  @page{margin:14mm}
+  body{padding:0;background:#fff;color:#000;font-size:12pt}
+  #home,#cApp,.wsh,#secF,#secM,#secH,.bar,.toast,.ov,#edDet,details.how,#schTip,.tools,.menu,.sch-wait button{display:none!important}
+  .band{padding:0}
+  .paper{border:0;box-shadow:none}
+  .stbox{background:none!important;border:1px solid #000}
+  .rs,.rs td{color:#000}
+  .sign input{border:0;border-bottom:1px solid #000;background:none}
+  .sc,.mo,table{break-inside:auto}tr{break-inside:avoid}
+  details.mo>summary{list-style:none}
+  a{color:#000;text-decoration:none}
+  .stbox .lnk{display:inline;color:#000;text-decoration:none;padding:0;min-height:0;border:0;background:none}
+}
 </style>
 </head>
 <body>
@@ -318,7 +384,8 @@ details.how p{margin:6px 0 0}
   </div>
   <div id="wsBox" hidden style="margin-top:36px">
     <h2>Your reconciliations</h2>
-    <p class="note" style="margin:4px 0 0">Saved in this browser only. Open one to carry on where you left off.</p>
+    <p class="note saved" style="margin:4px 0 0"><b>Saved in this browser only.</b> Nothing is sent to a server: another computer or browser will not see these reconciliations, and clearing the browser data deletes them. Open one to carry on where you left off.</p>
+    <div class="dstat" id="wsStats"></div>
     <div class="wsl" id="wsList"></div>
     <details id="wsArch" hidden style="margin-top:18px"><summary>Archived reconciliations (<span id="wsArchN">0</span>)</summary>
       <p class="note" style="margin:4px 0 0">Reconciliations with completed months are archived instead of deleted, with the reason, and can be restored.</p>
@@ -515,7 +582,7 @@ details.how p{margin:6px 0 0}
   <p class="note" id="impH"></p>
   <div class="tools" id="bankRow" hidden><label class="ob" for="bankSel">Bank</label><select id="bankSel" class="grow"></select></div>
   <p class="note" id="bankNote" hidden style="margin:0"></p>
-  <div class="tools"><input type="file" id="file" accept=".pdf,.csv,.txt,.tsv,.xlsx,.xls" aria-label="File to import"></div>
+  <div class="dz" id="dz"><b>Drop the file here</b><span class="note">PDF, Excel, CSV or text, or choose it:</span><input type="file" id="file" accept=".pdf,.csv,.txt,.tsv,.xlsx,.xls" aria-label="File to import"></div>
   <p class="note" style="margin:0 0 10px">Or copy it straight from the report page: select everything (Ctrl+A), copy (Ctrl+C), then <button id="pasteBtn">Paste copied text</button></p>
   <div class="tools" id="pwRow" hidden><label class="ob" for="pw">Password</label><input type="text" id="pw" autocomplete="off" placeholder="PDF password"><button id="pwGo">Unlock</button></div>
   <p class="note" id="prev" aria-live="polite">Nothing read yet.</p>
@@ -611,7 +678,9 @@ function summary(){
   // A month is Completed only with nothing waiting for the officer and no difference; a zero difference alone is not enough
   const st=hb&&hn?both.map(k=>statusOf(k).status):[],ip=st.filter(s=>s===STAT.ip).length,ex=st.filter(s=>s===STAT.ex).length;
   return{name:I.name||(S.codes[cs[0]]||{}).name||'Untitled reconciliation',bank:I.bank||'',acct:I.acct||'',codes:cs,span:ms.length?(ms.length>1?monName(ms[0])+' to '+monName(ms[ms.length-1]):monName(ms[0])):'',
-    status:!(hb&&hn)?(hb?'Needs bank statement':'Needs cashbook'):!mN?'In progress':ip?(mN>1?ip+' of '+mN+' months in progress':'In progress'):ex?'Completed with exceptions':'Completed',ok:hb&&hn&&mN>0&&!ip&&!ex,prot:protOf(S)};
+    status:!(hb&&hn)?(hb?'Needs bank statement':'Needs cashbook'):!mN?'In progress':ip?(mN>1?ip+' of '+mN+' months in progress':'In progress'):ex?'Completed with exceptions':'Completed',ok:hb&&hn&&mN>0&&!ip&&!ex,prot:protOf(S),
+    // Dashboard figures (Task 7), read from the saved data; optional, so older entries without them still open
+    ...(hb&&hn?{mons:both.map((k,i)=>({k,s:st[i]===STAT.ok?'ok':st[i]===STAT.ex?'ex':'ip'})),last:both[both.length-1]||'',diff:mN?recon(both[mN-1]).diff:null,wait:liveSugs().length+badManual().length+unclassified().length}:{})};
 }
 function persist(st,sm){if(!curId||st.sample)return;wsPut(curId,st);
   if(st.info&&st.type!=='clr'){const I=st.info;LS.set('recon-last-info',{org:I.org||'',pn:I.pn||'',pd:I.pd||'',cn:I.cn||'',cd:I.cd||''})}
@@ -2129,6 +2198,9 @@ async function openFile(f,pw){
 $('pwGo').onclick=()=>{if(curFile)openFile(curFile,$('pw').value)};
 $('pw').onkeydown=e=>{if(e.key==='Enter')$('pwGo').click()};
 $('file').onchange=e=>{curFile=e.target.files[0];$('pw').value='';if(curFile)openFile(curFile)};
+// Drop zone in the import dialog: the same path as choosing the file (Task 7)
+{const z=$('dz');z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('drag')});z.addEventListener('dragleave',()=>z.classList.remove('drag'));
+  z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('drag');const f=e.dataTransfer?.files?.[0];if(!f)return;curFile=f;$('pw').value='';openFile(f)})}
 $('impX').onclick=()=>$('ov').classList.remove('show');
 // Large files take a while to match: say so on screen first, so the page does not look stuck
 function useSoon(addTo){if(!parsed)return;const n=parsed.out.length+S.bank.length+S.book.length;if(n<50000)return useLines(addTo);
@@ -2566,7 +2638,17 @@ function renderHome(){
   const arch=WS.list.filter(w=>w.arch);
   $('wsArch').hidden=!arch.length;$('wsArchN').textContent=arch.length;
   $('wsArchList').innerHTML=arch.map(w=>`<div class="ws"><div><b>${esc(w.name)}</b><small>${esc([w.bank,w.acct&&'No. '+w.acct,w.span].filter(Boolean).join(' · '))}</small><small>Archived ${esc(watD(w.arch.at))} by ${esc(w.arch.by)}: ${esc(w.arch.reason)}</small></div><div class="act2"><button data-rest="${esc(w.id)}">Restore</button></div></div>`).join('');
-  $('wsList').innerHTML=WS.list.filter(w=>!w.arch).map(w=>`<div class="ws"><div><b>${esc(w.name)}</b><small>${w.type==='clr'?'Ledger reconciliation':'Bank reconciliation'}</small><small>${esc([w.bank,w.acct&&'No. '+w.acct,w.codes?.length?(w.codes.length>1?'Codes ':'Code ')+w.codes.join(', '):''].filter(Boolean).join(' · '))}</small><small>${esc(w.span||'')}${w.span?' · ':''}<span class="${w.ok?'st-ok':/exception/i.test(w.status||'')?'st-ex':/^Needs/.test(w.status||'')?'st-nl':'st-ip'}">${esc(w.status||'')}</span>${w.upd?' · last changed '+esc(fdy(w.upd.slice(0,10))):''}</small></div><div class="act2"><button class="pri" data-open="${esc(w.id)}">Open</button><button data-del="${esc(w.id)}">Delete</button></div></div>`).join('');
+  {const act=WS.list.filter(w=>!w.arch),B=act.filter(w=>w.type!=='clr'),N=B.filter(w=>Array.isArray(w.mons)),c=t=>N.reduce((a,w)=>a+w.mons.filter(m=>m.s===t).length,0),old=B.length-N.length;
+    const card=(n,t,cl)=>`<div class="dc"><b class="${cl}">${n.toLocaleString()}</b><span>${t}</span></div>`;
+    $('wsStats').innerHTML=B.length?card(c('ok'),'Months completed','st-ok')+card(c('ex'),'Completed with exceptions','st-ex')+card(c('ip'),'Months in progress','st-ip')+card(N.reduce((a,w)=>a+(w.wait||0),0),'Items waiting for a decision','st-nl')+
+      `<p class="note dnote">From the ${N.length} bank reconciliation${N.length===1?'':'s'} saved in this browser${old?`. ${old} saved before this view ${old===1?'shows':'show'} <i>Open to update</i>: open ${old===1?'it':'each'} once to include ${old===1?'its':'their'} figures`:''}.</p>`:'';
+    const pills=w=>Array.isArray(w.mons)?(w.mons.length?w.mons.map(m=>`<span class="mp ${m.s==='ok'?'st-ok':m.s==='ex'?'st-ex':'st-ip'}" title="${esc(monName(m.k)+': '+(m.s==='ok'?'Completed':m.s==='ex'?'Completed with exceptions':'In progress'))}">${esc(MN[+m.k.slice(5)-1]+' '+m.k.slice(2,4))}</span>`).join(''):'<span class="note">No full month yet</span>'):'<span class="note">Open to update</span>';
+    const row=w=>{const brs=w.type!=='clr',nw=brs&&Array.isArray(w.mons);return`<tr><td><b>${esc(w.name)}</b><small>${brs?'Bank reconciliation':'Ledger reconciliation'}${[w.bank,w.acct&&'No. '+w.acct,w.codes?.length?(w.codes.length>1?'Codes ':'Code ')+w.codes.join(', '):''].filter(Boolean).map(x=>' · '+esc(x)).join('')}</small><small><span class="${w.ok?'st-ok':/exception/i.test(w.status||'')?'st-ex':/^Needs/.test(w.status||'')?'st-nl':'st-ip'}">${esc(w.status||'')}</span></small></td>`+
+      `<td>${esc(w.span||'')}</td><td class="mps">${brs?pills(w):'<span class="note">Not applicable</span>'}</td>`+
+      `<td class="r">${nw&&w.diff!=null?`<span class="${w.diff?'warn':'ok'}">${esc(mo(w.diff))}</span><small>${esc(monName(w.last))}</small>`:brs?'<span class="note">Open to update</span>':''}</td>`+
+      `<td class="r">${nw?(w.wait?`<span class="st-ip">${w.wait.toLocaleString()}</span>`:'<span class="st-ok">None</span>'):brs?'<span class="note">Open to update</span>':''}</td>`+
+      `<td>${w.upd?esc(fdy(w.upd.slice(0,10))):''}</td><td><div class="act2"><button class="pri" data-open="${esc(w.id)}">Open</button><button data-del="${esc(w.id)}">Delete</button></div></td></tr>`};
+    $('wsList').innerHTML=act.length?`<div class="scroll"><table class="wst"><thead><tr><th>Account</th><th>Periods</th><th>Months</th><th class="r">Latest difference</th><th class="r">Waiting</th><th>Last changed</th><th><span class="vh">Actions</span></th></tr></thead><tbody>${act.map(row).join('')}</tbody></table></div>`:''}
 }
 function route(){
   const h=location.hash,app=h==='#brs'&&curId&&curType==='brs',capp=/^#(ledgers|payables)$/.test(h)&&curId&&curType==='clr';
@@ -2593,6 +2675,8 @@ $('wsBox').addEventListener('click',e=>{
   const id=d.dataset.del;WS.list=WS.list.filter(w=>w.id!==id);wsDel(id);if(WS.cur===id){WS.cur=null;if(curId===id){curId=null;S=empty();C=cEmpty()}}LS.set('recon-ws',WS);renderHome();toast('Deleted');
 });
 window.addEventListener('hashchange',route);
+// Print: open the collapsed schedule groups so the printout is complete
+addEventListener('beforeprint',()=>document.querySelectorAll('#scheds details.mo').forEach(d=>d.open=true));
 (async()=>{if(/^#(brs|ledgers|payables)$/.test(location.hash)&&WS.cur)await loadWS(WS.cur);route()})();
 window.claude?.use?.('downloads').then(d=>{dl=d}).catch(()=>{});
 }
