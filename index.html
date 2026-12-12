@@ -692,7 +692,7 @@ body:has(#app:not([hidden])){background:var(--canvas)}
 .snf .who{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.07);color:#fff}
 .snf .who[hidden]{display:none}
 .snf .whoN{display:flex;align-items:center;gap:8px;min-width:0}.snf .whoN .ic{flex:none;width:18px;height:18px;opacity:.8}
-.snf .whoN span{display:flex;flex-direction:column;min-width:0;line-height:1.25}.snf .whoN small{font-size:11px;opacity:.7}.snf .whoN b{font-size:13.5px;overflow-wrap:anywhere}
+.snf .whoN span{display:flex;flex-direction:column;min-width:0;line-height:1.25}.snf .whoN small{font-size:11.5px;opacity:.7;order:2}.snf .whoN b{font-size:13.5px;overflow-wrap:anywhere}
 .snf .who button{flex:none;min-height:32px;padding:0 10px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:none;color:#fff;font-size:13px;font-weight:600;cursor:pointer}
 .snf .who button:hover{background:rgba(255,255,255,.12)}
 #app .wsh .off input[readonly]{background:var(--surf);cursor:default}
@@ -3089,7 +3089,7 @@ addEventListener('beforeprint',()=>document.querySelectorAll('#scheds details.mo
 window.claude?.use?.('downloads').then(d=>{dl=d}).catch(()=>{});
 if(/^https?:$/.test(location.protocol))fetch('/auth/me',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null).then(a=>{
   if(!a||!a.signedIn)return;const on=String(a.oracle||a.username||''),nm=String(a.name||on);AUTH={name:on&&nm!==on?`${nm} (Oracle no. ${on})`:nm};
-  document.querySelectorAll('.who').forEach(f=>{f.hidden=false;f.querySelector('b').textContent=nm;f.querySelector('small').textContent=on?'Signed in · Oracle no. '+on:'Signed in as'});
+  document.querySelectorAll('.who').forEach(f=>{f.hidden=false;f.querySelector('b').textContent=nm;f.querySelector('small').textContent=on?'Oracle no. '+on:'Signed in'});
   if(!$('app').hidden)render();else document.querySelectorAll('[data-off]').forEach(i=>{i.readOnly=true;i.value=AUTH.name});
 }).catch(()=>{});
 }
