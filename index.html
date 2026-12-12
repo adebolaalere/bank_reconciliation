@@ -735,7 +735,14 @@ function tieOf(out,M){let dr=0,cr=0,lo=null,hi=null;for(const x of out){if(x.amt
 function tieEval(t,open){const b=t.begin!==undefined?t.begin:open;
   if(t.endBad)return{st:'unreadable',b};if(t.end===undefined)return{st:'noEnd',b};if(b===undefined)return{st:t.beginBad?'beginBad':'noBegin'};
   const calc=b+t.dr-t.cr;return{st:calc===t.end?'ok':'mismatch',b,calc,diff:t.end-calc,own:t.begin===undefined}}
+// A report added with Add to a cashbook that already holds lines for its dates (V-F4-6): its own check is not enough,
+// because a line from the earlier upload (one that was misread) stays in the cashbook. The lines held for the report's
+// dates must also add up to the report's debits and credits, or the months it covers cannot be completed.
+function tieHeld(code,t){let dr=0,cr=0,n=0;for(const x of S.book){if(x.bf||x.code!==code||x.date<t.from||x.date>t.to)continue;n++;if(x.amt>0)dr+=x.amt;else cr-=x.amt}return{n,dr,cr}}
+function tieChk(C,code,t){const e=tieEval(t,t.first&&C.lbSt&&C.lbSt.st==='entered'?C.lb:undefined);if(e.st!=='ok'||!t.add||!t.from)return e;
+  const h=tieHeld(code,t);return h.dr===t.dr&&h.cr===t.cr?e:Object.assign({},e,{st:'held',h})}
 function tieTxt(t,e,who){const w=who?who+': ':'';
+  if(e.st==='held')return`${w}the report agrees with its own End Balance (${mo(t.end)}), but the cashbook lines held for ${fdy(t.from)} to ${fdy(t.to)} do not match it: lines held ${e.h.n}, debits ${mo(e.h.dr)}, credits ${mo(e.h.cr)}; the report has ${t.n} lines, debits ${mo(t.dr)}, credits ${mo(t.cr)} (difference ${mo((e.h.dr-e.h.cr)-(t.dr-t.cr))}). A line from an earlier upload is still in the cashbook (for example one that was misread). Replace the cashbook with the corrected report (Upload, then Replace) so that the lines held are the report's lines. The figures are not adjusted, and the months it covers cannot be completed until this is resolved.`;
   if(e.st==='ok')return`${w}Begin Balance ${mo(e.b)}${e.own?' (entered by the officer)':''} + debits ${mo(t.dr)} − credits ${mo(t.cr)} = ${mo(e.calc)}, which agrees with the End Balance on the report (${mo(t.end)}).`;
   if(e.st==='mismatch')return`${w}the report does not agree with its End Balance. Calculated: Begin Balance ${mo(e.b)}${e.own?' (entered by the officer)':''} + debits ${mo(t.dr)} − credits ${mo(t.cr)} = ${mo(e.calc)}. End Balance on the report: ${mo(t.end)}. Difference: ${mo(e.diff)}. A line is missing or was misread: upload the full report again, or investigate it in Oracle. The figures are not adjusted, and the months it covers cannot be completed until this is resolved.`;
   if(e.st==='unreadable')return`${w}the End Balance line could not be read (“${t.endBad}”), so the lines cannot be checked. Upload the full report again; the months it covers cannot be completed until then.`;
@@ -1244,7 +1251,7 @@ function finIssues(k,R){const o=[];if(!(S.bank.length&&S.book.length))return o;
   for(const[code,C]of Object.entries(S.codes||{})){const who=multi()?' (code '+(code||'none')+')':'';
     if(C.lbSt&&OPBAD[C.lbSt.st]&&S.book.some(x=>!x.bf&&x.code===code))o.push({t:'open',side:'book',code,st:C.lbSt.st,msg:opTxt(C.lbSt.st,'book',C.lb).replace('Cashbook opening balance','Cashbook opening balance'+who)});
     for(const t of C.ties||[]){if(!t.from||k<t.from.slice(0,7)||k>t.to.slice(0,7))continue;
-      const e=tieEval(t,t.first&&C.lbSt&&C.lbSt.st==='entered'?C.lb:undefined);if(e.st!=='ok')o.push({t:'ledger',code,st:e.st,msg:tieTxt(t,e,'Oracle report'+who+(t.period?', period '+t.period:''))})}
+      const e=tieChk(C,code,t);if(e.st!=='ok')o.push({t:'ledger',code,st:e.st,msg:tieTxt(t,e,'Oracle report'+who+(t.period?', period '+t.period:''))})}
     // The report's End Balance for this month, where it prints one per month
     const cb=R.cb.find(x=>x.code===code);if(cb&&cb.end!=null&&cb.end!==cb.bal)o.push({t:'ledger',code,st:'month',msg:`Oracle report${who}: the End Balance printed for ${monName(k)} is ${mo(cb.end)}, but the opening balance and the lines give ${mo(cb.bal)} (difference ${mo(cb.end-cb.bal)}). A line is missing or was misread, or the opening balance is wrong; the month cannot be completed until this is resolved.`})}
   return o}
@@ -1492,7 +1499,7 @@ function render0(){
   {const chk=(t,ok)=>`<span class="chk${ok?' okc':''}">${esc(t)}</span>`,bk=[],bn=[];
     if(hn){const ob=S.obSt;if(ob)bn.push(chk(opTxt(ob.st,'bank',S.ob,ob.st==='entered'?ob.by:ob.how),!OPBAD[ob.st]));for(const a of S.bacct||[])bn.push(chk(a.st==='verified'?`Account ${a.no} verified against the statement for ${fdy(a.from)} to ${fdy(a.to)}.`:a.st==='set'?`Account ${a.no} read from the statement for ${fdy(a.from)} to ${fdy(a.to)}.`:acctBad(a)?acctIssue(a):`Statement for ${fdy(a.from)} to ${fdy(a.to)}: account not verified (no readable account number on it); confirmed by ${a.by} on ${watD(a.at)} as ${a.no?'account '+a.no:'this reconciliation’s account'}.`,a.st!=='confirmed'&&!acctBad(a)))}
     if(hb)for(const[code,C]of Object.entries(S.codes||{})){const who=multi()?' (code '+(code||'none')+')':'';if(C.lbSt)bk.push(chk(opTxt(C.lbSt.st,'book',C.lb,C.lbSt.by).replace('Cashbook opening balance','Cashbook opening balance'+who),!OPBAD[C.lbSt.st]));
-      for(const t of C.ties||[]){const e=tieEval(t,t.first&&C.lbSt&&C.lbSt.st==='entered'?C.lb:undefined);bk.push(chk(tieTxt(t,e,'Oracle report'+who+' '+fdy(t.from)+' to '+fdy(t.to)),e.st==='ok'))}}
+      for(const t of C.ties||[]){const e=tieChk(C,code,t);bk.push(chk(tieTxt(t,e,'Oracle report'+who+' '+fdy(t.from)+' to '+fdy(t.to)),e.st==='ok'))}}
     $('bkChk').innerHTML=bk.join('');$('bnChk').innerHTML=bn.join('')}
   const I=S.info||{};for(const[k,v]of[['iOrg','org'],['iName','name'],['iBank','bank'],['iAcct','acct'],['iCode','code']])if(document.activeElement!==$(k))$(k).value=I[v]||'';
   $('iCode').placeholder=codeList().join(' / ');
@@ -1999,10 +2006,11 @@ function impState(old){const ids=new Set(old.map(x=>x.id)),dec=[];
 // A report added for a period that an earlier report's check already covers takes the earlier check's place: the
 // newer report is the evidence for that period, so a corrected report clears a failed check, and a report that does
 // not tie is not hidden behind an earlier one that did (F4). Logged when a check is replaced.
-function tiePut(C,t,earlier,dry){const old=C.ties||[],gone=old.filter(x=>x.from&&t.from&&x.from>=t.from&&x.to<=t.to),keep=old.filter(x=>!gone.includes(x));
-  C.ties=keep.concat(Object.assign({},t,{first:!!earlier||gone.some(x=>x.first)}));
-  if(gone.length&&!dry){const e=tieEval(C.ties[C.ties.length-1],C.ties[C.ties.length-1].first&&C.lbSt&&C.lbSt.st==='entered'?C.lb:undefined);
-    logAdd({act:'oracle check',lines:`Oracle report, ${fdy(t.from)} to ${fdy(t.to)}`,note:`The check against the End Balance of the report added replaces the earlier check for the same period${gone.some(x=>{const g=tieEval(x,x.first&&C.lbSt&&C.lbSt.st==='entered'?C.lb:undefined);return g.st!=='ok'})?' (which had failed)':''}: ${e.st==='ok'?'it agrees':'it does not agree; the months it covers cannot be completed until a report that agrees is uploaded'}`})}}
+// A report added this way is also checked against the cashbook lines held for its dates (add: tieChk).
+function tiePut(C,t,earlier,dry,code){const old=C.ties||[],gone=old.filter(x=>x.from&&t.from&&x.from>=t.from&&x.to<=t.to),keep=old.filter(x=>!gone.includes(x));
+  C.ties=keep.concat(Object.assign({},t,{first:!!earlier||gone.some(x=>x.first),add:true}));
+  if(gone.length&&!dry){const e=tieChk(C,code,C.ties[C.ties.length-1]);
+    logAdd({act:'oracle check',lines:`Oracle report, ${fdy(t.from)} to ${fdy(t.to)}`,note:`The check against the End Balance of the report added replaces the earlier check for the same period${gone.some(x=>{const g=tieEval(x,x.first&&C.lbSt&&C.lbSt.st==='entered'?C.lb:undefined);return g.st!=='ok'})?' (which had failed)':''}: ${e.st==='ok'?'it agrees':e.st==='held'?'the report agrees with its own End Balance, but the cashbook lines held for its dates do not match it (a line from the earlier upload is still there); replace the cashbook with the corrected report. The months it covers cannot be completed until then':'it does not agree; the months it covers cannot be completed until a report that agrees is uploaded'}`})}}
 function importCore(P,addTo,o){o=o||{};
   const pm=P.meta||{},code=imp==='book'?pCode():null;
   if(imp==='book')P.out.forEach(x=>x.code=code);
@@ -2023,7 +2031,7 @@ function importCore(P,addTo,o){o=o||{};
       const at=new Map(),used=new Set();for(const x of old)if(x.date>=a&&x.date<=b)for(const k of keys(x))if(k)at.has(k)?at.get(k).push(x):at.set(k,[x]);
       const keep=[];for(const x of P.out){let hit=null;if(x.date>=a&&x.date<=b)for(const k of keys(x)){if(!k)continue;hit=(at.get(k)||[]).find(o=>!used.has(o));if(hit)break}
         if(hit){used.add(hit);dupN++}else keep.push(x)}
-      if(!keep.length){let tie=false;if(imp==='book'&&P.tie&&S.codes[code]&&!o.dry){const n=(S.codes[code].ties||[]).length;tiePut(S.codes[code],P.tie,false,false);tie=(S.codes[code].ties||[]).length<=n?'replaced':'added'}return{none:true,tie}}
+      if(!keep.length){let tie=false;if(imp==='book'&&P.tie&&S.codes[code]&&!o.dry){const n=(S.codes[code].ties||[]).length;tiePut(S.codes[code],P.tie,false,false,code);tie=(S.codes[code].ties||[]).length<=n?'replaced':'added'}return{none:true,tie}}
       P.out=keep}}
   // A replacement keeps each line that is in the new file unchanged (same date, amount, details and reference), with
   // its matches and classification. A line no longer in the file goes, and so does every match it was part of: the
@@ -2067,7 +2075,7 @@ function importCore(P,addTo,o){o=o||{};
     if(pm.end!==undefined&&later)C.end=pm.end;
     if(pm.period)C.period=!newC&&C.period&&C.period!==pm.period?(earlier?pm.period.split(/\s+To\s+/i)[0]+' To '+C.period.split(/\s+To\s+/i).pop():C.period.split(/\s+To\s+/i)[0]+' To '+pm.period.split(/\s+To\s+/i).pop()):pm.period;
     // The report's own check against its End Balance, kept for every file (C2)
-    if(P.tie){if(newC)C.ties=[Object.assign({},P.tie,{first:true})];else tiePut(C,P.tie,!!earlier,o.dry)}else if(newC)delete C.ties;
+    if(P.tie){if(newC)C.ties=[Object.assign({},P.tie,{first:true})];else tiePut(C,P.tie,!!earlier,o.dry,code)}else if(newC)delete C.ties;
     if(pm.cur)S.cur=pm.cur}
   // Lines are kept in date order (files added in any order); lines on the same date keep their order in the file
   if(addTo){const byDate=a=>a.map((x,i)=>[x,i]).sort((p,q)=>p[0].date<q[0].date?-1:p[0].date>q[0].date?1:p[1]-q[1]).map(p=>p[0]);if(imp==='bank')S.bank=byDate(S.bank);else S.book=byDate(S.book)}
