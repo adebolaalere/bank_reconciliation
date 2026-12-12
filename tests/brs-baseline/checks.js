@@ -175,6 +175,11 @@ function invariantsInPage() {
 // ---------- UI page tests
 async function uiTests(page, hybrid) {
   const b = (id, date, desc, amt, ref) => ({ id, date, desc, amt, ref: ref || '' });
+  // One open, unclassified bank line dated early in January. It keeps every month of a fixture In Progress, so
+  // completed-month protection (Task 6A) does not refuse the change a check is testing. It has no counterpart and
+  // is not a decision, so it adds nothing to the decision log. T22 and T25 run inside the page, where OPEN does not
+  // exist, so they write the same line out in full.
+  const OPEN = () => b('B9', '2026-01-05', 'UNIDENTIFIED CREDIT', 123.45);
   const setS = sc => page.evaluate(sc => {
     const B = window.__BRS, k = n => Math.round(n * 100); B.S = Object.assign(B.empty(), { info: {}, codes: { C1: { lb: k(10000000), ends: {} } }, ob: k(10000000) });
     const S = B.S, mk = (r, bk) => ({ id: r.id, date: r.date, desc: r.desc, ref: r.ref || '', amt: k(r.amt), g: 0, ...(bk ? { code: 'C1' } : {}) });
@@ -222,7 +227,7 @@ async function uiTests(page, hybrid) {
   rec('UI', 'T12 schedule overrides offer only treatments that suit the side and sign', ok12, `payment ${opts.LP}; receipt ${opts.LR}; bank debit ${opts.BD}; bank credit ${opts.BC}`);
 
   // T6 duplicate brought-forward loads: manual add twice, the same list file twice
-  await setS({ book: [b('L00', '2026-01-02', 'Receipt 0001', 1000, 'A1')], bank: [b('B00', '2026-01-02', 'TRF', 1000, 'A1')] });
+  await setS({ book: [b('L00', '2026-01-02', 'Receipt 0001', 1000, 'A1')], bank: [b('B00', '2026-01-02', 'TRF', 1000, 'A1'), OPEN()] });
   await page.evaluate(() => { document.querySelector('[data-page="files"]').click(); document.getElementById('bfBox').open = true; window.__BRS.render() });
   for (let i = 0; i < 2; i++) {
     await page.fill('#bfD', '2025-12-18'); await page.fill('#bfT', 'PV 1999 Supplier payment'); await page.fill('#bfA', '80,000'); await page.selectOption('#bfS', '1');
@@ -252,7 +257,7 @@ async function uiTests(page, hybrid) {
   await page.waitForTimeout(700);
   await page.evaluate(() => { location.hash = '#home' }); await page.waitForTimeout(300);
   await page.evaluate(() => document.getElementById('goBrs').click()); await page.waitForTimeout(300);
-  await setS({ book: [b('L00', '2026-01-02', 'Receipt 0001', 1000, 'A1')], bank: [b('B00', '2026-01-02', 'TRF', 1000, 'A1')] });
+  await setS({ book: [b('L00', '2026-01-02', 'Receipt 0001', 1000, 'A1')], bank: [b('B00', '2026-01-02', 'TRF', 1000, 'A1'), OPEN()] });
   await page.evaluate(() => { document.querySelector('[data-page="files"]').click(); document.getElementById('bfBox').open = true; window.__BRS.render() });
   const hasFrom = await page.evaluate(() => [...document.getElementById('bfFrom').options].some(o => o.value));
   let warn = '', nCopy = -1;
@@ -356,7 +361,7 @@ async function uiTests(page, hybrid) {
       const B = window.__BRS, k = v => Math.round(v * 100), A = B.api, w = () => new Promise(r => setTimeout(r, 150));
       B.S = Object.assign(B.empty(), { info: {}, codes: { C1: { lb: 0, ends: {} } }, ob: 0, mv: 6, officer: 'Test Officer' });
       const S = B.S, mk = (r, bk) => ({ id: r[0], date: r[1], desc: r[2], ref: '', amt: k(r[3]), g: 0, ...(bk ? { code: 'C1' } : {}) });
-      S.bank = [['B1', '2026-01-30', 'Account Maintenance Charge 1310007068', -864288.69], ['B3', '2026-03-31', 'INWARD TRF FROM MINISTRY', 298850]].map(r => mk(r));
+      S.bank = [['B1', '2026-01-30', 'Account Maintenance Charge 1310007068', -864288.69], ['B3', '2026-03-31', 'INWARD TRF FROM MINISTRY', 298850], ['B9', '2026-01-05', 'UNIDENTIFIED CREDIT', 123.45]].map(r => mk(r));
       S.book = [['L1', '2026-01-30', 'Receiv Misc Rec 1210155185 Misc Rece Receipt No: FMR', -864288.69], ['L3', '2026-04-02', 'Receiv Misc Rec 99 Receipt No: FMR', 298850], ['L4', '2026-02-11', 'PV 9 supplier', -7000]].map(r => mk(r, 1));
       B.reconcile(false); B.render();
       const sg = A.suggestions(); A.confirm(sg.find(s => s.bank.includes('B3')).id, {}); A.classify('L4', 1, {}); A.confirm(sg.find(s => s.bank.includes('B1')).id, {}); B.render(); document.getElementById('lgBox').open = true;
@@ -403,7 +408,7 @@ async function uiTests(page, hybrid) {
       const B = window.__BRS, k = v => Math.round(v * 100), A = B.api;
       B.S = Object.assign(B.empty(), { info: {}, codes: { C1: { lb: 0, ends: {} } }, ob: 0, mv: 6, officer: 'Test Officer' });
       const S = B.S, mk = (r, bk) => ({ id: r[0], date: r[1], desc: r[2], ref: r[4] || '', amt: k(r[3]), g: 0, ...(bk ? { code: 'C1' } : {}) });
-      S.bank = [['B1', '2026-01-30', 'Account Maintenance Charge', -864288.69]].map(r => mk(r));
+      S.bank = [['B1', '2026-01-30', 'Account Maintenance Charge', -864288.69], ['B9', '2026-01-05', 'UNIDENTIFIED CREDIT', 123.45]].map(r => mk(r));
       S.book = [['L1', '2026-01-30', 'Receiv Misc Rec Receipt No: FMR', -864288.69, 'FMR 1210155185'], ['L5', '2026-01-12', 'Receipt No 77 rates', 50000, 'R77'], ['L6', '2026-01-14', 'REVERSAL rates', -50000, 'X12']].map(r => mk(r, 1));
       B.reconcile(false); S.mon = '2026-01';
       for (const s of A.suggestions()) A.confirm(s.id, s.options ? { option: 0 } : {});
