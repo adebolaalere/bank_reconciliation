@@ -6,6 +6,7 @@
 <title>Bank Reconciliation</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>try{const t=localStorage.getItem("brs-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 /* VOICE work: a month-end tool for a government accountant, plain and exact
    IDEA the bank reconciliation statement with its numbered schedules, as filed with the month's accounts
@@ -257,11 +258,11 @@ button.pri:hover{background:color-mix(in srgb,var(--ink) 85%,var(--bg))}
 #lgList th:nth-child(2),#lgList td:nth-child(2){min-width:8em}
 /* Matching and Schedules (Task 7 step 3) */
 .rows{overflow-x:auto}
-.row,.rhd{grid-template-columns:18px 4.6em minmax(8em,1fr) 6.5em 8.6em 6.8em;min-width:580px;gap:8px}
+.row,.rhd{grid-template-columns:18px 4.4em minmax(10em,1fr) 8.6em 6.8em;min-width:520px;gap:10px}
 .rhd{display:grid;padding:6px 10px;background:var(--surf);border-bottom:1px solid var(--line);font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.03em;position:sticky;top:0;z-index:1}
 .rhd .r{text-align:right}
 .row .am{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.row .ds div{white-space:normal;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.row .ds div{white-space:normal;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .row .rf{font-size:var(--fs-s);color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row .cb{width:18px;height:18px;border:1.5px solid var(--mute);border-radius:4px;display:inline-block}
 .row .cb.na{border:0}
@@ -371,10 +372,105 @@ details.how p{margin:6px 0 0}
   a{color:#000;text-decoration:none}
   .stbox .lnk{display:inline;color:#000;text-decoration:none;padding:0;min-height:0;border:0;background:none}
 }
+.rvh>.sgt{display:none}
+.rvh>.sc{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--nt);color:var(--n);margin:0 4px}
+.mh{margin:28px 0 4px}
+.flowh{margin-top:40px;font-size:18px}
+.flow{margin-top:12px}
+.wsm .mstrip{flex:0 1 auto}
+.wsm #jumpM{margin-left:auto}
+.wrap.paper{border-top:0;padding-top:clamp(20px,3vw,40px)}
+/* ===== Simpler layout: step tabs, section cards, next-step buttons ===== */
+.ptabs{gap:2px}
+.ptabs button{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;font-weight:600;color:var(--mute);border-bottom-width:3px}
+.ptabs button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--sl)}
+.ptabs button:hover:not(:disabled){color:var(--ink);border-color:transparent;border-bottom-color:var(--line)}
+.ptabs button[aria-pressed=true]:hover{border-bottom-color:var(--sl)}
+.ptabs .sn{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:12px;background:var(--nt);color:var(--n)}
+.ptabs button[aria-pressed=true] .sn{background:var(--sl);color:#fff}
+.bdg{font-size:12px;font-weight:600;line-height:1;padding:4px 8px;border-radius:999px;white-space:nowrap}
+.bdg.a{background:var(--at);color:var(--a)}.bdg.g{background:var(--gt);color:var(--g)}.bdg.n{background:var(--nt);color:var(--n)}
+.wsm .mchip{min-height:42px;padding:4px 12px}
+.wsm>button{border-radius:999px;width:36px;padding:0}
+#jumpM>summary{min-height:36px;font-weight:500;font-size:14px;color:var(--mute)}
+#jumpM .mnu{flex-direction:row;min-width:0}
+.wsh .off{color:var(--mute)}
+section.band>.wrap>.sh,.paper>.sh{margin-bottom:14px}
+.sh .note{margin:0}
+details.adv{border:1px solid var(--line);border-radius:8px;padding:0 16px;margin:14px 0;background:var(--bg)}
+details.adv>summary{list-style:none;display:flex;align-items:center;gap:8px;color:var(--ink);font-size:16px;font-weight:600;padding:12px 0}
+details.adv>summary::-webkit-details-marker{display:none}
+details.adv>summary::before{content:"›";display:inline-block;width:14px;font-size:20px;line-height:1;color:var(--mute);transition:transform .15s}
+details.adv[open]>summary::before{transform:rotate(90deg)}
+details.adv[open]>summary{border-bottom:1px solid var(--line);margin-bottom:10px}
+details.adv>summary .note{font-weight:400}
+details.adv details.adv{margin:10px 0}
+details.how{display:inline-block;margin:0 0 8px}
+details.how[open]{display:block;background:var(--surf);border-radius:var(--rad);padding:8px 12px}
+details.how>summary{font-weight:500;color:var(--sl)}
+details.how>summary::before{content:"ⓘ ";}
+details.how>summary::-webkit-details-marker{display:none}
+details.how>summary{list-style:none}
+.side{border-radius:8px;background:var(--surf);border:1px solid var(--line)}
+.rows{border-radius:var(--rad)}
+.row .ds small{display:block;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nxt{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:32px 0 8px;padding-top:16px;border-top:1px solid var(--line)}
+.nxt .note{margin:0 auto 0 0}
+.nxt button:first-child:not(.pri){order:-1}
+.nxt>button:first-child:not(.pri)+.note{margin-left:8px}
+.flow{list-style:none;counter-reset:f;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:0;margin:20px 0 0;max-width:960px}
+.flow li{counter-increment:f;display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--mute)}
+.flow li::before{content:counter(f);flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--pale);color:var(--sl);font-weight:700;font-size:13px}
+.flow b{color:var(--ink)}
+.home .tiles{max-width:960px}
+.tile{border:1px solid var(--line);background:var(--surf);min-height:180px;padding:24px}
+.tile:hover{border-color:var(--sl);box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.tile i{margin-top:auto}
+@media (max-width:820px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.ptabs button{padding:10px}}
+@media (max-width:820px){.wsh .wsm{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center}.wsm>.note{display:none}.wsm .mstrip{flex:none}.wsm #jumpM{margin:0}}
+@media (max-width:480px){.wsh .menu>summary{padding:0 10px;font-size:14px;min-height:38px}#jumpM>summary{font-size:0;padding:0 10px}#jumpM>summary::before{content:"Month";font-size:14px}#jumpM .mnu{right:0;flex-direction:column}
+.flow{grid-template-columns:1fr}.ptabs .bdg{display:none}.nxt .note{flex:1 1 100%;order:-2}}
+@media print{.nxt,.flow{display:none!important}}
+/* ===== Colour review: one accent for actions, navy ink, matched light and dark palettes ===== */
+:root{--bg:light-dark(#ffffff,#0f1720);--ink:light-dark(#16212b,#e6edf3);--mute:light-dark(#5a6773,#9aa8b5);
+  --surf:light-dark(#f5f7f9,#16212c);--pale:light-dark(#e8eff3,#1c2935);--line:light-dark(#d8e0e6,#2b3947);
+  --acc:light-dark(#1f6a87,#5eaed3);--acc-h:light-dark(#18566e,#7cc0e0);--acc-ink:light-dark(#ffffff,#08141c);--acc-t:light-dark(#e6f1f6,#173042);
+  --sl:var(--acc);--sel:light-dark(#fff3dc,#3a3120);--dk:light-dark(#16212b,#1f2d3a);--dk-ink:#eef3f6;
+  --g:light-dark(#1b6e45,#5cc58f);--gt:light-dark(#e4f3ea,#123222);--a:light-dark(#8a5200,#f0b04a);--at:light-dark(#fdf0db,#35280f);
+  --r:light-dark(#b8160d,#ff7a70);--rt:light-dark(#fdeceb,#3a1816);--n:light-dark(#4b5865,#aab7c2);--nt:light-dark(#eef2f5,#1f2b36)}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+button.pri:hover{background:var(--acc-h);border-color:var(--acc-h)}
+button:hover{border-color:var(--acc)}
+.menu>summary:hover{border-color:var(--acc)}
+a.back,.lnk,.tile i,details.how>summary{color:var(--acc)}
+.mchip[aria-pressed=true]{background:var(--acc-t);color:var(--ink);border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.mchip[aria-pressed=true] span{color:inherit}
+.mchip[aria-pressed=true] .st-ok{color:var(--g)}.mchip[aria-pressed=true] .st-ex,.mchip[aria-pressed=true] .st-ip{color:var(--a)}.mchip[aria-pressed=true] .st-err{color:var(--r)}.mchip[aria-pressed=true] .st-nl{color:var(--mute)}
+.ptabs button[aria-pressed=true]{border-bottom-color:var(--acc)}
+.ptabs button[aria-pressed=true] .sn{background:var(--acc);color:var(--acc-ink)}
+.bar{background:var(--dk);color:var(--dk-ink);border-top:1px solid var(--line)}
+.bar button{color:var(--dk-ink);border-color:rgba(255,255,255,.35)}
+.bar button.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.toast{background:var(--dk);color:var(--dk-ink);border:1px solid var(--line)}
+.step,.side,.ss,.dc,.tile{background:var(--surf)}
+.seg button[aria-pressed=true]{background:var(--acc-t);color:var(--ink)}
+.row.hl{background:color-mix(in srgb,var(--acc) 16%,var(--bg))}
+input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible{outline-color:var(--acc)}
+.wsh{background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px)}
+input:not([type]),input[type=number],input[type=email],textarea{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:var(--rad)}
+input:not([type]){min-height:36px;padding:0 10px}
+input::placeholder,textarea::placeholder{color:var(--mute);opacity:.85}
+.thm{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex:none}
+.thm button{min-height:32px;height:32px;border:0;border-radius:0;padding:0 10px;font-size:13px;color:var(--mute);background:transparent}
+.thm button[aria-pressed=true]{background:var(--acc-t);color:var(--ink);font-weight:600}
+.thm-home{float:right}
+@media (max-width:820px){.wsh .thm{order:4}}
+@media print{.thm{display:none!important}}
 </style>
 </head>
 <body>
 <section class="band home" id="home" hidden><div class="wrap">
+  <div class="thm thm-home" role="group" aria-label="Appearance"><button data-thm="light" title="Light" aria-label="Light">☀</button><button data-thm="" title="Follow the computer's setting" aria-label="Automatic">Auto</button><button data-thm="dark" title="Dark" aria-label="Dark">☾</button></div>
   <span class="tab">Finance tools</span>
   <h1>Welcome</h1>
   <p class="sub">What would you like to do today?</p>
@@ -382,6 +478,8 @@ details.how p{margin:6px 0 0}
     <button class="tile" id="goBrs"><b>Bank Reconciliation Statement</b><span>Match the Oracle cashbook (one code or several) against the bank statement and get the monthly statement with its schedules.</span><i>Start a new reconciliation →</i></button>
     <button class="tile" id="goClr"><b>Ledger reconciliation</b><span>Reconcile one or more ledger codes against others: every debit in one should be a credit in the other. For example, sundry payables 20223 against 10299 and the cashbook.</span><i>Start a new ledger reconciliation →</i></button>
   </div>
+  <h2 class="flowh">A bank reconciliation in four steps</h2>
+  <ol class="flow" aria-label="How a bank reconciliation works here"><li><span><b>Upload</b> the Oracle cashbook and the bank statement</span></li><li><span><b>Match</b> cashbook lines to bank lines</span></li><li><span><b>Schedules</b>: decide where each open item goes</span></li><li><span><b>Statement</b>: check it agrees, then download or print</span></li></ol>
   <div id="wsBox" hidden style="margin-top:36px">
     <h2>Your reconciliations</h2>
     <p class="note saved" style="margin:4px 0 0"><b>Saved in this browser only.</b> Nothing is sent to a server: another computer or browser will not see these reconciliations, and clearing the browser data deletes them. Open one to carry on where you left off.</p>
@@ -400,17 +498,21 @@ details.how p{margin:6px 0 0}
     <div class="wsid"><span class="tab">Month-end close</span><h1 id="hAcct">Bank reconciliation</h1><span class="note" id="hSub"></span></div>
     <span id="hSt" class="hst" role="status"></span>
     <span class="grow"></span>
-    <label class="f off">Reconciliation officer <input type="text" id="offN" data-off placeholder="Your name, recorded with each decision"></label>
+    <div class="thm" role="group" aria-label="Appearance"><button data-thm="light" title="Light" aria-label="Light">☀</button><button data-thm="" title="Follow the computer's setting" aria-label="Automatic">Auto</button><button data-thm="dark" title="Dark" aria-label="Dark">☾</button></div>
+    <label class="f off" title="Recorded with each decision you make">Officer <input type="text" id="offN" data-off placeholder="Your name"></label>
     <details class="menu" id="dlMenu" data-has><summary>Download Excel</summary><div class="mnu"><button class="pri" id="xl">Download this month</button><button id="xlAll">Download all months</button><button id="cpS">Copy for Excel</button><button data-xl="1" hidden>Download this month</button></div></details>
     <details class="menu" id="moreMenu" data-has><summary>More</summary><div class="mnu"><button id="reset" data-has>Start over</button></div></details>
   </div>
   <div class="wsr wsm" data-has>
-    <span class="note">Month</span><button id="mPrev" aria-label="Previous month">‹</button><select id="monM" aria-label="Month"></select><select id="monY" aria-label="Year"></select><button id="mNext" aria-label="Next month">›</button>
+    <span class="note">Month</span><button id="mPrev" aria-label="Previous month">‹</button>
     <div class="mstrip" id="months"></div>
+    <button id="mNext" aria-label="Next month">›</button>
+    <details class="menu" id="jumpM"><summary>Other month</summary><div class="mnu"><select id="monM" aria-label="Month"></select><select id="monY" aria-label="Year"></select></div></details>
   </div>
-  <nav class="ptabs" id="ptabs" aria-label="Pages"><button data-page="files">Files</button><button data-page="matching">Matching</button><button data-page="schedules">Schedules</button><button data-page="statement">Statement</button><button data-page="history">History</button></nav>
+  <nav class="ptabs" id="ptabs" aria-label="Steps"><button data-page="files">Upload</button><button data-page="matching">Review</button><button data-page="manual">Match</button><button data-page="schedules">Classify</button><button data-page="lists">Schedules</button><button data-page="statement">Statement</button><button data-page="history">History</button></nav>
 </div></header>
 <section class="band" data-pg="files" id="secF"><div class="wrap">
+  <div class="sh"><h2>Upload your files</h2></div>
   <p class="sub" id="msg"></p>
   <div data-pg="files" class="steps">
     <div class="step" data-drop="book">
@@ -448,11 +550,13 @@ details.how p{margin:6px 0 0}
   </details>
   <p data-pg="files" class="note" id="odd" hidden style="border-left:4px solid var(--red);padding:8px 12px;background:var(--pale);color:var(--ink)"><span id="oddT"></span> <button id="oddX">Remove these lines</button></p>
   <p data-pg="files" class="note" id="smp" hidden>You are looking at sample data for August to October 2026. Upload your own files to replace it, or press Start over.</p>
+  <div class="nxt" data-pg="files" data-has><span class="note">Step 1 of 6</span><button class="pri" data-next="matching">Next: review suggested matches →</button></div>
 </div></section>
 
 <section class="band" style="padding-top:0" id="secSt"><div class="wrap paper">
   <div data-pg="statement" class="sh"><h2>Reconciliation statement</h2><span class="note">One statement per month, as at the last day of the month.</span></div>
-  <div class="sh" data-pg="schedules"><h2>Schedules</h2></div>
+  <div class="sh" data-pg="schedules"><h2>Classify open items</h2><span class="note">Decide where each line that is still open belongs.</span></div>
+  <div class="sh" data-pg="lists"><h2>Schedules</h2><span class="note">The open items behind the statement, schedule by schedule.</span></div>
   <details data-pg="statement" class="adv" id="edDet"><summary>Edit details <span class="note">heading, account, bank, account number, code and statement wording</span></summary>
   <div class="info">
     <label class="f">Heading<input type="text" id="iOrg" placeholder="e.g. state government"></label>
@@ -478,35 +582,40 @@ details.how p{margin:6px 0 0}
     <div><h3>Prepared by</h3><label class="f">Name<input type="text" id="pN" autocomplete="name"></label><label class="f">Designation<input type="text" id="pD"></label><label class="f">Date<input type="date" id="pT"></label><div class="sigl">Signature</div></div>
     <div><h3>Checked by</h3><label class="f">Name<input type="text" id="cN"></label><label class="f">Designation<input type="text" id="cD"></label><label class="f">Date<input type="date" id="cT"></label><div class="sigl">Signature</div></div>
   </div>
-  <details data-pg="schedules" class="adv kob" id="cmBox" hidden open><summary>Possible matches <span id="cmN"></span></summary>
-    <details class="how"><summary>How it works</summary><p class="note">A cashbook line that equals a bank line plus or minus one or two smaller lines in the same period, such as a receipt booked net of bank commission and VAT. Nothing is matched until you confirm it.</p></details>
-    <div id="cmList"></div>
-  </details>
   <details data-pg="schedules" class="adv kob" id="clsBox" hidden open><summary>Items to classify <span id="clsN"></span></summary>
-    <details class="how"><summary>How it works</summary><p class="note">An unmatched line goes into a schedule only when you decide its treatment: one of the schedules that suit its side and sign, Requires correction, or Leave unresolved. The proposed treatment is selected; press Accept to take it. Until then the line is kept out of the statement, which stays provisional. Lines in a suggestion are decided on the Matching page first.</p></details>
-    <div class="tools"><button class="pri" id="clsAll">Accept the proposed treatment for all</button><span class="note" style="margin:0">Decisions are recorded under the reconciliation officer named at the top.</span></div>
+    <details class="how"><summary>How it works</summary><p class="note">An unmatched line goes into a schedule only when you decide its treatment: one of the schedules that suit its side and sign, Requires correction, or Leave unresolved. The proposed treatment is selected; press Accept to take it. Until then the line is kept out of the statement, which stays provisional. Lines in a suggestion are decided on the Review page first.</p></details>
+    <div class="tools"><button class="pri" id="clsAll">Accept the proposed treatment for all</button><span class="note" style="margin:0">Decisions are recorded under the Officer name at the top.</span></div>
     <div id="clsList"></div>
   </details>
   <details data-pg="schedules" class="adv kob" id="excBox" hidden><summary>Exceptions <span id="excN"></span></summary>
     <details class="how"><summary>How it works</summary><p class="note">Items marked Requires correction or Leave unresolved. They are not in the schedules, so the statement shows them as the difference and the month can be at most Completed with Exceptions.</p></details>
     <div id="excList"></div>
   </details>
-  <p data-pg="schedules" class="note" id="schTip">Tick items in the schedules below that belong together, from any schedule, then press Match in the bar at the bottom. The bar shows the cashbook and bank totals of what you have ticked.</p>
-  <div data-pg="schedules" class="scheds" id="scheds"></div>
+  <p data-pg="lists" class="note" id="schTip">Tick items in the schedules below that belong together, from any schedule, then press Match in the bar at the bottom. The bar shows the cashbook and bank totals of what you have ticked.</p>
+  <div data-pg="lists" class="scheds" id="scheds"></div>
+  <div data-pg="schedules" class="nxt"><button data-next="manual">← Back to match</button><span class="note">Step 4 of 6</span><button class="pri" data-next="lists">Next: the schedules →</button></div>
+  <div data-pg="lists" class="nxt"><button data-next="schedules">← Back to classify</button><span class="note">Step 5 of 6</span><button class="pri" data-next="statement">Next: the statement →</button></div>
+  <div data-pg="statement" class="nxt"><button data-next="lists">← Back to schedules</button><span class="note">Step 6 of 6</span><button data-print>Print</button><button class="pri" data-xlgo>Download this month (Excel)</button></div>
 </div></section>
 
-<section data-pg="matching" class="band" style="border-top:1px solid var(--line)" id="secM"><div class="wrap">
-  <div class="sh"><h2>Check the matches</h2></div>
-  <details class="how"><summary>How it works</summary><p class="note">Use By month to check one month at a time, or All months to see everything. Click open lines on both sides, then Match. Batches can be any number of lines. To knock off a cashbook entry against its reversal, click both lines (they must net to zero), then Knock off.</p></details>
-  <details class="adv kob" id="rvBox" open><summary>To review <span id="rvN"></span></summary>
+<section data-pg="matching manual" class="band" id="secM"><div class="wrap">
+  <div class="sh" data-pg="matching"><h2>Review suggested matches</h2><span class="note">Matches the app is not sure about. Nothing is matched until you confirm it.</span></div>
+  <details data-pg="matching" class="adv kob" id="rvBox" open><summary>To review <span id="rvN"></span></summary>
     <details class="how"><summary>How it works</summary><p class="note">A pair is matched automatically only when the amount, a reference and the other evidence agree, no other line fits nearly as well, and neither line is brought forward. Everything else waits here: batches, knock-offs, part settlements, net-of-charge pairs, brought-forward clearances, and pairs where several lines fit. Nothing below is matched until you confirm it, and a rejected suggestion is not offered again.</p></details>
     <div id="rvList"></div>
   </details>
-  <details class="adv kob" id="koBox" hidden open><summary>Possible knock-offs <span id="koN"></span></summary>
+  <details data-pg="matching" class="adv kob" id="koBox" hidden open><summary>Possible knock-offs <span id="koN"></span></summary>
     <details class="how"><summary>How it works</summary><p class="note">Open lines on the same side that cancel out: a debit and a credit of the same amount, or one lump entry against several lines that add up to it, such as receipts reversed by a correcting entry. They are not always knock-offs, so nothing here is done until you confirm it. Only a pair with the same reference, or the same details and a reversal word, that has no other candidate is knocked off automatically; the rest, and every lump correction, are suggested under To review.</p></details>
     <div id="koList"></div>
   </details>
-  <div class="tools">
+  <details data-pg="matching" class="adv kob" id="cmBox" hidden open><summary>Possible matches <span id="cmN"></span></summary>
+    <details class="how"><summary>How it works</summary><p class="note">A cashbook line that equals a bank line plus or minus one or two smaller lines in the same period, such as a receipt booked net of bank commission and VAT. Nothing is matched until you confirm it.</p></details>
+    <div id="cmList"></div>
+  </details>
+  <div class="nxt" data-pg="matching"><button data-next="files">← Back to upload</button><span class="note">Step 2 of 6</span><button class="pri" data-next="manual">Next: match by hand →</button></div>
+  <div class="sh" data-pg="manual"><h2>Match by hand</h2><span class="note">Tick open lines on both sides that belong together, then press Match in the bar at the bottom.</span></div>
+  <details data-pg="manual" class="how"><summary>How it works</summary><p class="note">Use By month to check one month at a time, or All months to see everything. Click open lines on both sides, then Match. Batches can be any number of lines. To knock off a cashbook entry against its reversal, click both lines (they must net to zero), then Knock off.</p></details>
+  <div class="tools" data-pg="manual">
     <div class="seg" role="group" aria-label="Show">
       <button data-f="open" aria-pressed="true">Open</button><button data-f="done" aria-pressed="false">Matched</button><button data-f="all" aria-pressed="false">All</button>
     </div>
@@ -517,10 +626,11 @@ details.how p{margin:6px 0 0}
     <input type="search" id="q" class="grow" placeholder="Search description, ref or amount" aria-label="Search">
     <button id="undo">Undo</button><button id="clr">Unmatch all</button>
   </div>
-  <div class="sides">
+  <div class="sides" data-pg="manual">
     <div class="side"><div class="sh"><h3>Cash book</h3><small id="hl"></small></div><div class="rows" id="book"></div></div>
     <div class="side"><div class="sh"><h3>Bank statement</h3><small id="hb"></small></div><div class="rows" id="bank"></div></div>
   </div>
+  <div class="nxt" data-pg="manual"><button data-next="matching">← Back to review</button><span class="note">Step 3 of 6</span><button class="pri" data-next="schedules">Next: classify open items →</button></div>
 </div></section>
 
 <section data-pg="history" class="band" id="secH"><div class="wrap">
@@ -1391,7 +1501,7 @@ function reconcile(keepManual){
   finally{for(const a of[S.bank,S.book])for(const r of a)if(r.g<0)r.g=0}
   res.auto=res.one+res.ko;res.sug=S.sugs.length;return res;
 }
-function runMatch(keep){const r=reconcile(keep);render();toast(`Matched ${r.auto} automatically${r.ko?` (${r.ko} knock-off${r.ko>1?'s':''})`:''}. ${r.sug?`${r.sug} suggestion${r.sug>1?'s':''} to check under To review on the Matching page.`:'No suggestions to check.'} Unmatched lines wait for you to classify them on the Schedules page.`)}
+function runMatch(keep){const r=reconcile(keep);render();toast(`Matched ${r.auto} automatically${r.ko?` (${r.ko} knock-off${r.ko>1?'s':''})`:''}. ${r.sug?`${r.sug} suggestion${r.sug>1?'s':''} to check on the Review page.`:'No suggestions to check.'} Unmatched lines wait for you to classify them on the Classify page.`)}
 // ===== Officer review: suggestions, classification, status, decision log =====
 // Suggestions whose lines have been matched since (by hand, or another suggestion) are dropped; a choice keeps the
 // options still open
@@ -1649,8 +1759,8 @@ function rowHTML(r){
     (cf?`Confirmed by ${G.by||'the officer'}${G.at?' on '+fdy(G.at.slice(0,10)):''}. `:G.how==='manual'?`Matched by hand${G.by?' by '+G.by:''}${G.reason?' ('+G.reason+')':''}. `:G.how==='auto'?`Matched automatically${G.sc?' (score '+G.sc+')':''}. `:'');
   const st=r.g?`<button class="chip${kd==='batch'?' b':kd==='late'?' l':kd==='rev'||G?.ko?' k':cf?' c':''}" data-un="${r.g}" title="${esc(tip)}Click to unmatch">${cf?'✓ ':''}${kd==='batch'?'Batch ':kd==='late'?'Late ':kd==='rev'||G?.ko?'K/O ':kd==='net'?'Net ':kd==='partial'?'Part ':''}M${r.g} ×</button>`:pend?`<span class="sgt" title="In a suggestion waiting under To review">Suggested</span>`:`<span class="st-nl op">Open</span>`;
   return `<div class="row${r.g?' m':''}${sel.has(r.id)?' on':''}" data-id="${esc(r.id)}" data-g="${r.g}" ${r.g?'':'tabindex="0" role="button" aria-pressed="'+sel.has(r.id)+'"'}>
-  <span class="cb${r.g?' na':''}" aria-hidden="true"></span><span class="dt">${esc(fd(r.date))}</span><span class="ds"${r.desc.length>90?` title="${esc(r.desc)}"`:''}><div>${r.bf?'<span class="bft" title="Brought forward from the last reconciliation">B/F</span>':''}${esc(r.desc)}</div>${r.code!=null&&multi()?`<small>Code ${esc(r.code||'none')}</small>`:''}</span>
-  <span class="rf"${r.ref?` title="${esc(r.ref)}"`:''}>${r.ref?esc(r.ref):'<span class="note">none</span>'}</span><span class="am">${esc(mo(r.amt))}</span><span class="st">${st}</span></div>`;
+  <span class="cb${r.g?' na':''}" aria-hidden="true"></span><span class="dt">${esc(fd(r.date))}</span><span class="ds"${r.desc.length>90?` title="${esc(r.desc)}"`:''}><div>${r.bf?'<span class="bft" title="Brought forward from the last reconciliation">B/F</span>':''}${esc(r.desc)}</div>${r.ref||r.code!=null&&multi()?`<small>${r.ref?'Ref '+esc(r.ref):''}${r.ref&&r.code!=null&&multi()?' · ':''}${r.code!=null&&multi()?'Code '+esc(r.code||'none'):''}</small>`:''}</span>
+<span class="am">${esc(mo(r.amt))}</span><span class="st">${st}</span></div>`;
 }
 const inPer=r=>pmode==='all'||r.date.slice(0,7)===curMon();
 function side(key){
@@ -1660,7 +1770,7 @@ function side(key){
   const inM=S[key].filter(inPer).length,per=pmode==='month'?' in '+monName(curMon()):'';
   // Draw at most 400 lines: a page with hundreds of thousands of rows would freeze the browser
   const CAP=400;
-  const RH='<div class="rhd" aria-hidden="true"><span></span><span>Date</span><span>Details</span><span>Reference</span><span class="r">Amount</span><span>Status</span></div>';
+  const RH='<div class="rhd" aria-hidden="true"><span></span><span>Date</span><span>Details</span><span class="r">Amount</span><span>Status</span></div>';
   $(key).innerHTML=rs.length?RH+rs.slice(0,CAP).map(rowHTML).join('')+(rs.length>CAP?`<div class="empty">Showing the first ${CAP} of ${rs.length.toLocaleString()} lines. Search above, or pick Month, to find the rest.</div>`:''):`<div class="empty">${!S[key].length?'Nothing uploaded yet.':!inM?'No lines dated'+per+'.':filt==='open'?'Every line'+per+' is matched.':'No lines in this view.'}</div>`;
 }
 // render(true): only the view changed (a tab, a tick, a filter), so nothing needs saving
@@ -1683,6 +1793,7 @@ function render0(){
   $('upBook').textContent=hb?'Add or replace Oracle report':'Upload Oracle report';$('upBank').textContent=hn?'Add or replace bank statement':'Upload bank statement';
   const LM=lineMonths(),msL=ms0.filter(k=>k===R.k||LM.has(k));
   $('months').innerHTML=msL.length>1?msL.map(k=>{const Q=recon(k),n=LM.has(k),cv=cover(k),need=!cv.bank?'Needs bank statement':!cv.book?'Needs cashbook':'';const T=need||!n?'':statusOf(k).status;return`<button class="mchip" data-mon="${k}" aria-pressed="${k===R.k}"><b>${esc(MN[+k.slice(5)-1]+' '+k.slice(0,4))}</b><span class="${need||!n?'st-nl':T===STAT.ok?'st-ok':T===STAT.ex?'st-ex':'st-ip'}">${need||(!n?'No lines':T===STAT.ok?'Completed':T===STAT.ex?'With exceptions':'In progress'+(Q.diff?' · '+esc(mo(Q.diff)):''))}</span></button>`}).join(''):'';
+  {const st=$('months'),on=st.querySelector('[aria-pressed=true]');if(on&&st.scrollWidth>st.clientWidth)st.scrollLeft=on.offsetLeft-st.offsetLeft-(st.clientWidth-on.offsetWidth)/2}
   const ml=R.k?monName(R.k):'';
   $('bkBal').textContent=hb?mo(R.lc):'Not uploaded';$('bkBal').classList.toggle('none',!hb);
   $('bnBal').textContent=hn?mo(R.actual):'Not uploaded';$('bnBal').classList.toggle('none',!hn);
@@ -1725,10 +1836,10 @@ function render0(){
   // Summary of all five schedules, then one section per schedule that has items (Task 7 step 3)
   const nIt=n=>`${n.toLocaleString()} item${n===1?'':'s'}`,nUnc=R.unc.length,nPend=(P0=>R.unc.filter(x=>P0.has(x.id)).length)(pendSet()),anyS=R.sch.some(sc=>sc.items.length);
   $('scheds').innerHTML=`<div class="ssum" role="list">${R.sch.map(sc=>`<div class="ss${sc.items.length?'':' z'}" role="listitem"><span class="note">Schedule ${sc.n}</span><b class="sst">${esc(sc.t)}</b><span class="note">${nIt(sc.items.length)}</span><b class="r">${esc(ab(sc.tot))}</b></div>`).join('')}</div>`+
-    (nUnc?`<p class="note sch-wait"><span class="st-ip">${nIt(nUnc)} not yet classified</span>${nPend?` (${nPend.toLocaleString()} in suggestions waiting on the Matching page)`:''} These are kept out of the schedules and the statement until you decide their treatment under Items to classify above${anyS?'':', so the schedules are empty for now'}.</p>`:anyS?'':'<p class="none">No open items this month: every line is matched or knocked off, so the schedules are empty.</p>')+
+    (nUnc?`<p class="note sch-wait"><span class="st-ip">${nIt(nUnc)} not yet classified</span>${nPend?` (${nPend.toLocaleString()} in suggestions waiting on the Review page)`:''} These are kept out of the schedules and the statement until you decide their treatment on the <button class="lnk" data-go="classify">Classify page</button>${anyS?'':', so the schedules are empty for now'}.</p>`:anyS?'':'<p class="none">No open items this month: every line is matched or knocked off, so the schedules are empty.</p>')+
     R.sch.filter(sc=>sc.items.length).map(sc=>`<div class="sc"><div class="sh"><h3>Schedule ${sc.n}: ${esc(sc.t)}</h3></div><p class="note" style="margin:0 0 6px">${esc(sc.d)}</p>`+
     (sc.items.length?sc.months.map(m=>`<details class="mo"${m.items.length<=12?' open':''}><summary><span>${esc(sc.t)} · ${esc(monName(m.k))}</span><span class="note">${nIt(m.items.length)}</span><b class="r">${esc(ab(m.tot))}</b></summary><div class="scroll"><table><thead><tr><th class="ck"><span class="vh">Tick</span></th><th class="c-d">Date</th><th>Details</th><th class="c-t">Treatment</th><th class="r c-a">Amount</th></tr></thead><tbody>`+
-    (schAll.has(sc.n+'|'+m.k)?m.items:m.items.slice(0,SCAP)).map(x=>`<tr${sel.has(x.id)?' class="on"':''}><td class="ck">${x.g?'':`<input type="checkbox" data-sel="${esc(x.id)}"${sel.has(x.id)?' checked':''} aria-label="Tick to match">`}</td><td class="d">${esc(fdy(x.date))}</td><td class="nar"${x.desc.length>140?` title="${esc(x.desc)}"`:''}>${x.code!=null&&multi()?`<span class="ctag">${esc(x.code||'No code')}</span>`:''}${esc(x.desc.length>140?x.desc.slice(0,137)+'…':x.desc)}${x.g?`<small class="note" style="white-space:nowrap"> · cleared ${esc(fdy(R.gmax[x.g]))} <button class="lnk" data-un="${x.g}" title="Unmatch M${x.g} so that its lines can be paired differently on the Matching page">Unmatch</button></small>`:''}</td><td class="cat">${catSel(x)}</td><td class="r">${esc(ab(x.amt))}</td></tr>`).join('')+
+    (schAll.has(sc.n+'|'+m.k)?m.items:m.items.slice(0,SCAP)).map(x=>`<tr${sel.has(x.id)?' class="on"':''}><td class="ck">${x.g?'':`<input type="checkbox" data-sel="${esc(x.id)}"${sel.has(x.id)?' checked':''} aria-label="Tick to match">`}</td><td class="d">${esc(fdy(x.date))}</td><td class="nar"${x.desc.length>140?` title="${esc(x.desc)}"`:''}>${x.code!=null&&multi()?`<span class="ctag">${esc(x.code||'No code')}</span>`:''}${esc(x.desc.length>140?x.desc.slice(0,137)+'…':x.desc)}${x.g?`<small class="note" style="white-space:nowrap"> · cleared ${esc(fdy(R.gmax[x.g]))} <button class="lnk" data-un="${x.g}" title="Unmatch M${x.g} so that its lines can be paired differently on the Match page">Unmatch</button></small>`:''}</td><td class="cat">${catSel(x)}</td><td class="r">${esc(ab(x.amt))}</td></tr>`).join('')+
     (m.items.length>SCAP&&!schAll.has(sc.n+'|'+m.k)?`<tr><td></td><td colspan="4"><button data-schall="${sc.n}|${m.k}">Show all ${m.items.length.toLocaleString()} items</button> <span class="note">The first ${SCAP} are shown. The total and the Excel download include every item.</span></td></tr>`:'')+
     `</tbody></table></div></details>`).join(''):'<p class="none">None</p>')+`<div class="sctot"><span>Total, Schedule ${sc.n}: ${esc(sc.t)}</span><b>${esc(ab(sc.tot))}</b></div></div>`).join('');
   side('book');side('bank');bfRender();koRender();cmRender();rvRender(R);clsRender(R);
@@ -1736,10 +1847,18 @@ function render0(){
   {const has=tot>0,openN=R.sch.reduce((t,sc)=>t+sc.items.length,0),ol=tot-m;
     if(!has)page='files';
     const nR=liveSugs().length+badManual().length,nU=R.unc.length,W=R.k?monWait(R):{A:[],M:[]},mR=W.A.length+W.M.length,mO=R.k?all().filter(x=>!x.g&&x.date&&x.date.slice(0,7)===R.k).length:ol,mn=R.k?MF[+R.k.slice(5)-1].slice(0,3):'';
-    const lbl={files:`Files<small>${has?S.book.length+S.bank.length+' lines':''}</small>`,statement:`Statement<small>${has&&R.k?(R.diff?'differs':'agrees'):''}</small>`,schedules:`Schedules<small>${has?openN+' item'+(openN===1?'':'s')+(nU?' · '+nU+' to classify':''):''}</small>`,history:`History<small>${has&&(S.log||[]).length?(S.log||[]).length+' decision'+((S.log||[]).length===1?'':'s'):''}</small>`,matching:`Matching<small>${has?(R.k?`${mO} open in ${mn}${mR?' · '+mR+' to review':''}<span class="yr"> · all months ${ol} open${nR?', '+nR+' to review':''}</span>`:ol+' open'+(nR?' · '+nR+' to review':'')):''}</small>`};
+    const bd=(c,t)=>`<span class="bdg ${c}">${t}</span>`,sr=t=>t?`<span class="vh"> (${t})</span>`:'',tb=(n,t,b,x)=>`${n?`<span class="sn">${n}</span>`:''}<span class="tl">${t}</span>${has?b+sr(x):''}`;
+    const lbl={files:tb(1,'Upload',bd('g','✓'),(S.book.length+S.bank.length)+' lines'),
+      matching:tb(2,'Review',mR?bd('a',mR+' to review'):bd('g','✓'),R.k?`${mO} open in ${mn}${mR?' · '+mR+' to review':''} · all months ${ol} open${nR?', '+nR+' to review':''}`:ol+' open'+(nR?' · '+nR+' to review':'')),
+      manual:tb(3,'Match',mO?bd('n',mO+' open'):bd('g','✓'),R.k?`${mO} open lines in ${mn}`:ol+' open lines'),
+      schedules:tb(4,'Classify',nU?bd('a',nU+' to classify'):bd('g','✓'),nU?nU+' to classify':'nothing to classify'),
+      lists:tb(5,'Schedules',bd('n',openN),openN+' item'+(openN===1?'':'s')),
+      statement:tb(6,'Statement',R.k?(R.diff?bd('a','differs'):bd('g','agrees')):'',''),
+      history:tb(0,'History',(S.log||[]).length?bd('n',(S.log||[]).length):'',(S.log||[]).length?(S.log||[]).length+' decision'+((S.log||[]).length===1?'':'s'):'')};
+    {const pt=$('ptabs'),on=pt.querySelector(`[data-page="${page}"]`);if(on&&pt.scrollWidth>pt.clientWidth)requestAnimationFrame(()=>{if(on.offsetLeft<pt.scrollLeft||on.offsetLeft+on.offsetWidth>pt.scrollLeft+pt.clientWidth)pt.scrollLeft=on.offsetLeft-16})}
     document.querySelectorAll('#ptabs [data-page]').forEach(b=>{b.innerHTML=lbl[b.dataset.page];b.setAttribute('aria-pressed',b.dataset.page===page);b.disabled=!has&&b.dataset.page!=='files'});
     document.querySelectorAll('[data-pg]').forEach(el=>el.classList.toggle('pgoff',!el.dataset.pg.split(' ').includes(page)));
-    $('secSt').classList.toggle('pgoff',page!=='statement'&&page!=='schedules')}$('schTip').hidden=!R.sch.some(sc=>sc.items.some(x=>!x.g));
+    $('secSt').classList.toggle('pgoff',!['statement','schedules','lists'].includes(page))}$('schTip').hidden=!R.sch.some(sc=>sc.items.some(x=>!x.g));
   const cnt=a=>{const v=a.filter(inPer),o=v.filter(r=>!r.g);return`${v.length} line${v.length===1?'':'s'}${pmode==='month'?' in '+monName(curMon()):''} · ${o.length} open, total ${mo(sum(o))}`};
   $('hl').textContent=cnt(S.book);$('hb').textContent=cnt(S.bank);
   const mk=months().filter(k=>LM.has(k)),cm=curMon();if(!mk.includes(cm))mk.push(cm);mk.sort();
@@ -1798,7 +1917,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(!
   const box=$(to==='review'?'rvBox':to==='classify'?'clsBox':'excBox');if(box){box.open=true;box.scrollIntoView({block:'start'})}});
 function bar(){
   const b=S.bank.filter(r=>sel.has(r.id)),l=S.book.filter(r=>sel.has(r.id)),d=sum(b)-sum(l);
-  $('bar').classList.toggle('show',sel.size>0&&(page==='matching'||page==='schedules'));
+  $('bar').classList.toggle('show',sel.size>0&&(page==='manual'||page==='lists'));
   $('sb').textContent=`${b.length} · ${mo(sum(b))}`;$('sl').textContent=`${l.length} · ${mo(sum(l))}`;$('sd').textContent=mo(d);
   const one=(b.length?b:l),ko=(!b.length||!l.length)&&one.length>1&&!sum(one);
   $('match').disabled=!ko&&(!b.length||!l.length);$('match').textContent=ko?'Knock off':d?'Match with reason':'Match';
@@ -1943,7 +2062,7 @@ document.addEventListener('click',e=>{
   if(un){snap();const g=+un.dataset.un,G=S.groups[g],G0=G&&JSON.parse(JSON.stringify(G)),ids=all().filter(r=>r.g===g).map(r=>r.id);unmatch(g);
     // An automatic match the officer breaks is not made again when Match is pressed
     if(G&&!/^(manual|confirmed)/.test(G.how)&&G.st!=='ok'&&ids.length)(S.rej=S.rej||{})[idKey(ids)]=1;
-    logAdd({act:'unmatch',kind:G&&(G.kind||G.how),lines:'M'+g+(ids.length?' ('+ids.join('+')+')':''),...(G0&&ids.length?{u:{t:'regroup',g,ids,G:G0}}:{})});render();toast(`Unmatched M${g}. Its lines are open again: pair them on the Matching page, or press Match to see suggestions.`,6000);return}
+    logAdd({act:'unmatch',kind:G&&(G.kind||G.how),lines:'M'+g+(ids.length?' ('+ids.join('+')+')':''),...(G0&&ids.length?{u:{t:'regroup',g,ids,G:G0}}:{})});render();toast(`Unmatched M${g}. Its lines are open again: pair them on the Match page, or press Match to see suggestions.`,6000);return}
   const row=e.target.closest('.row');
   if(row&&!row.classList.contains('m')){const id=row.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);render(true);return}
   const f=e.target.closest('[data-f]');if(f){filt=f.dataset.f;render(true);return}
@@ -2076,10 +2195,18 @@ for(const[k,v]of[['iOrg','org'],['iName','name'],['iBank','bank'],['iAcct','acct
 $('cpS').onclick=()=>{const cell=v=>v==null||v===''?'':typeof v!=='object'?String(v):!v.t?String(v.v):v.t==='d'?fdy(new Date((v.v-25569)*864e5).toISOString().slice(0,10)):v.t==='n'?Number(v.v).toFixed(2):String(v.v);
   const t=workbook(curMon(),false).filter(sh=>sh.name!=='MATCHED LINES'&&sh.name!=='DECISION LOG').flatMap(sh=>[...sh.rows,[],[]]).map(r=>r.map(cell).join('\t')).join('\n');copy(t,'Statement and schedules copied. Paste into Excel.')};
 $('xl').onclick=()=>excel(false);
+// Appearance: light, dark, or follow the computer (kept in this browser)
+function thmShow(){const t=document.documentElement.dataset.theme||'';document.querySelectorAll('[data-thm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.thm===t))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-thm]');if(!b)return;const t=b.dataset.thm;
+  if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;try{t?localStorage.setItem('brs-theme',t):localStorage.removeItem('brs-theme')}catch(x){}thmShow()});
+thmShow();
+// Next-step buttons at the foot of each page
+document.addEventListener('click',e=>{const n=e.target.closest('[data-next]');if(n){const b=document.querySelector(`#ptabs [data-page="${n.dataset.next}"]`);if(b&&!b.disabled){b.click();scrollTo(0,0)}return}
+  if(e.target.closest('[data-xlgo]'))$('xl').click();else if(e.target.closest('[data-print]'))print()});
 document.querySelectorAll('[data-xl]').forEach(b=>b.onclick=()=>excel(false));
 $('ptabs').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(!b||b.disabled)return;page=b.dataset.page;
   // the selection is kept between Matching and Schedules and cleared on the other pages
-  if(page!=='matching'&&page!=='schedules')sel.clear();render(true);window.scrollTo({top:0})});
+  if(page!=='manual'&&page!=='lists')sel.clear();render(true);window.scrollTo({top:0})});
 $('oddX').onclick=()=>{const o=new Set([...farOff(S.book.filter(x=>!x.bf)),...farOff(S.bank.filter(x=>!x.bf))]);if(!o.size)return;S.book=S.book.filter(x=>!o.has(x));S.bank=S.bank.filter(x=>!o.has(x));S.mon='';reconcile(true);undo=[];render();toast(o.size+' lines removed and matching run again')};
 function bfRender(){
   const L=lab(),bf=all().filter(x=>x.bf).sort((a,b)=>a.date<b.date?-1:1),c=x=>catOf(x);
@@ -2114,7 +2241,7 @@ $('bfGet').onclick=async()=>{
   const old=new Set(all().filter(x=>x.bf).map(x=>x.g).filter(Boolean));old.forEach(g=>unmatch(g));
   S.book=S.book.filter(x=>!x.bf);S.bank=S.bank.filter(x=>!x.bf);bfPut(got,{src:'copy',from:name||'another reconciliation',month:k,status:src.status});undo=[];reconcile(true);render();
   const c=src.checks,warn=src.status!==STAT.ok,nu=got.filter(x=>x.org&&x.org.unreviewed).length;
-  toast(`Brought forward ${got.length} item${got.length===1?'':'s'} open at the end of ${monName(k)}${name?' from '+name:''}.`+(nu?` ${nu} of them ${nu===1?'was':'were'} never reviewed there, so ${nu===1?'it waits':'they wait'} under Items to classify on the Schedules page and ${nu===1?'is':'are'} not in the schedules until you decide.`:'')+(warn?` Warning: that month is ${src.status}${c.difference?', with a difference of '+mo(c.difference):''}${c.unclassified||c.pending?', and '+(c.unclassified+c.pending)+' item'+(c.unclassified+c.pending===1?' was':'s were')+' not yet reviewed':''}. Check the items before relying on them.`:''),warn?9000:4000);
+  toast(`Brought forward ${got.length} item${got.length===1?'':'s'} open at the end of ${monName(k)}${name?' from '+name:''}.`+(nu?` ${nu} of them ${nu===1?'was':'were'} never reviewed there, so ${nu===1?'it waits':'they wait'} on the Classify page and ${nu===1?'is':'are'} not in the schedules until you decide.`:'')+(warn?` Warning: that month is ${src.status}${c.difference?', with a difference of '+mo(c.difference):''}${c.unclassified||c.pending?', and '+(c.unclassified+c.pending)+' item'+(c.unclassified+c.pending===1?' was':'s were')+' not yet reviewed':''}. Check the items before relying on them.`:''),warn?9000:4000);
 };
 $('bfAdd').onclick=()=>{
   const d=$('bfD').value,t=$('bfT').value.trim(),a=toCents($('bfA').value),n=+$('bfS').value;
@@ -2385,8 +2512,8 @@ function manFix(g,act,why){const m=badManual().find(z=>z.g===g),G=S.groups[g];if
   if(act==='keep'){const k=m.keep;if(!k)return'No part of this match balances';snap();const out=all.filter(x=>!k.bank.includes(x)&&!k.book.includes(x));out.forEach(x=>x.g=0);
     Object.assign(G,{by,at:new Date().toISOString(),n:k.bank.length+k.book.length});delete G.reason;
     logAdd({act:'trim',by,lines:'M'+g+' ('+[...k.bank,...k.book].map(x=>x.id).join('+')+')',note:'released '+out.map(x=>x.id).join(', '),u:{t:'trim',g,ids:out.map(x=>x.id)}});render();
-    return`M${g} now holds the ${k.bank.length+k.book.length} lines that balance. ${out.length} line${out.length>1?'s are':' is'} open again: press Match, or classify ${out.length>1?'them':'it'} on the Schedules page.`}
-  if(act==='un'){snap();const G0=JSON.parse(JSON.stringify(G));unmatch(g);logAdd({act:'unmatch',by,kind:'manual',lines:'M'+g+' ('+ids+')',u:{t:'regroup',g,ids:all.map(x=>x.id),G:G0}});render();return`Unmatched M${g}. Its lines are open again: pair them on the Matching page, or press Match to see suggestions.`}
+    return`M${g} now holds the ${k.bank.length+k.book.length} lines that balance. ${out.length} line${out.length>1?'s are':' is'} open again: press Match, or classify ${out.length>1?'them':'it'} on the Classify page.`}
+  if(act==='un'){snap();const G0=JSON.parse(JSON.stringify(G));unmatch(g);logAdd({act:'unmatch',by,kind:'manual',lines:'M'+g+' ('+ids+')',u:{t:'regroup',g,ids:all.map(x=>x.id),G:G0}});render();return`Unmatched M${g}. Its lines are open again: pair them on the Match page, or press Match to see suggestions.`}
   if(act==='ok'){if(m.opp)return'A debit and a receipt cannot be the same transaction';const r=String(why||'').trim();if(!r)return'Enter the reason the totals differ, then press Keep as it is';
     snap();Object.assign(G,{reason:r,chk:{by,at:new Date().toISOString()}});logAdd({act:'keepmanual',by,lines:'M'+g+' ('+ids+')',reason:r,note:'totals differ by '+ab(m.sb-m.sl),u:{t:'keep',g}});render();return`M${g} kept, with the reason recorded`}
   return''}
@@ -2397,7 +2524,7 @@ function rvRender(R){
   const ln=id=>{const x=byId(id);if(!x)return'';return`<div class="ln"><span class="sd">${inBook(x)?'Cash book':'Bank'}</span><span>${esc(fdy(x.date))} · ${esc(x.desc)}${x.ref?' · '+esc(x.ref):''}${x.bf?' <span class="bft" title="Brought forward">B/F</span>':''}</span><b>${esc(mo(x.amt))}</b></div>`};
   const lnc=x=>`<div class="ln"><span>${esc(fdy(x.date))} · ${esc(x.desc)}${x.ref?' · <span class="note">'+esc(x.ref)+'</span>':''}${x.bf?' <span class="bft" title="Brought forward">B/F</span>':''}</span><b>${esc(mo(x.amt))}</b></div>`;
   // confidence wording uses the existing thresholds only (SC.AUTO, SC.SUG); the score is unchanged
-  const conf=n=>`${n>=SC.AUTO?'Strong evidence':n>=SC.SUG?'Likely match':'Possible match'} · score ${n} of 100 · automatic matching needs ${SC.AUTO}`;
+  const conf=n=>`${n>=SC.AUTO?'Strong evidence':n>=SC.SUG?'Likely match':'Possible match'}`,confT=n=>`Score ${n} of 100. Automatic matching needs ${SC.AUTO}.`;
   const d0=s=>[...s.bank,...s.book].map(id=>(byId(id)||{}).date||'').sort()[0]||'';
   const rs=[...A].sort((a,b)=>d0(a)<d0(b)?-1:d0(a)>d0(b)?1:0).slice(0,150);
   const why=w=>esc(w.join(' · '));
@@ -2410,7 +2537,7 @@ function rvRender(R){
       `<button data-bm="un|${m.g}">Unmatch all ${ids.length}</button>`+
       (m.opp?'':`<input data-bmwhy="${m.g}" placeholder="Reason the totals differ" aria-label="Reason"><button data-bm="ok|${m.g}">Keep as it is</button>`)+`</div></div>`}).join('')+(M.length>50?`<p class="note">The first 50 of ${M.length} are shown.</p>`:'');
   $('rvList').innerHTML=flt+mHTML+(A.length?rs.map(s=>{
-    const mk=d0(s).slice(0,7),head=`<div class="rvh"><b>${esc(HKIND[s.kind]||s.kind)}</b> <span class="sgt">To review</span> <span class="sc">${esc(conf(s.score))}</span>${mk?` <span class="note">· ${esc(monName(mk))}</span>`:''}<br><span class="note">Why: ${why(s.why)}</span></div>`,rsn=`<input data-rvwhy="${esc(s.id)}" placeholder="Reason (optional)" aria-label="Reason">`;
+    const mk=d0(s).slice(0,7),head=`<div class="rvh"><b>${esc(HKIND[s.kind]||s.kind)}</b> <span class="sgt">To review</span> <span class="sc" title="${esc(confT(s.score))}">${esc(conf(s.score))}</span>${mk?` <span class="note">· ${esc(monName(mk))}</span>`:''}<br><span class="note">Why: ${why(s.why)}</span></div>`,rsn=`<input data-rvwhy="${esc(s.id)}" placeholder="Reason (optional)" aria-label="Reason">`;
     if(s.options)return`<div class="rv">${head}${[...s.book,...s.bank].map(ln).join('')}<div class="note">Candidates:</div>${s.options.map((o,i)=>`<div class="opt">${[...o.book,...o.bank].filter(id=>!s.bank.includes(id)&&!s.book.includes(id)).map(ln).join('')}<div class="note">${esc(conf(o.score))} · ${why(o.why)}</div><div class="bt"><button data-rv="ok|${esc(s.id)}|${i}">Confirm this one</button></div></div>`).join('')}<div class="bt">${rsn}<button data-rv="no|${esc(s.id)}|">None of these</button></div></div>`;
     const L=[...s.book,...s.bank].map(byId).filter(Boolean),tb=sum(L.filter(x=>!inBook(x))),tl=sum(L.filter(x=>inBook(x)));
     const sp=s.split?(()=>{const x=byId(s.split.id);return x?`<div class="note">On confirming, ${inBook(x)?'the cashbook':'the bank'} line of ${esc(mo(x.amt))} is split: ${esc(mo(s.split.part))} is matched and ${esc(mo(x.amt-s.split.part))} stays open${s.kind==='net'?' as a bank charge (Schedule 4)':' as outstanding'}.</div>`:''})():'';
@@ -2433,7 +2560,7 @@ function clsRender(R){
   $('clsBox').hidden=!U.length&&!R.unc.length;$('clsN').textContent=U.length?`· ${U.length} in all months`:'';
   $('clsAll').hidden=!U.length;$('clsAll').textContent=`Accept the proposed treatment for all ${U.length.toLocaleString()} item${U.length>1?'s':''}`;
   const opt=(x,v)=>{const bk=inBook(x);return[...allowedOf(x,bk).map(n=>[n,`Schedule ${n}: ${L[n]}`]),['err',CLSL.err],['hold',CLSL.hold]].map(([k,t])=>`<option value="${k}"${String(k)===String(v)?' selected':''}>${esc(t)}</option>`).join('')};
-  $('clsList').innerHTML=(pend?`<p class="note">${pend} more line${pend>1?'s are':' is'} in suggestions waiting on the Matching page.</p>`:'')+(here.length?`<table><tbody>${here.slice(0,300).map(x=>`<tr><td style="white-space:nowrap">${esc(fdy(x.date))}</td><td>${inBook(x)?'Cash book':'Bank'}</td><td>${esc(x.desc)}</td><td class="r">${esc(mo(x.amt))}</td><td><select data-clsv="${esc(x.id)}" aria-label="Treatment">${opt(x,propOf(x,inBook(x)))}</select></td><td><button data-clsok="${esc(x.id)}">Accept</button></td></tr>`).join('')}</tbody></table>${here.length>300?`<p class="note">The first 300 of ${here.length.toLocaleString()} are shown.</p>`:''}`:U.length?'<p class="note">None open at the end of this month. Items of other months are classified on their own month, or all at once with the button above.</p>':'');
+  $('clsList').innerHTML=(pend?`<p class="note">${pend} more line${pend>1?'s are':' is'} in suggestions waiting on the Review page.</p>`:'')+(here.length?`<table><tbody>${here.slice(0,300).map(x=>`<tr><td style="white-space:nowrap">${esc(fdy(x.date))}</td><td>${inBook(x)?'Cash book':'Bank'}</td><td>${esc(x.desc)}</td><td class="r">${esc(mo(x.amt))}</td><td><select data-clsv="${esc(x.id)}" aria-label="Treatment">${opt(x,propOf(x,inBook(x)))}</select></td><td><button data-clsok="${esc(x.id)}">Accept</button></td></tr>`).join('')}</tbody></table>${here.length>300?`<p class="note">The first 300 of ${here.length.toLocaleString()} are shown.</p>`:''}`:U.length?'<p class="note">None open at the end of this month. Items of other months are classified on their own month, or all at once with the button above.</p>':'');
   $('excBox').hidden=!R.exc.length;$('excN').textContent=R.exc.length?`· ${R.exc.length}, ${mo(impactOf(R.exc))}`:'';
   $('excList').innerHTML=R.exc.length?`<table><tbody>${R.exc.slice(0,300).map(x=>`<tr><td style="white-space:nowrap">${esc(fdy(x.date))}</td><td>${inBook(x)?'Cash book':'Bank'}</td><td>${esc(x.desc)}</td><td class="r">${esc(mo(x.amt))}</td><td><select data-excv="${esc(x.id)}" aria-label="Treatment">${opt(x,x.cls)}<option value="">Not classified</option></select></td></tr>`).join('')}</tbody></table>`:'';
 }
