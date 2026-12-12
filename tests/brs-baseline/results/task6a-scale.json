@@ -1,0 +1,165 @@
+{
+ "generated": "2026-12-12T02:26:27.764Z",
+ "app": {
+  "sha256": "3be685f1d1d949582d3e5c33030824f61b604641d7fba62ff406b9b196ff0fe3",
+  "commit": "4c52e74",
+  "indexHtmlEdited": true
+ },
+ "data": {
+  "bookLines": 4860,
+  "bankLines": 4950,
+  "months": "Jan-Jun 2026",
+  "correction": {
+   "amended": 10,
+   "removed": 4,
+   "added": 6
+  }
+ },
+ "officer": {
+  "suggestionsOffered": 90,
+  "suggestionsConfirmed": 45,
+  "suggestionsLeftForManual": 45,
+  "manualMatches": 45,
+  "classified": 390
+ },
+ "counts": {
+  "before": {
+   "automatic": 4620,
+   "confirmed": 45,
+   "manual": 45,
+   "classified": 390
+  },
+  "after": {
+   "automatic": 4611,
+   "confirmed": 44,
+   "manual": 44,
+   "classified": 387
+  }
+ },
+ "kept": {
+  "automatic": {
+   "before": 4620,
+   "untouched": 4611,
+   "untouchedKept": 4611,
+   "touched": 9,
+   "touchedStillMatched": 0
+  },
+  "confirmed": {
+   "before": 45,
+   "untouched": 44,
+   "untouchedKept": 44,
+   "touched": 1,
+   "touchedStillMatched": 0
+  },
+  "manual": {
+   "before": 45,
+   "untouched": 44,
+   "untouchedKept": 44,
+   "touched": 1,
+   "touchedStillMatched": 0
+  },
+  "classified": {
+   "before": 390,
+   "untouched": 387,
+   "untouchedKept": 387,
+   "touched": 3
+  }
+ },
+ "status": {
+  "before": {
+   "2026-01": "Completed",
+   "2026-02": "Completed",
+   "2026-03": "Completed",
+   "2026-04": "Completed",
+   "2026-05": "Completed",
+   "2026-06": "Completed"
+  },
+  "after": {
+   "2026-01": "Completed",
+   "2026-02": "In Progress",
+   "2026-03": "In Progress",
+   "2026-04": "In Progress",
+   "2026-05": "In Progress",
+   "2026-06": "In Progress"
+  },
+  "lockedBefore": [
+   "2026-01",
+   "2026-02",
+   "2026-03",
+   "2026-04",
+   "2026-05",
+   "2026-06"
+  ],
+  "lockedAfter": [
+   "2026-01"
+  ]
+ },
+ "needsReason": true,
+ "panel": "Cashbook opening balance 50,000,000.00 read from the report.\n\nCheck against the End Balance: Begin Balance 50,000,000.00 + debits 1,147,112,094.84 − credits 866,475,576.85 = 330,636,517.99, which agrees with the End Balance on the report (330,636,517.99).\n\nReplace the Oracle cashbook? Check what it does first.\nNow: 01-Jan-2026 to 28-Jun-2026, 4860 lines. New file: 01-Jan-2026 to 28-Jun-2026, 4862 lines.\n4846 lines are identical in the new file and keep their matches and classifications. 14 lines are not in the new file and will be removed; 16 lines are new.\nConfirmed matches: 44 of 45 kept. Manual matches: 44 of 45 kept. Classified items: 147 of 150 kept. Exceptions: 0 of 0 kept.\nTo review again (a line in them changed or was removed): M4691 (manual), M4652 (confirmed).\nJanuary 2026: Completed (unchanged); outstanding items 65.\nFebruary 2026: Completed → In Progress; outstanding items 130.\nMarch 2026: Completed → In Progress; outstanding items 195.\nApril 2026: Completed → In Progress; outstanding items 260.\nMay 2026: Completed → In Progress; outstanding items 325 → 322.\nJune 2026: Completed → In Progress; outstanding items 390 → 387.\nFebruary 2026, March 2026, April 2026, May 2026, June 2026 are completed and protected, and would change. Confirming reopens them; give the reason below.\nConfirm replacement\nKeep the current file",
+ "toast": "4862 lines uploaded · 4846 unchanged lines kept their decisions · months now January 2026 to June 2026 · matched 4611 automatically, 8 suggestions to review",
+ "log": [
+  {
+   "act": "reopen",
+   "rm": "2026-02",
+   "reason": "Oracle corrected 20 lines in Jan-Jun",
+   "note": "February 2026 reopened. Version 1, completed on 12-Dec-2026 as Completed (cashbook 142,496,825.48, calculated bank 148,624,971.17, bank statement 148,624,971.17, difference 0.00), is kept and can be compared with the revised position."
+  },
+  {
+   "act": "reopen",
+   "rm": "2026-03",
+   "reason": "Oracle corrected 20 lines in Jan-Jun",
+   "note": "March 2026 reopened. Version 1, completed on 12-Dec-2026 as Completed (cashbook 175,289,880.44, calculated bank 184,009,711.32, bank statement 184,009,711.32, difference 0.00), is kept and can be compared with the revised position."
+  },
+  {
+   "act": "reopen",
+   "rm": "2026-04",
+   "reason": "Oracle corrected 20 lines in Jan-Jun",
+   "note": "April 2026 reopened. Version 1, completed on 12-Dec-2026 as Completed (cashbook 217,973,777.92, calculated bank 229,338,403.72, bank statement 229,338,403.72, difference 0.00), is kept and can be compared with the revised position."
+  },
+  {
+   "act": "reopen",
+   "rm": "2026-05",
+   "reason": "Oracle corrected 20 lines in Jan-Jun",
+   "note": "May 2026 reopened. Version 1, completed on 12-Dec-2026 as Completed (cashbook 291,935,881.75, calculated bank 306,537,010.93, bank statement 306,537,010.93, difference 0.00), is kept and can be compared with the revised position."
+  },
+  {
+   "act": "reopen",
+   "rm": "2026-06",
+   "reason": "Oracle corrected 20 lines in Jan-Jun",
+   "note": "June 2026 reopened. Version 1, completed on 12-Dec-2026 as Completed (cashbook 329,280,087.16, calculated bank 346,630,778.16, bank statement 346,630,778.16, difference 0.00), is kept and can be compared with the revised position."
+  },
+  {
+   "act": "replace file",
+   "rm": "2026-06",
+   "reason": "Oracle corrected 20 lines in Jan-Jun",
+   "note": "Oracle cashbook for 01-Jan-2026 to 28-Jun-2026 (4860 lines) replaced by a file for 01-Jan-2026 to 28-Jun-2026 (4862 lines): 4846 lines unchanged kept their decisions, 14 no longer in the file, 16 new. Confirmed matches kept 44 of 45; manual matches kept 44 of 45; classified items kept 147 of 150; exceptions kept 0 of 0. Undone because a line in them changed or was removed: M4691 (manual), M4652 (confirmed); their other lines are open for review again. Months: February 2026 Completed → In Progress, outstanding items 130; March 2026 Completed → In Progress, outstanding items 195; April 2026 Comp"
+  }
+ ],
+ "timingMs": {
+  "uploadBook": 247,
+  "uploadBankAndMatch": 422,
+  "officerDecisions": 531,
+  "impactPanel": 428,
+  "replace": 316
+ },
+ "amendedAndNewLinesAfter": [
+  "open",
+  "open",
+  "open",
+  "open",
+  "open",
+  "open",
+  "open",
+  "open",
+  "open",
+  "open",
+  "open",
+  "open",
+  "open",
+  "open",
+  "open",
+  "open"
+ ],
+ "errors": [],
+ "result": "Pass"
+}

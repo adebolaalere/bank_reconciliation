@@ -2046,7 +2046,7 @@ function replAsk(){const keep=S,u=undo.length,P=structuredClone({out:parsed.out,
   try{S=structuredClone(keep);BYI=null;I=importCore(P,false,{dry:true}).imp}finally{S=keep;BYI=null;undo.length=Math.min(undo.length,u)}
   if(!I){useLines(false,{confirmed:true});return}
   const L=I.locked||[],li=t=>`<li>${t}</li>`;
-  replPend={I,html:`<div class="chk"><b>Replace the ${esc(I.file.toLowerCase())}? Check what it does first.</b><ul style="margin:4px 0;padding-left:18px">`+
+  replPend={I,html:`<div class="chk"><b>Replace the ${esc(I.file.replace(/^Bank/,"bank"))}? Check what it does first.</b><ul style="margin:4px 0;padding-left:18px">`+
     li(`Now: ${esc(fdy(I.from0))} to ${esc(fdy(I.to0))}, ${I.n0} lines. New file: ${esc(fdy(I.from1))} to ${esc(fdy(I.to1))}, ${I.n1} lines.`)+
     li(`${I.kept} lines are identical in the new file and keep their matches and classifications. ${I.gone} line${I.gone===1?' is':'s are'} not in the new file and will be removed; ${I.added} line${I.added===1?' is':'s are'} new.`)+
     li(`Confirmed matches: ${I.conf[1]} of ${I.conf[0]} kept. Manual matches: ${I.man[1]} of ${I.man[0]} kept. Classified items: ${I.cls[1]} of ${I.cls[0]} kept. Exceptions: ${I.exc[1]} of ${I.exc[0]} kept.`)+
