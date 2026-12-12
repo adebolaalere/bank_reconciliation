@@ -1,9 +1,9 @@
 {
- "generated": "2026-12-12T02:26:27.764Z",
+ "generated": "2026-12-12T07:30:40.449Z",
  "app": {
-  "sha256": "3be685f1d1d949582d3e5c33030824f61b604641d7fba62ff406b9b196ff0fe3",
-  "commit": "4c52e74",
-  "indexHtmlEdited": true
+  "sha256": "2a7fb46bac32a2dd8fb80029f11d65554b3cb809ee639b175b6db95f096efff0",
+  "commit": "cd4d28a",
+  "indexHtmlEdited": false
  },
  "data": {
   "bookLines": 4860,
@@ -136,11 +136,11 @@
   }
  ],
  "timingMs": {
-  "uploadBook": 247,
-  "uploadBankAndMatch": 422,
-  "officerDecisions": 531,
-  "impactPanel": 428,
-  "replace": 316
+  "uploadBook": 230,
+  "uploadBankAndMatch": 357,
+  "officerDecisions": 703,
+  "impactPanel": 461,
+  "replace": 320
  },
  "amendedAndNewLinesAfter": [
   "open",

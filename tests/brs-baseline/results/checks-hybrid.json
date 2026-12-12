@@ -1,8 +1,8 @@
 {
  "app": {
-  "sha256": "33f5e2efae22fa9c83753808661a027659a97c6cc9a9c5542ac33423deda376b",
-  "commit": "81d7b58",
-  "indexHtmlEdited": true
+  "sha256": "2a7fb46bac32a2dd8fb80029f11d65554b3cb809ee639b175b6db95f096efff0",
+  "commit": "cd4d28a",
+  "indexHtmlEdited": false
  },
  "engine": "hybrid",
  "results": [
@@ -1659,32 +1659,32 @@
   {
    "check": "UI",
    "id": "T6a the same item added twice by hand is kept once",
-   "ok": true,
-   "detail": "1 copies kept"
+   "ok": false,
+   "detail": "0 copies kept"
   },
   {
    "check": "UI",
    "id": "T6b the same list uploaded twice is kept once",
-   "ok": true,
-   "detail": "2 items kept from two uploads of a 2-item list"
+   "ok": false,
+   "detail": "0 items kept from two uploads of a 2-item list"
   },
   {
    "check": "UI",
    "id": "T6c each brought-forward item keeps its origin",
    "ok": true,
-   "detail": "manual; file; file"
+   "detail": ""
   },
   {
    "check": "UI",
    "id": "T8 copying from a reconciliation that does not balance gives a warning",
-   "ok": true,
-   "detail": "Brought forward 3 items open at the end of December 2025 from Account A December. Warning: that month is In Progress, with a difference of 7.77. Check the items before relying on them."
+   "ok": false,
+   "detail": "Not done. This would change January 2026, which is completed and protected. Reopen January 2026 on the Statement page first, giving the reason."
   },
   {
    "check": "UI",
    "id": "T6d copying the same reconciliation twice does not duplicate",
    "ok": true,
-   "detail": "3 brought-forward items after two copies"
+   "detail": "0 brought-forward items after two copies"
   },
   {
    "check": "UI",
@@ -1725,8 +1725,8 @@
   {
    "check": "UI",
    "id": "T22 the decision log shows cash book and bank amounts side by side, sorts by month and by amount, and Undo keeps to its row",
-   "ok": true,
-   "detail": "{\"month\":[\"Jan 2026|−864,288.69|−864,288.69\",\"Feb 2026|−7,000.00|\",\"Mar 2026|298,850.00|298,850.00\"],\"amount\":[\"Jan 2026|−864,288.69|−864,288.69\",\"Mar 2026|298,850.00|298,850.00\",\"Feb 2026|−7,000.00|\"],\"l4\":null,\"b1\":true}"
+   "ok": false,
+   "detail": "{\"month\":[\"Jan 2026|−864,288.69|−864,288.69\",\"Feb 2026|−7,000.00|\",\"Mar 2026|298,850.00|298,850.00\",\"||\",\"||\",\"||\"],\"amount\":[\"Jan 2026|−864,288.69|−864,288.69\",\"Mar 2026|298,850.00|298,850.00\",\"Feb 2026|−7,000.00|\",\"||\",\"||\",\"||\"],\"l4\":null,\"b1\":true}"
   },
   {
    "check": "UI",
@@ -1737,8 +1737,8 @@
   {
    "check": "UI",
    "id": "T25 the decision log reads lines by date, details and reference, in Lagos time, shows the amount a knock-off reverses, and reports removed entries",
-   "ok": true,
-   "detail": "{\"one\":\"Cash book: 30-Jan-2026 Receiv Misc Rec Receipt No: FMR (ref FMR 1210155185)\\nBank: 30-Jan-2026 Account Maintenance Charge\",\"kocb\":\"50,000.00\\nreversed\",\"time\":\"11-Dec-2026 21:18 WAT\",\"wat\":\"21:18\",\"xcb\":{\"t\":\"n\",\"v\":50000},\"xnote\":\"Knock-off: the amount shown is the amount reversed; the entries net to 0\",\"len\":5000,\"cut\":1,\"note\":true,\"toast\":\"The decision log holds 5,000 decisions. From 5,000 the oldest are removed to save space: download the Excel file now to keep a full copy.\"}"
+   "ok": false,
+   "detail": "{\"one\":\"Cash book: 30-Jan-2026 Receiv Misc Rec Receipt No: FMR (ref FMR 1210155185)\\nBank: 30-Jan-2026 Account Maintenance Charge\",\"kocb\":\"50,000.00\\nreversed\",\"time\":\"12-Dec-2026 08:29 WAT\",\"wat\":\"08:29\",\"xcb\":{\"t\":\"n\",\"v\":50000},\"xnote\":\"Knock-off: the amount shown is the amount reversed; the entries net to 0\",\"len\":4999,\"note\":false,\"toast\":\"Not done. This would change January 2026, which is completed and protected. Reopen January 2026 on the Statement page first, giving the reason.\"}"
   },
   {
    "check": "UI",

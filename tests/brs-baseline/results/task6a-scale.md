@@ -1,6 +1,6 @@
 # Task 6A: replacing a corrected Jan-Jun cashbook at scale
 
-Generated 2026-12-12T02:26:27.764Z on index.html 4c52e74. Synthetic data only. Result: **Pass**.
+Generated 2026-12-12T07:30:40.449Z on index.html cd4d28a. Synthetic data only. Result: **Pass**.
 
 4860 cashbook lines and 4950 bank lines; corrected report: 10 amounts changed, 4 lines removed, 6 lines added.
 
@@ -11,7 +11,7 @@ Generated 2026-12-12T02:26:27.764Z on index.html 4c52e74. Synthetic data only. R
 | Manual matches | 45 | 44 | 44 | 1 |
 | Classifications | 390 | 387 | 387 | 3 |
 
-Timing (ms): {"uploadBook":247,"uploadBankAndMatch":422,"officerDecisions":531,"impactPanel":428,"replace":316}
+Timing (ms): {"uploadBook":230,"uploadBankAndMatch":357,"officerDecisions":703,"impactPanel":461,"replace":320}
 
 Impact panel:
 
