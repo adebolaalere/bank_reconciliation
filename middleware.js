@@ -5,7 +5,8 @@
 //
 // Settings, in the Vercel project's Environment Variables (never in this repository):
 //   BRS_USERS   the officers who may sign in, as JSON:
-//               {"username":{"n":"Full name","s":"<salt>","h":"<hash>","i":210000}, ...}
+//               {"<Oracle number>":{"n":"Full name","s":"<salt>","h":"<hash>","i":210000}, ...}
+//               Officers sign in with their Oracle number (digits only) and their own password.
 //               Make an entry for each officer with /setup-user (it works in the browser; the password never leaves it).
 //   BRS_SECRET  a long random value that signs sessions. /setup-user can make one. Changing it signs everyone out.
 // If either is missing or unreadable, nobody can sign in and the app is not served.
@@ -214,7 +215,7 @@ function loginPage({ error = '', info = '', username = '', nextPath = '/' } = {}
 <p class="hi">Welcome back</p><h1>Your workspace awaits.</h1><p class="sub">Sign in to pick up your reconciliation work and manage your authorised bank accounts.</p>
 ${error ? `<p class="msg err" role="alert">${ic('alert')}<span>${esc(error)}</span></p>` : ''}${info ? `<p class="msg ok" role="status">${ic('check')}<span>${esc(info)}</span></p>` : ''}
 <input type="hidden" name="next" value="${esc(nextPath)}">
-<div class="fld"><label for="u">Username</label><div class="inp">${ic('user')}<input id="u" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="Your username" value="${esc(username)}"${username ? '' : ' autofocus'}></div></div>
+<div class="fld"><label for="u">Oracle number</label><div class="inp">${ic('user')}<input id="u" name="username" autocomplete="username" inputmode="numeric" autocapitalize="none" spellcheck="false" required placeholder="Your Oracle number" value="${esc(username)}"${username ? '' : ' autofocus'}></div></div>
 <div class="fld"><label for="p">Password</label><div class="inp pw">${ic('lock')}<input id="p" name="password" type="password" autocomplete="current-password" required placeholder="Your password"${username ? ' autofocus' : ''}><button class="eye" type="button" id="eye" aria-label="Show password" aria-pressed="false" aria-controls="p">${ic('eye')}</button></div>
 <p class="caps" id="caps" role="status">${ic('alert')} Caps Lock is on</p></div>
 <button class="go" type="submit" id="go"><span class="sp" aria-hidden="true"></span><span id="gt">Sign in</span></button>
@@ -255,13 +256,13 @@ export default async function middleware(request) {
     if (request.method === 'POST') {
       let f;
       try { f = await request.formData(); } catch { f = new FormData(); }
-      const username = String(f.get('username') || '').trim().toLowerCase().slice(0, 64);
+      const username = String(f.get('username') || '').replace(/\s+/g, '').toLowerCase().slice(0, 64); // the Oracle number
       const password = String(f.get('password') || '').slice(0, 256);
       const nextPath = safeNext(String(f.get('next') || '/'));
       const u = username && password ? await checkPassword(cfg, username, password) : null;
       if (!u) {
         await new Promise(r => setTimeout(r, 800)); // slows repeated guessing
-        return loginPage({ error: 'The username or password is not right. Check them and try again.', username, nextPath }, 401);
+        return loginPage({ error: 'The Oracle number or password is not right. Check them and try again.', username, nextPath }, 401);
       }
       return new Response(null, { status: 303, headers: { Location: nextPath, 'Set-Cookie': cookie(await makeSession(cfg, username), HOURS * 3600), ...NOSTORE } });
     }
@@ -274,7 +275,7 @@ export default async function middleware(request) {
   // Who is signed in, for the app's Officer field
   if (path === '/auth/me') {
     if (!who) return new Response(JSON.stringify({ signedIn: false }), { status: 401, headers: { 'Content-Type': 'application/json', ...NOSTORE } });
-    return new Response(JSON.stringify({ signedIn: true, username: who.username, name: who.name }), { headers: { 'Content-Type': 'application/json', ...NOSTORE } });
+    return new Response(JSON.stringify({ signedIn: true, username: who.username, oracle: who.username, name: who.name }), { headers: { 'Content-Type': 'application/json', ...NOSTORE } });
   }
 
   if (who) return next();

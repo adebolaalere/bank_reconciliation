@@ -3088,8 +3088,8 @@ addEventListener('beforeprint',()=>document.querySelectorAll('#scheds details.mo
 (async()=>{if(/^#(brs|ledgers|payables)$/.test(location.hash)&&WS.cur)await loadWS(WS.cur);route()})();
 window.claude?.use?.('downloads').then(d=>{dl=d}).catch(()=>{});
 if(/^https?:$/.test(location.protocol))fetch('/auth/me',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null).then(a=>{
-  if(!a||!a.signedIn)return;AUTH={name:String(a.name||a.username||'')};
-  document.querySelectorAll('.who').forEach(f=>{f.hidden=false;f.querySelector('b').textContent=AUTH.name});
+  if(!a||!a.signedIn)return;const on=String(a.oracle||a.username||''),nm=String(a.name||on);AUTH={name:on&&nm!==on?`${nm} (Oracle no. ${on})`:nm};
+  document.querySelectorAll('.who').forEach(f=>{f.hidden=false;f.querySelector('b').textContent=nm;f.querySelector('small').textContent=on?'Signed in · Oracle no. '+on:'Signed in as'});
   if(!$('app').hidden)render();else document.querySelectorAll('[data-off]').forEach(i=>{i.readOnly=true;i.value=AUTH.name});
 }).catch(()=>{});
 }
