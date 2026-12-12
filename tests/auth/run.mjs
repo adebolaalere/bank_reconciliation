@@ -6,7 +6,7 @@ import {start} from './server.mjs';import {entry} from './mkuser.mjs';import {cr
 const out=(k,v)=>console.log(k.padEnd(44),v);
 // 1. Not set up: nothing is served
 delete process.env.BRS_USERS;delete process.env.BRS_SECRET;
-let srv=await start(8711);let r=await fetch('http://localhost:8711/');out('not set up: / status',r.status+' '+(await r.text()).includes('not set up yet'));
+let srv=await start(8711);let r=await fetch('http://localhost:8711/');out('not set up: / status',r.status+' '+(await r.text()).includes('Sign-in is not set up'));
 r=await fetch('http://localhost:8711/index.html');out('not set up: /index.html status',r.status);
 r=await fetch('http://localhost:8711/setup-user');out('not set up: /setup-user status',r.status);srv.close();
 // 2. Set up with one test officer
