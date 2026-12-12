@@ -89,7 +89,8 @@ function excelInPage() {
   const wb = XLSX.utils.book_new(); sheets.forEach(sh => XLSX.utils.book_append_sheet(wb, B.toSheet(sh), sh.name));
   const back = XLSX.read(XLSX.write(wb, { type: 'base64', bookType: 'xlsx' }), { type: 'base64' }), out = {};
   for (const n of back.SheetNames) { out[n] = {}; const ws = back.Sheets[n]; for (const a in ws) if (a[0] !== '!') out[n][a] = { v: ws[a].v, f: ws[a].f } }
-  const screen = ms.map(m => { const R = B.recon0(m); return { m, lc: R.lc, calc: R.calc, actual: R.actual, diff: R.diff, sch: R.sch.map(s => ({ n: s.n, t: s.t, tot: s.tot, k: s.items.length })) } });
+  const bd = B.S.bank.filter(x => !x.bf).map(x => x.date.slice(0, 7)).sort(), noBank = m => bd.length > 0 && (m < bd[0] || m > bd[bd.length - 1]);
+  const screen = ms.map(m => { const R = B.recon0(m); return { m, noBank: noBank(m), lc: R.lc, calc: R.calc, actual: R.actual, diff: R.diff, sch: R.sch.map(s => ({ n: s.n, t: s.t, tot: s.tot, k: s.items.length })) } });
   return { names: back.SheetNames, out, screen };
 }
 function evalWB(sheets) {
@@ -111,8 +112,12 @@ function excelCheck(r) {
     const fin = rowOf('Balance as per Bank Statement'), cb = rowOf('Balance as per Cashbook'), chk = rowOf('Balance on the bank statement (check)'), dif = rowOf('Difference');
     if (!near(val(brs, 'C' + fin), M.calc / 100)) e.push(`${tag} adjusted balance: Excel ${val(brs, 'C' + fin)}, screen ${M.calc / 100}`);
     if (!near(val(brs, 'C' + cb), M.lc / 100)) e.push(`${tag} cashbook balance`);
+    // A month the bank statement does not cover has no bank balance or difference: both say so instead of a figure
+    if (M.noBank) { const na = row => /^Not available: no bank statement uploaded for this month/.test(String((cells['C' + row] || {}).v)); if (!na(chk)) e.push(`${tag} bank balance should be marked not available (no bank statement)`); if (!na(dif)) e.push(`${tag} difference should be marked not available (no bank statement)`) }
+    else {
     if (!near(val(brs, 'C' + chk), M.actual / 100)) e.push(`${tag} bank balance`);
     if (!near(val(brs, 'C' + dif), M.diff / 100)) e.push(`${tag} difference: Excel ${val(brs, 'C' + dif)}, screen ${M.diff / 100}`);
+    }
     for (const s of M.sch) {
       const row = rowOf(`${s.t} (Schedule ${s.n})`);
       if (row) { if (!near(val(brs, 'B' + row), s.tot / 100)) e.push(`${tag} schedule ${s.n} line`) } else if (s.tot) e.push(`${tag} schedule ${s.n} missing on the BRS sheet`);
