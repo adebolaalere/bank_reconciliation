@@ -1,0 +1,208 @@
+{
+ "generated": "2026-12-12T07:41:51.638Z",
+ "app": {
+  "sha256": "8c8cd63e27af67012b3e94e882ff9d7e8f6d80ef885b253dfd14c7772d726205",
+  "commit": "69baba5",
+  "indexHtmlEdited": true
+ },
+ "only": "all",
+ "tally": {
+  "pass": 20,
+  "fail": 0,
+  "nt": 0
+ },
+ "byDefect": {
+  "F1": {
+   "pass": 3,
+   "fail": 0,
+   "nt": 0
+  },
+  "F2": {
+   "pass": 3,
+   "fail": 0,
+   "nt": 0
+  },
+  "F3": {
+   "pass": 4,
+   "fail": 0,
+   "nt": 0
+  },
+  "F4": {
+   "pass": 3,
+   "fail": 0,
+   "nt": 0
+  },
+  "F5": {
+   "pass": 3,
+   "fail": 0,
+   "nt": 0
+  },
+  "F6": {
+   "pass": 3,
+   "fail": 0,
+   "nt": 0
+  }
+ },
+ "results": [
+  {
+   "id": "F1-1",
+   "defect": "F1",
+   "expected": "Start over on a reconciliation with a completed, protected month is refused with the reason; lines, protection and the decision log are kept",
+   "actual": "toast \"Not done. This reconciliation has completed months (January 2026), so it cannot be cleared: that would erase them, their versions and the decision log. Reopen a month to change it, or start a new reconciliation from the home page.\"; button still \"Start over\"; after a second click: lines 29/29, protected [\"2026-01\"], log entries 17/17",
+   "result": "Pass",
+   "evidence": "{\"n\":29,\"lock\":[\"2026-01\"],\"log\":17}"
+  },
+  {
+   "id": "F1-2",
+   "defect": "F1",
+   "expected": "Start over is still refused after the month is reopened (its completed version is kept in the history)",
+   "actual": "toast \"Not done. This reconciliation has completed months (January 2026), so it cannot be cleared: that would erase them, their versions and the decision log. Reopen a month to change it, or start a new reconciliation from the home page.\"; lines 29",
+   "result": "Pass",
+   "evidence": "Not done. This reconciliation has completed months (January 2026), so it cannot be cleared: that would erase them, their versions and the decision log. Reopen a month to change it, or start a new reconciliation from the home page."
+  },
+  {
+   "id": "F1-3",
+   "defect": "F1",
+   "expected": "A reconciliation with no completed month can still be started over (two clicks)",
+   "actual": "protected before false; lines after 0",
+   "result": "Pass",
+   "evidence": "0"
+  },
+  {
+   "id": "F2-1",
+   "defect": "F2",
+   "expected": "Delete on a reconciliation with a completed month asks for a reason and archives it: still stored with every line, protection and log entry, listed under Archived, the archiving recorded in its log",
+   "actual": "flag in list: prot true; reason form shown: true; without a reason: \"Give the reason for archiving\", unchanged true; with a reason: \"Give the reason for archiving\"; archived {\"at\":\"2026-12-12T07:41:33.158Z\",\"by\":\"Test Officer A\",\"reason\":\"Duplicate reconciliation opened by mistake\"}; stored lines 29, protected [\"2026-01\"]; log \"Test Officer A: Archived: Duplicate reconciliation opened by mistake\"; in active list false, in archive true",
+   "result": "Pass",
+   "evidence": "{\"ent\":{\"name\":\"MDA REVENUE COLLECTION ACCOUNT\",\"bank\":\"\",\"acct\":\"0000000000\",\"codes\":[\"12345\"],\"span\":\"January 2026\",\"status\":\"Completed with exceptions\",\"ok\":false,\"prot\":true,\"id\":\"wmxk3w62z\",\"type\":\"brs\",\"upd\":\"2026-12-12T07:41:31.403Z\",\"arch\":{\"at\":\"2026-12-12T07:41:33.158Z\",\"by\":\"Test Officer A\",\"reason\":\"Duplicate reconciliation opened by mistake\"}},\"alog\":[{\"act\":\"archive\",\"at\":\"2026-12-12T07:41:33.158Z\",\"by\":\"Test Officer A\",\"lines\":\"Whole reconciliation\",\"note\":\"Archived: Duplicate reconciliation opened by mistake\"}]}"
+  },
+  {
+   "id": "F2-2",
+   "defect": "F2",
+   "expected": "An archived reconciliation can be restored and opened with its months, status and log intact; the restore is recorded",
+   "actual": "archived flag after restore: false; log [\"archive\",\"restore\"]; opened: 29 lines, January Completed with Exceptions, protected true",
+   "result": "Pass",
+   "evidence": "{\"status\":\"Completed with Exceptions\",\"checks\":{\"files\":true,\"pending\":0,\"unclassified\":0,\"manualToCheck\":0,\"exceptions\":1,\"exceptionsImpact\":-500000,\"difference\":0,\"openings\":0,\"ledger\":0,\"account\":0,\"flagged\":0},\"issues\":[],\"locked\":{\"status\":\"Completed with Exceptions\",\"checks\":{\"files\":true,\"pending\":0,\"unclassified\":0,\"manualToCheck\":0,\"exceptions\":1,\"exceptionsImpact\":-500000,\"difference\":0,\"openings\":0,\"ledger\":0,\"account\":0},\"fp\":\"anzasf84\",\"at\":\"2026-12-12T07:41:31.396Z\",\"by\":\"Test Officer A\",\"fig\":{\"cashbook\":96234567,\"add\":30500000,\"less\":11264567,\"excAdd\":0,\"excLess\":500000,\"calculated\":114970000,\"bank\":114970000,\"difference\":0},\"sch\":[{\"n\":1,\"total\":16000000,\"items\":[{\"id\":\"limxk3w68g7\",\"date\":\"2026-01-18\",\"desc\":\"Payabl Payments 1136500180 Payments PV 7002 supplier refund\",\"ref\":\"1136500180\",\"amt\":-7000000,\"side\":\"book\"},{\"id\":\"limxk3w68g13\",\"date\":\"2026-01-30\",\"desc\":\"Payabl Payments 1136500177 Payments PV 77 contractor\",\"ref\":\"1136500177\",\"amt\":-9000000,\"side\":\"book\"}]},{\"n\":2,\"total\":7234567,\"items\":[{\"id\":\"limxk3w68g12\",\"date\":\"2026-01-27\",\"desc\":\"Receiv Receipts 1136000199 Receipts Receipt No: 1099 fees\",\"ref\":\"1136000199\",\"amt\":1234567,\"side\":\"book\"},{\"id\":\"limxk3w68g14\",\"date\":\"2026-01-31\",\"desc\":\"Receiv Receipts 1136000150 Receipts Receipt No: 1050 cash\",\"ref\":\"1136000150\",\"amt\":6000000,\"side\":\"book\"}]},{\"n\":3,\"total\":4000000,\"items\":[{\"id\":\"bimxk3w6j713\",\"date\":\"2026-01-29\",\"desc\":\"NIP TRF TO VENDOR LEVY REMIT\",\"ref\":\"NV29\",\"amt\":-4000000,\"side\":\"bank\"}]},{\"n\":4,\"total\":30000,\"items\":[{\"id\":\"bimxk3w6j710\",\"date\":\"2026-01-25\",\"desc\":\"SMS ALERT CHARGES JAN\",\"ref\":\"\",\"amt\":-5000,\"side\":\"bank\"},{\"id\":\"bimxk3w6j711\",\"date\":\"2026-01-25\",\"desc\":\"COMM ON TRANSFER\",\"ref\":\"\",\"amt\":-25000,\"side\":\"bank\"}]},{\"n\":5,\"total\":14500000,\"items\":[{\"id\":\"bimxk3w6j75\",\"date\":\"2026-01-18\",\"desc\":\"REFUND FROM SUPPLIER\",\"ref\":\"RF18\",\"amt\":7000000,\"side\":\"bank\"},{\"id\":\"bimxk3w6j712\",\"date\":\"2026-01-28\",\"desc\":\"TRF FROM FAAC ALLOCATION\",\"ref\":\"FA28\",\"amt\":7500000,\"side\""
+  },
+  {
+   "id": "F2-3",
+   "defect": "F2",
+   "expected": "A reconciliation with no completed month is still deleted after the two-click confirmation",
+   "actual": "first click: \"Click again to delete\"; after the second: in list false, stored false",
+   "result": "Pass",
+   "evidence": "Click again to delete"
+  },
+  {
+   "id": "F3-1",
+   "defect": "F3",
+   "expected": "Replacing a completed month's statement with a copy that has no opening balance: the month shows In Progress, names the problem and says it appeared after completion; the completed version stays protected",
+   "actual": "status In Progress; protected true; issues [\"open:missing\"]; statement \"Status: In Progress · provisional · protected since 12-Dec-2026 08:41 WAT, version 1 Reopen this month · Since this month was completed on 12-Dec-2026 08:41 WAT, a file or the account number changed and this problem appeared. Put it right (for example, upload the correct file again with Replace), or reopen the month to review. · Bank statement opening balance not supplied: the statement has no ope\"",
+   "result": "Pass",
+   "evidence": "[{\"t\":\"open\",\"side\":\"bank\",\"st\":\"missing\",\"msg\":\"Bank statement opening balance not supplied: the statement has no opening balance and no running balance. Enter it under 2 · Bank statement from the previous statement; the month cannot be completed until then. A genuine nil balance is entered as 0.00.\"}]"
+  },
+  {
+   "id": "F3-2",
+   "defect": "F3",
+   "expected": "Putting the file right returns the month to the status it was completed with, still protected",
+   "actual": "status Completed with Exceptions; protected true; issues 0",
+   "result": "Pass",
+   "evidence": "{\"status\":\"Completed with Exceptions\",\"checks\":{\"files\":true,\"pending\":0,\"unclassified\":0,\"manualToCheck\":0,\"exceptions\":1,\"exceptionsImpact\":-500000,\"difference\":0,\"openings\":0,\"ledger\":0,\"account\":0,\"flagged\":0},\"issues\":[],\"locked\":{\"status\":\"Completed with Exceptions\",\"checks\":{\"files\":true,\"pending\":0,\"unclassified\":0,\"manualToCheck\":0,\"exceptions\":1,\"exceptionsImpact\":-500000,\"difference\":0,\"openings\":0,\"ledger\":0,\"account\":0},\"fp\":\"1oyvu3384\",\"at\":\"2026-12-12T07:41:39.021Z\",\"by\":\"Test Officer A\",\"fig\":{\"cashbook\":96234567,\"add\":30500000,\"less\":11264567,\"excAdd\":0,\"excLess\":500000,\"calculated\":114970000,\"bank\":114970000,\"difference\":0},\"sch\":[{\"n\":1,\"total\":16000000,\"items\":[{\"id\":\"limxk3wc4e7\",\"date\":\"2026-01-18\",\"desc\":\"Payabl Payments 1136500180 Payments PV 7002 supplier refund\",\"ref\":\"1136500180\",\"amt\":-7000000,\"side\":\"book\"},{\"id\":\"limxk3wc4e13\",\"date\":\"2026-01-30\",\"desc\":\"Payabl Payments 1136500177 Payments PV 77 contractor\",\"ref\":\"1136500177\",\"amt\":-9000000,\"side\":\"book\"}]},{\"n\":2,\"total\":7234567,\"items\":[{\"id\":\"limxk3wc4e12\",\"date\":\"2026-01-27\",\"desc\":\"Receiv Receipts 1136000199 Receipts Receipt No: 1099 fees\",\"ref\":\"1136000199\",\"amt\":1234567,\"side\":\"book\"},{\"id\":\"limxk3wc4e14\",\"date\":\"2026-01-31\",\"desc\":\"Receiv Receipts 1136000150 Receipts Receipt No: 1050 cash\",\"ref\":\"1136000150\",\"amt\":6000000,\"side\":\"book\"}]},{\"n\":3,\"total\":4000000,\"items\":[{\"id\":\"bimxk3wcf913\",\"date\":\"2026-01-29\",\"desc\":\"NIP TRF TO VENDOR LEVY REMIT\",\"ref\":\"NV29\",\"amt\":-4000000,\"side\":\"bank\"}]},{\"n\":4,\"total\":30000,\"items\":[{\"id\":\"bimxk3wcf910\",\"date\":\"2026-01-25\",\"desc\":\"SMS ALERT CHARGES JAN\",\"ref\":\"\",\"amt\":-5000,\"side\":\"bank\"},{\"id\":\"bimxk3wcf911\",\"date\":\"2026-01-25\",\"desc\":\"COMM ON TRANSFER\",\"ref\":\"\",\"amt\":-25000,\"side\":\"bank\"}]},{\"n\":5,\"total\":14500000,\"items\":[{\"id\":\"bimxk3wcf95\",\"date\":\"2026-01-18\",\"desc\":\"REFUND FROM SUPPLIER\",\"ref\":\"RF18\",\"amt\":7000000,\"side\":\"bank\"},{\"id\":\"bimxk3wcf912\",\"date\":\"2026-01-28\",\"desc\":\"TRF FROM FAAC ALLOCATION\",\"ref\":\"FA28\",\"amt\":7500000,\"side"
+  },
+  {
+   "id": "F3-3",
+   "defect": "F3",
+   "expected": "Replacing a completed month's Oracle report with one that does not tie to its End Balance: the month shows In Progress with the failed check",
+   "actual": "status In Progress; issues [\"mismatch\"]",
+   "result": "Pass",
+   "evidence": "[{\"t\":\"ledger\",\"code\":\"12345\",\"st\":\"mismatch\",\"msg\":\"Oracle report, period JAN-26 To MAR-26: the report does not agree with its End Balance. Calculated: Begin Balance 1,000,000.00 + debits 555,345.67 − credits 593,000.00 = 962,345.67. End Balance on the report: 2,140,946.67. Difference: 1,178,601.00. A line is missing or was misread: upload the full report again, or investigate it in Oracle. The figures are not adjusted, and the months it covers cannot be completed until this is resolved.\"}]"
+  },
+  {
+   "id": "F3-4",
+   "defect": "F3",
+   "expected": "The Excel file of that month says it is provisional and names the failed check",
+   "actual": "[[\"Status\",\"PROVISIONAL: In Progress\"],[\"Not reconciled: Oracle report, period JAN-26 To MAR-26: the report does not agree with its End Balance. Calculated: Begin Balance 1,000,000.00 + debits 555,345.67 − credits 593,000.00 = 962,345.67. End Balance on the report: 2,140,946.67. Difference: 1,178,601.00. A line is missing or was misread: upload the full report again, or investigate it in Oracle. The figures are not adjusted, and the months it covers cannot be completed until this is resolved.\"]]",
+   "result": "Pass",
+   "evidence": "[[\"Status\",\"PROVISIONAL: In Progress\"],[\"Not reconciled: Oracle report, period JAN-26 To MAR-26: the report does not agree with its End Balance. Calculated: Begin Balance 1,000,000.00 + debits 555,345.67 − credits 593,000.00 = 962,345.67. End Balance on the report: 2,140,946.67. Difference: 1,178,601.00. A line is missing or was misread: upload the full report again, or investigate it in Oracle. The figures are not adjusted, and the months it covers cannot be completed until this is resolved.\"]]"
+  },
+  {
+   "id": "F4-1",
+   "defect": "F4",
+   "expected": "A corrected Oracle report for the same period, added with Add after a failed End Balance check, replaces the failed check; the month can complete; the replacement is logged",
+   "actual": "before In Progress (mismatch); dialog \"Every line in this file is already uploaded, so no lines were added. Its check against the End Balance replaces the earlier check for the same period (see the decision log).\"; after Completed with Exceptions; checks kept 1; log \"The check against the End Balance of the report added replaces the earlier check for the same period (which had failed): it agrees\"",
+   "result": "Pass",
+   "evidence": "{\"q1\":{\"status\":\"Completed with Exceptions\",\"checks\":{\"files\":true,\"pending\":0,\"unclassified\":0,\"manualToCheck\":0,\"exceptions\":1,\"exceptionsImpact\":-500000,\"difference\":0,\"openings\":0,\"ledger\":0,\"account\":0,\"flagged\":0},\"issues\":[],\"locked\":{\"status\":\"Completed with Exceptions\",\"checks\":{\"files\":true,\"pending\":0,\"unclassified\":0,\"manualToCheck\":0,\"exceptions\":1,\"exceptionsImpact\":-500000,\"difference\":0,\"openings\":0,\"ledger\":0,\"account\":0},\"fp\":\"1i76z9n84\",\"at\":\"2026-12-12T07:41:42.660Z\",\"by\":\"Test Officer A\",\"fig\":{\"cashbook\":96234567,\"add\":30500000,\"less\":11264567,\"excAdd\":0,\"excLess\":500000,\"calculated\":114970000,\"bank\":114970000,\"difference\":0},\"sch\":[{\"n\":1,\"total\":16000000,\"items\":[{\"id\":\"limxk3werz7\",\"date\":\"2026-01-18\",\"desc\":\"Payabl Payments 1136500180 Payments PV 7002 supplier refund\",\"ref\":\"1136500180\",\"amt\":-7000000,\"side\":\"book\"},{\"id\":\"limxk3werz13\",\"date\":\"2026-01-30\",\"desc\":\"Payabl Payments 1136500177 Payments PV 77 contractor\",\"ref\":\"1136500177\",\"amt\":-9000000,\"side\":\"book\"}]},{\"n\":2,\"total\":7234567,\"items\":[{\"id\":\"limxk3werz12\",\"date\":\"2026-01-27\",\"desc\":\"Receiv Receipts 1136000199 Receipts Receipt No: 1099 fees\",\"ref\":\"1136000199\",\"amt\":1234567,\"side\":\"book\"},{\"id\":\"limxk3werz14\",\"date\":\"2026-01-31\",\"desc\":\"Receiv Receipts 1136000150 Receipts Receipt No: 1050 cash\",\"ref\":\"1136000150\",\"amt\":6000000,\"side\":\"book\"}]},{\"n\":3,\"total\":4000000,\"items\":[{\"id\":\"bimxk3wf2t13\",\"date\":\"2026-01-29\",\"desc\":\"NIP TRF TO VENDOR LEVY REMIT\",\"ref\":\"NV29\",\"amt\":-4000000,\"side\":\"bank\"}]},{\"n\":4,\"total\":30000,\"items\":[{\"id\":\"bimxk3wf2t10\",\"date\":\"2026-01-25\",\"desc\":\"SMS ALERT CHARGES JAN\",\"ref\":\"\",\"amt\":-5000,\"side\":\"bank\"},{\"id\":\"bimxk3wf2t11\",\"date\":\"2026-01-25\",\"desc\":\"COMM ON TRANSFER\",\"ref\":\"\",\"amt\":-25000,\"side\":\"bank\"}]},{\"n\":5,\"total\":14500000,\"items\":[{\"id\":\"bimxk3wf2t5\",\"date\":\"2026-01-18\",\"desc\":\"REFUND FROM SUPPLIER\",\"ref\":\"RF18\",\"amt\":7000000,\"side\":\"bank\"},{\"id\":\"bimxk3wf2t12\",\"date\":\"2026-01-28\",\"desc\":\"TRF FROM FAAC ALLOCATION\",\"ref\":\"FA28\",\"amt\":7500000"
+  },
+  {
+   "id": "F4-2",
+   "defect": "F4",
+   "expected": "A report for a completed month that does not tie, added with Add: it replaces the earlier check, and the month shows In Progress with the failure (not hidden)",
+   "actual": "status In Progress; issues [\"mismatch\"]; log \"The check against the End Balance of the report added replaces the earlier check for the same period: it does not agree; the months it covers cannot be completed until a report that agrees is uploaded\"",
+   "result": "Pass",
+   "evidence": "{\"status\":\"In Progress\",\"checks\":{\"files\":true,\"pending\":0,\"unclassified\":0,\"manualToCheck\":0,\"exceptions\":1,\"exceptionsImpact\":-500000,\"difference\":0,\"openings\":0,\"ledger\":1,\"account\":0,\"issuesAfterCompletion\":1},\"issues\":[{\"t\":\"ledger\",\"code\":\"12345\",\"st\":\"mismatch\",\"msg\":\"Oracle report, period JAN-26 To MAR-26: the report does not agree with its End Balance. Calculated: Begin Balance 1,000,000.00 + debits 555,345.67 − credits 593,000.00 = 962,345.67. End Balance on the report: 2,140,946.67. Difference: 1,178,601.00. A line is missing or was misread: upload the full report again, or investigate it in Oracle. The figures are not adjusted, and the months it covers cannot be completed until this is resolved.\"}],\"locked\":{\"status\":\"Completed with Exceptions\",\"checks\":{\"files\":true,\"pending\":0,\"unclassified\":0,\"manualToCheck\":0,\"exceptions\":1,\"exceptionsImpact\":-500000,\"difference\":0,\"openings\":0,\"ledger\":0,\"account\":0},\"fp\":\"q6tt0384\",\"at\":\"2026-12-12T07:41:43.914Z\",\"by\":\"Test Officer A\",\"fig\":{\"cashbook\":96234567,\"add\":30500000,\"less\":11264567,\"excAdd\":0,\"excLess\":500000,\"calculated\":114970000,\"bank\":114970000,\"difference\":0},\"sch\":[{\"n\":1,\"total\":16000000,\"items\":[{\"id\":\"limxk3wfw47\",\"date\":\"2026-01-18\",\"desc\":\"Payabl Payments 1136500180 Payments PV 7002 supplier refund\",\"ref\":\"1136500180\",\"amt\":-7000000,\"side\":\"book\"},{\"id\":\"limxk3wfw413\",\"date\":\"2026-01-30\",\"desc\":\"Payabl Payments 1136500177 Payments PV 77 contractor\",\"ref\":\"1136500177\",\"amt\":-9000000,\"side\":\"book\"}]},{\"n\":2,\"total\":7234567,\"items\":[{\"id\":\"limxk3wfw412\",\"date\":\"2026-01-27\",\"desc\":\"Receiv Receipts 1136000199 Receipts Receipt No: 1099 fees\",\"ref\":\"1136000199\",\"amt\":1234567,\"side\":\"book\"},{\"id\":\"limxk3wfw414\",\"date\":\"2026-01-31\",\"desc\":\"Receiv Receipts 1136000150 Receipts Receipt No: 1050 cash\",\"ref\":\"1136000150\",\"amt\":6000000,\"side\":\"book\"}]},{\"n\":3,\"total\":4000000,\"items\":[{\"id\":\"bimxk3wg6z13\",\"date\":\"2026-01-29\",\"desc\":\"NIP TRF TO VENDOR LEVY REMIT\",\"ref\":\"NV29\",\"amt\":-4000000,\"side\":\"bank\"}]},{\"n"
+  },
+  {
+   "id": "F4-3",
+   "defect": "F4",
+   "expected": "A report added for another period keeps the earlier period's check beside its own",
+   "actual": "[\"2026-01-04..2026-01-31\",\"2026-02-09..2026-02-27\"]",
+   "result": "Pass",
+   "evidence": "[\"2026-01-04..2026-01-31\",\"2026-02-09..2026-02-27\"]"
+  },
+  {
+   "id": "F5-1",
+   "defect": "F5",
+   "expected": "Account number changed after the statement was verified: the statement is checked again and shown as a mismatch; January (completed) shows In Progress with the problem; the log says what the re-check found",
+   "actual": "recorded [\"mismatch\"]; January In Progress, issues [\"account:mismatch\"]; Files page: \"Bank statement for 05-Jan-2026 to 29-Jan-2026 is for account 0000000000, not this reconciliation's account 1111111111. Correct the account number under Account number on the Statement page, or replace the statement with the one for the right account; the month cannot be completed until then.\"; log \"Statements already uploaded were checked against the new number: 1 for another account (mismatch)\"",
+   "result": "Pass",
+   "evidence": "{\"a\":[\"mismatch\"],\"q\":{\"status\":\"In Progress\",\"checks\":{\"files\":true,\"pending\":0,\"unclassified\":0,\"manualToCheck\":0,\"exceptions\":1,\"exceptionsImpact\":-500000,\"difference\":0,\"openings\":0,\"ledger\":0,\"account\":1,\"issuesAfterCompletion\":1},\"issues\":[{\"t\":\"account\",\"st\":\"mismatch\",\"msg\":\"Bank statement for 05-Jan-2026 to 29-Jan-2026 is for account 0000000000, not this reconciliation's account 1111111111. Correct the account number under Account number on the Statement page, or replace the statement with the one for the right account; the month cannot be completed until then.\"}],\"locked\":{\"status\":\"Completed with Exceptions\",\"checks\":{\"files\":true,\"pending\":0,\"unclassified\":0,\"manualToCheck\":0,\"exceptions\":1,\"exceptionsImpact\":-500000,\"difference\":0,\"openings\":0,\"ledger\":0,\"account\":0},\"fp\":\"k9hhaf84\",\"at\":\"2026-12-12T07:41:46.770Z\",\"by\":\"Test Officer A\",\"fig\":{\"cashbook\":96234567,\"add\":30500000,\"less\":11264567,\"excAdd\":0,\"excLess\":500000,\"calculated\":114970000,\"bank\":114970000,\"difference\":0},\"sch\":[{\"n\":1,\"total\":16000000,\"items\":[{\"id\":\"limxk3wi3h7\",\"date\":\"2026-01-18\",\"desc\":\"Payabl Payments 1136500180 Payments PV 7002 supplier refund\",\"ref\":\"1136500180\",\"amt\":-7000000,\"side\":\"book\"},{\"id\":\"limxk3wi3h13\",\"date\":\"2026-01-30\",\"desc\":\"Payabl Payments 1136500177 Payments PV 77 contractor\",\"ref\":\"1136500177\",\"amt\":-9000000,\"side\":\"book\"}]},{\"n\":2,\"total\":7234567,\"items\":[{\"id\":\"limxk3wi3h12\",\"date\":\"2026-01-27\",\"desc\":\"Receiv Receipts 1136000199 Receipts Receipt No: 1099 fees\",\"ref\":\"1136000199\",\"amt\":1234567,\"side\":\"book\"},{\"id\":\"limxk3wi3h14\",\"date\":\"2026-01-31\",\"desc\":\"Receiv Receipts 1136000150 Receipts Receipt No: 1050 cash\",\"ref\":\"1136000150\",\"amt\":6000000,\"side\":\"book\"}]},{\"n\":3,\"total\":4000000,\"items\":[{\"id\":\"bimxk3wieb13\",\"date\":\"2026-01-29\",\"desc\":\"NIP TRF TO VENDOR LEVY REMIT\",\"ref\":\"NV29\",\"amt\":-4000000,\"side\":\"bank\"}]},{\"n\":4,\"total\":30000,\"items\":[{\"id\":\"bimxk3wieb10\",\"date\":\"2026-01-25\",\"desc\":\"SMS ALERT CHARGES JAN\",\"ref\":\"\",\"amt\":-5000,\"side\":\"bank\"},{\"id\""
+  },
+  {
+   "id": "F5-2",
+   "defect": "F5",
+   "expected": "Correcting the account number back: verified again; January returns to its completed status",
+   "actual": "recorded [\"verified\"]; January Completed with Exceptions",
+   "result": "Pass",
+   "evidence": "[\"verified\"]"
+  },
+  {
+   "id": "F5-3",
+   "defect": "F5",
+   "expected": "A statement the officer confirmed for the earlier account (no number on it) must be confirmed again after the account number changes; completion blocked until then",
+   "actual": "recorded [\"stale\"]; issues [\"account:stale\"]; Files page: \"Bank statement for 05-Jan-2026 to 29-Jan-2026 has no readable account number and was confirmed for account 0000000000, but this reconciliation's account is now 2222222222. Upload the statement again with Replace and confirm it for the new account; the month cannot be completed until then.\"",
+   "result": "Pass",
+   "evidence": "[\"stale\"]"
+  },
+  {
+   "id": "F6-1",
+   "defect": "F6",
+   "expected": "Bank statement opening balance not supplied: the Excel BRS sheet shows the statement balance check and the difference as not available, and names the missing opening; no figure built on zero",
+   "actual": "[[\"Balance as per Cashbook\",\"\",962345.67],[\"Balance as per Bank Statement\",\"\",1149700],[\"Balance on the bank statement (check)\",\"\",\"Not available: bank statement opening balance not supplied\"],[\"Difference\",\"\",\"Not available: bank statement opening balance not supplied\"],[\"Status\",\"PROVISIONAL: In Progress\"],[\"Not reconciled: Bank statement opening balance not supplied: the statement has no opening balance and no running balance. Enter it under 2 · Bank statement from the previous statement; the month cannot be completed until then. A genuine nil balance is entered as 0.00.\"]]",
+   "result": "Pass",
+   "evidence": "[[\"Balance as per Cashbook\",\"\",962345.67],[\"Balance as per Bank Statement\",\"\",1149700],[\"Balance on the bank statement (check)\",\"\",\"Not available: bank statement opening balance not supplied\"],[\"Difference\",\"\",\"Not available: bank statement opening balance not supplied\"],[\"Status\",\"PROVISIONAL: In Progress\"],[\"Not reconciled: Bank statement opening balance not supplied: the statement has no opening balance and no running balance. Enter it under 2 · Bank statement from the previous statement; the month cannot be completed until then. A genuine nil balance is entered as 0.00.\"]]"
+  },
+  {
+   "id": "F6-2",
+   "defect": "F6",
+   "expected": "Cashbook opening balance not supplied: the Excel BRS sheet says the cashbook balance is worked out from a zero opening, shows the difference as not available, and names the missing opening",
+   "actual": "[[\"Balance as per Cashbook\",\"\",-37654.33],[\"Balance as per Bank Statement\",\"\",149700],[\"Balance on the bank statement (check)\",\"\",1149700],[\"Difference\",\"\",\"Not available: cashbook opening balance not supplied\"],[\"Status\",\"PROVISIONAL: In Progress\"],[\"The Balance as per Cashbook above is worked out from a cashbook opening balance of zero, because the opening balance was not supplied; it is not the cashbook balance.\"],[\"Not reconciled: Cashbook opening balance not supplied: the report has no Begin Balance. Enter it under 1 · Cashbook from the previous reconciliation; the month cannot be completed until then. A genuine nil balance is entered as 0.00.\"],[\"Not reconciled: Oracle report, period J",
+   "result": "Pass",
+   "evidence": "[[\"Balance as per Cashbook\",\"\",-37654.33],[\"Balance as per Bank Statement\",\"\",149700],[\"Balance on the bank statement (check)\",\"\",1149700],[\"Difference\",\"\",\"Not available: cashbook opening balance not supplied\"],[\"Status\",\"PROVISIONAL: In Progress\"],[\"The Balance as per Cashbook above is worked out from a cashbook opening balance of zero, because the opening balance was not supplied; it is not the cashbook balance.\"],[\"Not reconciled: Cashbook opening balance not supplied: the report has no Begin Balance. Enter it under 1 · Cashbook from the previous reconciliation; the month cannot be completed until then. A genuine nil balance is entered as 0.00.\"],[\"Not reconciled: Oracle report, period JAN-26 To MAR-26: the report has no Begin Balance, so its lines cannot be checked against the End Balance (962,345.67). Enter the cashbook opening balance under 1 · Cashbook (it is then used for this check), or upload the report with its Begin Balance.\"]]"
+  },
+  {
+   "id": "F6-3",
+   "defect": "F6",
+   "expected": "With both openings supplied the Excel BRS sheet is as before: figures, no \"Not available\" and no \"Not reconciled\" rows",
+   "actual": "[[\"Balance as per Cashbook\",\"\",962345.67],[\"Balance as per Bank Statement\",\"\",1149700],[\"Balance on the bank statement (check)\",\"\",1149700],[\"Difference\",\"\",0],[\"Status\",\"PROVISIONAL: Completed with Exceptions (not fully reconciled)\"]]",
+   "result": "Pass",
+   "evidence": "[[\"Balance as per Cashbook\",\"\",962345.67],[\"Balance as per Bank Statement\",\"\",1149700],[\"Balance on the bank statement (check)\",\"\",1149700],[\"Difference\",\"\",0],[\"Status\",\"PROVISIONAL: Completed with Exceptions (not fully reconciled)\"]]"
+  },
+  {
+   "id": "ERR",
+   "defect": "All",
+   "expected": "No page errors during the run",
+   "actual": "none",
+   "result": "Pass",
+   "evidence": "[]"
+  }
+ ]
+}
