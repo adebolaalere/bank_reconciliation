@@ -696,8 +696,8 @@ body:has(#app:not([hidden])){background:var(--canvas)}
 .snf .who button{flex:none;min-height:32px;padding:0 10px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:none;color:#fff;font-size:13px;font-weight:600;cursor:pointer}
 .snf .who button:hover{background:rgba(255,255,255,.12)}
 #app .wsh .off input[readonly]{background:var(--surf);cursor:default}
-.snf .whoL{display:flex;gap:6px;margin:-6px 0 12px}.snf .whoL[hidden],.snf .whoL [hidden]{display:none}
-.snf .whoL a{flex:1;text-align:center;padding:6px 8px;border-radius:8px;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.85);text-decoration:none;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14)}
+.snf .whoL{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 12px}.snf .whoL[hidden],.snf .whoL [hidden]{display:none}
+.snf .whoL a{flex:1 1 40%;text-align:center;padding:6px 8px;border-radius:8px;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.85);text-decoration:none;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14)}
 .snf .whoL a:hover{background:rgba(255,255,255,.12);color:#fff}
 @media print{.snf .who,.snf .whoL{display:none!important}}
 </style>
@@ -712,7 +712,7 @@ body:has(#app:not([hidden])){background:var(--canvas)}
       <button type="button" data-start="clr"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h11a2 2 0 0 1 2 2v16H8a2 2 0 0 1-2-2zM6 19a2 2 0 0 1 2-2h11M10 7h5M10 11h5"/></svg><span>New ledger reconciliation</span></button>
     </nav>
     <div class="snr" id="navRecent" hidden></div>
-    <div class="snf"><form class="who" method="post" action="/logout" hidden><span class="whoN"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span><small>Signed in as</small><b></b></span></span><button type="submit">Sign out</button></form><nav class="whoL" aria-label="Account" hidden><a href="/account">My account</a><a href="/users" data-adm hidden>Users</a></nav>
+    <div class="snf"><form class="who" method="post" action="/logout" hidden><span class="whoN"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span><small>Signed in as</small><b></b></span></span><button type="submit">Sign out</button></form><nav class="whoL" aria-label="Account" hidden><a href="/account">My account</a><a href="/users" data-adm hidden>Users</a><a href="/reconciliations" data-sa hidden>All reconciliations</a></nav>
       <p class="priv"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Saved in this browser only. Nothing is sent to a server.</span></p>
       <div class="thm" role="group" aria-label="Appearance"><button data-thm="light" title="Light" aria-label="Light">☀</button><button data-thm="" title="Follow the computer's setting" aria-label="Automatic">Auto</button><button data-thm="dark" title="Dark" aria-label="Dark">☾</button></div>
     </div>
@@ -745,7 +745,7 @@ body:has(#app:not([hidden])){background:var(--canvas)}
   <nav class="snl"><a href="#home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Dashboard</span></a></nav>
   <p class="snh">This reconciliation</p>
   <nav class="ptabs" id="ptabs" aria-label="Steps"><button data-page="files">Upload</button><button data-page="matching">Review</button><button data-page="manual">Match</button><button data-page="schedules">Classify</button><button data-page="lists">Schedules</button><button data-page="statement">Statement</button><button data-page="history">History</button></nav>
-  <div class="snf"><form class="who" method="post" action="/logout" hidden><span class="whoN"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span><small>Signed in as</small><b></b></span></span><button type="submit">Sign out</button></form><nav class="whoL" aria-label="Account" hidden><a href="/account">My account</a><a href="/users" data-adm hidden>Users</a></nav><p class="priv"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Saved in this browser only. Nothing is sent to a server.</span></p><div class="thm" role="group" aria-label="Appearance"><button data-thm="light" title="Light" aria-label="Light">☀</button><button data-thm="" title="Follow the computer's setting" aria-label="Automatic">Auto</button><button data-thm="dark" title="Dark" aria-label="Dark">☾</button></div></div>
+  <div class="snf"><form class="who" method="post" action="/logout" hidden><span class="whoN"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span><small>Signed in as</small><b></b></span></span><button type="submit">Sign out</button></form><nav class="whoL" aria-label="Account" hidden><a href="/account">My account</a><a href="/users" data-adm hidden>Users</a><a href="/reconciliations" data-sa hidden>All reconciliations</a></nav><p class="priv"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Saved in this browser only. Nothing is sent to a server.</span></p><div class="thm" role="group" aria-label="Appearance"><button data-thm="light" title="Light" aria-label="Light">☀</button><button data-thm="" title="Follow the computer's setting" aria-label="Automatic">Auto</button><button data-thm="dark" title="Dark" aria-label="Dark">☾</button></div></div>
 </aside>
 <div class="amain">
 <header class="wsh" id="wsHead"><div class="wrap">
@@ -1033,20 +1033,100 @@ async function wsArchive(id,why){const w=WS.list.find(x=>x.id===id);if(!w)return
   const by=String(st.officer||(st.info&&st.info.pn)||'').trim()||'Officer (name not entered)',at=new Date().toISOString();
   (st.log=st.log||[]).push(why!=null?{act:'archive',at,by,lines:'Whole reconciliation',note:'Archived: '+why}:{act:'restore',at,by,lines:'Whole reconciliation',note:'Restored from the archive'+(w.arch?' (archived '+watD(w.arch.at)+': '+w.arch.reason+')':'')});
   try{await DB.put(id,st)}catch(e){LS.set('recon-ws-'+id,st)}
+  srvMark(id);
   if(why!=null){w.arch={at,by,reason:why};if(WS.cur===id){WS.cur=null;if(curId===id){curId=null;S=empty();C=cEmpty()}}}else delete w.arch;
   LS.set('recon-ws',WS);renderHome();toast(why!=null?'Archived. It is listed under Archived reconciliations and can be restored.':'Restored')}
 async function wsGet(id){
   if(saveQ&&saveQ.id===id)return saveQ.st;
   // A copy in localStorage is the newer one: it is only left there when the database could not be written
   const old=LS.get('recon-ws-'+id);if(old){try{await DB.put(id,old);LS.del('recon-ws-'+id)}catch(e){}return old}
-  try{return await DB.get(id)}catch(e){return null}}
-const wsDel=id=>{if(saveQ&&saveQ.id===id)saveQ=null;LS.del('recon-ws-'+id);DB.del(id).catch(()=>{})};
+  // A newer copy on the server (saved from another computer) is fetched; so is one this browser does not have
+  if(SRV.on&&WS.stale&&WS.stale[id]){try{const st=await srvFetch(id);try{await DB.put(id,st)}catch(e){}delete WS.stale[id];LS.set('recon-ws',WS);return st}catch(e){}}
+  try{const st=await DB.get(id);if(st)return st}catch(e){}
+  if(SRV.on&&WS.sv&&WS.sv[id]){try{const st=await srvFetch(id);DB.put(id,st).catch(()=>{});return st}catch(e){}}
+  return null}
+const wsDel=id=>{if(saveQ&&saveQ.id===id)saveQ=null;LS.del('recon-ws-'+id);DB.del(id).catch(()=>{});srvDel(id)};
 // Saving a large reconciliation takes a moment, so a change is written shortly after the last click, and at once when the page is hidden
 let saveQ=null,saveT=null;
 function wsPut(id,st){saveQ={id,st};clearTimeout(saveT);saveT=setTimeout(flushSave,400)}
 function flushSave(){clearTimeout(saveT);const q=saveQ;saveQ=null;if(!q)return;
-  DB.put(q.id,q.st).then(()=>LS.del('recon-ws-'+q.id)).catch(()=>{if(!LS.set('recon-ws-'+q.id,q.st))toast('Could not save: the browser storage is full. Delete old reconciliations on the home page.')})}
+  DB.put(q.id,q.st).then(()=>LS.del('recon-ws-'+q.id)).catch(()=>{if(!LS.set('recon-ws-'+q.id,q.st))toast('Could not save: the browser storage is full. Delete old reconciliations on the home page.')}).finally(()=>srvMark(q.id))}
 addEventListener('pagehide',flushSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSave()});
+// Server copy: once an officer is signed in, every saved reconciliation is also sent to the suite's database, so it
+// is there on any computer they sign in from. The browser copy stays and is used first; the server copy is fetched
+// when this browser has none or an older one. WS.sv holds the server version of each, WS.dirty those waiting to be
+// sent, WS.h a fingerprint of what was last sent (nothing is sent when nothing changed). Only changes to the
+// officer's own reconciliations are sent; the server refuses the rest.
+const SRV={on:false,me:'',busy:false,t:null,err:false};
+const srvMaps=()=>{for(const k of['sv','dirty','h','stale','conf'])if(!WS[k]||typeof WS[k]!=='object')WS[k]={}};
+const b64e=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const gz=async t=>new Uint8Array(await new Response(new Blob([t]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+const gunz=u=>new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+const sha=async t=>b64e(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))).slice(0,24);
+const api=(p,o={})=>fetch('/api/recon'+p,{credentials:'same-origin',cache:'no-store',...o,headers:{'x-brs':'1',...(o.body?{'content-type':'application/json'}:{})}})
+  .then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||'HTTP '+r.status);e.status=r.status;e.j=j;throw e}return j});
+const PART=900000,enid=encodeURIComponent,metaKey=w=>JSON.stringify(Object.assign({},w,{upd:0}));
+function srvMark(id){if(!SRV.on||!id)return;srvMaps();WS.dirty[id]=Date.now();LS.set('recon-ws',WS);clearTimeout(SRV.t);SRV.t=setTimeout(srvSync,4000);srvShow()}
+async function srvPush(id,mark){
+  const w=WS.list.find(x=>x.id===id);
+  if(!w){delete WS.dirty[id];return}                       // not listed: nothing in it yet
+  const st=await wsGet(id);if(!st){delete WS.dirty[id];return}
+  const txt=JSON.stringify(st),h=await sha(txt),force=!!WS.conf[id]&&WS.conf[id]==='keep';
+  if(!force&&WS.sv[id]&&WS.h[id]===h&&WS.h[id+'#m']===metaKey(w)){if(WS.dirty[id]===mark)delete WS.dirty[id];return}
+  let data,enc='gz64';try{data=b64e(await gz(txt))}catch(e){data=txt;enc='json'}
+  const up=Date.now().toString(36)+Math.random().toString(36).slice(2,8),parts=Math.max(1,Math.ceil(data.length/PART));
+  for(let n=0;n<parts;n++)await api('/'+enid(id)+'/part',{method:'POST',body:JSON.stringify({up,n,data:data.slice(n*PART,(n+1)*PART)})});
+  const r=await api('/'+enid(id)+'/commit',{method:'POST',body:JSON.stringify({up,parts,enc,type:w.type==='clr'?'clr':'brs',meta:w,base:WS.sv[id]||0,force})});
+  WS.sv[id]=r.version;WS.h[id]=h;WS.h[id+'#m']=metaKey(w);delete WS.conf[id];if(WS.dirty[id]===mark)delete WS.dirty[id]}
+async function srvSync(){
+  if(!SRV.on||SRV.busy)return;SRV.busy=true;srvMaps();srvShow();
+  try{for(const id of Object.keys(WS.dirty)){if(WS.conf[id]&&WS.conf[id]!=='keep')continue;
+    try{await srvPush(id,WS.dirty[id]);SRV.err=false}
+    catch(e){
+      if(e.status===409){const w=WS.list.find(x=>x.id===id),nm=(w&&w.name)||'A reconciliation';
+        // Changed on another computer since this browser last had it: the officer chooses which copy to keep
+        if(confirm(`"${nm}" was also changed on another computer since this browser last saved it.\n\nOK: keep the copy on this computer (the other changes are replaced).\nCancel: use the copy from the other computer (the changes here are replaced).`)){WS.conf[id]='keep'}
+        else{delete WS.dirty[id];delete WS.conf[id];WS.sv[id]=e.j&&e.j.version||0;WS.stale[id]=1;delete WS.h[id];if(curId===id){curId=null;await loadWS(id);route()}}
+        LS.set('recon-ws',WS);continue}
+      if(e.status===403){delete WS.dirty[id];continue}       // not this officer's: kept in this browser only
+      SRV.err=true;break}}}
+  finally{SRV.busy=false;LS.set('recon-ws',WS);srvShow();renderHome&&!$('home').hidden&&renderHome()}
+  if(Object.keys(WS.dirty).some(id=>WS.conf[id]==='keep'||!WS.conf[id])&&!SRV.err){clearTimeout(SRV.t);SRV.t=setTimeout(srvSync,1500)}}
+async function srvFetch(id){
+  const j=await api('/'+enid(id));let data=j.data;
+  for(let n=1;n<j.parts;n++)data+=(await api('/'+enid(id)+'/part/'+n)).data;
+  const st=JSON.parse(j.enc==='gz64'?await gunz(b64d(data)):data);
+  srvMaps();WS.sv[id]=j.version;WS.h[id]=await sha(JSON.stringify(st));return st}
+function srvDel(id){if(!SRV.on)return;srvMaps();const was=WS.sv[id];for(const k of['sv','dirty','h','stale','conf'])delete WS[k][id];delete WS.h[id+'#m'];LS.set('recon-ws',WS);
+  if(was)api('/'+enid(id),{method:'DELETE'}).catch(()=>{(WS.gone=WS.gone||[]).push(id);LS.set('recon-ws',WS)})}
+function srvShow(){
+  const n=SRV.on?Object.keys(WS.dirty||{}).length:0,sv=document.querySelector('#home p.saved');
+  if(sv&&SRV.on)sv.innerHTML='<b>Saved to the server under your name.</b> Sign in on any computer to see them. A copy is also kept in this browser so you can keep working if the connection drops.';
+  const t=!SRV.on?'Saved in this browser only. Nothing is sent to a server.':SRV.busy&&n?'Saving to the server…':n&&SRV.err?'Not yet saved to the server (no connection). Kept in this browser; it will be sent when the connection is back.':n?'Waiting to save to the server…':'Saved to the server. Your reconciliations are there on any computer you sign in from.';
+  document.querySelectorAll('.priv span').forEach(s=>{s.textContent=t})}
+// After sign-in: whose work this browser holds, then what the server has
+async function srvStart(me){
+  let list;try{list=await api('')}catch(e){return}           // the server copy is not set up: the browser copy is used as before
+  const owner=LS.get('recon-owner');
+  if(owner&&owner!==me){                                     // another officer used this browser: put their list aside
+    LS.set('recon-ws@'+owner,WS);srvMaps();for(const w of WS.list)if(WS.sv[w.id]&&!WS.dirty[w.id])DB.del(w.id).catch(()=>{});
+    WS=LS.get('recon-ws@'+me)||{list:[],cur:null};LS.del('recon-ws@'+me);curId=null;S=empty();C=cEmpty()}
+  LS.set('recon-owner',me);SRV.on=true;SRV.me=me;srvMaps();
+  for(const id of WS.gone||[])api('/'+enid(id),{method:'DELETE'}).catch(()=>{});delete WS.gone;
+  const there=new Set();
+  for(const it of list.items){there.add(it.id);const i=WS.list.findIndex(x=>x.id===it.id),known=WS.sv[it.id]||0;
+    if(known>=it.version&&i>=0)continue;
+    if(WS.dirty[it.id]&&i>=0&&known){WS.conf[it.id]=WS.conf[it.id]||'ask';continue}   // changed both here and elsewhere
+    const m=Object.assign({},it.meta,{id:it.id,type:it.type});if(i>=0)WS.list[i]=m;else WS.list.push(m);
+    WS.sv[it.id]=it.version;WS.stale[it.id]=1;WS.h[it.id+'#m']=metaKey(m);delete WS.dirty[it.id]}
+  for(const w of[...WS.list])if(!there.has(w.id)){
+    if(WS.sv[w.id]&&!WS.dirty[w.id]){WS.list=WS.list.filter(x=>x!==w);for(const k of['sv','h','stale','conf'])delete WS[k][w.id];DB.del(w.id).catch(()=>{});if(WS.cur===w.id)WS.cur=null}  // deleted on another computer
+    else WS.dirty[w.id]=WS.dirty[w.id]||Date.now()}           // only in this browser so far: send it
+  for(const id of Object.keys(WS.conf))if(WS.conf[id]==='ask'){delete WS.conf[id];WS.dirty[id]=WS.dirty[id]||Date.now()}  // the commit decides, and asks
+  WS.list.sort((a,b)=>String(b.upd||'').localeCompare(String(a.upd||'')));
+  LS.set('recon-ws',WS);srvShow();srvSync()}
+setInterval(()=>{if(SRV.on&&!SRV.busy&&Object.keys(WS.dirty||{}).length)srvSync()},60000);
 {const old=LS.get('recon-v3');if(old&&Array.isArray(old.bank)&&!old.sample&&old.bank.length+old.book.length){const id='w'+Date.now().toString(36);if(LS.set('recon-ws-'+id,norm(old))){WS.list.unshift({id,type:'brs'});WS.cur=id;LS.set('recon-ws',WS);LS.del('recon-v3');setTimeout(async()=>{const keep=[S,curId,curType];await loadWS(id);save();flushSave();[S,curId,curType]=keep;if(!$('home').hidden)renderHome()})}}else if(old)LS.del('recon-v3')}
 S=empty();
 function summary(){
@@ -3050,7 +3130,7 @@ function renderHome(){
   {const act=WS.list.filter(w=>!w.arch),B=act.filter(w=>w.type!=='clr'),N=B.filter(w=>Array.isArray(w.mons)),c=t=>N.reduce((a,w)=>a+w.mons.filter(m=>m.s===t).length,0),old=B.length-N.length;
     const card=(n,t,cl)=>`<div class="dc"><b class="${cl}">${n.toLocaleString()}</b><span>${t}</span></div>`;
     $('wsStats').innerHTML=B.length?card(c('ok'),'Months completed','st-ok')+card(c('ex'),'Completed with exceptions','st-ex')+card(c('ip'),'Months in progress','st-ip')+card(N.reduce((a,w)=>a+(w.wait||0),0),'Items waiting for a decision','st-nl')+
-      `<p class="note dnote">From the ${N.length} bank reconciliation${N.length===1?'':'s'} saved in this browser${old?`. ${old} saved before this view ${old===1?'shows':'show'} <i>Open to update</i>: open ${old===1?'it':'each'} once to include ${old===1?'its':'their'} figures`:''}.</p>`:'';
+      `<p class="note dnote">From the ${N.length} bank reconciliation${N.length===1?'':'s'} saved ${SRV.on?'under your name':'in this browser'}${old?`. ${old} saved before this view ${old===1?'shows':'show'} <i>Open to update</i>: open ${old===1?'it':'each'} once to include ${old===1?'its':'their'} figures`:''}.</p>`:'';
     const pills=w=>Array.isArray(w.mons)?(w.mons.length?w.mons.map(m=>`<span class="mp ${m.s==='ok'?'st-ok':m.s==='ex'?'st-ex':'st-ip'}" title="${esc(monName(m.k)+': '+(m.s==='ok'?'Completed':m.s==='ex'?'Completed with exceptions':'In progress'))}">${esc(MN[+m.k.slice(5)-1]+' '+m.k.slice(2,4))}</span>`).join(''):'<span class="note">No full month yet</span>'):'<span class="note">Open to update</span>';
     const row=w=>{const brs=w.type!=='clr',nw=brs&&Array.isArray(w.mons);return`<tr><td><b>${esc(w.name)}</b><small>${brs?'Bank reconciliation':'Ledger reconciliation'}${[w.bank,w.acct&&'No. '+w.acct,w.codes?.length?(w.codes.length>1?'Codes ':'Code ')+w.codes.join(', '):''].filter(Boolean).map(x=>' · '+esc(x)).join('')}</small><small><span class="${w.ok?'st-ok':/exception/i.test(w.status||'')?'st-ex':/^Needs/.test(w.status||'')?'st-nl':'st-ip'}">${esc(w.status||'')}</span></small></td>`+
       `<td>${esc(w.span||'')}</td><td class="mps">${brs?pills(w):'<span class="note">Not applicable</span>'}</td>`+
@@ -3088,15 +3168,17 @@ $('wsBox').addEventListener('click',e=>{
 window.addEventListener('hashchange',route);
 // Print: open the collapsed schedule groups so the printout is complete
 addEventListener('beforeprint',()=>document.querySelectorAll('#scheds details.mo').forEach(d=>d.open=true));
-(async()=>{if(/^#(brs|ledgers|payables)$/.test(location.hash)&&WS.cur)await loadWS(WS.cur);route()})();
+(async()=>{await authStart();if(/^#(brs|ledgers|payables)$/.test(location.hash)&&WS.cur)await loadWS(WS.cur);route()})();
 window.claude?.use?.('downloads').then(d=>{dl=d}).catch(()=>{});
-if(/^https?:$/.test(location.protocol))fetch('/auth/me',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null).then(a=>{
+// Who is signed in (only when served by the suite): fills the Officer field, the sidebar, and starts the server copy
+async function authStart(){if(!/^https?:$/.test(location.protocol))return;let a=null;
+  try{const r=await fetch('/auth/me',{credentials:'same-origin',cache:'no-store'});a=r.ok?await r.json():null}catch(e){a=null}
   if(!a||!a.signedIn)return;const on=String(a.oracle||a.username||''),nm=String(a.name||on);AUTH={name:on&&nm!==on?`${nm} (Oracle no. ${on})`:nm};
   const rl=a.roleLabel&&a.role!=='user'?' · '+a.roleLabel:'';
   document.querySelectorAll('.who').forEach(f=>{f.hidden=false;f.querySelector('b').textContent=nm;f.querySelector('small').textContent=(on?'Oracle no. '+on:'Signed in')+rl});
-  document.querySelectorAll('.whoL').forEach(n=>{n.hidden=false;n.querySelector('[data-adm]').hidden=!a.canManageUsers});
-  if(!$('app').hidden)render();else document.querySelectorAll('[data-off]').forEach(i=>{i.readOnly=true;i.value=AUTH.name});
-}).catch(()=>{});
+  document.querySelectorAll('.whoL').forEach(n=>{n.hidden=false;n.querySelector('[data-adm]').hidden=!a.canManageUsers;n.querySelector('[data-sa]').hidden=!a.canSeeAll});
+  document.querySelectorAll('[data-off]').forEach(i=>{i.readOnly=true;i.value=AUTH.name});
+  if(a.serverSave&&on&&window.CompressionStream&&window.crypto&&crypto.subtle)await srvStart(on);}
 }
 </script>
 </body>

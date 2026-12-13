@@ -16,6 +16,10 @@
 // but cannot touch admins or super admins); super admin (all of that for every account, and changes roles). There is
 // always at least one active super admin. Nobody changes their own role or status.
 //
+// Saved reconciliations: the app keeps each officer's work in the browser and also sends it to /api/recon, which
+// stores it in the reconciliations tables (compressed, in parts of up to 1 MB). Officers read and change only their
+// own; super admins can read everyone's and see them all at /reconciliations.
+//
 // Sessions last 8 hours. Disabling an officer, or resetting or changing their password, ends their sessions at their
 // next request. Five wrong passwords in a row lock an account for 15 minutes.
 
@@ -391,7 +395,7 @@ const when = s => {
 
 function shell(title, who, inner, status = 200, extra = {}) {
   const here = t => (t === title ? ' aria-current="page"' : '');
-  const nav = who.mustChange ? '' : `<a href="/">Reconciliation</a>${isAdmin(who) ? `<a href="/users"${here('Users')}>Users</a>` : ''}<a href="/account"${here('My account')}>My account</a>`;
+  const nav = who.mustChange ? '' : `<a href="/">Reconciliation</a>${who.role === 'super_admin' ? `<a href="/reconciliations"${here('Reconciliations')}>All reconciliations</a>` : ''}${isAdmin(who) ? `<a href="/users"${here('Users')}>Users</a>` : ''}<a href="/account"${here('My account')}>My account</a>`;
   return new Response(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} · Reconciliation Suite</title><meta name="robots" content="noindex"><meta name="color-scheme" content="light dark">
 <style>
@@ -497,6 +501,7 @@ const rolesFor = who => (who.role === 'super_admin' ? ['user', 'admin', 'super_a
 const ACTION_TEXT = {
   add: 'Added', role: 'Changed role of', disable: 'Disabled', enable: 'Enabled', reset_password: 'Reset the password of',
   unlock: 'Unlocked', rename: 'Renamed', change_password: 'Changed own password', sign_in: 'Signed in', locked: 'Account locked',
+  recon_add: 'Saved a new reconciliation', recon_delete: 'Deleted a reconciliation',
 };
 
 async function usersPage(cfg, who, flash = null, status = 200) {
@@ -684,6 +689,144 @@ async function accountAction(cfg, who, f) {
   return { done: true, setCookie };
 }
 
+// ---- Saved reconciliations on the server: /api/recon (used by the app) and /reconciliations (super admins) ----
+const RECON_ID = /^[A-Za-z0-9_-]{1,64}$/;
+const UPLOAD_ID = /^[a-z0-9]{6,40}$/;
+const PART_MAX = 1000000;   // characters in one part (about 1 MB)
+const PARTS_MAX = 400;      // about 400 MB compressed: far more than the database holds
+const FREE_PLAN_BYTES = 512 * 1024 * 1024;
+const parseMeta = s => { try { const m = JSON.parse(s); return m && typeof m === 'object' ? m : {}; } catch { return {}; } };
+
+async function reconApi(cfg, who, request, url, path) {
+  if (!cfg.db) return json({ error: 'The database is not connected.' }, 503);
+  const M = request.method;
+  // The app's own requests carry this header; a form or link on another site cannot add it
+  if (M !== 'GET' && request.headers.get('x-brs') !== '1') return json({ error: 'Request refused' }, 403);
+  const m = path.match(/^\/api\/recon(?:\/([^/]+))?(?:\/(part|commit))?(?:\/(\d{1,4}))?$/);
+  if (!m) return json({ error: 'Not found' }, 404);
+  const id = m[1] ? decodeURIComponent(m[1]) : null, sub = m[2] || '', n = m[3] != null ? Number(m[3]) : null;
+  if (id !== null && !RECON_ID.test(id)) return json({ error: 'Not found' }, 404);
+
+  if (!id) {
+    if (M !== 'GET') return json({ error: 'Not allowed' }, 405);
+    const rows = await q(cfg, 'SELECT id, type, meta, version, bytes, updated_at FROM reconciliations WHERE owner = $1', [who.username]);
+    return json({ items: rows.map(r => ({ id: r.id, type: r.type, version: r.version, bytes: r.bytes, updated: r.updated_at, meta: parseMeta(r.meta) })) });
+  }
+
+  const [row] = await q(cfg, 'SELECT id, owner, type, enc, upload, parts, version, meta FROM reconciliations WHERE id = $1', [id]);
+  const mine = !row || row.owner === who.username;
+
+  if (M === 'GET') {
+    // Officers see their own; super admins can read anyone's. Others are told it does not exist.
+    if (!row || (!mine && who.role !== 'super_admin')) return json({ error: 'Not found' }, 404);
+    const part = sub === 'part' ? n : sub === '' ? 0 : -1;
+    if (!(part >= 0 && part < row.parts)) return json({ error: 'Not found' }, 404);
+    const [p] = await q(cfg, 'SELECT data FROM reconciliation_parts WHERE id = $1 AND upload = $2 AND n = $3', [id, row.upload, part]);
+    if (!p) return json({ error: 'Not found' }, 404);
+    if (sub === 'part') return json({ data: p.data });
+    return json({ id, type: row.type, enc: row.enc, parts: row.parts, version: row.version, owner: row.owner, data: p.data });
+  }
+
+  if (!mine) return json({ error: 'This reconciliation belongs to another officer.' }, 403);
+
+  if (M === 'DELETE' && !sub) {
+    if (!row) return json({ ok: true });
+    await tx(cfg, [
+      ['DELETE FROM reconciliation_parts WHERE id = $1', [id]],
+      ['DELETE FROM reconciliations WHERE id = $1 AND owner = $2', [id, who.username]],
+      [AUDIT, [who.username, 'recon_delete', who.username, String(parseMeta(row.meta).name || id).slice(0, 200)]],
+    ]);
+    return json({ ok: true });
+  }
+  if (M !== 'POST' || !sub || n !== null) return json({ error: 'Not allowed' }, 405);
+
+  let b;
+  try { b = await request.json(); } catch { b = null; }
+  if (!b || typeof b !== 'object' || !UPLOAD_ID.test(String(b.up || ''))) return json({ error: 'Bad request' }, 400);
+
+  if (sub === 'part') {
+    const pn = Number(b.n);
+    if (!Number.isInteger(pn) || pn < 0 || pn >= PARTS_MAX || typeof b.data !== 'string' || !b.data.length || b.data.length > PART_MAX) return json({ error: 'Bad request' }, 400);
+    await q(cfg, `INSERT INTO reconciliation_parts (id, upload, n, data) VALUES ($1, $2, $3, $4)
+      ON CONFLICT (id, upload, n) DO UPDATE SET data = EXCLUDED.data`, [id, b.up, pn, b.data]);
+    return json({ ok: true });
+  }
+
+  // commit: the parts are all there, so this upload becomes the saved copy
+  const parts = Number(b.parts), base = Number(b.base) || 0, force = b.force === true;
+  const type = b.type === 'clr' ? 'clr' : 'brs', enc = b.enc === 'json' ? 'json' : 'gz64';
+  const meta = JSON.stringify(b.meta && typeof b.meta === 'object' ? b.meta : {});
+  if (!Number.isInteger(parts) || parts < 1 || parts > PARTS_MAX || meta.length > 50000) return json({ error: 'Bad request' }, 400);
+  const [c] = await q(cfg, 'SELECT count(*) AS k, coalesce(sum(length(data)), 0) AS b FROM reconciliation_parts WHERE id = $1 AND upload = $2 AND n < $3', [id, b.up, parts]);
+  if (!c || Number(c.k) !== parts) return json({ error: 'Some parts did not arrive. Try again.' }, 400);
+  const bytes = Number(c.b) || 0;
+  let res;
+  if (!row) {
+    [res] = await tx(cfg, [[`INSERT INTO reconciliations (id, owner, type, enc, meta, upload, parts, bytes) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+      ON CONFLICT (id) DO NOTHING RETURNING version`, [id, who.username, type, enc, meta, b.up, parts, bytes]]]);
+  } else {
+    [res] = await tx(cfg, [[`UPDATE reconciliations SET type = $3, enc = $4, meta = $5, upload = $6, parts = $7, bytes = $8, version = version + 1, updated_at = now()
+      WHERE id = $1 AND owner = $2 AND ($9::boolean OR version = $10::int) RETURNING version`, [id, who.username, type, enc, meta, b.up, parts, bytes, force ? 'true' : 'false', base]]]);
+  }
+  if (!res.length) {
+    const [cur] = await q(cfg, 'SELECT version FROM reconciliations WHERE id = $1', [id]);
+    return json({ error: 'Changed on another computer', version: cur ? cur.version : null }, 409);
+  }
+  await q(cfg, 'DELETE FROM reconciliation_parts WHERE id = $1 AND upload <> $2', [id, b.up]);
+  if (!row) await q(cfg, AUDIT, [who.username, 'recon_add', who.username, String((b.meta && b.meta.name) || id).slice(0, 200)]);
+  return json({ version: res[0].version });
+}
+
+const MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const monLabel = k => (/^\d{4}-\d{2}$/.test(k || '') ? MON3[+k.slice(5) - 1] + ' ' + k.slice(0, 4) : '');
+const naira = v => (v == null || isNaN(v) ? '' : '₦' + Number(v).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+const mb = b => (b < 1048576 ? Math.max(1, Math.round(b / 1024)).toLocaleString('en-GB') + ' KB' : (b / 1048576).toLocaleString('en-GB', { maximumFractionDigits: b < 10485760 ? 1 : 0 }) + ' MB');
+
+async function dashboardPage(cfg, who, url) {
+  if (!cfg.db) return shell('Reconciliations', who, '<h1>All reconciliations</h1><p class="lead">The database is not connected.</p>');
+  const rows = await q(cfg, 'SELECT id, owner, type, meta, bytes, updated_at, created_at FROM reconciliations');
+  const officers = await q(cfg, 'SELECT oracle_no, full_name FROM officers');
+  const names = Object.fromEntries(officers.map(o => [o.oracle_no, o.full_name]));
+  let dbBytes = null;
+  try { [{ s: dbBytes }] = await q(cfg, 'SELECT pg_database_size(current_database()) AS s'); dbBytes = Number(dbBytes); } catch { dbBytes = null; }
+  const pick = String(url.searchParams.get('o') || '');
+  const showArch = url.searchParams.get('arch') === '1';
+  const items = rows.map(r => ({ ...r, m: parseMeta(r.meta) }))
+    .filter(r => (!pick || r.owner === pick) && (showArch || !r.m.arch))
+    .sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)));
+  const brs = items.filter(r => r.type !== 'clr');
+  const months = brs.flatMap(r => (Array.isArray(r.m.mons) ? r.m.mons : []));
+  const cnt = s => months.filter(x => x.s === s).length;
+  const waiting = brs.reduce((a, r) => a + (Number(r.m.wait) || 0), 0);
+  const used = rows.reduce((a, r) => a + (Number(r.bytes) || 0), 0);
+  const archCount = rows.filter(r => (!pick || r.owner === pick) && parseMeta(r.meta).arch).length;
+  const owners = [...new Set(rows.map(r => r.owner))].sort((a, b) => String(names[a] || a).localeCompare(String(names[b] || b)));
+  const stCls = m => (m.ok ? 's-on' : /exception/i.test(m.status || '') ? 's-wait' : /^Needs/.test(m.status || '') ? 's-off' : 's-wait');
+  const pills = m => (Array.isArray(m.mons) && m.mons.length ? m.mons.map(x => `<span class="tag ${x.s === 'ok' ? 't-admin' : x.s === 'ex' ? 't-super_admin' : 't-user'}" title="${esc(monLabel(x.k) + ': ' + (x.s === 'ok' ? 'Completed' : x.s === 'ex' ? 'Completed with exceptions' : 'In progress'))}">${esc(monLabel(x.k))}</span>`).join('') : '<span class="none">No full month yet</span>');
+  const body = items.map(r => {
+    const m = r.m, isB = r.type !== 'clr';
+    return `<tr><td><b>${esc(names[r.owner] || r.owner)}</b><small class="num">Oracle no. ${esc(r.owner)}</small></td>
+<td><b>${esc(m.name || 'Untitled reconciliation')}</b><small>${isB ? 'Bank reconciliation' : 'Ledger reconciliation'}${[m.bank, m.acct && 'No. ' + m.acct].filter(Boolean).map(x => ' · ' + esc(x)).join('')}</small>${m.arch ? `<small><span class="tag t-user">Archived</span> ${esc(m.arch.reason || '')}</small>` : ''}</td>
+<td>${esc(m.span || '')}${isB ? `<div style="margin-top:4px">${pills(m)}</div>` : ''}</td>
+<td><span class="${stCls(m)}">${esc(m.status || '')}</span></td>
+<td class="num" style="text-align:right">${isB && m.diff != null ? `<span class="${m.diff ? 's-wait' : 's-on'}">${esc(naira(m.diff))}</span><small>${esc(monLabel(m.last))}</small>` : ''}</td>
+<td class="num" style="text-align:right">${isB && m.wait != null ? (m.wait ? `<span class="s-wait">${Number(m.wait).toLocaleString()}</span>` : '<span class="s-on">None</span>') : ''}</td>
+<td class="num">${esc(when(r.updated_at))}<small>${esc(mb(Number(r.bytes) || 0))}</small></td></tr>`;
+  }).join('');
+  const card = (n, t, cl) => `<div><b class="${cl}" style="font-size:24px;display:block">${Number(n).toLocaleString()}</b>${t}</div>`;
+  const storage = dbBytes ? `The database is using ${mb(dbBytes)} of about ${mb(FREE_PLAN_BYTES)} on the free plan (${Math.round(dbBytes / FREE_PLAN_BYTES * 100)}%).`
+    : `Saved reconciliations take ${mb(used)}. The free plan holds about ${mb(FREE_PLAN_BYTES)} in all.`;
+  return shell('Reconciliations', who, `<h1>All reconciliations</h1>
+<p class="lead">Every officer's saved reconciliations, newest first. ${storage}</p>
+<form class="card" method="get" action="/reconciliations" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;padding:16px 20px">
+<div style="flex:1 1 240px"><label for="fo">Officer</label><select id="fo" name="o" onchange="this.form.submit()"><option value="">All officers</option>${owners.map(o => `<option value="${esc(o)}"${o === pick ? ' selected' : ''}>${esc((names[o] || o) + ' · ' + o)}</option>`).join('')}</select></div>
+<label style="display:flex;gap:8px;align-items:center;font-weight:600;margin:0 0 12px"><input type="checkbox" name="arch" value="1" style="width:auto;min-height:0" onchange="this.form.submit()"${showArch ? ' checked' : ''}> Include archived (${archCount})</label>
+<noscript><button class="btn q" type="submit">Show</button></noscript></form>
+<div class="roles" style="grid-template-columns:repeat(4,minmax(0,1fr))">${card(cnt('ok'), 'Months completed', 's-on')}${card(cnt('ex'), 'Completed with exceptions', 's-wait')}${card(cnt('ip'), 'Months in progress', 's-wait')}${card(waiting, 'Items waiting for a decision', 's-off')}</div>
+<section class="card"><h2>${items.length} reconciliation${items.length === 1 ? '' : 's'}</h2><p class="sub">Figures are as each officer last saved them. Amounts are the latest month's difference.</p>
+${items.length ? `<div class="tw"><table><thead><tr><th>Officer</th><th>Account</th><th>Periods and months</th><th>Status</th><th style="text-align:right">Latest difference</th><th style="text-align:right">Waiting</th><th>Last saved</th></tr></thead><tbody>${body}</tbody></table></div>` : '<p class="none">Nothing saved yet. Reconciliations appear here once officers have opened the suite after this update.</p>'}</section>`);
+}
+
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', ...NOSTORE } });
 const wantsPage = request => request.method === 'GET' && (request.headers.get('accept') || '').includes('text/html');
 // Forms on this site only: a page on another site cannot post to it in an officer's name
@@ -703,13 +846,13 @@ export default async function middleware(request) {
 
   const cfg = settings();
   if (!cfg) return notConfigured();
-  if (request.method === 'POST' && crossSite(request, url)) return new Response('Request refused', { status: 403, headers: NOSTORE });
+  if (request.method !== 'GET' && request.method !== 'HEAD' && crossSite(request, url)) return new Response('Request refused', { status: 403, headers: NOSTORE });
 
   try {
     return await route(cfg, request, url, path);
   } catch (e) {
     console.error('brs-auth', e && e.message);
-    if (wantsPage(request) || request.method === 'POST') return unavailable();
+    if (!path.startsWith('/api/') && (wantsPage(request) || request.method === 'POST')) return unavailable();
     return json({ error: 'unavailable' }, 503);
   }
 }
@@ -744,7 +887,7 @@ async function route(cfg, request, url, path) {
 
   if (path === '/auth/me') {
     if (!who) return json({ signedIn: false }, 401);
-    return json({ signedIn: true, username: who.username, oracle: who.username, name: who.name, role: who.role, roleLabel: ROLES[who.role], canManageUsers: isAdmin(who), mustChange: who.mustChange });
+    return json({ signedIn: true, username: who.username, oracle: who.username, name: who.name, role: who.role, roleLabel: ROLES[who.role], canManageUsers: isAdmin(who), canSeeAll: who.role === 'super_admin', serverSave: !!cfg.db, mustChange: who.mustChange });
   }
 
   if (!who) {
@@ -769,6 +912,15 @@ async function route(cfg, request, url, path) {
   if (who.mustChange) {
     if (wantsPage(request)) return Response.redirect(new URL('/account', url), 303);
     return new Response('Choose your password first', { status: 403, headers: NOSTORE });
+  }
+
+  if (path === '/api/recon' || path.startsWith('/api/recon/')) return reconApi(cfg, who, request, url, path);
+
+  if (path === '/reconciliations') {
+    if (who.role !== 'super_admin') {
+      return shell('Reconciliations', who, `<h1>All reconciliations</h1><p class="msg err" role="alert">${ic('alert')}<span>Only super admins can see every officer's reconciliations. Your own are on the <a href="/">home page</a>.</span></p>`, 403);
+    }
+    return dashboardPage(cfg, who, url);
   }
 
   if (path === '/users') {

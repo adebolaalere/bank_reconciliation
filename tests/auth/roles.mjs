@@ -127,7 +127,8 @@ for(const [label,user,pw,w] of [['admin','200100','ada new password 1',1440],['u
   if(new URL(p.url()).pathname==='/account'){await p.screenshot({path:SHOT+label+'-first.png',fullPage:true});
     await p.fill('#c0',pw);await p.fill('#c1','tunde password one');await p.fill('#c2','tunde password one');await p.click('button.btn');await p.waitForLoadState();await p.waitForTimeout(800)}
   const links=await p.$eval('#home .whoL',n=>[...n.querySelectorAll('a')].filter(a=>!a.hidden).map(a=>a.textContent).join('|'));
-  ok(label+': sidebar links',label.startsWith('admin')?links==='My account|Users':links==='My account',links);
+  // 200100 was made a super admin above, so they also get the dashboard link
+  ok(label+': sidebar links',label.startsWith('admin')?links==='My account|Users|All reconciliations':links==='My account',links);
   await p.screenshot({path:SHOT+label+'-home.png'});
   if(label.startsWith('admin')){await p.click('#home .whoL a[href="/users"]');await p.waitForLoadState();await p.locator('details.mg').first().evaluate(d=>d.open=true);await p.screenshot({path:SHOT+label+'-users.png',fullPage:true})}
   await p.goto(B+'/account');await p.screenshot({path:SHOT+label+'-account.png',fullPage:true});
