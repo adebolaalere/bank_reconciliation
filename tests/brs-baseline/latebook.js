@@ -1,6 +1,8 @@
 #!/usr/bin/env node
-// An updated Oracle cashbook after months are completed: lines posted later but dated in a completed month go into the
-// first month that is not completed, keep their Oracle date, and are matched there. Completed months do not change.
+// An updated Oracle cashbook or bank statement after months are completed: a new line dated in a completed month goes
+// in on its own date, and that month (with every later completed month it changes) is reopened, the reason naming the
+// new lines. The officer checks it and completes it again; the first completed version is kept.
+// Also: lines put into a later month by the earlier rule (x.late) go back on their own dates when the work is opened.
 // Synthetic data only (account 0000000000).   node latebook.js
 'use strict';
 const H = require('./lib/harness');
@@ -44,7 +46,6 @@ const ok = (name, c, info) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 
     await page.click('#goBrs'); await page.waitForTimeout(120);
     await ev(() => { window.__BRS.S.officer = 'Test Officer A'; const e = document.getElementById('iAcct'); e.value = '0000000000'; e.dispatchEvent(new Event('change', { bubbles: true })); });
   }
-  // Upload window: paste, press Use (go) or Add; for a replacement, read the summary and confirm it
   async function imp(side, text, how = 'go') {
     await ev(s => document.querySelector(s === 'bank' ? '#upBank' : '#upBook').click(), side);
     await page.waitForTimeout(60);
@@ -55,7 +56,7 @@ const ok = (name, c, info) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 
     let ask = '';
     if (await ev(() => !!document.getElementById('replGo'))) { ask = await page.innerText('#impChk'); await ev(() => document.getElementById('replGo').click()); await page.waitForTimeout(250); }
     const open = await ev(() => document.getElementById('ov').classList.contains('show'));
-    const r = { ask, toast: await page.textContent('#toast'), open, chk: open ? await page.innerText('#impChk') : '' };
+    const r = { ask, toast: await page.textContent('#toast'), open };
     if (open) await ev(() => document.getElementById('ov').classList.remove('show'));
     return r;
   }
@@ -63,12 +64,15 @@ const ok = (name, c, info) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 
     for (let i = 0; i < 20; i++) { const ss = await S('B.api.suggestions()'); if (!ss.length) break; let a = false; for (const s of ss) { const r = await ev(id => window.__BRS.api.confirm(id, {}), s.id); if (r.ok) { a = true; break; } } if (!a) break; }
     await ev(() => window.__BRS.render());
   };
-  const state = () => S(`{lock:Object.fromEntries(Object.entries(S.lock||{}).map(([m,L])=>[m,{fp:L.fp,same:L.fp===fpOf(m),v:L.v}])),
+  const again = m => ev(m => { const e = completeAgain(m); window.__BRS.render(); return e; }, m);
+  const state = () => S(`{lock:Object.fromEntries(Object.entries(S.lock||{}).map(([m,L])=>[m,{fp:L.fp,v:L.v}])),
+    reopen:Object.fromEntries(Object.entries(S.reopen||{}).map(([m,r])=>[m,r.reason])),hist:(S.lockHist||[]).map(h=>h.k+' v'+h.v),
     st:Object.fromEntries(B.months().map(m=>[m,B.api.status(m).status])),
-    fig:Object.fromEntries(B.months().map(m=>{const R=B.recon0(m);return[m,{lc:R.lc,end:(Object.values(S.codes||{})[0]||{}).ends?.[m],diff:R.diff,open:R.sch.map(s=>s.items.length).join(',')}]})),
-    late:S.book.filter(x=>x.late).map(x=>({date:x.date,amt:x.amt,d:x.late.d,k:x.late.k,desc:x.desc,g:x.g,with:x.g?S.bank.filter(b=>b.g===x.g).map(b=>b.date+' '+b.amt):[]})),
-    nbook:S.book.filter(x=>!x.bf).length,reopen:Object.keys(S.reopen||{}),log:(S.log||[]).filter(e=>e.act==='late lines').map(e=>e.note)}`);
-  // January and February reconciled and completed; the direct credit of 18 February is outstanding (Direct Credits)
+    fig:Object.fromEntries(B.months().map(m=>{const R=B.recon0(m);return[m,{lc:R.lc,bank:R.actual,end:(Object.values(S.codes||{})[0]||{}).ends?.[m],diff:R.diff}]})),
+    late:S.bank.concat(S.book).filter(x=>x.late).length,nbook:S.book.filter(x=>!x.bf).length,nbank:S.bank.filter(x=>!x.bf).length,
+    line:d=>0,dates:S.bank.concat(S.book).filter(x=>!x.bf).map(x=>x.date+' '+x.amt+' '+(x.g?'M':'-')).join('|'),
+    log:(S.log||[]).filter(e=>e.act==='reopen').map(e=>e.rm+': '+e.reason)}`);
+  const has = (st, d, amt) => st.dates.split('|').some(t => t.startsWith(d + ' ' + amt + ' '));
   async function setup() {
     await fresh();
     await imp('book', oracle(BOOK1, OB, 'JAN-26 To FEB-26'));
@@ -79,43 +83,32 @@ const ok = (name, c, info) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 
     await ev(() => window.__BRS.render());
     return state();
   }
-
   for (const how of ['add', 'go']) {
-    const T = how === 'add' ? 'Add' : 'Replace';
+    const T = how === 'add' ? 'Cashbook Add' : 'Cashbook Replace';
     const s0 = await setup();
     ok(`${T}: setup has January and February completed`, s0.lock['2026-01'] && s0.lock['2026-02'] && /Completed/.test(s0.st['2026-02']), s0);
     const r = await imp('book', oracle(BOOK2, OB, 'JAN-26 To APR-26'), how);
     const s1 = await state();
-    ok(`${T}: the update is accepted (no completed month to reopen)`, s1.nbook === BOOK2.length && !s1.reopen.length && !/Not done|reason/i.test(r.toast), { r, n: s1.nbook });
-    if (how === 'go') ok(`${T}: the replacement summary says completed months are unchanged and names the moved lines`, !/would change|reopen/i.test(r.ask) && /completed month/i.test(r.ask), r.ask);
-    ok(`${T}: completed months keep their fingerprint, version and status`, ['2026-01', '2026-02'].every(m => s1.lock[m] && s1.lock[m].same && s1.lock[m].fp === s0.lock[m].fp && s1.lock[m].v === 1 && s1.st[m] === s0.st[m]), { s0: s0.lock, s1: s1.lock, st: s1.st });
-    ok(`${T}: completed months keep their figures`, ['2026-01', '2026-02'].every(m => JSON.stringify(s1.fig[m]) === JSON.stringify(s0.fig[m])), { s0: s0.fig, s1: s1.fig });
-    const L = Object.fromEntries(s1.late.map(x => [x.d, x]));
-    ok(`${T}: the two back-dated lines are moved to 1 March with their Oracle dates kept`, s1.late.length === 2 && L['2026-02-18']?.date === '2026-03-01' && L['2026-01-25']?.date === '2026-03-01' && L['2026-02-18'].k === '2026-02' && L['2026-01-25'].k === '2026-01', s1.late);
-    ok(`${T}: their details say so`, s1.late.every(x => /\[Oracle date \d\d-\w{3}-2026; posted after (January|February) 2026 was completed\]/.test(x.desc)), s1.late.map(x => x.desc));
-    ok(`${T}: the decision log records the moved lines`, s1.log.length === 1 && /1 dated January 2026 → March 2026; 1 dated February 2026 → March 2026/.test(s1.log[0]), s1.log);
-    if (how === 'add') ok(`${T}: the message after uploading names the moved lines`, /next open month: 1 dated January 2026 → March 2026/.test(r.toast), r.toast);
-    ok(`${T}: March cashbook balance agrees with the Oracle month-end`, s1.fig['2026-03'].lc === s1.fig['2026-03'].end && s1.fig['2026-03'].end === k(OB + 500 - 200 + 300 + 250 - 100 + 400 - 150), s1.fig['2026-03']);
-    ok(`${T}: January and February keep the month-end balances they were completed with`, s1.fig['2026-01'].end === k(OB + 300) && s1.fig['2026-02'].end === k(OB + 600), s1.fig);
-    // The bank statement for March and April follows: the moved lines are matched in March
+    ok(`${T}: the update is accepted without asking for a reason`, s1.nbook === BOOK2.length && !/Not done|Give the reason/i.test(r.toast), { r, n: s1.nbook });
+    if (how === 'go') ok(`${T}: the replacement summary says January and February reopen, and why`, /January 2026, February 2026 are completed and protected, and would change\. Confirming reopens them: the updated Oracle cashbook has 2 new lines dated in January 2026 and February 2026/.test(r.ask), r.ask);
+    else ok(`${T}: the message after uploading says January and February are reopened`, /reopened January 2026 and February 2026: new lines are dated in completed months/.test(r.toast), r.toast);
+    ok(`${T}: the late lines are on their own dates`, s1.late === 0 && has(s1, '2026-02-18', 25000) && has(s1, '2026-01-25', -10000), s1.dates);
+    ok(`${T}: January and February are reopened, the reason naming the new lines; version 1 of each is kept`, !s1.lock['2026-01'] && !s1.lock['2026-02'] && /2 new lines dated in January 2026 and February 2026/.test(s1.reopen['2026-01'] || '') && s1.hist.join() === '2026-01 v1,2026-02 v1', s1);
+    ok(`${T}: the reopened months take the new report's month-end balances`, s1.fig['2026-01'].end === k(OB + 300 - 100) && s1.fig['2026-02'].end === k(OB + 600 - 100 + 250) && s1.fig['2026-02'].lc === s1.fig['2026-02'].end, s1.fig);
     await imp('bank', bankCSV([...BANK1, ...BANK2], OB), 'add');
     await settleAll();
     const s2 = await state();
-    const L2 = Object.fromEntries(s2.late.map(x => [x.d, x]));
-    ok(`${T}: the late receipt is matched with the bank credit outstanding since February`, L2['2026-02-18']?.g && L2['2026-02-18'].with.join() === '2026-02-18 25000', s2.late);
-    ok(`${T}: the late payment is matched with the cheque presented in April`, L2['2026-01-25']?.g && L2['2026-01-25'].with.join() === '2026-04-02 -10000', s2.late);
-    ok(`${T}: completed months are still unchanged after matching`, ['2026-01', '2026-02'].every(m => s2.lock[m]?.same && s2.lock[m].fp === s0.lock[m].fp), s2.lock);
-    ok(`${T}: March and April reconcile (difference 0)`, s2.fig['2026-03'].diff === 0 && s2.fig['2026-04'].diff === 0, s2.fig);
-    // Uploading the same report again changes nothing: the moved lines are recognised by their Oracle date
-    const r3 = await imp('book', oracle(BOOK2, OB, 'JAN-26 To APR-26'), how);
+    ok(`${T}: the late receipt is matched with the February bank credit`, s2.dates.split('|').filter(t => /^2026-02-18 25000 M/.test(t)).length === 2, s2.dates);
+    ok(`${T}: February now reconciles with nothing outstanding from the receipt`, s2.fig['2026-02'].diff === 0 && s2.fig['2026-01'].diff === 0, s2.fig);
+    const e1 = await again('2026-01'), e2 = await again('2026-02');
     const s3 = await state();
-    ok(`${T} again: the same report adds nothing and moves nothing`, s3.nbook === BOOK2.length && s3.late.length === 2 && s3.log.length === 1 && s3.late.every(x => x.g) && !s3.reopen.length, { toast: r3.toast, ask: r3.ask.slice(-400), n: s3.nbook, late: s3.late, log: s3.log });
+    ok(`${T}: January and February are completed again (version 2)`, !e1 && !e2 && s3.lock['2026-01']?.v === 2 && s3.lock['2026-02']?.v === 2 && !Object.keys(s3.reopen).length, { e1, e2, lock: s3.lock, reopen: s3.reopen });
+    const r4 = await imp('book', oracle(BOOK2, OB, 'JAN-26 To APR-26'), how);
+    const s4 = await state();
+    ok(`${T} again: the same report changes nothing and reopens nothing`, s4.nbook === BOOK2.length && !Object.keys(s4.reopen).length && s4.lock['2026-02']?.v === 2 && s4.lock['2026-02'].fp === s3.lock['2026-02'].fp, { toast: r4.toast, ask: r4.ask.slice(-300), s4 });
   }
 
   // ---------- The same for an updated bank statement
-  // Cashbook Jan-Apr; bank statement Jan-Feb, then an updated one where the bank shows two lines dated in the
-  // completed months that were not on the first statement: a lodgement credited on 18 February (in the cashbook on
-  // 16 February) and a bank charge of 28 January. Every running balance after 28 January changes.
   const CB = [...BOOK1, ['2026-02-16', 'Receipt No: INF 8 LODGEMENT E', 'L005', 250], ['2026-03-04', 'Receipt No: INF 3 LODGEMENT C', 'L003', 400]];
   const BK1 = BANK1.filter(r => r[2] !== 'T900');
   const BLATE = [['2026-01-28', 'SMS ALERT CHARGES', 'X01', -50], ['2026-02-18', 'LODGEMENT E', 'L005', 250]];
@@ -130,40 +123,35 @@ const ok = (name, c, info) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 
     await ev(() => window.__BRS.render());
     return state();
   }
-  const bstate = () => S(`{late:S.bank.filter(x=>x.late).map(x=>({date:x.date,amt:x.amt,d:x.late.d,k:x.late.k,desc:x.desc,g:x.g,bal:x.bal,cls:x.cls,with:x.g?S.book.filter(b=>b.g===x.g).map(b=>b.date+' '+b.amt):[]})),nbank:S.bank.filter(x=>!x.bf).length,
-    act:Object.fromEntries(B.months().map(m=>[m,B.recon0(m).actual]))}`);
   for (const how of ['add', 'go']) {
     const T = 'Bank ' + (how === 'add' ? 'Add' : 'Replace');
     const s0 = await setupB();
     ok(`${T}: setup has January and February completed`, s0.lock['2026-01'] && s0.lock['2026-02'] && !s0.lock['2026-03'], s0);
     const r = await imp('bank', bankCSV(BK2, OB), how);
-    const s1 = await state(), b1 = await bstate();
-    ok(`${T}: the update is accepted (no completed month to reopen)`, b1.nbank === BK2.length && !s1.reopen.length && !/Not done|reason/i.test(r.toast), { r, n: b1.nbank });
-    if (how === 'go') ok(`${T}: the replacement summary says completed months stay as they are`, !/would change|reopen/i.test(r.ask) && /completed month/i.test(r.ask), r.ask);
-    ok(`${T}: completed months keep their fingerprint, version, status and figures (bank balance included)`, ['2026-01', '2026-02'].every(m => s1.lock[m] && s1.lock[m].same && s1.lock[m].fp === s0.lock[m].fp && s1.lock[m].v === 1 && s1.st[m] === s0.st[m] && JSON.stringify(s1.fig[m]) === JSON.stringify(s0.fig[m])), { s0: s0.fig, s1: s1.fig, lock: s1.lock });
-    const L = Object.fromEntries(b1.late.map(x => [x.d, x]));
-    ok(`${T}: the two late bank lines go to 1 March, with their bank dates in their details`, b1.late.length === 2 && L['2026-01-28']?.date === '2026-03-01' && L['2026-02-18']?.date === '2026-03-01' && b1.late.every(x => /\[Bank date \d\d-\w{3}-2026; on the statement after (January|February) 2026 was completed\]/.test(x.desc) && x.bal == null), b1.late);
-    ok(`${T}: the decision log records them`, s1.log.length === 1 && /1 dated January 2026 → March 2026; 1 dated February 2026 → March 2026/.test(s1.log[0]), s1.log);
-    ok(`${T}: the March bank balance is the statement's (printed running balance at 4 March)`, b1.act['2026-03'] === k(OB + 500 - 200 + 300 - 50 + 250 + 400), b1.act);
+    const s1 = await state();
+    ok(`${T}: the update is accepted; January and February are reopened, the reason naming the bank lines`, s1.nbank === BK2.length && !s1.lock['2026-01'] && !s1.lock['2026-02'] && /updated bank statement has 2 new lines dated in January 2026 and February 2026/.test(s1.reopen['2026-02'] || ''), { r, s1 });
+    ok(`${T}: the late bank lines are on their own dates and the bank balances are the statement's`, has(s1, '2026-01-28', -5000) && has(s1, '2026-02-18', 25000) && s1.fig['2026-01'].bank === k(OB + 300 - 50) && s1.fig['2026-02'].bank === k(OB + 600 - 50 + 250), s1);
     await settleAll();
-    const ch = await S(`S.bank.find(x=>x.late&&x.late.d==='2026-01-28').id`);
+    const ch = await S(`S.bank.find(x=>x.date==='2026-01-28').id`);
     await ev(id => window.__BRS.api.classify(id, 4, { reason: 'bank charge' }), ch);
     await ev(() => window.__BRS.render());
-    const s2 = await state(), b2 = await bstate();
-    const L2 = Object.fromEntries(b2.late.map(x => [x.d, x]));
-    ok(`${T}: the late credit is matched with the lodgement outstanding since February`, L2['2026-02-18']?.g && L2['2026-02-18'].with.join() === '2026-02-16 25000', b2.late);
-    ok(`${T}: completed months still unchanged; March reconciles once the charge is classified`, ['2026-01', '2026-02'].every(m => s2.lock[m]?.same && s2.lock[m].fp === s0.lock[m].fp) && s2.fig['2026-03'].diff === 0, { lock: s2.lock, mar: s2.fig['2026-03'] });
-    const r3 = await imp('bank', bankCSV(BK2, OB), how);
-    const s3 = await state(), b3 = await bstate();
-    ok(`${T} again: the same statement adds nothing and moves nothing`, b3.nbank === BK2.length && b3.late.length === 2 && s3.log.length === 1 && b3.late.every(x => x.bal == null) && !s3.reopen.length && s3.fig['2026-03'].diff === 0, { toast: r3.toast, ask: r3.ask.slice(-300), b3, log: s3.log, mar: s3.fig['2026-03'] });
+    const s2 = await state();
+    ok(`${T}: the late credit is matched with the February lodgement; January and February reconcile`, s2.dates.split('|').some(t => /^2026-02-18 25000 M/.test(t)) && s2.fig['2026-01'].diff === 0 && s2.fig['2026-02'].diff === 0, s2.fig);
+    const e1 = await again('2026-01'), e2 = await again('2026-02'); const s3 = await state();
+    ok(`${T}: completed again as version 2`, !e1 && !e2 && s3.lock['2026-01']?.v === 2 && s3.lock['2026-02']?.v === 2, { e1, e2, s3: s3.lock });
   }
 
-  // A month whose only bank lines are moved ones: its bank balance is the last printed balance plus those lines
+  // ---------- Lines already put into a later month by the earlier rule go back when the work is opened
   {
-    await setupB();
-    await imp('bank', bankCSV([...BK1, ...BLATE].sort((a, b) => a[0] < b[0] ? -1 : 1), OB), 'add');
-    const b = await bstate();
-    ok('Bank: a month holding only moved lines shows the statement balance', b.act['2026-03'] === k(OB + 500 - 200 + 300 - 50 + 250), b.act);
+    await setup();
+    // As the earlier rule left it: the 18 February receipt of an updated report in March, marked with its Oracle date
+    await ev(() => { const S = window.__BRS.S; S.book.push({ id: 'zz1', date: '2026-03-01', desc: 'Receipt No: INF 9 TRF [Oracle date 18-Feb-2026; posted after February 2026 was completed]', ref: 'T900', amt: 25000, late: { d: '2026-02-18', desc: 'Receipt No: INF 9 TRF', k: '2026-02', to: '2026-03' } }); });
+    const id = await ev(async () => { const id = JSON.parse(localStorage.getItem('recon-ws')).cur; wsPut(id, structuredClone(window.__BRS.S)); flushSave(); await new Promise(r => setTimeout(r, 300)); await window.loadWS(id); window.__BRS.render(); return id; });
+    await page.waitForTimeout(600);
+    const s = await state(), t = await page.textContent('#toast');
+    ok('Opened: a moved line is back on its own date, its details as in the report', s.late === 0 && has(s, '2026-02-18', 25000) && await S(`!S.book.some(x=>/Oracle date/.test(x.desc))`), s.dates);
+    ok('Opened: February is reopened with the reason, and the officer is told', !s.lock['2026-02'] && /put back on their own dates in February 2026/.test(s.reopen['2026-02'] || '') && /February 2026 reopened/.test(t), { s, t });
+    ok('Opened: January stays completed', !!s.lock['2026-01'], s.lock);
   }
   ok('no page errors', !app.errors.length, app.errors);
   console.log(`\n${pass} passed, ${fail} failed`);

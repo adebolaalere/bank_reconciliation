@@ -1071,6 +1071,12 @@ const MV=6;let rematched=null;
 async function loadWS(id){flushSave();GOOD=null;const st=await wsGet(id);if(st&&st.type==='clr'){C=cMigrate(Object.assign(cEmpty(),st,{v:st.v||1}));curType='clr'}else{S=norm(st);curType='brs'}curId=id;WS.cur=id;LS.set('recon-ws',WS);undo=[];sel.clear();filt='open';
   // A reconciliation saved by an older version is not matched again: its matches and schedules stay exactly as they were
   if(curType==='brs'&&all().length&&(S.mv||0)<MV){const n=legacyKeep();S.mv=MV;undo=[];persist(S,summary());setTimeout(()=>toast(`Opened with the new review rules. Your matches are kept as they were${n?`, and ${n} open item${n>1?'s stay in their schedules':' stays in its schedule'}`:''}. Press Match again to look for suggestions.`,6000),400)}
+  // Lines put into a later month by the earlier rule for updated files go back on their own dates, and the completed
+  // months they are dated in are reopened (see lateBack)
+  if(curType==='brs'&&all().some(x=>x.late)){const ks=new Set([...lateBack(S.bank),...lateBack(S.book)]);
+    const byDate=a=>a.map((x,i)=>[x,i]).sort((p,q)=>p[0].date<q[0].date?-1:p[0].date>q[0].date?1:p[1]-q[1]).map(p=>p[0]);S.bank=byDate(S.bank);S.book=byDate(S.book);BYI=null;
+    const rk=lateReopen(new Set([...ks].filter(k=>S.lock&&S.lock[k])),`Lines from an updated file that had been put into a later month are put back on their own dates in ${monList(ks)}`);
+    undo=[];persist(S,summary());setTimeout(()=>toast(`Lines from an updated file are back on their own dates in ${monList(ks)}`+(rk.length?`; ${monList(new Set(rk))} reopened: check and complete ${rk.length>1?'each':'it'} again`:''),8000),400)}
   page=curType==='brs'&&all().length?'statement':'files';
   return curType}
 window.loadWS=loadWS;window.wsGet=wsGet;
@@ -2631,7 +2637,7 @@ function useLines(addTo,o){if(!parsed)return;o=o||{};
   // Show the newest month that has both files, so lines added for another month are seen straight away
   const ms0=S.mon;S.mon='';const nm=curMon(),ms=months(),span=ms.length>1?` · months now ${monName(ms[0])} to ${monName(ms[ms.length-1])}`:'';
   const r=res.r;undo=[];render();
-  toast(`${P.out.length} lines ${addTo?'added':'uploaded'}`+(res.dupN?` · ${res.dupN} already uploaded skipped (the files overlap ${fdy(res.ovl[0])} to ${fdy(res.ovl[1])})`:'')+(res.imp?` · ${res.imp.kept} unchanged lines kept their decisions`:'')+(res.late?` · dated in completed months, so put into the next open month: ${res.late}`:'')+span+(addTo&&ms0&&nm!==ms0?` · showing ${monName(nm)}`:'')+``+(imp==='book'&&multi()?` to code ${res.code||'(none)'}`:'')+(r?` · matched ${r.auto} automatically, ${r.sug} suggestion${r.sug===1?'':'s'} to review`:` · now upload the ${imp==='bank'?'Oracle cash book':'bank statement'}`));
+  toast(`${P.out.length} lines ${addTo?'added':'uploaded'}`+(res.dupN?` · ${res.dupN} already uploaded skipped (the files overlap ${fdy(res.ovl[0])} to ${fdy(res.ovl[1])})`:'')+(res.imp?` · ${res.imp.kept} unchanged lines kept their decisions`:'')+(res.reop&&res.reop.length?` · reopened ${monList(new Set(res.reop))}: new lines are dated in completed months; check and complete ${res.reop.length>1?'each':'it'} again`:'')+span+(addTo&&ms0&&nm!==ms0?` · showing ${monName(nm)}`:'')+``+(imp==='book'&&multi()?` to code ${res.code||'(none)'}`:'')+(r?` · matched ${r.auto} automatically, ${r.sug} suggestion${r.sug===1?'':'s'} to review`:` · now upload the ${imp==='bank'?'Oracle cash book':'bank statement'}`));
 }
 // The lines a file would replace (or be added to): the bank statement's, or the cashbook's (one code, or all of them)
 function oldLines(P,addTo){if(imp==='bank')return S.bank.filter(x=>!x.bf);
@@ -2652,21 +2658,18 @@ function tiePut(C,t,earlier,dry,code){const old=C.ties||[],gone=old.filter(x=>x.
   if(gone.length&&!dry){const e=tieChk(C,code,C.ties[C.ties.length-1]);
     logAdd({act:'oracle check',lines:`Oracle report, ${fdy(t.from)} to ${fdy(t.to)}`,note:`The check against the End Balance of the report added replaces the earlier check for the same period${gone.some(x=>{const g=tieEval(x,x.first&&C.lbSt&&C.lbSt.st==='entered'?C.lb:undefined);return g.st!=='ok'})?' (which had failed)':''}: ${e.st==='ok'?'it agrees':e.st==='held'?'the report agrees with its own End Balance, but the cashbook lines held for its dates do not match it (a line from the earlier upload is still there); replace the cashbook with the corrected report. The months it covers cannot be completed until then':'it does not agree; the months it covers cannot be completed until a report that agrees is uploaded'}`})}}
 // An updated Oracle report or bank statement can hold lines dated in a month already completed (posted later,
-// back-dated). Such a line is not put into that month: its statement stays exactly as completed. It goes into the
-// first month after its date that is not completed, keeps its own date and details in x.late, says so in its details,
-// and is matched there (for example against the line on the other side outstanding since that month). The balance
-// at the end of that month is the same whichever earlier date the line carries, so the month still agrees with the
-// report or statement. A moved bank line drops its printed running balance (kept in x.late.bal): that figure belongs
-// to its own date, not to the 1st of the month it goes into.
+// back-dated). Such a line goes in on its own date and the month it is dated in is reopened, with every later
+// completed month it changes; the reason names the new lines. Each month is then checked and completed again; its
+// completed version is kept for comparison.
+// (For a short while such lines were put into the first month that was not completed instead, marked in x.late.
+// lateBack puts them back on their own dates: lateOrig still compares them by those dates.)
 const lateOrig=x=>x.late?Object.assign({},x,{date:x.late.d,desc:x.late.desc}):x;
-const monAfter=k=>{let[y,m]=k.split('-').map(Number);if(++m>12){m=1;y++}return y+'-'+String(m).padStart(2,'0')};
-function lateMove(lines,bank){const L=S.lock||{};if(!Object.keys(L).length)return[];const out=[];
-  for(const x of lines){const k=x.date.slice(0,7);if(x.bf||x.late||!L[k])continue;let t=k;do t=monAfter(t);while(L[t]);
-    x.late={d:x.date,desc:x.desc,k,to:t};if(x.bal!=null){x.late.bal=x.bal;delete x.bal}x.date=t+'-01';x.desc=`${x.desc} [${bank?'Bank':'Oracle'} date ${fdy(x.late.d)}; ${bank?'on the statement':'posted'} after ${monName(k)} was completed]`;out.push(x)}
-  return out}
-// "2 dated February 2026 → March 2026; 1 dated January 2026 → March 2026"
-function lateTxt(moved){if(!moved.length)return'';const by={};for(const x of moved){const t=x.late.k+'>'+x.late.to;by[t]=(by[t]||0)+1}
-  return Object.entries(by).sort().map(([t,n])=>{const[a,b]=t.split('>');return`${n} dated ${monName(a)} → ${monName(b)}`}).join('; ')}
+function lateBack(lines){const ks=new Set();for(const x of lines)if(x.late){const L=x.late;x.date=L.d;x.desc=L.desc;if(L.bal!=null)x.bal=L.bal;delete x.late;ks.add(L.k)}return ks}
+// Months that are completed and would be reopened: the months new lines are dated in, and every completed month whose
+// figures the change alters
+function lateReopen(ks,why){const out=[];for(const k of Object.keys(S.lock||{}).sort())if(ks.has(k)||fpOf(k)!==S.lock[k].fp){reopenMonth(k,ks.has(k)?why:`${why}; ${monName(k)}'s figures change with them`);out.push(k)}return out}
+const monList=ks=>{const a=[...ks].sort().map(monName);return a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0]||''};
+const lateWhy=(n,ks,bank)=>`The updated ${bank?'bank statement':'Oracle cashbook'} has ${n} new line${n===1?'':'s'} dated in ${monList(ks)}, after ${ks.size===1?'it was':'they were'} completed`;
 function importCore(P,addTo,o){o=o||{};
   const pm=P.meta||{},code=imp==='book'?pCode():null;
   if(imp==='book')P.out.forEach(x=>x.code=code);
@@ -2702,13 +2705,12 @@ function importCore(P,addTo,o){o=o||{};
     gone=rep.filter(x=>!keepS.has(x));
     for(const g of new Set(gone.map(x=>x.g).filter(g=>g>0))){const G=S.groups[g];if(!G)continue;lost.push({g,how:G.how==='manual'?'manual':G.st==='ok'?'confirmed':'automatic',ids:all().filter(x=>x.g===g).map(x=>x.id)});unmatch(g)}
     const live=new Set(all());ins=[];nw=[];
-    P.out.forEach((n,i)=>{const x=pair[i];if(!x){ins.push(n);nw.push(n);return}kept++;
-      // the running balance of a line in a completed month, or of a line moved out of one, stays as it is
-      if(!x.late&&!(S.lock&&S.lock[x.date.slice(0,7)])){if(n.bal!=null)x.bal=n.bal;else delete x.bal}if(n.code!=null)x.code=n.code;ins.push(x);
+    P.out.forEach((n,i)=>{const x=pair[i];if(!x){ins.push(n);nw.push(n);return}kept++;if(n.bal!=null)x.bal=n.bal;else delete x.bal;if(n.code!=null)x.code=n.code;ins.push(x);
       for(const r of rep)if(r.splitOf===x.id&&live.has(r))ins.push(r)})}
   const earlier=addTo&&old.length&&lo(P.out)<lo(old),later=!addTo||!old.length||hi(P.out)>=hi(old);
-  // New cashbook lines dated in a completed month go into the first month after it that is not completed
-  const moved=lateMove(nw,imp==='bank');
+  // New lines dated in a completed month: that month is reopened (below, once the lines are in)
+  const late=nw.filter(x=>!x.bf&&S.lock&&S.lock[x.date.slice(0,7)]),lateK=new Set(late.map(x=>x.date.slice(0,7)));
+  let newEnds=null;
   const by=officer(),at=new Date().toISOString();
   if(imp==='bank'){
     S.bank=addTo?S.bank.concat(P.out):S.bank.filter(x=>x.bf).concat(ins);const B=S.bmeta=addTo?S.bmeta||{}:{};
@@ -2727,7 +2729,7 @@ function importCore(P,addTo,o){o=o||{};
     else S.book=addTo?S.book.concat(P.out):S.book.filter(x=>x.bf||x.code!==code).concat(ins);
     const C=(!addTo||!S.codes[code])?(S.codes[code]={lb:0,ends:{}}):S.codes[code],newC=!old.length||!addTo;
     for(const k of['acct','acctDesc','cur'])if(pm[k])C[k==='acctDesc'?'name':k]=pm[k];
-    if(pm.ends){const was=Object.assign({},(prev&&prev.ends)||{},C.ends||{});C.ends=Object.assign(C.ends||{},pm.ends);for(const k of Object.keys(S.lock||{}))if(was[k]!=null)C.ends[k]=was[k]}
+    if(pm.ends){newEnds=pm.ends;const was=Object.assign({},(prev&&prev.ends)||{},C.ends||{});C.ends=Object.assign(C.ends||{},pm.ends);for(const k of Object.keys(S.lock||{}))if(was[k]!=null)C.ends[k]=was[k]}
     if(newC||earlier){
       if(pm.begin!==undefined){C.begin=pm.begin;C.lb=pm.begin;C.lbSt={st:'file'}}
       else if(prev&&prev.lbSt&&prev.lbSt.st==='entered'&&!addTo){C.lb=prev.lb;C.lbSt=prev.lbSt}
@@ -2738,11 +2740,16 @@ function importCore(P,addTo,o){o=o||{};
     if(P.tie){if(newC)C.ties=[Object.assign({},P.tie,{first:true})];else tiePut(C,P.tie,!!earlier,o.dry,code)}else if(newC)delete C.ties;
     if(pm.cur)S.cur=pm.cur}
   // Lines are kept in date order (files added in any order); lines on the same date keep their order in the file
-  if(addTo||moved.length){const byDate=a=>a.map((x,i)=>[x,i]).sort((p,q)=>p[0].date<q[0].date?-1:p[0].date>q[0].date?1:p[1]-q[1]).map(p=>p[0]);if(imp==='bank')S.bank=byDate(S.bank);else S.book=byDate(S.book)}
-  if(moved.length&&!o.dry)logAdd({act:'late lines',lines:`${moved.length} ${imp==='bank'?'bank statement':'cashbook'} line${moved.length===1?'':'s'}`,note:`Lines in the updated ${imp==='bank'?'bank statement':'Oracle report'} dated in a completed month were not put into that month (its statement stays as completed). They go into the first month that is not completed, keep their ${imp==='bank'?'bank':'Oracle'} date in their details, and are matched there: ${lateTxt(moved)}.`})
+  // Lines put into a later month by the earlier rule go back on their own dates too
+  {const ks=lateBack(imp==='bank'?S.bank:S.book);for(const k of ks)if(S.lock&&S.lock[k])lateK.add(k)}
+  {const byDate=a=>a.map((x,i)=>[x,i]).sort((p,q)=>p[0].date<q[0].date?-1:p[0].date>q[0].date?1:p[1]-q[1]).map(p=>p[0]);if(imp==='bank')S.bank=byDate(S.bank);else S.book=byDate(S.book)}
   BYI=null;
   // Matching runs again; the officer's confirmed and manual matches are kept
   const r=S.bank.length&&S.book.length?reconcile(true):null;
+  // Completed months that new lines are dated in are reopened, with every later completed month the change alters; a
+  // reopened month takes the new report's Oracle month-end balance
+  const why=lateK.size?lateWhy(late.length,lateK,imp==='bank'):'',reop=lateK.size&&!o.dry?lateReopen(lateK,why):[];
+  if(newEnds&&reop.length){const C=S.codes[code];if(C)for(const k of reop)if(newEnds[k]!=null)C.ends[k]=newEnds[k]}
   let I=null;
   if(B0){const B1=impState([]),gs=new Set(Object.keys(S.groups).map(Number)),live=new Map(all().map(x=>[x.id,x]));
     const dk=B0.dec.filter(d=>gs.has(d.g)),cl=B0.cls.filter(c=>live.has(c.id)&&live.get(c.id).cls===c.cls),isX=c=>typeof c.cls==='string';
@@ -2750,9 +2757,9 @@ function importCore(P,addTo,o){o=o||{};
     I={file:imp==='bank'?'Bank statement':'Oracle cashbook'+(multi()?' (code '+(code||'none')+')':''),from0:lo(rep),to0:hi(rep),n0:rep.length,from1:lo(P.out),to1:hi(P.out),n1:P.out.length,kept,gone:gone.length,added:P.out.length-kept,
       conf:[B0.dec.filter(d=>d.how==='confirmed').length,dk.filter(d=>d.how==='confirmed').length],man:[B0.dec.filter(d=>d.how==='manual').length,dk.filter(d=>d.how==='manual').length],
       cls:[B0.cls.filter(c=>!isX(c)).length,cl.filter(c=>!isX(c)).length],exc:[B0.cls.filter(isX).length,cl.filter(isX).length],lost:lost.filter(l=>l.how!=='automatic'),ch,
-      locked:lock0.filter(k=>S.lock&&S.lock[k]&&fpOf(k)!==S.lock[k].fp),late:lateTxt(moved)}}
+      locked:lock0.filter(k=>S.lock&&S.lock[k]&&fpOf(k)!==S.lock[k].fp),lateK:[...lateK],lateWhy:why,lateOnly:!!lateK.size&&!gone.some(x=>lock0.includes(lateOrig(x).date.slice(0,7)))}}
   if(I&&!o.dry)logAdd({act:'replace file',lines:I.file,note:impTxt(I),reason:o.reason||''});
-  return{r,dupN,ovl,code,imp:I,late:lateTxt(moved)};
+  return{r,dupN,ovl,code,imp:I,reop};
 }
 const impTxt=I=>`${I.file} for ${fdy(I.from0)} to ${fdy(I.to0)} (${I.n0} lines) replaced by a file for ${fdy(I.from1)} to ${fdy(I.to1)} (${I.n1} lines): ${I.kept} lines unchanged kept their decisions, ${I.gone} no longer in the file, ${I.added} new. `+
   `Confirmed matches kept ${I.conf[1]} of ${I.conf[0]}; manual matches kept ${I.man[1]} of ${I.man[0]}; classified items kept ${I.cls[1]} of ${I.cls[0]}; exceptions kept ${I.exc[1]} of ${I.exc[0]}.`+
@@ -2769,15 +2776,14 @@ function replAsk(){const keep=S,u=undo.length,P=structuredClone({out:parsed.out,
     li(`Confirmed matches: ${I.conf[1]} of ${I.conf[0]} kept. Manual matches: ${I.man[1]} of ${I.man[0]} kept. Classified items: ${I.cls[1]} of ${I.cls[0]} kept. Exceptions: ${I.exc[1]} of ${I.exc[0]} kept.`)+
     (I.lost.length?li(`To review again (a line in them changed or was removed): ${esc(I.lost.map(l=>'M'+l.g+' ('+l.how+')').join(', '))}.`):'')+
     I.ch.map(c=>li(`${esc(monName(c.k))}: ${esc(c.st0)}${c.st0!==c.st1?' → <b>'+esc(c.st1)+'</b>':' (unchanged)'}; outstanding items ${c.out0}${c.out1!==c.out0?' → '+c.out1:''}.`)).join('')+
-    (I.late?li(`New lines dated in a completed month go into the first month that is not completed, with their own date in their details; the completed months stay as they are: ${esc(I.late)}.`):'')+
-    (L.length?li(`<b class="bad">${esc(L.map(monName).join(', '))} ${L.length>1?'are':'is'} completed and protected, and would change. Confirming reopens ${L.length>1?'them':'it'}; give the reason below.</b>`):'')+
-    `</ul><input type="text" id="replWhy" placeholder="Reason for replacing the file${L.length?' (required: it reopens a completed month)':' (optional)'}"><span class="tools" style="padding:6px 0 0"><button class="pri" id="replGo">Confirm replacement</button><button id="replNo">Keep the current file</button></span></div>`};
+    (L.length?li(`<b class="bad">${esc(L.map(monName).join(', '))} ${L.length>1?'are':'is'} completed and protected, and would change. Confirming reopens ${L.length>1?'them':'it'}`+(I.lateOnly?`: ${esc(I.lateWhy.replace(/^The updated/,'the updated'))}. Check and complete ${L.length>1?'each':'it'} again afterwards.`:'; give the reason below.')+'</b>'):'')+
+    `</ul><input type="text" id="replWhy" placeholder="Reason for replacing the file${L.length&&!I.lateOnly?' (required: it reopens a completed month)':' (optional)'}"><span class="tools" style="padding:6px 0 0"><button class="pri" id="replGo">Confirm replacement</button><button id="replNo">Keep the current file</button></span></div>`};
   impChk();$('impChk').scrollIntoView({block:'nearest'})}
 $('impChk').addEventListener('click',e=>{
   if(e.target.id==='replNo'){replPend=null;impChk();return}
   if(e.target.id!=='replGo'||!replPend)return;const why=($('replWhy').value||'').trim(),L=replPend.I.locked||[];
-  if(L.length&&!why){toast('Give the reason: confirming reopens '+L.map(monName).join(', '),5000);$('replWhy').focus();return}
-  replPend=null;useLines(false,{confirmed:true,reason:why,reopen:L})});
+  const I=replPend.I;if(L.length&&!why&&!I.lateOnly){toast('Give the reason: confirming reopens '+L.map(monName).join(', '),5000);$('replWhy').focus();return}
+  replPend=null;useLines(false,{confirmed:true,reason:why||(I.lateOnly?I.lateWhy:''),reopen:L})});
 // ===== Review panels =====
 const LOGACT={confirm:'Confirmed',reject:'Rejected',classify:'Classified',unclassify:'Classification removed',manual:'Manually matched',trim:'Corrected a match made by hand',keepmanual:'Kept a match made by hand',unmatch:'Unmatched','unmatch all':'Unmatched everything','bring forward':'Brought forward',upgrade:'Opened with new rules',undo:'Undo',undone:'Undid a decision','replace file':'File replaced',reopen:'Month reopened','month completed':'Month completed and protected','late lines':'Late lines put into the next open month','opening balance':'Opening balance entered','account check':'Bank account check','account number':'Account number changed'};
 // Undo one decision from the decision log, if nothing has changed its lines since. The entry stays in the log, marked
