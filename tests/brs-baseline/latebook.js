@@ -152,6 +152,7 @@ const ok = (name, c, info) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 
     ok('Opened: a moved line is back on its own date, its details as in the report', s.late === 0 && has(s, '2026-02-18', 25000) && await S(`!S.book.some(x=>/Oracle date/.test(x.desc))`), s.dates);
     ok('Opened: February is reopened with the reason, and the officer is told', !s.lock['2026-02'] && /put back on their own dates in February 2026/.test(s.reopen['2026-02'] || '') && /February 2026 reopened/.test(t), { s, t });
     ok('Opened: January stays completed', !!s.lock['2026-01'], s.lock);
+    ok('Opened: matching runs again, so the receipt is matched with the February bank credit (classified as a Direct Credit before)', s.dates.split('|').filter(t => /^2026-02-18 25000 M/.test(t)).length === 2 || await S(`B.api.suggestions().some(g=>g.book.includes('zz1'))`), s.dates);
   }
   ok('no page errors', !app.errors.length, app.errors);
   console.log(`\n${pass} passed, ${fail} failed`);

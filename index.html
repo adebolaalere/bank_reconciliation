@@ -1075,6 +1075,8 @@ async function loadWS(id){flushSave();GOOD=null;const st=await wsGet(id);if(st&&
   // months they are dated in are reopened (see lateBack)
   if(curType==='brs'&&all().some(x=>x.late)){const ks=new Set([...lateBack(S.bank),...lateBack(S.book)]);
     const byDate=a=>a.map((x,i)=>[x,i]).sort((p,q)=>p[0].date<q[0].date?-1:p[0].date>q[0].date?1:p[1]-q[1]).map(p=>p[0]);S.bank=byDate(S.bank);S.book=byDate(S.book);BYI=null;
+    // matched again on their own dates (the officer's confirmed and manual matches are kept)
+    if(S.bank.length&&S.book.length)reconcile(true);
     const rk=lateReopen(new Set([...ks].filter(k=>S.lock&&S.lock[k])),`Lines from an updated file that had been put into a later month are put back on their own dates in ${monList(ks)}`);
     undo=[];persist(S,summary());setTimeout(()=>toast(`Lines from an updated file are back on their own dates in ${monList(ks)}`+(rk.length?`; ${monList(new Set(rk))} reopened: check and complete ${rk.length>1?'each':'it'} again`:''),8000),400)}
   page=curType==='brs'&&all().length?'statement':'files';
