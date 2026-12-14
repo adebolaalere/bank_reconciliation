@@ -37,7 +37,8 @@ const ok = (name, c, info) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 
 
 (async () => {
   const app = await H.launch(), page = app.page;
-  page.on('dialog', d => d.accept());
+  let dlgNo = false, dlgMsg = '';
+  page.on('dialog', d => { dlgMsg = d.message(); dlgNo ? d.dismiss() : d.accept(); });
   const ev = (f, a) => page.evaluate(f, a);
   const S = f => page.evaluate(`(()=>{const B=window.__BRS,S=B.S;return (${f})})()`);
   async function fresh() {
@@ -153,6 +154,90 @@ const ok = (name, c, info) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 
     ok('Opened: February is reopened with the reason, and the officer is told', !s.lock['2026-02'] && /put back on their own dates in February 2026/.test(s.reopen['2026-02'] || '') && /February 2026 reopened/.test(t), { s, t });
     ok('Opened: January stays completed', !!s.lock['2026-01'], s.lock);
     ok('Opened: matching runs again, so the receipt is matched with the February bank credit (classified as a Direct Credit before)', s.dates.split('|').filter(t => /^2026-02-18 25000 M/.test(t)).length === 2 || await S(`B.api.suggestions().some(g=>g.book.includes('zz1'))`), s.dates);
+  }
+
+  // ---------- Matching two lines that are both dated in a completed month, while working in a later month
+  {
+    await fresh();
+    const bk = [...BOOK1, ['2026-02-25', 'Receipt No: INF 7 MISC RECEIPT', 'R777', 250]];
+    await imp('book', oracle(bk, OB, 'JAN-26 To FEB-26'));
+    await imp('bank', bankCSV(BANK1, OB));
+    // the officer did not take the suggested pair in February and left both lines outstanding
+    for (const sg of await S(`B.api.suggestions().filter(g=>g.book.some(id=>S.book.find(x=>x.id===id).date==='2026-02-25'))`)) await ev(id => window.__BRS.api.reject(id, {}), sg.id);
+    await settleAll();
+    const ids = await S(`({b:S.bank.find(x=>x.date==='2026-02-18').id,l:S.book.find(x=>x.date==='2026-02-25').id})`);
+    await ev(i => { window.__BRS.api.classify(i.b, 5, { reason: 'x' }); window.__BRS.api.classify(i.l, 2, { reason: 'x' }); window.__BRS.render(); }, ids);
+    const s0 = await state(), f0 = await S(`JSON.stringify(B.recon0('2026-02').sch.map(s=>s.items.map(x=>x.id)))`);
+    ok('Late match: setup has February completed with both lines outstanding', s0.lock['2026-02'] && f0.includes(ids.b) && f0.includes(ids.l), { s0, f0 });
+    await ev(() => { window.__BRS.S.mon = '2026-03'; document.querySelector('[data-page="statement"]').click(); });
+    await page.waitForTimeout(150);
+    for (const id of [ids.b, ids.l]) { const c = await page.$(`input[data-sel="${id}"]`); if (!c) { await ev(() => { window.__BRS.S.mon = '2026-02'; window.__BRS.render(); }); } }
+    for (const id of [ids.b, ids.l]) await ev(id => { const c = document.querySelector(`input[data-sel="${id}"]`); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); }, id);
+    await page.waitForTimeout(100);
+    await ev(() => document.getElementById('match').click());
+    await page.waitForTimeout(150);
+    const t = await page.textContent('#toast'), s1 = await state();
+    const g = await S(`(()=>{const x=S.bank.find(r=>r.id===${JSON.stringify(ids.b)});return x.g?Object.assign({g:x.g},S.groups[x.g]):null})()`);
+    const f1 = await S(`JSON.stringify(B.recon0('2026-02').sch.map(s=>s.items.map(x=>x.id)))`), m1 = await S(`JSON.stringify(B.recon0('2026-03').sch.map(s=>s.items.map(x=>x.id)))`);
+    ok('Late match: the match is made, not refused', g && /Matched as M/.test(t) && !/Not done/.test(t), { t, g });
+    ok('Late match: it counts from March 2026, the first month not completed', g && g.eff === '2026-03-01', g);
+    ok('Late match: February stays as completed (same fingerprint, both lines still outstanding there)', s1.lock['2026-02'] && s1.lock['2026-02'].fp === s0.lock['2026-02'].fp && f1 === f0, { f0, f1, lock: s1.lock });
+    ok('Late match: from March the two lines are cleared', !m1.includes(ids.b) && !m1.includes(ids.l), m1);
+    await ev(() => document.getElementById('rerun').click()); await page.waitForTimeout(200);
+    const s2 = await state();
+    ok('Late match: Match again keeps it and February is still unchanged', s2.lock['2026-02']?.fp === s0.lock['2026-02'].fp && await S(`!!S.bank.find(r=>r.id===${JSON.stringify(ids.b)}).g`), s2.lock);
+  }
+
+  // ---------- Matching in a reopened month lines that a later completed month still lists as outstanding
+  {
+    await fresh();
+    const bk = [...BOOK1, ['2026-02-25', 'Receipt No: INF 7 MISC RECEIPT', 'R777', 250], ['2026-03-04', 'Receipt No: INF 3 LODGEMENT C', 'L003', 400]];
+    await imp('book', oracle(bk, OB, 'JAN-26 To MAR-26'));
+    await imp('bank', bankCSV([...BANK1, ['2026-03-04', 'LODGEMENT C', 'L003', 400]], OB));
+    for (const sg of await S(`B.api.suggestions().filter(g=>g.book.some(id=>S.book.find(x=>x.id===id).date==='2026-02-25'))`)) await ev(id => window.__BRS.api.reject(id, {}), sg.id);
+    await settleAll();
+    const ids = await S(`({b:S.bank.find(x=>x.date==='2026-02-18').id,l:S.book.find(x=>x.date==='2026-02-25').id})`);
+    await ev(i => { window.__BRS.api.classify(i.b, 5, { reason: 'x' }); window.__BRS.api.classify(i.l, 2, { reason: 'x' }); window.__BRS.render(); }, ids);
+    await ev(() => { reopenMonth('2026-02', 'checking February again'); window.__BRS.render(); });
+    const s0 = await state();
+    ok('Match, later month completed: setup has February reopened, January and March completed', !s0.lock['2026-02'] && s0.lock['2026-01'] && s0.lock['2026-03'], s0);
+    const tick = async () => { await ev(() => { window.__BRS.S.mon = '2026-02'; document.querySelector('[data-page="statement"]').click(); }); await page.waitForTimeout(100);
+      for (const id of [ids.b, ids.l]) await ev(id => { const c = document.querySelector(`input[data-sel="${id}"]`); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); }, id);
+      await ev(() => document.getElementById('match').click()); await page.waitForTimeout(150); };
+    dlgNo = true; dlgMsg = ''; await tick(); dlgNo = false;
+    const s1 = await state();
+    ok('Match, later month completed: the officer is asked, naming March; saying no changes nothing', /outstanding in March 2026, already completed\. Matching reopens it/.test(dlgMsg) && s1.lock['2026-03']?.fp === s0.lock['2026-03'].fp && !(await S(`S.bank.find(r=>r.id===${JSON.stringify(ids.b)}).g`)), { dlgMsg, s1 });
+    await ev(() => window.__BRS.S.mon = '2026-02'); dlgMsg = ''; await tick();
+    const s2 = await state(), t = await page.textContent('#toast');
+    const g = await S(`(()=>{const x=S.bank.find(r=>r.id===${JSON.stringify(ids.b)});return x.g?Object.assign({g:x.g},S.groups[x.g]):null})()`);
+    ok('Match, later month completed: saying yes matches the lines in February and reopens March with the reason', g && !g.eff && /Matched as M/.test(t) && !s2.lock['2026-03'] && /A match made in February 2026 clears 2 lines that were outstanding in March 2026/.test(s2.reopen['2026-03'] || '') && s2.lock['2026-01']?.fp === s0.lock['2026-01'].fp, { t, g, s2 });
+    ok('Match, later month completed: February and March reconcile, and can be completed again', s2.fig['2026-02'].diff === 0 && s2.fig['2026-03'].diff === 0 && !(await again('2026-02')) && !(await again('2026-03')), s2.fig);
+  }
+
+  // ---------- Match again finds a new pair that completed months list as outstanding: a suggestion, not refused
+  {
+    await fresh();
+    const bk = [...BOOK1, ['2026-02-18', 'TRF FROM IGR COLLECTION T900', 'T900', 250], ['2026-03-04', 'Receipt No: INF 3 LODGEMENT C', 'L003', 400]];
+    await imp('book', oracle(bk, OB, 'JAN-26 To MAR-26'));
+    await imp('bank', bankCSV([...BANK1, ['2026-03-04', 'LODGEMENT C', 'L003', 400]], OB));
+    // as left by earlier work: February and March reopened, the pair unmatched and filed in schedules, March completed again
+    await settleAll();
+    await ev(() => { const S = window.__BRS.S; reopenMonth('2026-02', 'checking'); reopenMonth('2026-03', 'checking');
+      const x = S.bank.find(r => r.date === '2026-02-18'), y = S.book.find(r => r.date === '2026-02-18'); if (x.g) unmatch(x.g);
+      window.__BRS.api.classify(x.id, 5, { reason: 'x' }); window.__BRS.api.classify(y.id, 2, { reason: 'x' }); S.sugs = []; window.__BRS.render(); completeAgain('2026-03'); window.__BRS.render(); });
+    const s0 = await state();
+    ok('Match again: setup has the pair open, February reopened, January and March completed', !(await S(`S.bank.find(r=>r.date==='2026-02-18').g`)) && s0.lock['2026-01'] && !s0.lock['2026-02'] && s0.lock['2026-03'], s0);
+    await ev(() => document.getElementById('rerun').click()); await page.waitForTimeout(200);
+    const s1 = await state(), t = await page.textContent('#toast');
+    const sg = await S(`B.api.suggestions().filter(g=>g.bank.some(id=>S.bank.find(x=>x.id===id).date==='2026-02-18'))`);
+    ok('Match again: completed months stay as they were and nothing is refused', ['2026-01', '2026-03'].every(m => s0.lock[m] && s1.lock[m]?.fp === s0.lock[m].fp) && !/Not done/.test(t), { t, s0: s0.lock, s1: s1.lock });
+    ok('Match again: the new pair is offered as a suggestion that says why', sg.length === 1 && sg[0].why.some(w => /completed month/.test(w)), sg);
+    dlgMsg = '';
+    const res = await ev(id => window.__BRS.api.confirm(id, {}), sg[0].id);
+    ok('Match again: confirming it without agreeing to reopen is refused with the month named', !res.ok && /March 2026/.test(res.why) && res.hits.join() === '2026-03', res);
+    const res2 = await ev(id => { const r = window.__BRS.api.confirm(id, { reopenOk: true }); window.__BRS.render(); return r; }, sg[0].id);
+    const s2 = await state();
+    ok('Match again: confirming it after agreeing reopens March with the reason and makes the match', res2.ok && !s2.lock['2026-03'] && /A match made in February 2026 clears 2 lines that were outstanding in March 2026/.test(s2.reopen['2026-03'] || '') && s2.lock['2026-01']?.fp === s0.lock['2026-01'].fp, { res2, s2 });
   }
   ok('no page errors', !app.errors.length, app.errors);
   console.log(`\n${pass} passed, ${fail} failed`);

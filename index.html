@@ -1441,7 +1441,17 @@ async function sheetText(f){await load(XLIB);const wb=XLSX.read(new Uint8Array(a
   return XLSX.utils.sheet_to_csv(ws,{rawNumbers:false})}
 
 
-function group(b,l,how){const g=S.next++;S.groups[g]={how,n:b.length+l.length};[...b,...l].forEach(r=>r.g=g);return g}
+// A match whose lines are all dated in a completed month (open there when it was completed) counts from the first
+// month after them that is not completed (G.eff): the completed month keeps showing them as outstanding, as it was
+// completed, and the match clears them from then on
+function effOf(lines){if(!S.lock||!lines.length)return null;let t=lines.reduce((a,x)=>x.date>a?x.date:a,'').slice(0,7);if(!S.lock[t])return null;do t=shiftMon(t,1);while(S.lock[t]);return t+'-01'}
+// Completed months after that which a new match would change: its lines are outstanding in each of them, so their
+// schedules lose the lines. The officer is asked, and those months are reopened with the reason.
+function matchHits(lines){if(!S.lock||!lines.length)return[];const m=(effOf(lines)||lines.reduce((a,x)=>x.date>a?x.date:a,'')).slice(0,7);return Object.keys(S.lock).filter(k=>k>=m).sort()}
+const hitAsk=(hit,n)=>`This match clears ${n} lines that are outstanding in ${monList(new Set(hit))}, already completed. Matching reopens ${hit.length>1?'them':'it'}: check and complete ${hit.length>1?'each':'it'} again afterwards. Match and reopen?`;
+function hitReopen(hit,lines){const m=(effOf(lines)||lines.reduce((a,x)=>x.date>a?x.date:a,'')).slice(0,7);
+  for(const k of hit)reopenMonth(k,`A match made in ${monName(m)} clears ${lines.length} lines that were outstanding in ${monName(k)} when it was completed`)}
+function group(b,l,how){const g=S.next++,eff=how==='manual'||how==='confirmed'?effOf([...b,...l]):null;S.groups[g]={how,n:b.length+l.length};if(eff)S.groups[g].eff=eff;[...b,...l].forEach(r=>r.g=g);return g}
 function unmatch(g){const G=S.groups[g];all().forEach(r=>{if(r.g===g)r.g=0});delete S.groups[g];if(G&&G.split)unsplit(G.split)}
 // A confirmed part settlement or net-of-charge pair split one line in two; unmatching it puts the line back together
 function unsplit(sp){const x=byId(sp.id),r=byId(sp.rid);if(!x||r&&r.g>0)return;x.amt=sp.amt;if(r)for(const k of['bank','book']){const i=S[k].indexOf(r);if(i>=0)S[k].splice(i,1)}BYI=null;undo=[]}
@@ -1770,12 +1780,24 @@ function reconcile(keepManual){
   S.mv=MV;snap();BYI=null;
   // The officer's own work (manual matches and confirmed suggestions) is kept when asked; everything else is worked out again
   const drop=Object.keys(S.groups).map(Number).filter(g=>!(keepManual&&(S.groups[g].how==='manual'||S.groups[g].st==='ok')));
+  // the lines of each match before matching again: an automatic match that is new and would change a completed month
+  // is offered as a suggestion instead (the officer decides, and is asked about reopening)
+  const was=new Map(),wasL=new Set();if(S.lock&&Object.keys(S.lock).length){const m={};for(const a of[S.bank,S.book])for(const x of a)if(x.g>0){(m[x.g]=m[x.g]||[]).push(x.id);wasL.add(x.id)}for(const k in m)was.set(idKey(m[k]),S.groups[k]&&S.groups[k].eff||null)}
   if(drop.length){const D=new Set(drop),sp=drop.map(g=>S.groups[g].split).filter(Boolean);for(const a of[S.bank,S.book])for(const r of a)if(D.has(r.g))r.g=0;for(const g of drop)delete S.groups[g];sp.forEach(unsplit)}
   S.sugs=[];S.rej=S.rej||{};
   const tol=S.win??6,res={auto:0,sug:0,one:0,bat:0,late:0,ko:0,net:0};
   const nb=all().filter(x=>!x.bf);let first=Infinity;for(const x of nb){const v=mi(x.date);if(v<first)first=v}
   try{hyKO(res);hyOne(tol,first,res);hyBatch(tol,res);hyChg(res);hyLump();hyNet(tol,res)}
   finally{for(const a of[S.bank,S.book])for(const r of a)if(r.g<0)r.g=0}
+  if(was.size||S.lock&&Object.keys(S.lock).length){const m={};for(const a of[S.bank,S.book])for(const x of a)if(x.g>0&&S.groups[x.g]&&S.groups[x.g].how!=='manual'&&S.groups[x.g].how!=='confirmed')(m[x.g]=m[x.g]||[]).push(x);
+    for(const g in m){const L=m[g],key=idKey(L.map(x=>x.id));
+      // the same match as before keeps the month it counted from
+      if(was.has(key)){const e=was.get(key);if(e)S.groups[g].eff=e;continue}
+      // lines that were all matched before, paired differently (two identical lines swapped): nothing changes
+      if(L.every(x=>wasL.has(x.id)))continue;
+      if(!matchHits(L).length){const e=effOf(L);if(e)S.groups[g].eff=e;continue}const sc=S.groups[g].sc||SC.AUTO,how=S.groups[g].how;unmatch(+g);
+      const b=L.filter(x=>!inBook(x)),l=L.filter(x=>inBook(x));sugAdd(how==='rev'?'rev':how==='batch'?'batch':'one',b,l,sc,['the same transaction','matching it changes a completed month, so it is not made automatically']);res.one=Math.max(0,res.one-1)}
+    for(const a of[S.bank,S.book])for(const r of a)if(r.g<0)r.g=0}
   res.auto=res.one+res.ko;res.sug=S.sugs.length;return res;
 }
 function runMatch(keep){const r=reconcile(keep);render();toast(`Matched ${r.auto} automatically${r.ko?` (${r.ko} knock-off${r.ko>1?'s':''})`:''}. ${r.sug?`${r.sug} suggestion${r.sug>1?'s':''} to check on the Review page.`:'No suggestions to check.'} Unmatched lines wait for you to classify them on the Classify page.`)}
@@ -1880,7 +1902,7 @@ function sDecide(id,o,yes){
   let bank=s.bank,book=s.book,score=s.score;
   if(s.options){const p=s.options[o&&o.option!=null?o.option:-1];if(!p)return{ok:false,why:'Choose one of the options'};bank=p.bank;book=p.book;score=p.score}
   const b=bank.map(byId),l=book.map(byId);if([...b,...l].some(x=>!x||x.g))return{ok:false,why:'A line in it has been matched since'};
-  {const lk=lockHitMatch([...b,...l]);if(lk)return{ok:false,why:lockWhy(lk)}}
+  {const hit=matchHits([...b,...l]);if(hit.length){if(!(o&&o.reopenOk))return{ok:false,why:lockWhy(hit[0]),hits:hit,n:b.length+l.length};hitReopen(hit,[...b,...l])}}
   const sb=sum(b),sl=sum(l);if(b.length&&l.length&&sb&&sl&&Math.sign(sb)!==Math.sign(sl))return{ok:false,why:'The bank and cashbook sides go in opposite directions'};
   let split=null;
   if(s.split){const x=byId(s.split.id),bk=inBook(x),arr=bk?S.book:S.bank,r=Object.assign({},x,{id:x.id+'~r',amt:x.amt-s.split.part,g:0,splitOf:x.id});delete r.bal;delete r.cat;delete r.cls;
@@ -1985,7 +2007,7 @@ const noBank=k=>!!(k&&S.bank.length&&!cover(k).bank);
 const bankSpanTxt=()=>{const b=span(S.bank);return b?(b[0]===b[1]?monName(b[0]):monName(b[0])+' to '+monName(b[1])):''};
 let RC=null;
 // The latest date in each matched group, which is when its items cleared; worked out once per refresh
-function gMax(){if(RC&&RC.$g)return RC.$g;const g={};for(const a of[S.bank,S.book])for(const x of a)if(x.g&&!(g[x.g]>=x.date))g[x.g]=x.date;if(RC)RC.$g=g;return g}const SCAP=300,schAll=new Set();
+function gMax(){if(RC&&RC.$g)return RC.$g;const g={};for(const a of[S.bank,S.book])for(const x of a)if(x.g&&!(g[x.g]>=x.date))g[x.g]=x.date;for(const k in S.groups){const e=S.groups[k].eff;if(e&&g[k]&&e>g[k])g[k]=e}if(RC)RC.$g=g;return g}const SCAP=300,schAll=new Set();
 function recon(kk){const k0=kk||curMon();if(RC&&RC[k0])return RC[k0];const R=recon0(k0);if(RC)RC[k0]=R;return R}
 function recon0(kk){
   const k=kk||curMon(),E=k?monEnd(k):'9999-12-31',gmax=gMax();
@@ -2380,7 +2402,8 @@ $('match').onclick=()=>{const b=S.bank.filter(r=>sel.has(r.id)&&!r.g),l=S.book.f
   if(!ko&&sb&&sl&&Math.sign(sb)!==Math.sign(sl)){toast(`Not matched: the bank side is a ${sb>0?'credit':'debit'} and the cash book side a ${sl>0?'receipt':'payment'}, so they cannot be the same transaction.`,5000);return}
   const reason=$('mReason').value.trim();
   if(!ko&&sb!==sl&&!reason){toast(`The totals differ by ${mo(sb-sl)}. Enter the reason in the bar, then press Match with reason.`,5000);$('mReason').hidden=false;$('mReason').focus();return}
-  snap();const g=group(b,l,'manual');Object.assign(S.groups[g],{by:officer(),at:new Date().toISOString()},ko?{ko:true}:{},sb!==sl&&!ko?{reason}:{});
+  const hit=matchHits([...b,...l]);if(hit.length&&!confirm(hitAsk(hit,b.length+l.length)))return;
+  snap();if(hit.length)hitReopen(hit,[...b,...l]);const g=group(b,l,'manual');Object.assign(S.groups[g],{by:officer(),at:new Date().toISOString()},ko?{ko:true}:{},sb!==sl&&!ko?{reason}:{});
   logAdd({act:'manual',kind:ko?'rev':'',lines:idKey([...b,...l].map(r=>r.id)),u:{t:'grp',g,ids:[...b,...l].map(r=>r.id)},...(sb!==sl&&!ko?{reason,note:'totals differ by '+ab(sb-sl)}:{})});
   $('mReason').value='';sel.clear();render();toast(ko?`Knocked off as M${g}`:`Matched as M${g}`)};
 const koCache={};
@@ -2878,7 +2901,8 @@ $('lgList').addEventListener('click',e=>{const t=e.target.closest('[data-lgu]');
 $('rvList').addEventListener('click',e=>{const f=e.target.closest('[data-rvall]');if(f){rvAll=f.dataset.rvall==='1';render();return}const m=e.target.closest('[data-bm]');if(m){const[act,gs]=m.dataset.bm.split('|');toast(manFix(+gs,act,(document.querySelector(`[data-bmwhy="${gs}"]`)||{}).value),6000);return}
   const t=e.target.closest('[data-rv]');if(!t)return;const[act,id,o]=t.dataset.rv.split('|'),option=o===''?undefined:+o;
   snap();const why=(document.querySelector(`[data-rvwhy="${CSS.escape(id)}"]`)||{}).value||'';
-  const r=act==='ok'?BRSAPI.confirm(id,{option,reason:why}):BRSAPI.reject(id,{option,reason:why});
+  let r=act==='ok'?BRSAPI.confirm(id,{option,reason:why}):BRSAPI.reject(id,{option,reason:why});
+  if(!r.ok&&r.hits&&confirm(hitAsk(r.hits,r.n)))r=BRSAPI.confirm(id,{option,reason:why,reopenOk:true});
   if(!r.ok){undo.pop();toast(r.why);render();return}render();toast(act==='ok'?`Confirmed as M${r.group}`:'Rejected: it will not be suggested again')});
 $('clsList').addEventListener('click',e=>{const t=e.target.closest('[data-clsok]');if(!t)return;const id=t.dataset.clsok,v=(document.querySelector(`[data-clsv="${CSS.escape(id)}"]`)||{}).value;
   snap();const r=classify(id,v);if(!r.ok){undo.pop();toast(r.why);return}render()});
