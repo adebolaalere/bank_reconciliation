@@ -111,6 +111,60 @@ const ok = (name, c, info) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 
     const s3 = await state();
     ok(`${T} again: the same report adds nothing and moves nothing`, s3.nbook === BOOK2.length && s3.late.length === 2 && s3.log.length === 1 && s3.late.every(x => x.g) && !s3.reopen.length, { toast: r3.toast, ask: r3.ask.slice(-400), n: s3.nbook, late: s3.late, log: s3.log });
   }
+
+  // ---------- The same for an updated bank statement
+  // Cashbook Jan-Apr; bank statement Jan-Feb, then an updated one where the bank shows two lines dated in the
+  // completed months that were not on the first statement: a lodgement credited on 18 February (in the cashbook on
+  // 16 February) and a bank charge of 28 January. Every running balance after 28 January changes.
+  const CB = [...BOOK1, ['2026-02-16', 'Receipt No: INF 8 LODGEMENT E', 'L005', 250], ['2026-03-04', 'Receipt No: INF 3 LODGEMENT C', 'L003', 400]];
+  const BK1 = BANK1.filter(r => r[2] !== 'T900');
+  const BLATE = [['2026-01-28', 'SMS ALERT CHARGES', 'X01', -50], ['2026-02-18', 'LODGEMENT E', 'L005', 250]];
+  const BK2 = [...BK1, ...BLATE, ['2026-03-04', 'LODGEMENT C', 'L003', 400]].sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+  async function setupB() {
+    await fresh();
+    await imp('book', oracle(CB, OB, 'JAN-26 To MAR-26'));
+    await imp('bank', bankCSV(BK1, OB));
+    await settleAll();
+    const lod = await S(`S.book.find(x=>x.date==='2026-02-16').id`);
+    await ev(id => window.__BRS.api.classify(id, 2, { reason: 'lodged, not yet credited' }), lod);
+    await ev(() => window.__BRS.render());
+    return state();
+  }
+  const bstate = () => S(`{late:S.bank.filter(x=>x.late).map(x=>({date:x.date,amt:x.amt,d:x.late.d,k:x.late.k,desc:x.desc,g:x.g,bal:x.bal,cls:x.cls,with:x.g?S.book.filter(b=>b.g===x.g).map(b=>b.date+' '+b.amt):[]})),nbank:S.bank.filter(x=>!x.bf).length,
+    act:Object.fromEntries(B.months().map(m=>[m,B.recon0(m).actual]))}`);
+  for (const how of ['add', 'go']) {
+    const T = 'Bank ' + (how === 'add' ? 'Add' : 'Replace');
+    const s0 = await setupB();
+    ok(`${T}: setup has January and February completed`, s0.lock['2026-01'] && s0.lock['2026-02'] && !s0.lock['2026-03'], s0);
+    const r = await imp('bank', bankCSV(BK2, OB), how);
+    const s1 = await state(), b1 = await bstate();
+    ok(`${T}: the update is accepted (no completed month to reopen)`, b1.nbank === BK2.length && !s1.reopen.length && !/Not done|reason/i.test(r.toast), { r, n: b1.nbank });
+    if (how === 'go') ok(`${T}: the replacement summary says completed months stay as they are`, !/would change|reopen/i.test(r.ask) && /completed month/i.test(r.ask), r.ask);
+    ok(`${T}: completed months keep their fingerprint, version, status and figures (bank balance included)`, ['2026-01', '2026-02'].every(m => s1.lock[m] && s1.lock[m].same && s1.lock[m].fp === s0.lock[m].fp && s1.lock[m].v === 1 && s1.st[m] === s0.st[m] && JSON.stringify(s1.fig[m]) === JSON.stringify(s0.fig[m])), { s0: s0.fig, s1: s1.fig, lock: s1.lock });
+    const L = Object.fromEntries(b1.late.map(x => [x.d, x]));
+    ok(`${T}: the two late bank lines go to 1 March, with their bank dates in their details`, b1.late.length === 2 && L['2026-01-28']?.date === '2026-03-01' && L['2026-02-18']?.date === '2026-03-01' && b1.late.every(x => /\[Bank date \d\d-\w{3}-2026; on the statement after (January|February) 2026 was completed\]/.test(x.desc) && x.bal == null), b1.late);
+    ok(`${T}: the decision log records them`, s1.log.length === 1 && /1 dated January 2026 → March 2026; 1 dated February 2026 → March 2026/.test(s1.log[0]), s1.log);
+    ok(`${T}: the March bank balance is the statement's (printed running balance at 4 March)`, b1.act['2026-03'] === k(OB + 500 - 200 + 300 - 50 + 250 + 400), b1.act);
+    await settleAll();
+    const ch = await S(`S.bank.find(x=>x.late&&x.late.d==='2026-01-28').id`);
+    await ev(id => window.__BRS.api.classify(id, 4, { reason: 'bank charge' }), ch);
+    await ev(() => window.__BRS.render());
+    const s2 = await state(), b2 = await bstate();
+    const L2 = Object.fromEntries(b2.late.map(x => [x.d, x]));
+    ok(`${T}: the late credit is matched with the lodgement outstanding since February`, L2['2026-02-18']?.g && L2['2026-02-18'].with.join() === '2026-02-16 25000', b2.late);
+    ok(`${T}: completed months still unchanged; March reconciles once the charge is classified`, ['2026-01', '2026-02'].every(m => s2.lock[m]?.same && s2.lock[m].fp === s0.lock[m].fp) && s2.fig['2026-03'].diff === 0, { lock: s2.lock, mar: s2.fig['2026-03'] });
+    const r3 = await imp('bank', bankCSV(BK2, OB), how);
+    const s3 = await state(), b3 = await bstate();
+    ok(`${T} again: the same statement adds nothing and moves nothing`, b3.nbank === BK2.length && b3.late.length === 2 && s3.log.length === 1 && b3.late.every(x => x.bal == null) && !s3.reopen.length && s3.fig['2026-03'].diff === 0, { toast: r3.toast, ask: r3.ask.slice(-300), b3, log: s3.log, mar: s3.fig['2026-03'] });
+  }
+
+  // A month whose only bank lines are moved ones: its bank balance is the last printed balance plus those lines
+  {
+    await setupB();
+    await imp('bank', bankCSV([...BK1, ...BLATE].sort((a, b) => a[0] < b[0] ? -1 : 1), OB), 'add');
+    const b = await bstate();
+    ok('Bank: a month holding only moved lines shows the statement balance', b.act['2026-03'] === k(OB + 500 - 200 + 300 - 50 + 250), b.act);
+  }
   ok('no page errors', !app.errors.length, app.errors);
   console.log(`\n${pass} passed, ${fail} failed`);
   await app.close(); process.exit(fail ? 1 : 0);
