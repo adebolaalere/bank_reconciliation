@@ -1514,12 +1514,12 @@ function pairByDate(bank,book,win){
 // the details, with prefixes, spaces and leading zeros ignored; 15 for a shorter number), details 15 (two shared words,
 // abbreviations or initials such as MIN OF HLTH or LIRS; 10 for one; 5 when only the kinds of entry fit, such as a cheque
 // against a PV), dates 10 (within 14 days; 8 within a month, 5 two, 2 three) and entry type 10 (not a correcting entry).
-// A pair is matched automatically only when it scores 90 or more, is the best pair for both lines by at least 10 points,
+// A pair is matched automatically only when it scores 85 or more, is the best pair for both lines by at least 10 points,
 // has no conflicting references or months, and neither line is brought forward. Pairs of 65 or more are suggested to the
 // officer; where several lines fit almost equally well, the officer chooses. Batches, knock-offs, part settlements and
 // net-of-charge pairs are always suggestions. Nothing is paired outside the officer's month window, except that a
 // brought-forward item may be suggested against a line in the first two months after it.
-const SC={AMT:40,REF:25,REFW:15,AUTO:90,SUG:65,MARGIN:10,NETMAX:500000,NETPCT:0.01,LOOK:2,UNQ:15,UNQD:7,BLOW:66,BATN:14};
+const SC={AMT:40,REF:25,REFW:15,AUTO:85,SUG:65,MARGIN:10,NETMAX:500000,NETPCT:0.01,LOOK:2,UNQ:15,UNQD:7,BLOW:66,BATN:14};
 const HKIND={one:'One-to-one',choice:'Choose one',batch:'Batch',rev:'Knock-off',net:'Net of charges',partial:'Part settlement'};
 const STAT={ip:'In Progress',ok:'Completed',ex:'Completed with Exceptions'};
 // Document numbers in a line: every run of digits (two or more once leading zeros are dropped), and groups joined by

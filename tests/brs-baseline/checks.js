@@ -276,7 +276,10 @@ async function uiTests(page, hybrid) {
   rec('UI', 'T6d copying the same reconciliation twice does not duplicate', nCopy >= 0 && nCopy <= 3, `${nCopy} brought-forward items after two copies`);
 
   // T14 status of a balancing reconciliation with unreviewed items or pending suggestions (A2: wrong but balancing)
-  const a2 = scenarios.find(x => x.id.startsWith('A2'));
+  // A2 with the cheque numbers taken off the bank lines: two candidates of one amount linked by name only, so they wait
+  // as suggestions (with the numbers, the right pairs score 85 and are matched automatically)
+  const a20 = scenarios.find(x => x.id.startsWith('A2')), a2 = JSON.parse(JSON.stringify(a20));
+  a2.bank.forEach(x => { x.desc = x.desc.replace(/\d+/g, '').replace(/\s+/g, ' ').trim(); x.ref = ''; });
   await runScenario(page, a2, { noReview: true });
   const t14 = await page.evaluate(() => { const B = window.__BRS; return { summary: B.summary().status, month: B.api ? B.api.status('2026-01').status : null, pending: B.api ? B.api.suggestions().length : 0, diff: B.recon0('2026-01').diff } });
   rec('UI', 'T14 a zero-difference month with wrong or unconfirmed matches is not shown as Reconciled or Completed', !/^(Reconciled|Completed)$/.test(t14.summary) && t14.month !== 'Completed', JSON.stringify(t14));
@@ -346,7 +349,7 @@ async function uiTests(page, hybrid) {
       B.S = Object.assign(B.empty(), { info: {}, codes: { C1: { lb: 0, ends: {} } }, ob: 0, mv: 6, officer: 'Test Officer' });
       const S = B.S, mk = (r, bk) => ({ id: r[0], date: r[1], desc: r[2], ref: '', amt: k(r[3]), g: 0, ...(bk ? { code: 'C1' } : {}) });
       S.bank = [['B1', '2026-03-10', 'NIP TRANSFER PV 77 SUPPLIER', -150000], ['B2', '2026-03-31', 'INWARD TRF FROM MINISTRY', 298850], ['B3', '2026-04-20', 'INWARD TRF REFUND', 41000]].map(r => mk(r));
-      S.book = [['L1', '2026-03-01', 'PV 77 SUPPLIER', -150000], ['L2', '2026-04-02', 'Receiv Misc Rec 99 Receipt No: FMR', 298850], ['L3', '2026-04-24', 'Receiv Misc Rec 100', 41000]].map(r => mk(r, 1));
+      S.book = [['L1', '2026-03-01', 'PV 77 VENDOR', -150000], ['L2', '2026-04-02', 'Receiv Misc Rec 99 Receipt No: FMR', 298850], ['L3', '2026-04-24', 'Receiv Misc Rec 100', 41000]].map(r => mk(r, 1));
       B.reconcile(false); S.mon = '2026-03'; B.render(); await w();
       const o = { sugs: A.suggestions().length, status: document.querySelector('.stbox').innerText, tab: document.querySelector('#ptabs [data-page="matching"]').innerText };
       document.querySelector('[data-go="review"]').click(); await w();
