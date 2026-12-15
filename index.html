@@ -32,6 +32,13 @@ h3{font-size:19px}
 .lnk{background:none;border:0;padding:0;margin-left:4px;font:inherit;color:var(--sl);font-size:14px;text-decoration:underline;cursor:pointer;min-height:0;height:auto;line-height:inherit;vertical-align:baseline}
 @media print{.lnk{display:none}}
 #ptabs small .yr{opacity:.7}
+.msum{margin-top:16px;background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.msum .mh{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px}.msum h3{margin:0;font-size:17px}
+.msum .msc{margin-left:auto;display:flex;gap:4px}.msum .msc button{min-height:30px;padding:2px 10px;font-size:13px}.msum .msc button[aria-pressed=true]{background:var(--sl);color:#fff;border-color:var(--sl)}
+.msum .msbar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line);margin:10px 0 4px}.msum .msbar i{display:block;height:100%}
+.msum table{font-size:14px;margin-top:6px}.msum th,.msum td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}.msum th:first-child,.msum td:first-child{text-align:left}
+.msum tr.t td{font-weight:700}.msum tr.sub td:first-child{padding-left:1.6em}.msum .dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.msum td .lnk{font-size:13px}@media(max-width:560px){.msum th:last-child,.msum td:last-child{display:none}.msum .msc{margin-left:0}}@media print{.msum{display:none}}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
 .step{background:var(--pale);padding:16px;display:flex;flex-direction:column;gap:8px}
 .step .n{font-size:14px;color:var(--mute);font-weight:600}
@@ -805,6 +812,7 @@ body:has(#app:not([hidden])){background:var(--canvas)}
       <div class="row2"><button id="rerun" data-has>Match again</button><button id="smpB">Try with sample data</button></div>
     </div>
   </div>
+  <div data-pg="files" class="msum" id="msF" data-has></div>
   <details data-pg="files" class="adv bfb" id="bfBox"><summary>Brought forward items <span id="bfN"></span></summary>
     <details class="how"><summary>How it works</summary><p class="note">Open items from the reconciliation before your first upload, such as last December's unpresented payments. They stay on the schedules every month until they clear, and are kept out of the balances because the opening balances already include them.</p></details>
     <div class="tools"><select id="bfFrom" aria-label="Reconciliation to bring forward from"></select><button id="bfGet">Bring forward open items</button></div>
@@ -867,6 +875,7 @@ body:has(#app:not([hidden])){background:var(--canvas)}
 
 <section data-pg="matching manual" class="band" id="secM"><div class="wrap">
   <div class="sh" data-pg="matching"><h2>Review suggested matches</h2><span class="note">Matches the app is not sure about. Nothing is matched until you confirm it.</span></div>
+  <div data-pg="matching" class="msum" id="msM"></div>
   <details data-pg="matching" class="adv kob" id="rvBox" open><summary>To review <span id="rvN"></span></summary>
     <details class="how"><summary>How it works</summary><p class="note">A pair is matched automatically only when the amount, a reference and the other evidence agree, no other line fits nearly as well, and neither line is brought forward. Everything else waits here: batches, knock-offs, part settlements, net-of-charge pairs, brought-forward clearances, and pairs where several lines fit. Nothing below is matched until you confirm it, and a rejected suggestion is not offered again.</p></details>
     <div id="rvList"></div>
@@ -2079,6 +2088,30 @@ function side(key){
 // render(true): only the view changed (a tab, a tick, a filter), so nothing needs saving
 // A view-only refresh reuses the figures worked out at the last refresh (nothing they depend on has changed);
 // any other refresh works them out again
+// Matching summary: how many lines were matched automatically, through confirmed suggestions or by hand, and what is left out
+let msAll=false;
+const MSR=[['auto','Matched automatically','var(--g)'],['conf','Matched from suggestions you confirmed','color-mix(in srgb,var(--g) 55%,var(--bg))'],['man','Matched by hand','var(--sl)'],
+  ['pend','Waiting in suggestions to review','var(--a)','review','Review'],['unc','Not yet classified','var(--r)','classify','Classify'],['sch','Classified into the schedules','var(--n)','lists','Schedules'],['exc','Exceptions','var(--ink)','exceptions','Exceptions']];
+function matchCounts(k){const P=pendSet(),c={book:{},bank:{}};
+  for(const[side,L]of[['book',S.book],['bank',S.bank]]){const o=c[side];for(const r of MSR)o[r[0]]=0;o.all=0;
+    for(const x of L){if(!x.amt||k&&x.date.slice(0,7)!==k)continue;o.all++;const G=x.g>0&&S.groups[x.g];
+      if(G)o[G.how==='confirmed'?'conf':G.how==='manual'?'man':'auto']++;
+      else if(P.has(x.id))o.pend++;else if(typeof x.cls==='string')o.exc++;else if(typeof x.cls==='number')o.sch++;else o.unc++}}
+  return c}
+function msHTML(){const k=curMon(),sc=msAll?null:k,c=matchCounts(sc),tot=f=>c.book[f]+c.bank[f],all=c.book.all+c.bank.all;
+  const n=v=>v.toLocaleString(),pc=v=>all?Math.round(v*1000/all)/10+'%':'',matched=['auto','conf','man'].reduce((a,f)=>a+tot(f),0),left=all-matched;
+  const row=([f,t,col,to,lb],sub)=>`<tr${sub?' class="sub"':''}><td><span class="dot" style="background:${col}"></span>${t}${to&&tot(f)?' '+`<button class="lnk" data-go="${to}">${lb}</button>`:''}</td><td>${n(c.book[f])}</td><td>${n(c.bank[f])}</td><td>${n(tot(f))}</td><td>${pc(tot(f))}</td></tr>`;
+  return `<div class="mh"><h3>Matching summary</h3><span class="note" style="margin:0">${msAll?'All lines in this reconciliation':'Lines dated in '+monName(k)}: ${n(matched)} of ${n(all)} matched${all?' ('+pc(matched)+')':''}, ${n(left)} left out</span>
+<span class="msc" role="group" aria-label="Lines to count"><button data-ms="0" aria-pressed="${!msAll}">${monName(k)}</button><button data-ms="1" aria-pressed="${msAll}">All months</button></span></div>
+<div class="msbar" aria-hidden="true">${MSR.map(r=>tot(r[0])?`<i style="width:${tot(r[0])*100/all}%;background:${r[2]}" title="${r[1]}: ${n(tot(r[0]))}"></i>`:'').join('')}</div>
+<div class="scroll"><table><thead><tr><th></th><th>Cashbook</th><th>Bank</th><th>Total</th><th>Share</th></tr></thead><tbody>
+<tr class="t"><td>Matched</td><td>${n(c.book.all-c.book.pend-c.book.unc-c.book.sch-c.book.exc)}</td><td>${n(c.bank.all-c.bank.pend-c.bank.unc-c.bank.sch-c.bank.exc)}</td><td>${n(matched)}</td><td>${pc(matched)}</td></tr>
+${MSR.slice(0,3).map(r=>row(r,1)).join('')}
+<tr class="t"><td>Left out (not matched)</td><td>${n(c.book.all-c.book.auto-c.book.conf-c.book.man)}</td><td>${n(c.bank.all-c.bank.auto-c.bank.conf-c.bank.man)}</td><td>${n(left)}</td><td>${pc(left)}</td></tr>
+${MSR.slice(3).map(r=>row(r,1)).join('')}
+<tr class="t"><td>All lines</td><td>${n(c.book.all)}</td><td>${n(c.bank.all)}</td><td>${n(all)}</td><td></td></tr></tbody></table></div>
+<p class="note" style="margin:6px 0 0">A line matched with lines in another month is counted in the month of its own date. Lines left out that are classified go to the schedules as outstanding items.</p>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ms]');if(!b)return;msAll=b.dataset.ms==='1';render(true)});
 let QUIET=false,RCkeep=null;function render(q){RC=q&&RCkeep?RCkeep:{};QUIET=!!q;try{if(!q){lockGuard();autoLock()}render0()}finally{RCkeep=RC;RC=null;QUIET=false;if(!q){GOOD=S.lock&&Object.keys(S.lock).length&&!S.sample?structuredClone(S):null;GOODu=undo.length}}}
 // Completed months are protected (H2): after any change, a completed month whose figures or schedules would differ
 // from its completed version means the change is refused and everything is put back as it was before it. Reopening
@@ -2175,6 +2208,7 @@ function render0(){
 // Status line of the month on the statement page: provisional until every item is decided
 // Workspace header: account, month and status of the selected month (Task 7)
 function headRender(R){const I=S.info||{},has=S.bank.length&&S.book.length;
+  {const both=S.bank.length&&S.book.length&&R.k,on=page==='files'?'msF':page==='matching'?'msM':null;for(const id of['msF','msM']){const el=$(id);el.hidden=!both;if(!both||id!==on)continue;el.innerHTML=msHTML()}}
   if(has&&R.k){const Q0=statusOf(R.k);$('kBk').textContent=mo(R.lc);const nb=noBank(R.k);$('kBn').textContent=nb?'Not uploaded':mo(R.actual);$('kBn').classList.toggle('none',nb);$('kDf').textContent=nb?'—':R.diff?mo(R.diff):'Agrees';
     $('kDfBox').className='kp '+(nb?'':R.diff?'wa':'okk');{const t=Q0.status===STAT.ok?'st-ok':Q0.status===STAT.ex?'st-ex':(Q0.issues||[]).length?'st-err':'st-ip';$('mPickS').innerHTML=`<span class="${t}" aria-hidden="true"></span><b>${esc(monName(R.k))}</b>`}$('kSt').textContent=nb?'Needs bank statement':Q0.status+(Q0.locked?' · protected':'');$('kStBox').className='kp '+(Q0.status===STAT.ok?'okk':Q0.status===STAT.ex?'ex':'wa')}
   $('hAcct').textContent=I.name||'Bank reconciliation';
@@ -2219,7 +2253,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-reopen],[d
   if(t.dataset.ropgo){const k=t.dataset.ropgo,m=reopenMonth(k,($('ropWhy')||{}).value);if(m){toast(m,4000);return}reopenAsk=null;render();toast(`${monName(k)} reopened. Its completed version is kept; changes are recorded.`,5000);return}
   if(t.dataset.cagain){const k=t.dataset.cagain,m=completeAgain(k);render();toast(m||`${monName(k)} completed again and protected.`,5000)}});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(!t)return;const to=t.dataset.go;
-  if(to==='files'){page='files';render(true);scrollTo(0,0);return}
+  if(to==='files'||to==='lists'||to==='manual'){page=to;render(true);scrollTo(0,0);return}
   page=to==='review'?'matching':'schedules';if(to==='review')rvAll=false;render(true);
   const box=$(to==='review'?'rvBox':to==='classify'?'clsBox':'excBox');if(box){box.open=true;box.scrollIntoView({block:'start'})}});
 function bar(){
