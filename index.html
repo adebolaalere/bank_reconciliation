@@ -751,7 +751,7 @@ body:has(#app:not([hidden])){background:var(--canvas)}
   <div class="brand"><span class="mark" aria-hidden="true">RS</span><span><b>Reconciliation Suite</b><small>Bank and ledger reconciliation</small></span></div>
   <nav class="snl"><a href="#home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Dashboard</span></a></nav>
   <p class="snh">This reconciliation</p>
-  <nav class="ptabs" id="ptabs" aria-label="Steps"><button data-page="files">Upload</button><button data-page="matching">Review</button><button data-page="manual">Match</button><button data-page="schedules">Classify</button><button data-page="lists">Schedules</button><button data-page="statement">Statement</button><button data-page="history">History</button></nav>
+  <nav class="ptabs" id="ptabs" aria-label="Steps"><button data-page="files">Upload</button><button data-page="summary">Summary</button><button data-page="matching">Review</button><button data-page="manual">Match</button><button data-page="schedules">Classify</button><button data-page="lists">Schedules</button><button data-page="statement">Statement</button><button data-page="history">History</button></nav>
   <div class="snf"><form class="who" method="post" action="/logout" hidden><span class="whoN"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span><small>Signed in as</small><b></b></span></span><button type="submit">Sign out</button></form><nav class="whoL" aria-label="Account" hidden><a href="/account">My account</a><a href="/users" data-adm hidden>Users</a></nav><p class="priv"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Saved in this browser only. Nothing is sent to a server.</span></p><div class="thm" role="group" aria-label="Appearance"><button data-thm="light" title="Light" aria-label="Light">☀</button><button data-thm="" title="Follow the computer's setting" aria-label="Automatic">Auto</button><button data-thm="dark" title="Dark" aria-label="Dark">☾</button></div></div>
 </aside>
 <div class="amain">
@@ -812,7 +812,6 @@ body:has(#app:not([hidden])){background:var(--canvas)}
       <div class="row2"><button id="rerun" data-has>Match again</button><button id="smpB">Try with sample data</button></div>
     </div>
   </div>
-  <div data-pg="files" class="msum" id="msF" data-has></div>
   <details data-pg="files" class="adv bfb" id="bfBox"><summary>Brought forward items <span id="bfN"></span></summary>
     <details class="how"><summary>How it works</summary><p class="note">Open items from the reconciliation before your first upload, such as last December's unpresented payments. They stay on the schedules every month until they clear, and are kept out of the balances because the opening balances already include them.</p></details>
     <div class="tools"><select id="bfFrom" aria-label="Reconciliation to bring forward from"></select><button id="bfGet">Bring forward open items</button></div>
@@ -823,7 +822,7 @@ body:has(#app:not([hidden])){background:var(--canvas)}
   </details>
   <p data-pg="files" class="note" id="odd" hidden style="border-left:4px solid var(--red);padding:8px 12px;background:var(--pale);color:var(--ink)"><span id="oddT"></span> <button id="oddX">Remove these lines</button></p>
   <p data-pg="files" class="note" id="smp" hidden>You are looking at sample data for August to October 2026. Upload your own files to replace it, or press Start over.</p>
-  <div class="nxt" data-pg="files" data-has><span class="note">Step 1 of 6</span><button class="pri" data-next="matching">Next: review suggested matches →</button></div>
+  <div class="nxt" data-pg="files" data-has><span class="note">Step 1 of 7</span><button class="pri" data-next="summary">Next: matching summary →</button></div>
 </div></section>
 
 <section class="band" style="padding-top:0" id="secSt"><div class="wrap paper">
@@ -868,14 +867,16 @@ body:has(#app:not([hidden])){background:var(--canvas)}
   </details>
   <p data-pg="lists" class="note" id="schTip">Tick items in the schedules below that belong together, from any schedule, then press Match in the bar at the bottom. The bar shows the cashbook and bank totals of what you have ticked.</p>
   <div data-pg="lists" class="scheds" id="scheds"></div>
-  <div data-pg="schedules" class="nxt"><button data-next="manual">← Back to match</button><span class="note">Step 4 of 6</span><button class="pri" data-next="lists">Next: the schedules →</button></div>
-  <div data-pg="lists" class="nxt"><button data-next="schedules">← Back to classify</button><span class="note">Step 5 of 6</span><button class="pri" data-next="statement">Next: the statement →</button></div>
-  <div data-pg="statement" class="nxt"><button data-next="lists">← Back to schedules</button><span class="note">Step 6 of 6</span><button data-print>Print</button><button class="pri" data-xlgo>Download this month (Excel)</button></div>
+  <div data-pg="schedules" class="nxt"><button data-next="manual">← Back to match</button><span class="note">Step 5 of 7</span><button class="pri" data-next="lists">Next: the schedules →</button></div>
+  <div data-pg="lists" class="nxt"><button data-next="schedules">← Back to classify</button><span class="note">Step 6 of 7</span><button class="pri" data-next="statement">Next: the statement →</button></div>
+  <div data-pg="statement" class="nxt"><button data-next="lists">← Back to schedules</button><span class="note">Step 7 of 7</span><button data-print>Print</button><button class="pri" data-xlgo>Download this month (Excel)</button></div>
 </div></section>
 
-<section data-pg="matching manual" class="band" id="secM"><div class="wrap">
+<section data-pg="summary matching manual" class="band" id="secM"><div class="wrap">
+  <div class="sh" data-pg="summary"><h2>Matching summary</h2><span class="note">How many lines the app matched on its own, how many you matched, and how many are left out for you to review or classify.</span></div>
+  <div data-pg="summary" class="msum" id="msM"></div>
+  <div class="nxt" data-pg="summary"><button data-next="files">← Back to upload</button><span class="note">Step 2 of 7</span><button class="pri" data-next="matching">Next: review suggested matches →</button></div>
   <div class="sh" data-pg="matching"><h2>Review suggested matches</h2><span class="note">Matches the app is not sure about. Nothing is matched until you confirm it.</span></div>
-  <div data-pg="matching" class="msum" id="msM"></div>
   <details data-pg="matching" class="adv kob" id="rvBox" open><summary>To review <span id="rvN"></span></summary>
     <details class="how"><summary>How it works</summary><p class="note">A pair is matched automatically only when the amount, a reference and the other evidence agree, no other line fits nearly as well, and neither line is brought forward. Everything else waits here: batches, knock-offs, part settlements, net-of-charge pairs, brought-forward clearances, and pairs where several lines fit. Nothing below is matched until you confirm it, and a rejected suggestion is not offered again.</p></details>
     <div id="rvList"></div>
@@ -888,7 +889,7 @@ body:has(#app:not([hidden])){background:var(--canvas)}
     <details class="how"><summary>How it works</summary><p class="note">A cashbook line that equals a bank line plus or minus one or two smaller lines in the same period, such as a receipt booked net of bank commission and VAT. Nothing is matched until you confirm it.</p></details>
     <div id="cmList"></div>
   </details>
-  <div class="nxt" data-pg="matching"><button data-next="files">← Back to upload</button><span class="note">Step 2 of 6</span><button class="pri" data-next="manual">Next: match by hand →</button></div>
+  <div class="nxt" data-pg="matching"><button data-next="summary">← Back to summary</button><span class="note">Step 3 of 7</span><button class="pri" data-next="manual">Next: match by hand →</button></div>
   <div class="sh" data-pg="manual"><h2>Match by hand</h2><span class="note">Tick open lines on both sides that belong together, then press Match in the bar at the bottom.</span></div>
   <details data-pg="manual" class="how"><summary>How it works</summary><p class="note">Use By month to check one month at a time, or All months to see everything. Click open lines on both sides, then Match. Batches can be any number of lines. To knock off a cashbook entry against its reversal, click both lines (they must net to zero), then Knock off.</p></details>
   <div class="tools" data-pg="manual">
@@ -906,7 +907,7 @@ body:has(#app:not([hidden])){background:var(--canvas)}
     <div class="side"><div class="sh"><h3>Cash book</h3><small id="hl"></small></div><div class="rows" id="book"></div></div>
     <div class="side"><div class="sh"><h3>Bank statement</h3><small id="hb"></small></div><div class="rows" id="bank"></div></div>
   </div>
-  <div class="nxt" data-pg="manual"><button data-next="matching">← Back to review</button><span class="note">Step 3 of 6</span><button class="pri" data-next="schedules">Next: classify open items →</button></div>
+  <div class="nxt" data-pg="manual"><button data-next="matching">← Back to review</button><span class="note">Step 4 of 7</span><button class="pri" data-next="schedules">Next: classify open items →</button></div>
 </div></section>
 
 <section data-pg="history" class="band" id="secH"><div class="wrap">
@@ -2101,7 +2102,7 @@ function matchCounts(k){const P=pendSet(),c={book:{},bank:{}};
 function msHTML(){const k=curMon(),sc=msAll?null:k,c=matchCounts(sc),tot=f=>c.book[f]+c.bank[f],all=c.book.all+c.bank.all;
   const n=v=>v.toLocaleString(),pc=v=>all?Math.round(v*1000/all)/10+'%':'',matched=['auto','conf','man'].reduce((a,f)=>a+tot(f),0),left=all-matched;
   const row=([f,t,col,to,lb],sub)=>`<tr${sub?' class="sub"':''}><td><span class="dot" style="background:${col}"></span>${t}${to&&tot(f)?' '+`<button class="lnk" data-go="${to}">${lb}</button>`:''}</td><td>${n(c.book[f])}</td><td>${n(c.bank[f])}</td><td>${n(tot(f))}</td><td>${pc(tot(f))}</td></tr>`;
-  return `<div class="mh"><h3>Matching summary</h3><span class="note" style="margin:0">${msAll?'All lines in this reconciliation':'Lines dated in '+monName(k)}: ${n(matched)} of ${n(all)} matched${all?' ('+pc(matched)+')':''}, ${n(left)} left out</span>
+  return `<div class="mh"><span class="note" style="margin:0;font-size:15px;color:var(--ink)">${msAll?'All lines in this reconciliation':'Lines dated in '+monName(k)}: ${n(matched)} of ${n(all)} matched${all?' ('+pc(matched)+')':''}, ${n(left)} left out</span>
 <span class="msc" role="group" aria-label="Lines to count"><button data-ms="0" aria-pressed="${!msAll}">${monName(k)}</button><button data-ms="1" aria-pressed="${msAll}">All months</button></span></div>
 <div class="msbar" aria-hidden="true">${MSR.map(r=>tot(r[0])?`<i style="width:${tot(r[0])*100/all}%;background:${r[2]}" title="${r[1]}: ${n(tot(r[0]))}"></i>`:'').join('')}</div>
 <div class="scroll"><table><thead><tr><th></th><th>Cashbook</th><th>Bank</th><th>Total</th><th>Share</th></tr></thead><tbody>
@@ -2185,12 +2186,14 @@ function render0(){
     if(!has)page='files';
     const nR=liveSugs().length+badManual().length,nU=R.unc.length,W=R.k?monWait(R):{A:[],M:[]},mR=W.A.length+W.M.length,mO=R.k?all().filter(x=>!x.g&&x.date&&x.date.slice(0,7)===R.k).length:ol,mn=R.k?MF[+R.k.slice(5)-1].slice(0,3):'';
     const bd=(c,t)=>`<span class="bdg ${c}">${t}</span>`,sr=t=>t?`<span class="vh"> (${t})</span>`:'',tb=(n,t,b,x)=>`${n?`<span class="sn">${n}</span>`:''}<span class="tl">${t}</span>${has?b+sr(x):''}`;
+    const msC=has&&R.k?matchCounts(R.k):null,msA=msC?msC.book.all+msC.bank.all:0,msM=msC?['auto','conf','man'].reduce((a,f)=>a+msC.book[f]+msC.bank[f],0):0,msP=msA?Math.round(msM*100/msA):0;
     const lbl={files:tb(1,'Upload',bd('g','✓'),(S.book.length+S.bank.length)+' lines'),
-      matching:tb(2,'Review',mR?bd('a',mR+' to review'):bd('g','✓'),R.k?`${mO} open in ${mn}${mR?' · '+mR+' to review':''} · all months ${ol} open${nR?', '+nR+' to review':''}`:ol+' open'+(nR?' · '+nR+' to review':'')),
-      manual:tb(3,'Match',mO?bd('n',mO+' open'):bd('g','✓'),R.k?`${mO} open lines in ${mn}`:ol+' open lines'),
-      schedules:tb(4,'Classify',nU?bd('a',nU+' to classify'):bd('g','✓'),nU?nU+' to classify':'nothing to classify'),
-      lists:tb(5,'Schedules',bd('n',openN),openN+' item'+(openN===1?'':'s')),
-      statement:tb(6,'Statement',R.k?(noBank(R.k)?bd('a','needs bank'):R.diff?bd('a','differs'):bd('g','agrees')):'',''),
+      summary:tb(2,'Summary',msC&&msA?bd(msM===msA?'g':'n',msP+'% matched'):'',msC?`${mn}: ${msM} of ${msA} lines matched, ${msA-msM} left out`:''),
+      matching:tb(3,'Review',mR?bd('a',mR+' to review'):bd('g','✓'),R.k?`${mO} open in ${mn}${mR?' · '+mR+' to review':''} · all months ${ol} open${nR?', '+nR+' to review':''}`:ol+' open'+(nR?' · '+nR+' to review':'')),
+      manual:tb(4,'Match',mO?bd('n',mO+' open'):bd('g','✓'),R.k?`${mO} open lines in ${mn}`:ol+' open lines'),
+      schedules:tb(5,'Classify',nU?bd('a',nU+' to classify'):bd('g','✓'),nU?nU+' to classify':'nothing to classify'),
+      lists:tb(6,'Schedules',bd('n',openN),openN+' item'+(openN===1?'':'s')),
+      statement:tb(7,'Statement',R.k?(noBank(R.k)?bd('a','needs bank'):R.diff?bd('a','differs'):bd('g','agrees')):'',''),
       history:tb(0,'History',(S.log||[]).length?bd('n',(S.log||[]).length):'',(S.log||[]).length?(S.log||[]).length+' decision'+((S.log||[]).length===1?'':'s'):'')};
     {const pt=$('ptabs'),on=pt.querySelector(`[data-page="${page}"]`);if(on&&pt.scrollWidth>pt.clientWidth)requestAnimationFrame(()=>{if(on.offsetLeft<pt.scrollLeft||on.offsetLeft+on.offsetWidth>pt.scrollLeft+pt.clientWidth)pt.scrollLeft=on.offsetLeft-16})}
     document.querySelectorAll('#ptabs [data-page]').forEach(b=>{b.innerHTML=lbl[b.dataset.page];b.setAttribute('aria-pressed',b.dataset.page===page);b.disabled=!has&&b.dataset.page!=='files'});
@@ -2208,7 +2211,7 @@ function render0(){
 // Status line of the month on the statement page: provisional until every item is decided
 // Workspace header: account, month and status of the selected month (Task 7)
 function headRender(R){const I=S.info||{},has=S.bank.length&&S.book.length;
-  {const both=S.bank.length&&S.book.length&&R.k,on=page==='files'?'msF':page==='matching'?'msM':null;for(const id of['msF','msM']){const el=$(id);el.hidden=!both;if(!both||id!==on)continue;el.innerHTML=msHTML()}}
+  {const both=S.bank.length&&S.book.length&&R.k,on=page==='summary'?'msM':null;for(const id of['msM']){const el=$(id);el.hidden=!both;if(!both||id!==on)continue;el.innerHTML=msHTML()}}
   if(has&&R.k){const Q0=statusOf(R.k);$('kBk').textContent=mo(R.lc);const nb=noBank(R.k);$('kBn').textContent=nb?'Not uploaded':mo(R.actual);$('kBn').classList.toggle('none',nb);$('kDf').textContent=nb?'—':R.diff?mo(R.diff):'Agrees';
     $('kDfBox').className='kp '+(nb?'':R.diff?'wa':'okk');{const t=Q0.status===STAT.ok?'st-ok':Q0.status===STAT.ex?'st-ex':(Q0.issues||[]).length?'st-err':'st-ip';$('mPickS').innerHTML=`<span class="${t}" aria-hidden="true"></span><b>${esc(monName(R.k))}</b>`}$('kSt').textContent=nb?'Needs bank statement':Q0.status+(Q0.locked?' · protected':'');$('kStBox').className='kp '+(Q0.status===STAT.ok?'okk':Q0.status===STAT.ex?'ex':'wa')}
   $('hAcct').textContent=I.name||'Bank reconciliation';

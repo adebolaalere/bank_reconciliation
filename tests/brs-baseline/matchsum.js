@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Matching summary on the Upload and Review pages: lines matched automatically, from confirmed suggestions and by hand,
+// Matching summary, its own page (step 2): lines matched automatically, from confirmed suggestions and by hand,
 // and the lines left out (in suggestions, not yet classified, in the schedules, exceptions). Sample data only.
 //   node matchsum.js [--shot dir]
 'use strict';
@@ -14,9 +14,15 @@ const ok = (name, c, info) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 
   await ev(() => { localStorage.clear(); indexedDB.deleteDatabase('recon'); });
   await page.reload(); await page.waitForFunction(() => !!window.__BRS);
   await page.click('#goBrs'); await page.waitForTimeout(120);
-  ok('hidden before files', await ev(() => document.getElementById('msF').hidden));
+  ok('Summary tab disabled before files', await ev(() => document.querySelector('#ptabs [data-page=summary]').disabled));
   await page.click('#smpB'); await page.waitForTimeout(600);
   await page.click('#ptabs [data-page=files]'); await page.waitForTimeout(200);
+  ok('Upload page leads to the summary', await ev(() => [...document.querySelectorAll('[data-pg=files] [data-next]')].some(b => b.dataset.next === 'summary' && b.offsetParent)));
+  await page.click('[data-pg=files] [data-next=summary]'); await page.waitForTimeout(250);
+  const tabs = await ev(() => [...document.querySelectorAll('#ptabs [data-page]')].map(b => (b.querySelector('.sn')?.textContent || '') + ' ' + b.querySelector('.tl').textContent));
+  ok('steps: Summary is 2, Review is 3', tabs.slice(0, 7).join('|') === '1 Upload|2 Summary|3 Review|4 Match|5 Classify|6 Schedules|7 Statement', tabs);
+  ok('page heading', (await page.textContent('#secM .sh[data-pg=summary] h2')) === 'Matching summary');
+  ok('Review content not on the summary page', await ev(() => document.getElementById('rvBox').offsetParent === null));
   // Independent count from the state
   const truth = all => ev(all => { const B = window.__BRS, S = B.S, k = S.mon, P = new Set(); for (const g of B.api.suggestions()) { [...(g.bank || []), ...(g.book || [])].forEach(i => P.add(i)); (g.options || []).forEach(o => [...o.bank, ...o.book].forEach(i => P.add(i))) }
     const c = { auto: 0, conf: 0, man: 0, pend: 0, unc: 0, sch: 0, exc: 0, all: 0 };
@@ -27,22 +33,23 @@ const ok = (name, c, info) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 
     const v = t => +(rows.find(r => r[0] === t) || [, , , '-1'])[3].replace(/,/g, ''); return { vis: !el.hidden && !el.closest('.pgoff') && el.offsetParent !== null, head: el.querySelector('.mh .note').textContent,
       auto: v('Matched automatically'), conf: v('Matched from suggestions you confirmed'), man: v('Matched by hand'), pend: v('Waiting in suggestions to review'), unc: v('Not yet classified'), sch: v('Classified into the schedules'), exc: v('Exceptions'), all: v('All lines'), matched: v('Matched'), left: v('Left out (not matched)'), rows: rows.length } }, id);
   const same = (a, t) => ['auto', 'conf', 'man', 'pend', 'unc', 'sch', 'exc', 'all'].every(f => a[f] === t[f]) && a.matched === t.auto + t.conf + t.man && a.left === t.all - a.matched;
-  let a = await shown('msF'), t = await truth(false);
-  ok('Upload page shows the summary', a.vis, a);
+  let a = await shown('msM'), t = await truth(false);
+  ok('Summary page shows the summary', a.vis, a);
   ok('month counts agree with the lines', same(a, t), { a, t });
   ok('heading names the month', /^Lines dated in \w+ \d{4}: [\d,]+ of [\d,]+ matched/.test(a.head), a.head);
   ok('some matched automatically', t.auto > 0, t);
-  if (shot) await page.screenshot({ path: shot + '/matchsum-files.png', fullPage: true });
-  await page.click('#msF [data-ms="1"]'); await page.waitForTimeout(200);
-  a = await shown('msF'); t = await truth(true);
+  if (shot) await page.screenshot({ path: shot + '/matchsum-page.png', fullPage: true });
+  await page.click('#msM [data-ms="1"]'); await page.waitForTimeout(200);
+  a = await shown('msM'); t = await truth(true);
   ok('All months counts agree', same(a, t), { a, t });
   ok('All months heading', a.head.startsWith('All lines in this reconciliation'), a.head);
   const tm = await truth(false); ok('All months covers more than one month', t.all > tm.all, { t, tm });
-  await page.click('#msF [data-ms="0"]'); await page.waitForTimeout(200);
-  // Review page: same summary at the top
-  await ev(() => { document.querySelector('[data-page=matching]')?.click() }); await page.waitForTimeout(250);
-  let m = await shown('msM'); ok('Review page shows the summary', m.vis, m);
-  ok('Upload copy hidden on Review page', (await shown('msF')).vis === false);
+  await page.click('#msM [data-ms="0"]'); await page.waitForTimeout(200);
+  ok('tab badge shows the share matched', /^\d+% matched$/.test(await page.textContent('#ptabs [data-page=summary] .bdg')));
+  await page.click('[data-pg=summary] [data-next=matching]'); await page.waitForTimeout(250);
+  ok('Next goes to Review, summary hidden there', await ev(() => document.querySelector('#ptabs [data-page=matching]').getAttribute('aria-pressed') === 'true' && document.getElementById('msM').offsetParent === null));
+  await page.click('#ptabs [data-page=summary]'); await page.waitForTimeout(250);
+  let m = await shown('msM');
   // Confirm a suggestion: counts move from waiting to confirmed. Use all months so the suggestion's lines are counted.
   await page.click('#msM [data-ms="1"]'); await page.waitForTimeout(200);
   const before = await truth(true);
@@ -64,7 +71,7 @@ const ok = (name, c, info) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 
     ok('classify moves a line into the schedules', r && r.ok !== false && a1.sch === b0.sch + 1 && a1.unc === b0.unc - 1 && same(m, a1), { r, b0, a1, m }) }
   const link2 = await ev(() => [...document.querySelectorAll('#msM [data-go]')].map(b => b.dataset.go)); link.splice(0, link.length, ...link2);
   if (link.includes('lists')) { await page.click('#msM [data-go=lists]'); await page.waitForTimeout(200); ok('Schedules link opens the schedules page', await ev(() => !document.getElementById('scheds').closest('.pgoff'))); }
-  if (shot) { await ev(() => document.querySelector('[data-page=matching]')?.click()); await page.waitForTimeout(200); await page.screenshot({ path: shot + '/matchsum-review.png', fullPage: false }); }
+  if (shot) { await page.click('#ptabs [data-page=summary]'); await page.waitForTimeout(200); await page.screenshot({ path: shot + '/matchsum-review.png', fullPage: false }); }
   ok('no page errors', !app.errors.length, app.errors);
   await app.close();
   console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
