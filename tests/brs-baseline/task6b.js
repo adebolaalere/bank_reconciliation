@@ -222,6 +222,28 @@ const totOf = (rows, ob) => (k(ob) + rows.reduce((t, r) => t + k(r[4]), 0)) / 10
     const arm = await ev(id => document.querySelector(`[data-del="${id}"]`)?.textContent, id2);
     await ev(id => document.querySelector(`[data-del="${id}"]`).click(), id2); await page.waitForTimeout(500);
     rec('F2-3', 'F2', 'A reconciliation with no completed month is still deleted after the two-click confirmation', `first click: "${arm}"; after the second: in list ${!!(await listEntry(id2))}, stored ${!!(await stored(id2))}`, arm === 'Click again to delete' && !(await listEntry(id2)) && !(await stored(id2)), arm);
+    // Delete permanently: from the archive, and straight from Delete on a reconciliation with completed months.
+    // It asks first; cancelling keeps everything
+    let dMsg = '', dNo = true; const onD = d => { dMsg = d.message(); dNo ? d.dismiss() : d.accept(); }; page.on('dialog', onD);
+    await janDone(); await render();
+    const idA = await curWS(); await home();
+    await ev(id => { document.querySelector(`[data-del="${id}"]`).click(); }, idA); await page.waitForTimeout(400);
+    await ev(() => { document.querySelector('[data-why]').value = 'Not in use'; document.querySelector('[data-arch]').click(); }); await page.waitForTimeout(500);
+    await ev(id => { document.getElementById('wsArch').open = true; document.querySelector(`[data-delp="${id}"]`).click(); }, idA); await page.waitForTimeout(300);
+    const kept = !!(await listEntry(idA)) && !!(await stored(idA)), m1 = dMsg;
+    dNo = false; await ev(id => document.querySelector(`[data-delp="${id}"]`).click(), idA); await page.waitForTimeout(500);
+    const gone = !(await listEntry(idA)) && !(await stored(idA));
+    rec('F2-4', 'F2', 'An archived reconciliation can be deleted permanently after a confirmation that names it and its completed months; cancelling keeps it', `dialog "${m1.slice(0, 120)}"; kept after cancel ${kept}; removed after OK ${gone}`,
+      /^Delete ".+" permanently\?/.test(m1) && /completed month/.test(m1) && /cannot be restored/.test(m1) && kept && gone, m1);
+    await janDone(); await render();
+    const id3 = await curWS(); await home();
+    await ev(id => document.querySelector(`[data-del="${id}"]`).click(), id3); await page.waitForTimeout(400);
+    const offer = await ev(id => !!document.querySelector(`[data-delp="${id}"]`) && !!document.querySelector('[data-arch]'), id3);
+    await shot('f2-delete-options.png', null, '#wsBox');
+    await ev(id => document.querySelector(`[data-delp="${id}"]`).click(), id3); await page.waitForTimeout(500);
+    rec('F2-5', 'F2', 'Delete on a reconciliation with completed months offers Archive or Delete permanently; Delete permanently removes it', `both offered ${offer}; in list ${!!(await listEntry(id3))}, stored ${!!(await stored(id3))}`,
+      offer && !(await listEntry(id3)) && !(await stored(id3)));
+    page.off('dialog', onD);
   }
 
   // =====================================================================================================

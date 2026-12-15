@@ -541,6 +541,8 @@ body:has(#home:not([hidden])){background:var(--canvas);padding-bottom:0}
 #home .wst .act2 button{min-height:36px;padding:0 14px;font-size:14px}
 #home .wsl{border:1px solid var(--line);border-radius:10px;overflow:hidden}
 #home .wsl:empty{display:none}
+#home tr.delrow td{background:var(--pale)}#home tr.delrow td{white-space:normal}#home tr.delrow .act2{flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:8px;max-width:820px}
+#home button.dng{color:var(--r);border-color:color-mix(in srgb,var(--r) 45%,transparent)}#home button.dng:hover{background:var(--rt)}
 #home #wsArch{margin-top:16px}#home #wsArch summary{cursor:pointer;color:var(--mute);font-size:14px}
 .hflow h2{margin-bottom:14px}
 #home .flow{grid-template-columns:repeat(6,minmax(0,1fr));margin:0;max-width:none;gap:14px}
@@ -737,7 +739,7 @@ body:has(#app:not([hidden])){background:var(--canvas)}
     <section class="card"><div class="ch"><div><h2>Your reconciliations</h2><p class="note saved"><b>Saved in this browser only.</b> Another computer or browser will not see these, and clearing the browser data deletes them.</p></div></div>
     <div class="wsl" id="wsList"></div>
     <details id="wsArch" hidden style="margin-top:18px"><summary>Archived reconciliations (<span id="wsArchN">0</span>)</summary>
-      <p class="note" style="margin:4px 0 0">Reconciliations with completed months are archived instead of deleted, with the reason, and can be restored.</p>
+      <p class="note" style="margin:4px 0 0">Archived reconciliations can be restored, or deleted for good when you no longer need them.</p>
       <div class="wsl" id="wsArchList"></div></details>
     </section>
   </div>
@@ -3145,7 +3147,7 @@ function renderHome(){
   $('wsBox').hidden=!WS.list.length;
   const arch=WS.list.filter(w=>w.arch);
   $('wsArch').hidden=!arch.length;$('wsArchN').textContent=arch.length;
-  $('wsArchList').innerHTML=arch.map(w=>`<div class="ws"><div><b>${esc(w.name)}</b><small>${esc([w.bank,w.acct&&'No. '+w.acct,w.span].filter(Boolean).join(' · '))}</small><small>Archived ${esc(watD(w.arch.at))} by ${esc(w.arch.by)}: ${esc(w.arch.reason)}</small></div><div class="act2"><button data-rest="${esc(w.id)}">Restore</button></div></div>`).join('');
+  $('wsArchList').innerHTML=arch.map(w=>`<div class="ws"><div><b>${esc(w.name)}</b><small>${esc([w.bank,w.acct&&'No. '+w.acct,w.span].filter(Boolean).join(' · '))}</small><small>Archived ${esc(watD(w.arch.at))} by ${esc(w.arch.by)}: ${esc(w.arch.reason)}</small></div><div class="act2"><button data-rest="${esc(w.id)}">Restore</button><button class="dng" data-delp="${esc(w.id)}">Delete permanently</button></div></div>`).join('');
   {const act=WS.list.filter(w=>!w.arch),B=act.filter(w=>w.type!=='clr'),N=B.filter(w=>Array.isArray(w.mons)),c=t=>N.reduce((a,w)=>a+w.mons.filter(m=>m.s===t).length,0),old=B.length-N.length;
     const card=(n,t,cl)=>`<div class="dc"><b class="${cl}">${n.toLocaleString()}</b><span>${t}</span></div>`;
     $('wsStats').innerHTML=B.length?card(c('ok'),'Months completed','st-ok')+card(c('ex'),'Completed with exceptions','st-ex')+card(c('ip'),'Months in progress','st-ip')+card(N.reduce((a,w)=>a+(w.wait||0),0),'Items waiting for a decision','st-nl')+
@@ -3171,6 +3173,10 @@ $('home').addEventListener('click',e=>{const st=e.target.closest('[data-start]')
   const o=e.target.closest('#navRecent [data-open]');if(o)loadWS(o.dataset.open).then(t=>go(t==='clr'?'#ledgers':'#brs'))});
 $('wsBox').addEventListener('click',e=>{
   const o=e.target.closest('[data-open]');if(o){loadWS(o.dataset.open).then(t=>go(t==='clr'?'#ledgers':'#brs'));return}
+  const dp=e.target.closest('[data-delp]');if(dp){const id=dp.dataset.delp,w=WS.list.find(x=>x.id===id);if(!w)return;
+    const nC=Array.isArray(w.mons)?w.mons.filter(m=>m.s==='ok'||m.s==='ex').length:0;
+    if(!confirm(`Delete "${w.name}" permanently?${nC?`\n\nIt has ${nC} completed month${nC>1?'s':''}.`:''} Its files, matches, statements and decision log are removed from this browser and cannot be restored.\n\nIf you may need it later, cancel and download the Excel file first, or archive it instead.`))return;
+    WS.list=WS.list.filter(x=>x.id!==id);wsDel(id);if(WS.cur===id){WS.cur=null;if(curId===id){curId=null;S=empty();C=cEmpty()}}LS.set('recon-ws',WS);renderHome();toast('Deleted permanently');return}
   const rs=e.target.closest('[data-rest]');if(rs){wsArchive(rs.dataset.rest,null);return}
   const ag=e.target.closest('[data-arch]');if(ag){const id=ag.dataset.arch,why=(ag.parentNode.querySelector('[data-why]')||{}).value||'';
     if(!why.trim()){toast('Give the reason for archiving',4000,true);return}wsArchive(id,why.trim());return}
@@ -3179,8 +3185,10 @@ $('wsBox').addEventListener('click',e=>{
   // A reconciliation with completed months is archived with a reason, not deleted (F2)
   {const w=WS.list.find(x=>x.id===d.dataset.del);if(w&&w.prot===false)d.dataset.chk=1;if(w&&!d.dataset.chk){d.dataset.chk=1;
     (w.prot!=null?Promise.resolve(w.prot):wsGet(w.id).then(protOf,()=>true)).then(p=>{if(!p){d.click();return}
-      d.parentNode.innerHTML=`<input type="text" data-why placeholder="Reason for archiving (required)" style="min-width:220px"><button class="pri" data-arch="${esc(w.id)}">Archive</button><button data-nocancel>Cancel</button>`;
-      toast('This reconciliation has completed months, so it is archived instead of deleted. Give the reason; it can be restored later.',6000)});return}}
+      const tr=d.closest('tr'),x=document.createElement('tr');x.className='delrow';
+      x.innerHTML=`<td colspan="7"><div class="act2"><span class="note" style="margin:0">It has completed months. Archive it (it can be restored), or delete it for good.</span><input type="text" data-why placeholder="Reason for archiving (required)" style="min-width:240px"><button class="pri" data-arch="${esc(w.id)}">Archive</button><button class="dng" data-delp="${esc(w.id)}">Delete permanently</button><button data-nocancel>Cancel</button></div></td>`;
+      if(tr){tr.querySelectorAll('[data-del]').forEach(b=>b.disabled=true);tr.after(x)}else d.parentNode.replaceChildren(...x.firstChild.firstChild.childNodes);
+      x.querySelector('[data-why]').focus()});return}}
   if(!d.dataset.arm){d.dataset.arm=1;d.textContent='Click again to delete';setTimeout(()=>{if(d.isConnected){delete d.dataset.arm;d.textContent='Delete'}},4000);return}
   const id=d.dataset.del;WS.list=WS.list.filter(w=>w.id!==id);wsDel(id);if(WS.cur===id){WS.cur=null;if(curId===id){curId=null;S=empty();C=cEmpty()}}LS.set('recon-ws',WS);renderHome();toast('Deleted');
 });
