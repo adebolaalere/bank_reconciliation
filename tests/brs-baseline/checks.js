@@ -346,7 +346,7 @@ async function uiTests(page, hybrid) {
       B.S = Object.assign(B.empty(), { info: {}, codes: { C1: { lb: 0, ends: {} } }, ob: 0, mv: 6, officer: 'Test Officer' });
       const S = B.S, mk = (r, bk) => ({ id: r[0], date: r[1], desc: r[2], ref: '', amt: k(r[3]), g: 0, ...(bk ? { code: 'C1' } : {}) });
       S.bank = [['B1', '2026-03-10', 'NIP TRANSFER PV 77 SUPPLIER', -150000], ['B2', '2026-03-31', 'INWARD TRF FROM MINISTRY', 298850], ['B3', '2026-04-20', 'INWARD TRF REFUND', 41000]].map(r => mk(r));
-      S.book = [['L1', '2026-03-08', 'PV 77 SUPPLIER', -150000], ['L2', '2026-04-02', 'Receiv Misc Rec 99 Receipt No: FMR', 298850], ['L3', '2026-04-24', 'Receiv Misc Rec 100', 41000]].map(r => mk(r, 1));
+      S.book = [['L1', '2026-03-01', 'PV 77 SUPPLIER', -150000], ['L2', '2026-04-02', 'Receiv Misc Rec 99 Receipt No: FMR', 298850], ['L3', '2026-04-24', 'Receiv Misc Rec 100', 41000]].map(r => mk(r, 1));
       B.reconcile(false); S.mon = '2026-03'; B.render(); await w();
       const o = { sugs: A.suggestions().length, status: document.querySelector('.stbox').innerText, tab: document.querySelector('#ptabs [data-page="matching"]').innerText };
       document.querySelector('[data-go="review"]').click(); await w();

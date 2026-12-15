@@ -63,7 +63,7 @@ const ok = (name, c, info) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 
   } else ok('sample has a suggestion', false);
   // Links go to the pages
   const link = await ev(() => [...document.querySelectorAll('#msM [data-go]')].map(b => b.dataset.go));
-  ok('links for left-out rows', link.length > 0 && link.every(g => ['review', 'classify', 'lists', 'exceptions'].includes(g)), link);
+  ok('links for left-out rows', link.length > 0 && link.every(g => ['matched', 'review', 'classify', 'lists', 'exceptions'].includes(g)), link);
   // Classify one line: it moves from not yet classified to the schedules
   const u = await ev(() => window.__BRS.api.unclassified(window.__BRS.S.mon)[0]);
   if (u) { const b0 = await truth(true); const r = await ev(([id, u2]) => { const r = window.__BRS.api.classify(id, u2.proposed, {}); window.__BRS.render(); return r }, [u.id, u]); await page.waitForTimeout(200);

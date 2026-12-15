@@ -126,6 +126,7 @@ td.cat{white-space:nowrap;width:1%}td.ck{width:1%;padding-right:0}td.ck input{wi
 .st{justify-self:end}
 .chip{min-height:30px;padding:0 8px;font-size:13px;border:0;background:var(--sl);color:var(--bg);font-weight:600;border-radius:3px;white-space:nowrap}
 .chip.b{background:var(--ink)}
+.row .unm{font-size:12px;margin:2px 0 0}
 .chip.l{background:var(--red)}
 .chip.k{background:#6b4fa0}
 .kob #cmList table{width:100%;font-size:14px;border-collapse:collapse}.kob #cmList td{padding:4px 6px;border-bottom:1px solid var(--pale);vertical-align:top}.kob #cmList td.bt{white-space:nowrap;text-align:right}.kob #koList table{width:100%;font-size:14px;border-collapse:collapse}.kob #koList td{padding:4px 6px;border-bottom:1px solid var(--pale);vertical-align:top}.kob #koList td.bt{white-space:nowrap;text-align:right}
@@ -275,7 +276,7 @@ button.pri:hover{background:color-mix(in srgb,var(--ink) 85%,var(--bg))}
 .row .cb.na{border:0}
 .row.on .cb{background:var(--sl);border-color:var(--sl);position:relative}
 .row.on .cb::after{content:"✓";color:#fff;font-size:13px;position:absolute;left:3px;top:-2px}
-.row .st{display:flex;justify-content:flex-start;justify-self:start;min-width:0}
+.row .st{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;justify-self:start;min-width:0}
 .op{font-size:var(--fs-s);font-weight:600}
 .chip:not(.c)::before{content:"✓ "}
 .side .sh small{font-variant-numeric:tabular-nums}
@@ -1559,6 +1560,7 @@ function descScore(bk,cb){const A=dwOf(bk),B=dwOf(cb);
   for(const v of B.sig)if(v.length<=5&&A.ini.includes(v)&&!hit.some(h=>wordEq(h,v)))hit.push(v);
   if(hit.length)return{s:hit.length>=2?15:10,why:'details agree ('+hit.slice(0,3).join(', ').toUpperCase()+')'};
   return instrOk(bk,cb)?{s:5,why:'the kinds of entry fit'}:{s:0}}
+const uniqAuto=p=>!p.conflict&&p.days<=SC.UNQD&&p.d.s>=10&&p.ty>0;
 function pairScore(bk,cb){const r=refScore(bk,cb),d=descScore(bk,cb),days=Math.abs(dn(bk.date)-dn(cb.date));
   const ds=days<=14?10:days<=31?8:days<=62?5:days<=93?2:0,ty=isCorr(cb)?0:10;
   return{s:SC.AMT+r.s+d.s+ds+ty,conflict:!!(r.conflict||d.mconf),r,d,days,ty}}
@@ -1614,6 +1616,9 @@ function hyOne(win,first,res){
   for(const{b,l}of B.values()){if(!l.length)continue;
     if(b.length===1&&l.length===1){const x=b[0],y=l[0];if(!okW(x,y)||isRej(x,y))continue;const p=pairScore(x,y);
       if(p.s>=SC.AUTO&&!p.conflict&&!x.bf&&!y.bf){const g=group([x],[y],'auto');S.groups[g].sc=p.s;res.one++}
+      // No shared reference, but the only open cashbook line and the only open bank line of this amount, at most a week
+      // apart, whose details agree: matched automatically (the officer can unmatch it, and it is then not made again)
+      else if(uniqAuto(p)&&!x.bf&&!y.bf){const g=group([x],[y],'auto');Object.assign(S.groups[g],{sc:p.s,uq:1});res.one++}
       else if(p.s>=SC.SUG)sugAdd('one',[x],[y],p.s,pWhy(p));
       // The only open cashbook line and the only open bank line of this amount, within a week: suggested, never automatic
       else if(p.days<=SC.UNQD&&!p.d.mconf&&p.s+SC.UNQ>=SC.SUG)sugAdd('one',[x],[y],Math.min(SC.AUTO-1,p.s+SC.UNQ),[...pWhy(p),'the only cashbook and bank lines of this amount']);
@@ -2069,8 +2074,8 @@ function stmtRows(R){
 function rowHTML(r){
   const G=S.groups[r.g],cf=G&&G.how==='confirmed',kd=cf?G.kind:G&&G.how,pend=!r.g&&pendSet().has(r.id);
   const tip=!G?'':(kd==='batch'?'Batch of '+G.n+' lines. ':kd==='late'?'Same amount, '+(G.mons!=null?G.mons+' month'+(G.mons>1?'s':''):G.days+' days')+' apart. Check that it is the same item. ':kd==='rev'||G.ko?'Knocked off against its reversal on the same side. ':kd==='net'?'Net of charges. ':kd==='partial'?'Part settlement. ':'')+
-    (cf?`Confirmed by ${G.by||'the officer'}${G.at?' on '+fdy(G.at.slice(0,10)):''}. `:G.how==='manual'?`Matched by hand${G.by?' by '+G.by:''}${G.reason?' ('+G.reason+')':''}. `:G.how==='auto'?`Matched automatically${G.sc?' (score '+G.sc+')':''}. `:'');
-  const st=r.g?`<button class="chip${kd==='batch'?' b':kd==='late'?' l':kd==='rev'||G?.ko?' k':cf?' c':''}" data-un="${r.g}" title="${esc(tip)}Click to unmatch">${cf?'✓ ':''}${kd==='batch'?'Batch ':kd==='late'?'Late ':kd==='rev'||G?.ko?'K/O ':kd==='net'?'Net ':kd==='partial'?'Part ':''}M${r.g} ×</button>`:pend?`<span class="sgt" title="In a suggestion waiting under To review">Suggested</span>`:`<span class="st-nl op">Open</span>`;
+    (cf?`Confirmed by ${G.by||'the officer'}${G.at?' on '+fdy(G.at.slice(0,10)):''}. `:G.how==='manual'?`Matched by hand${G.by?' by '+G.by:''}${G.reason?' ('+G.reason+')':''}. `:G.how==='auto'?`Matched automatically${G.uq?' (the only lines of this amount, details agree)':G.sc?' (score '+G.sc+')':''}. `:'');
+  const st=r.g?`<button class="chip${kd==='batch'?' b':kd==='late'?' l':kd==='rev'||G?.ko?' k':cf?' c':''}" data-un="${r.g}" title="${esc(tip)}Click to unmatch">${cf?'✓ ':''}${kd==='batch'?'Batch ':kd==='late'?'Late ':kd==='rev'||G?.ko?'K/O ':kd==='net'?'Net ':kd==='partial'?'Part ':''}M${r.g}</button><button class="lnk unm" data-un="${r.g}" aria-label="Unmatch M${r.g}">Unmatch</button>`:pend?`<span class="sgt" title="In a suggestion waiting under To review">Suggested</span>`:`<span class="st-nl op">Open</span>`;
   return `<div class="row${r.g?' m':''}${sel.has(r.id)?' on':''}" data-id="${esc(r.id)}" data-g="${r.g}" ${r.g?'':'tabindex="0" role="button" aria-pressed="'+sel.has(r.id)+'"'}>
   <span class="cb${r.g?' na':''}" aria-hidden="true"></span><span class="dt">${esc(fd(r.date))}</span><span class="ds"${r.desc.length>90?` title="${esc(r.desc)}"`:''}><div>${r.bf?'<span class="bft" title="Brought forward from the last reconciliation">B/F</span>':''}${esc(r.desc)}</div>${r.ref||r.code!=null&&multi()?`<small>${r.ref?'Ref '+esc(r.ref):''}${r.ref&&r.code!=null&&multi()?' · ':''}${r.code!=null&&multi()?'Code '+esc(r.code||'none'):''}</small>`:''}</span>
 <span class="am">${esc(mo(r.amt))}</span><span class="st">${st}</span></div>`;
@@ -2091,12 +2096,12 @@ function side(key){
 // any other refresh works them out again
 // Matching summary: how many lines were matched automatically, through confirmed suggestions or by hand, and what is left out
 let msAll=false;
-const MSR=[['auto','Matched automatically','var(--g)'],['conf','Matched from suggestions you confirmed','color-mix(in srgb,var(--g) 55%,var(--bg))'],['man','Matched by hand','var(--sl)'],
+const MSR=[['auto','Matched automatically','var(--g)','matched','View or unmatch'],['conf','Matched from suggestions you confirmed','color-mix(in srgb,var(--g) 55%,var(--bg))','matched','View or unmatch'],['man','Matched by hand','var(--sl)','matched','View or unmatch'],
   ['pend','Waiting in suggestions to review','var(--a)','review','Review'],['unc','Not yet classified','var(--r)','classify','Classify'],['sch','Classified into the schedules','var(--n)','lists','Schedules'],['exc','Exceptions','var(--ink)','exceptions','Exceptions']];
 function matchCounts(k){const P=pendSet(),c={book:{},bank:{}};
   for(const[side,L]of[['book',S.book],['bank',S.bank]]){const o=c[side];for(const r of MSR)o[r[0]]=0;o.all=0;
     for(const x of L){if(!x.amt||k&&x.date.slice(0,7)!==k)continue;o.all++;const G=x.g>0&&S.groups[x.g];
-      if(G)o[G.how==='confirmed'?'conf':G.how==='manual'?'man':'auto']++;
+      if(G)o[G.how==='confirmed'||G.sug||G.reason==='Possible match confirmed'?'conf':G.how==='manual'?'man':'auto']++;
       else if(P.has(x.id))o.pend++;else if(typeof x.cls==='string')o.exc++;else if(typeof x.cls==='number')o.sch++;else o.unc++}}
   return c}
 function msHTML(){const k=curMon(),sc=msAll?null:k,c=matchCounts(sc),tot=f=>c.book[f]+c.bank[f],all=c.book.all+c.bank.all;
@@ -2256,6 +2261,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-reopen],[d
   if(t.dataset.ropgo){const k=t.dataset.ropgo,m=reopenMonth(k,($('ropWhy')||{}).value);if(m){toast(m,4000);return}reopenAsk=null;render();toast(`${monName(k)} reopened. Its completed version is kept; changes are recorded.`,5000);return}
   if(t.dataset.cagain){const k=t.dataset.cagain,m=completeAgain(k);render();toast(m||`${monName(k)} completed again and protected.`,5000)}});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(!t)return;const to=t.dataset.go;
+  if(to==='matched'){page='manual';filt='done';render(true);scrollTo(0,0);return}
   if(to==='files'||to==='lists'||to==='manual'){page=to;render(true);scrollTo(0,0);return}
   page=to==='review'?'matching':'schedules';if(to==='review')rvAll=false;render(true);
   const box=$(to==='review'?'rvBox':to==='classify'?'clsBox':'excBox');if(box){box.open=true;box.scrollIntoView({block:'start'})}});
@@ -2344,7 +2350,7 @@ function workbook(k,allMonths){
   // Lines of each group, gathered in one pass (looking each group up in every line takes hours on a large file)
   const GL={};for(const kk of['book','bank'])for(const x of S[kk])if(x.g)(GL[x.g]=GL[x.g]||{book:[],bank:[]})[kk].push(x);
   const typ=G=>G.how==='confirmed'?'Confirmed '+(HKIND[G.kind]||'').toLowerCase():G.how==='rev'||G.ko?'Knock-off':G.how==='batch'?'Batch':G.how==='late'?'Late':G.how==='manual'?'Manual':'One-to-one';
-  Object.keys(S.groups).map(Number).sort((a,b)=>a-b).forEach(g=>{const G=S.groups[g],by=G.by||(G.how==='auto'||G.how==='rev'?'Automatic':''),note=G.reason||(G.sc?'Score '+G.sc:'');for(const[kk,n]of[['book','Cashbook'],['bank','Bank']])((GL[g]||{})[kk]||[]).forEach(x=>mt.push(['M'+g,typ(G),n,{t:'d',v:dn(x.date)+25569},kk==='book'?ctxt(x):x.desc,x.ref,{t:'n',v:x.amt/100},by,note]))});
+  Object.keys(S.groups).map(Number).sort((a,b)=>a-b).forEach(g=>{const G=S.groups[g],by=G.by||(G.how==='auto'||G.how==='rev'?'Automatic':''),note=G.reason||(G.uq?'Only lines of this amount, details agree':G.sc?'Score '+G.sc:'');for(const[kk,n]of[['book','Cashbook'],['bank','Bank']])((GL[g]||{})[kk]||[]).forEach(x=>mt.push(['M'+g,typ(G),n,{t:'d',v:dn(x.date)+25569},kk==='book'?ctxt(x):x.desc,x.ref,{t:'n',v:x.amt/100},by,note]))});
   out.push({name:'MATCHED LINES',rows:mt,w:[8,20,10,13,70,16,18,22,30],font:{name:'Calibri',sz:11},plain:mt.length>20000});
   // The officer's decisions, oldest first (an audit trail): reporting month, the lines' references and descriptions,
   // cash book and bank amounts, the decision, who made it and when, and the reason or note
@@ -2403,7 +2409,9 @@ function afterImport(){
 
 document.addEventListener('click',e=>{
   const un=e.target.closest('[data-un]');
-  if(un){snap();const g=+un.dataset.un,G=S.groups[g],G0=G&&JSON.parse(JSON.stringify(G)),ids=all().filter(r=>r.g===g).map(r=>r.id);unmatch(g);
+  if(un){const g=+un.dataset.un,G=S.groups[g],L0=all().filter(r=>r.g===g);
+    if(!confirm(`Unmatch M${g}? ${L0.length===2?'Both':'All '+L0.length} lines go back to open:\n${L0.slice(0,6).map(r=>(inBook(r)?'Cash book ':'Bank ')+fdy(r.date)+'  '+mo(r.amt)+'  '+String(r.desc||'').slice(0,60)).join('\n')}${L0.length>6?'\n…':''}${G&&G.how!=='manual'&&G.how!=='confirmed'&&G.st!=='ok'?'\n\nThe app will not match them together again.':''}`))return;
+    snap();const G0=G&&JSON.parse(JSON.stringify(G)),ids=L0.map(r=>r.id);unmatch(g);
     // An automatic match the officer breaks is not made again when Match is pressed
     if(G&&!/^(manual|confirmed)/.test(G.how)&&G.st!=='ok'&&ids.length)(S.rej=S.rej||{})[idKey(ids)]=1;
     logAdd({act:'unmatch',kind:G&&(G.kind||G.how),lines:'M'+g+(ids.length?' ('+ids.join('+')+')':''),...(G0&&ids.length?{u:{t:'regroup',g,ids,G:G0}}:{})});render();toast(`Unmatched M${g}. Its lines are open again: pair them on the Match page, or press Match to see suggestions.`,6000);return}
@@ -2505,7 +2513,7 @@ $('cmList').addEventListener('click',e=>{const t=e.target.closest('[data-cm],[da
   if(t.dataset.cmno){(S.mno=S.mno||{})[t.dataset.cmno]=1;render();return}
   const L=t.dataset.cm.split('|').map(id=>all().find(r=>r.id===id));if(L.some(r=>!r||r.g))return;
   const b=L.filter(r=>S.bank.includes(r)),l=L.filter(r=>S.book.includes(r));if(sum(b)!==sum(l))return;
-  snap();const g=group(b,l,'manual');Object.assign(S.groups[g],{by:officer(),at:new Date().toISOString(),reason:'Possible match confirmed'});logAdd({act:'manual',kind:'net',lines:idKey(L.map(r=>r.id)),u:{t:'grp',g,ids:L.map(r=>r.id)}});render();toast(`Matched as M${g}`)});
+  snap();const g=group(b,l,'manual');Object.assign(S.groups[g],{by:officer(),at:new Date().toISOString(),reason:'Possible match confirmed',sug:1});logAdd({act:'manual',kind:'net',lines:idKey(L.map(r=>r.id)),u:{t:'grp',g,ids:L.map(r=>r.id)}});render();toast(`Matched as M${g}`)});
 function koRender(){
   const P=koPairs();$('koBox').hidden=!P.length;$('koN').textContent=P.length?`· ${P.length}`:'';
   const ln=x=>`${esc(fdy(x.date))} · ${esc(x.desc)}${x.ref?' · '+esc(x.ref):''}<b style="float:right">${esc(mo(x.amt))}</b>`;
@@ -2515,7 +2523,7 @@ function koRender(){
 $('koList').addEventListener('click',e=>{const t=e.target.closest('[data-ko],[data-kono]');if(!t)return;
   if(t.dataset.kono){(S.kono=S.kono||{})[t.dataset.kono]=1;render();return}
   const L=t.dataset.ko.split('|').map(id=>all().find(r=>r.id===id));if(L.some(r=>!r||r.g)||sum(L))return;
-  snap();const bk=S.book.includes(L[0]),g=bk?group([],L,'manual'):group(L,[],'manual');Object.assign(S.groups[g],{ko:true,by:officer(),at:new Date().toISOString()});logAdd({act:'manual',kind:'rev',lines:idKey(L.map(r=>r.id)),u:{t:'grp',g,ids:L.map(r=>r.id)}});render();toast(`Knocked off as M${g}`)});
+  snap();const bk=S.book.includes(L[0]),g=bk?group([],L,'manual'):group(L,[],'manual');Object.assign(S.groups[g],{ko:true,sug:1,by:officer(),at:new Date().toISOString()});logAdd({act:'manual',kind:'rev',lines:idKey(L.map(r=>r.id)),u:{t:'grp',g,ids:L.map(r=>r.id)}});render();toast(`Knocked off as M${g}`)});
 $('selClr').onclick=()=>{sel.clear();render()};
 $('rerun').onclick=()=>runMatch(true);
 $('tol').onchange=e=>{S.win=+e.target.value;runMatch(true)};

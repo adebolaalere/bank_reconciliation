@@ -419,6 +419,7 @@ const totOf = (rows, ob) => (k(ob) + rows.reduce((t, r) => t + k(r[4]), 0)) / 10
     // Unmatching a January match through its chip
     await go('matching'); await ev(() => { const b = document.querySelector('[data-f="all"]'); if (b) b.click(); }); await page.waitForTimeout(100);
     const g = await S(`S.bank.find(x=>x.id===${JSON.stringify(L.b01)}).g`);
+    page.once('dialog', d => d.accept()); // the app asks before unmatching
     await ev(g => { const c = document.querySelector(`[data-un="${g}"]`); if (c) c.click(); }, g); await page.waitForTimeout(150);
     const t3 = await toastT(), g2 = await S(`S.bank.find(x=>x.id===${JSON.stringify(L.b01)}).g`); f1 = await fig('2026-01');
     rec('H2-6', 'H2', 'Unmatching a January match is refused and nothing is changed', `toast "${t3}"; b01 still matched ${g2 === g}; January unchanged ${JSON.stringify(f0) === JSON.stringify(f1)}`, g2 === g && /Not done/.test(t3) && JSON.stringify(f0) === JSON.stringify(f1), t3);
@@ -473,7 +474,7 @@ const totOf = (rows, ob) => (k(ob) + rows.reduce((t, r) => t + k(r[4]), 0)) / 10
   // H3: carry-forward keeps each item's review status
   if (want('H3')) {
     const decBank = [['d1', '2025-12-05', 'TRF FROM IRS REVENUE RECEIPT 0901', 'R0901', 40000], ['d2', '2025-12-20', 'TRF FROM UNIDENTIFIED SOURCE DEC', 'UD20', 2000], ['d3', '2025-12-22', 'POS SETTLEMENT DEC', 'POS', 7000]];
-    const decBook = [['e1', '2025-12-04', 'Receiv Receipts 1135000901 Receipts Receipt No: 0901 IRS', '1135000901', 40000], ['e2', '2025-12-29', 'Payabl Payments 1135500900 Payments PV 900 contractor', '1135500900', -5000], ['e3', '2025-12-30', 'Receiv Receipts 1135000950 Receipts Receipt No: 0950 fees', '1135000950', 3000], ['e4', '2025-12-21', 'Receiv Receipts 1135000960 Receipts Receipt No: 0960 POS', '1135000960', 7000]];
+    const decBook = [['e1', '2025-12-04', 'Receiv Receipts 1135000901 Receipts Receipt No: 0901 IRS', '1135000901', 40000], ['e2', '2025-12-29', 'Payabl Payments 1135500900 Payments PV 900 contractor', '1135500900', -5000], ['e3', '2025-12-30', 'Receiv Receipts 1135000950 Receipts Receipt No: 0950 fees', '1135000950', 3000], ['e4', '2025-12-12', 'Receiv Receipts 1135000960 Receipts Receipt No: 0960 POS', '1135000960', 7000]];
     const janBank = [['f1', '2026-01-06', 'CHQ 900 CLEARED CONTRACTOR', '900', -5000], ['f2', '2026-01-07', 'CASH DEPOSIT RECEIPT 0950', 'R0950', 3000], ['f3', '2026-01-15', 'TRF FROM IRS REVENUE RECEIPT 1001', 'R1001', 10000]];
     const janBook = [['g1', '2026-01-14', 'Receiv Receipts 1136000101 Receipts Receipt No: 1001 IRS', '1136000101', 10000]];
     const dOB = 900000, dEndB = totOf(decBank, dOB), dEndL = totOf(decBook, dOB);
