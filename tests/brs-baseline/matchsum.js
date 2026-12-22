@@ -20,7 +20,7 @@ const ok = (name, c, info) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 
   ok('Upload page leads to the summary', await ev(() => [...document.querySelectorAll('[data-pg=files] [data-next]')].some(b => b.dataset.next === 'summary' && b.offsetParent)));
   await page.click('[data-pg=files] [data-next=summary]'); await page.waitForTimeout(250);
   const tabs = await ev(() => [...document.querySelectorAll('#ptabs [data-page]')].map(b => (b.querySelector('.sn')?.textContent || '') + ' ' + b.querySelector('.tl').textContent));
-  ok('steps: Summary is 2, Review is 3', tabs.slice(0, 7).join('|') === '1 Upload|2 Summary|3 Review|4 Match|5 Classify|6 Schedules|7 Statement', tabs);
+  ok('steps: Upload, Summary, Review, Classify, Schedules, Statement', tabs.slice(0, 6).join('|') === '1 Upload|2 Summary|3 Review|4 Classify|5 Schedules|6 Statement', tabs);
   ok('page heading', (await page.textContent('#secM .sh[data-pg=summary] h2')) === 'Matching summary');
   ok('Review content not on the summary page', await ev(() => document.getElementById('rvBox').offsetParent === null));
   // Independent count from the state
@@ -46,8 +46,8 @@ const ok = (name, c, info) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 
   const tm = await truth(false); ok('All months covers more than one month', t.all > tm.all, { t, tm });
   await page.click('#msM [data-ms="0"]'); await page.waitForTimeout(200);
   ok('tab badge shows the share matched', /^\d+% matched$/.test(await page.textContent('#ptabs [data-page=summary] .bdg')));
-  await page.click('[data-pg=summary] [data-next=matching]'); await page.waitForTimeout(250);
-  ok('Next goes to Review, summary hidden there', await ev(() => document.querySelector('#ptabs [data-page=matching]').getAttribute('aria-pressed') === 'true' && document.getElementById('msM').offsetParent === null));
+  await page.click('[data-pg=summary] [data-next=manual]'); await page.waitForTimeout(250);
+  ok('Next goes to Review, summary hidden there', await ev(() => document.querySelector('#ptabs [data-page=manual]').getAttribute('aria-pressed') === 'true' && document.getElementById('msM').offsetParent === null));
   await page.click('#ptabs [data-page=summary]'); await page.waitForTimeout(250);
   let m = await shown('msM');
   // Confirm a suggestion: counts move from waiting to confirmed. Use all months so the suggestion's lines are counted.

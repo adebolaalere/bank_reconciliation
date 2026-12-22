@@ -417,7 +417,7 @@ const totOf = (rows, ob) => (k(ob) + rows.reduce((t, r) => t + k(r[4]), 0)) / 10
     const t2 = await toastT(); f1 = await fig('2026-01');
     rec('H2-5', 'H2', 'Changing a January exception\'s treatment on the Schedules page is refused', `select shown: ${exSel}; toast "${t2}"; January unchanged ${JSON.stringify(f0) === JSON.stringify(f1)}`, exSel && /completed and protected/.test(t2) && JSON.stringify(f0) === JSON.stringify(f1), t2);
     // Unmatching a January match through its chip
-    await go('matching'); await ev(() => { const b = document.querySelector('[data-f="all"]'); if (b) b.click(); }); await page.waitForTimeout(100);
+    await go('manual'); await ev(() => { const b = document.querySelector('[data-f="all"]'); if (b) b.click(); }); await page.waitForTimeout(100);
     const g = await S(`S.bank.find(x=>x.id===${JSON.stringify(L.b01)}).g`);
     page.once('dialog', d => d.accept()); // the app asks before unmatching
     await ev(g => { const c = document.querySelector(`[data-un="${g}"]`); if (c) c.click(); }, g); await page.waitForTimeout(150);
@@ -572,7 +572,7 @@ const totOf = (rows, ob) => (k(ob) + rows.reduce((t, r) => t + k(r[4]), 0)) / 10
     await go('statement');
     await ev(() => document.querySelector('[data-reopen]').click()); await page.waitForTimeout(80);
     await ev(() => { document.getElementById('ropWhy').value = 'Test: correct an earlier decision'; document.querySelector('[data-ropgo]').click(); }); await page.waitForTimeout(150);
-    await go('matching');
+    await go('manual');
     const li = await S(`(S.log||[]).findIndex(e=>e.act==='classify'&&e.lines===${JSON.stringify(L.b11)})`);
     await ev(i => { const b = document.querySelector(`[data-lgu="${i}"]`); if (b) b.click(); }, li); await page.waitForTimeout(150);
     const u = await S(`(S.log||[])[${li}].undone`), cls = await S(`S.bank.find(x=>x.id===${JSON.stringify(L.b11)}).cls`);

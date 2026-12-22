@@ -198,7 +198,7 @@ async function uiTests(page, hybrid) {
   // T11 manual matching safeguards
   const data = { book: [b('L00', '2026-01-02', 'Receipt 0001', 1000, 'A1'), b('L1', '2026-01-10', 'Receipt No 9 rates', 50000, '9'), b('L3', '2026-01-12', 'Receipt No 11', 20000, '11')],
     bank: [b('B00', '2026-01-02', 'TRF', 1000, 'A1'), b('B1', '2026-01-15', 'TRF TO SUPPLIER', -50000), b('B2', '2026-01-16', 'CASH DEPOSIT', 65000)] };
-  await setS(data); await page.evaluate(() => { document.querySelector('[data-page="matching"]').click() });
+  await setS(data); await page.evaluate(() => { document.querySelector('[data-page="manual"]').click() });
   await click('B1'); await click('L1'); await page.evaluate(() => document.getElementById('match').click()); await page.waitForTimeout(100);
   let s = await st();
   rec('UI', 'T11a manual match of a bank debit with a cashbook receipt is refused', !s.groups.some(g => g.includes('B1+L1')), s.groups.join(' | '));
@@ -351,7 +351,7 @@ async function uiTests(page, hybrid) {
       S.bank = [['B1', '2026-03-10', 'NIP TRANSFER PV 77 SUPPLIER', -150000], ['B2', '2026-03-31', 'INWARD TRF FROM MINISTRY', 298850], ['B3', '2026-04-20', 'INWARD TRF REFUND', 41000]].map(r => mk(r));
       S.book = [['L1', '2026-03-01', 'PV 77 VENDOR', -150000], ['L2', '2026-04-02', 'Receiv Misc Rec 99 Receipt No: FMR', 298850], ['L3', '2026-04-24', 'Receiv Misc Rec 100', 41000]].map(r => mk(r, 1));
       B.reconcile(false); S.mon = '2026-03'; B.render(); await w();
-      const o = { sugs: A.suggestions().length, status: document.querySelector('.stbox').innerText, tab: document.querySelector('#ptabs [data-page="matching"]').innerText };
+      const o = { sugs: A.suggestions().length, status: document.querySelector('.stbox').innerText, tab: document.querySelector('#ptabs [data-page="manual"]').innerText };
       document.querySelector('[data-go="review"]').click(); await w();
       o.month = document.querySelectorAll('#rvList .rv').length; o.page = document.querySelector('#ptabs [aria-pressed="true"]').dataset.page;
       document.querySelector('[data-rvall]').click(); await w(); o.all = document.querySelectorAll('#rvList .rv').length;
@@ -359,7 +359,7 @@ async function uiTests(page, hybrid) {
     });
     rec('UI', 'T21 the tab bar, status line and To review count the selected month, and the status line says what makes up the difference',
       t21.sugs === 3 && /differs by 298,850\.00/.test(t21.status) && /2 suggestions \(3 lines\) waiting under To review \(accounts for all of the difference\)/.test(t21.status)
-      && /3 open in Mar · 2 to review/.test(t21.tab) && /all months 6 open, 3 to review/.test(t21.tab) && t21.page === 'matching' && t21.month === 2 && t21.all === 3, JSON.stringify(t21));
+      && /2 to review · 3 open lines in Mar/.test(t21.tab) && /all months 6 open, 3 to review/.test(t21.tab) && t21.page === 'manual' && t21.month === 2 && t21.all === 3, JSON.stringify(t21));
   }
 
   // T22 the decision log shows the cash book and bank amounts side by side, sorts by month or amount, and Undo still
