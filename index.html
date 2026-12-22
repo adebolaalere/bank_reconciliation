@@ -1563,6 +1563,9 @@ function descScore(bk,cb){const A=dwOf(bk),B=dwOf(cb);
   if(hit.length)return{s:hit.length>=2?15:10,why:'details agree ('+hit.slice(0,3).join(', ').toUpperCase()+')'};
   return instrOk(bk,cb)?{s:5,why:'the kinds of entry fit'}:{s:0}}
 const uniqAuto=p=>!p.conflict&&p.days<=SC.UNQD&&p.d.s>=10&&p.ty>0;
+// Same amount on the same date on both sides: matched automatically when it is the only such pair for both lines (bank
+// and Oracle number their entries differently, so differing references do not stop it; different months named do)
+const sameDay=p=>p.days===0&&!p.d.mconf&&p.ty>0;
 function pairScore(bk,cb){const r=refScore(bk,cb),d=descScore(bk,cb),days=Math.abs(dn(bk.date)-dn(cb.date));
   const ds=days<=14?10:days<=31?8:days<=62?5:days<=93?2:0,ty=isCorr(cb)?0:10;
   return{s:SC.AMT+r.s+d.s+ds+ty,conflict:!!(r.conflict||d.mconf),r,d,days,ty}}
@@ -1621,6 +1624,7 @@ function hyOne(win,first,res){
       // No shared reference, but the only open cashbook line and the only open bank line of this amount, at most a week
       // apart, whose details agree: matched automatically (the officer can unmatch it, and it is then not made again)
       else if(uniqAuto(p)&&!x.bf&&!y.bf){const g=group([x],[y],'auto');Object.assign(S.groups[g],{sc:p.s,uq:1});res.one++}
+      else if(sameDay(p)&&!x.bf&&!y.bf){const g=group([x],[y],'auto');Object.assign(S.groups[g],{sc:p.s,sd:1});res.one++}
       else if(p.s>=SC.SUG)sugAdd('one',[x],[y],p.s,pWhy(p));
       // The only open cashbook line and the only open bank line of this amount, within a week: suggested, never automatic
       else if(p.days<=SC.UNQD&&!p.d.mconf&&p.s+SC.UNQ>=SC.SUG)sugAdd('one',[x],[y],Math.min(SC.AUTO-1,p.s+SC.UNQ),[...pWhy(p),'the only cashbook and bank lines of this amount']);
@@ -1640,6 +1644,10 @@ function hyOne(win,first,res){
     for(const p of P){if(p.s<SC.AUTO)break;if(used.has(p.x)||used.has(p.y)||p.conflict||p.x.bf||p.y.bf)continue;
       if(rival(p.x,p)>p.s-SC.MARGIN||rival(p.y,p)>p.s-SC.MARGIN)continue;
       used.add(p.x);used.add(p.y);const g=group([p.x],[p.y],'auto');S.groups[g].sc=p.s;res.one++}
+    // Same amount and same date: automatic when neither line has another open line of this amount on its date
+    for(const p of P){if(!sameDay(p)||used.has(p.x)||used.has(p.y)||p.x.bf||p.y.bf)continue;
+      const one=z=>!cand.get(z).some(o=>o!==p&&o.days===0&&!used.has(other(z,o)));if(!one(p.x)||!one(p.y))continue;
+      used.add(p.x);used.add(p.y);const g=group([p.x],[p.y],'auto');Object.assign(S.groups[g],{sc:p.s,sd:1});res.one++}
     const resv=new Set(),soft=new Set();
     for(const p of P){if(p.s<SC.SUG)break;const{x,y}=p;if(used.has(x)||used.has(y)||resv.has(x)||resv.has(y))continue;
       const near=z=>cand.get(z).filter(o=>o!==p&&o.s>=SC.SUG&&o.s>p.s-SC.MARGIN&&!used.has(other(z,o))&&!resv.has(other(z,o)));
@@ -2076,7 +2084,7 @@ function stmtRows(R){
 function rowHTML(r){
   const G=S.groups[r.g],cf=G&&G.how==='confirmed',kd=cf?G.kind:G&&G.how,pend=!r.g&&pendSet().has(r.id);
   const tip=!G?'':(kd==='batch'?'Batch of '+G.n+' lines. ':kd==='late'?'Same amount, '+(G.mons!=null?G.mons+' month'+(G.mons>1?'s':''):G.days+' days')+' apart. Check that it is the same item. ':kd==='rev'||G.ko?'Knocked off against its reversal on the same side. ':kd==='net'?'Net of charges. ':kd==='partial'?'Part settlement. ':'')+
-    (cf?`Confirmed by ${G.by||'the officer'}${G.at?' on '+fdy(G.at.slice(0,10)):''}. `:G.how==='manual'?`Matched by hand${G.by?' by '+G.by:''}${G.reason?' ('+G.reason+')':''}. `:G.how==='auto'?`Matched automatically${G.uq?' (the only lines of this amount, details agree)':G.sc?' (score '+G.sc+')':''}. `:'');
+    (cf?`Confirmed by ${G.by||'the officer'}${G.at?' on '+fdy(G.at.slice(0,10)):''}. `:G.how==='manual'?`Matched by hand${G.by?' by '+G.by:''}${G.reason?' ('+G.reason+')':''}. `:G.how==='auto'?`Matched automatically${G.sd?' (same amount, same date)':G.uq?' (the only lines of this amount, details agree)':G.sc?' (score '+G.sc+')':''}. `:'');
   const st=r.g?`<button class="chip${kd==='batch'?' b':kd==='late'?' l':kd==='rev'||G?.ko?' k':cf?' c':''}" data-un="${r.g}" title="${esc(tip)}Click to unmatch">${cf?'✓ ':''}${kd==='batch'?'Batch ':kd==='late'?'Late ':kd==='rev'||G?.ko?'K/O ':kd==='net'?'Net ':kd==='partial'?'Part ':''}M${r.g}</button><button class="lnk unm" data-un="${r.g}" aria-label="Unmatch M${r.g}">Unmatch</button>`:pend?`<span class="sgt" title="In a suggestion waiting under To review">Suggested</span>`:`<span class="st-nl op">Open</span>`;
   return `<div class="row${r.g?' m':''}${sel.has(r.id)?' on':''}" data-id="${esc(r.id)}" data-g="${r.g}" ${r.g?'':'tabindex="0" role="button" aria-pressed="'+sel.has(r.id)+'"'}>
   <span class="cb${r.g?' na':''}" aria-hidden="true"></span><span class="dt">${esc(fd(r.date))}</span><span class="ds"${r.desc.length>90?` title="${esc(r.desc)}"`:''}><div>${r.bf?'<span class="bft" title="Brought forward from the last reconciliation">B/F</span>':''}${esc(r.desc)}</div>${r.ref||r.code!=null&&multi()?`<small>${r.ref?'Ref '+esc(r.ref):''}${r.ref&&r.code!=null&&multi()?' · ':''}${r.code!=null&&multi()?'Code '+esc(r.code||'none'):''}</small>`:''}</span>
@@ -2352,7 +2360,7 @@ function workbook(k,allMonths){
   // Lines of each group, gathered in one pass (looking each group up in every line takes hours on a large file)
   const GL={};for(const kk of['book','bank'])for(const x of S[kk])if(x.g)(GL[x.g]=GL[x.g]||{book:[],bank:[]})[kk].push(x);
   const typ=G=>G.how==='confirmed'?'Confirmed '+(HKIND[G.kind]||'').toLowerCase():G.how==='rev'||G.ko?'Knock-off':G.how==='batch'?'Batch':G.how==='late'?'Late':G.how==='manual'?'Manual':'One-to-one';
-  Object.keys(S.groups).map(Number).sort((a,b)=>a-b).forEach(g=>{const G=S.groups[g],by=G.by||(G.how==='auto'||G.how==='rev'?'Automatic':''),note=G.reason||(G.uq?'Only lines of this amount, details agree':G.sc?'Score '+G.sc:'');for(const[kk,n]of[['book','Cashbook'],['bank','Bank']])((GL[g]||{})[kk]||[]).forEach(x=>mt.push(['M'+g,typ(G),n,{t:'d',v:dn(x.date)+25569},kk==='book'?ctxt(x):x.desc,x.ref,{t:'n',v:x.amt/100},by,note]))});
+  Object.keys(S.groups).map(Number).sort((a,b)=>a-b).forEach(g=>{const G=S.groups[g],by=G.by||(G.how==='auto'||G.how==='rev'?'Automatic':''),note=G.reason||(G.sd?'Same amount, same date':G.uq?'Only lines of this amount, details agree':G.sc?'Score '+G.sc:'');for(const[kk,n]of[['book','Cashbook'],['bank','Bank']])((GL[g]||{})[kk]||[]).forEach(x=>mt.push(['M'+g,typ(G),n,{t:'d',v:dn(x.date)+25569},kk==='book'?ctxt(x):x.desc,x.ref,{t:'n',v:x.amt/100},by,note]))});
   out.push({name:'MATCHED LINES',rows:mt,w:[8,20,10,13,70,16,18,22,30],font:{name:'Calibri',sz:11},plain:mt.length>20000});
   // The officer's decisions, oldest first (an audit trail): reporting month, the lines' references and descriptions,
   // cash book and bank amounts, the decision, who made it and when, and the reason or note

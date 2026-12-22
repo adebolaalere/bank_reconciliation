@@ -21,6 +21,10 @@ const ok = (name, c, info) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 
     ['B5', '2026-03-05', 'INWARD TRF FROM OMEGA HOLDINGS', 70000],    // cashbook side brought forward -> not automatic
     ['B6', '2026-03-16', 'CHQ 000777 ZETA STORES', -42000],             // two cashbook lines of this amount: the right one
                                                                        // shares the number and a name, scores 85 -> automatic
+    ['B7', '2026-03-18', 'NIP/0034871923/OUTWARD', -27500],            // same amount, same date, nothing else in common -> automatic
+    ['B8', '2026-03-24', 'CASH LODGEMENT', 9000], ['B8b', '2026-03-24', 'CASH LODGEMENT', 9000], // two of each on one date -> suggested
+    ['B9', '2026-03-25', 'INWARD TRF JANUARY ARREARS', 6400],          // same date, but different months named -> not automatic
+    ['B10', '2026-03-26', 'INWARD TRF', 7700], ['B10b', '2026-03-29', 'INWARD TRF', 7700], // one of each on 26 Mar, other dates differ -> automatic
   ];
   const BOOK = [
     ['L1', '2026-03-08', 'Receiv Misc Receipt ALPHA SUPPLIES', 125000],
@@ -29,6 +33,10 @@ const ok = (name, c, info) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 
     ['L4', '2026-03-11', 'Receiv Misc Receipt KAPPA STORES', 33000],
     ['L5', '2026-02-27', 'Receiv Misc Receipt OMEGA HOLDINGS', 70000, 1],
     ['L6', '2026-03-09', 'PV 0777 Zeta', -42000], ['L6b', '2026-03-10', 'PV 0778 Theta', -42000],
+    ['L7', '2026-03-18', 'Payabl Payments PV 4410', -27500],
+    ['L8', '2026-03-24', 'Receiv Receipt 801', 9000], ['L8b', '2026-03-24', 'Receiv Receipt 802', 9000],
+    ['L9', '2026-03-25', 'Receiv Receipt MARCH dues', 6400],
+    ['L10', '2026-03-26', 'Receiv Receipt 901', 7700], ['L10b', '2026-03-20', 'Receiv Receipt 902', 7700],
   ];
   const st = await ev(([BANK, BOOK]) => {
     const B = window.__BRS, k = v => Math.round(v * 100);
@@ -38,16 +46,21 @@ const ok = (name, c, info) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 
     B.reconcile(false); S.mon = '2026-03'; B.render();
     const G = id => { const x = S.bank.concat(S.book).find(r => r.id === id); return x.g > 0 ? S.groups[x.g] : null };
     const sug = id => B.api.suggestions().some(s => [...s.bank, ...s.book].includes(id) || (s.options || []).some(o => [...o.bank, ...o.book].includes(id)));
-    return { B6: G('B6'), B6p: (S.book.find(r => r.g && r.g === S.bank.find(x => x.id === 'B6').g) || {}).id, B1: G('B1'), B2: G('B2'), B2s: sug('B2'), B3: G('B3'), B4: G('B4'), B5: G('B5'), gB1: S.bank[0].g };
+    const P = id => (S.book.find(r => r.g > 0 && r.g === S.bank.find(x => x.id === id).g) || {}).id;
+    return { B7: G('B7'), B8: G('B8'), B8b: G('B8b'), B9: G('B9'), B10: G('B10'), B10p: P('B10'), B6: G('B6'), B6p: (S.book.find(r => r.g && r.g === S.bank.find(x => x.id === 'B6').g) || {}).id, B1: G('B1'), B2: G('B2'), B2s: sug('B2'), B3: G('B3'), B4: G('B4'), B5: G('B5'), gB1: S.bank[0].g };
   }, [BANK, BOOK]);
   ok('unique pair, no reference, 2 days, details agree: matched automatically', st.B1 && st.B1.how === 'auto' && st.B1.uq === 1, st);
   ok('score 85 (short number and a name agree) with a rival line: matched automatically to the right line', st.B6 && st.B6.how === 'auto' && st.B6.sc === 85 && !st.B6.uq && st.B6p === 'L6', st);
+  ok('same amount, same date, references differ: matched automatically', st.B7 && st.B7.how === 'auto' && st.B7.sd === 1, st);
+  ok('two lines of the amount on the same date on each side: not automatic', [st.B8, st.B8b].every(g => !g || g.how !== 'auto'), st);
+  ok('same date but different months named: not automatic', !st.B9 || st.B9.how !== 'auto', st);
+  ok('only pair of the amount on that date (others on other dates): automatic to the same-date line', st.B10 && st.B10.how === 'auto' && st.B10.sd === 1 && st.B10p === 'L10', st);
   ok('12 days apart: suggested, not automatic', !st.B2 && st.B2s, st);
   ok('two cashbook lines of the amount: not automatic', !st.B3 || st.B3.how !== 'auto', st);
   ok('details do not agree: not automatic', !st.B4 || st.B4.how !== 'auto', st);
   ok('brought-forward line: not automatic', !st.B5 || st.B5.how !== 'auto', st);
   const cnt = await ev(() => matchCounts('2026-03'));
-  ok('summary counts them as automatic', cnt.bank.auto === 2 && cnt.book.auto === 2, cnt);
+  ok('summary counts them as automatic', cnt.bank.auto === 4 && cnt.book.auto === 4, cnt);
   // Summary link to the matched lines
   await ev(() => document.querySelector('#ptabs [data-page=summary]').click()); await page.waitForTimeout(200);
   const lk = await ev(() => [...document.querySelectorAll('#msM [data-go=matched]')].map(b => b.textContent));
