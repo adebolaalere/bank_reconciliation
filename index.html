@@ -1242,7 +1242,12 @@ function bankCols(pages,dmy){
   let L=null,out=[],open,close,last=null,cur=null,openBad;
   for(const rows of pages){
     const hi=rows.findIndex(isHead);let start=0;
-    if(hi>=0){const n=mkCols(rows[hi]);if(!L||n.sig===L.sig)L=n;start=hi+1}else if(!L)continue;
+    if(hi>=0){const n=mkCols(rows[hi]);if(!L||n.sig===L.sig)L=n;start=hi+1;
+      // An account summary above the table (Opening Balance 2,594.29 / Closing Balance 2,549.14), as on GTB e-statements
+      for(const r of rows.slice(0,hi)){const t=r.cells.map(c=>c.s).join(' ');
+        if(open===undefined&&OPEN_RE.test(t)){const v=bankAmt(moneyAfter(t,OPEN_RE));if(v!==null)open=v}
+        if(close===undefined&&/closing balance|balance c\/?f|carried forward|end balance/i.test(t)){const v=bankAmt(moneyAfter(t,/closing balance|balance c\/?f|carried forward|end balance/i));if(v!==null)close=v}}
+    }else if(!L)continue;
     let py=null;
     for(const r of rows.slice(start)){
       const f=assign(r.cells,L.cols),t=r.cells.map(c=>c.s).join(' '),h=r.cells[0].h||8;
@@ -1425,8 +1430,11 @@ async function pdfRead(f,pw){let keepPages=true;
   for(let p=1;p<=doc.numPages;p++){
     if(p===1||p%20===0)$('prev').textContent=`Reading page ${p.toLocaleString()} of ${doc.numPages.toLocaleString()}…`+(doc.numPages>500?' A long report takes a few minutes; keep this tab open.':'');
     // Each page is released once its text is read: a report of thousands of pages would otherwise fill the browser's memory
-    const pg=await doc.getPage(p),tc=await pg.getTextContent();pg.cleanup();
-    const its=tc.items.filter(i=>i.str.trim()&&!(/\bPage\s+\d+(\s+of\s+\d+)?\s*$/i.test(i.str)&&i.str.length<140)).map(i=>({x0:i.transform[4],x1:i.transform[4]+i.width,y:i.transform[5],h:Math.abs(i.transform[3])||Math.abs(i.transform[0])||8,s:i.str}));
+    const pg=await doc.getPage(p),tc=await pg.getTextContent(),vp=pg.getViewport({scale:1});pg.cleanup();
+    // Positions as the page is shown: a page stored sideways and turned for display (some bank e-statements) reads
+    // the right way round; an upright page gives the same positions as its raw text
+    const its=tc.items.filter(i=>i.str.trim()&&!(/\bPage\s+\d+(\s+of\s+\d+)?\s*$/i.test(i.str)&&i.str.length<140)).map(i=>{const t=pdfjsLib.Util.transform(vp.transform,i.transform);
+      return{x0:t[4],x1:t[4]+i.width,y:vp.height-t[5],h:Math.hypot(t[2],t[3])||Math.abs(t[0])||8,s:i.str}});
     n+=its.length;const rows=[];
     for(const it of its){let r=rows.find(r=>Math.abs(r.y-it.y)<Math.min(it.h*.45,3.5));if(!r)rows.push(r={y:it.y,items:[]});r.items.push(it)}
     for(const r of rows){
