@@ -27,6 +27,8 @@ const ok = (name, c, info) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 
     ['B10', '2026-03-26', 'INWARD TRF', 7700], ['B10b', '2026-03-29', 'INWARD TRF', 7700], // one of each on 26 Mar -> automatic; the other two are then the only ones left in March -> automatic
     ['B11', '2026-03-03', 'INWARD TRF', 4100], ['B11b', '2026-03-27', 'INWARD TRF', 4100], // two bank lines of the amount in March, one cashbook line -> not automatic
     ['B12', '2026-03-02', 'INWARD TRF FROM SIGMA', 3900],
+    ['B14', '2026-03-02', 'CHQ 000555 OMICRON SUPPLIES', -61000],     // same cheque number and name, but the cashbook line is in February -> suggested only
+    ['B15', '2026-03-03', 'INWARD TRF FROM RHO TRADERS', 52000],      // only lines of the amount, details agree, across the month end -> suggested only
     ['B13', '2026-03-02', 'SMS ALERT CHARGES', -440],                // a monthly charge: posted 27 Feb in the cashbook, cleared 2 Mar;
                                                                        // March's charge (27 Mar) is not its partner -> not automatic            // cashbook line in February, 10 days earlier -> not automatic (different months)
   ];
@@ -43,6 +45,7 @@ const ok = (name, c, info) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 
     ['L10', '2026-03-26', 'Receiv Receipt 901', 7700], ['L10b', '2026-03-20', 'Receiv Receipt 902', 7700],
     ['L11', '2026-03-15', 'Receiv Receipt 911', 4100],
     ['L12', '2026-02-20', 'Receiv Misc Receipt TAU', 3900],
+    ['L14', '2026-02-26', 'PV 0555 Omicron Supplies', -61000], ['L15', '2026-02-27', 'Receiv Misc Receipt RHO TRADERS', 52000],
     ['L13', '2026-02-27', 'Payabl Bank charges', -440], ['L13b', '2026-03-27', 'Payabl Bank charges', -440],
   ];
   const st = await ev(([BANK, BOOK]) => {
@@ -54,7 +57,7 @@ const ok = (name, c, info) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 
     const G = id => { const x = S.bank.concat(S.book).find(r => r.id === id); return x.g > 0 ? S.groups[x.g] : null };
     const sug = id => B.api.suggestions().some(s => [...s.bank, ...s.book].includes(id) || (s.options || []).some(o => [...o.bank, ...o.book].includes(id)));
     const P = id => (S.book.find(r => r.g > 0 && r.g === S.bank.find(x => x.id === id).g) || {}).id;
-    return { B7: G('B7'), B8: G('B8'), B8b: G('B8b'), B9: G('B9'), B10: G('B10'), B10p: P('B10'), B10b: G('B10b'), B10bp: P('B10b'), B11: G('B11'), B11b: G('B11b'), B12: G('B12'), B13: G('B13'), B13p: P('B13'), B11s: sug('L11'), B6: G('B6'), B6p: (S.book.find(r => r.g && r.g === S.bank.find(x => x.id === 'B6').g) || {}).id, B1: G('B1'), B2: G('B2'), B2s: sug('B2'), B3: G('B3'), B4: G('B4'), B5: G('B5'), gB1: S.bank[0].g };
+    return { B7: G('B7'), B8: G('B8'), B8b: G('B8b'), B9: G('B9'), B10: G('B10'), B10p: P('B10'), B10b: G('B10b'), B10bp: P('B10b'), B11: G('B11'), B11b: G('B11b'), B12: G('B12'), B13: G('B13'), B14: G('B14'), B15: G('B15'), B14s: sug('B14'), B15s: sug('B15'), B13p: P('B13'), B11s: sug('L11'), B6: G('B6'), B6p: (S.book.find(r => r.g && r.g === S.bank.find(x => x.id === 'B6').g) || {}).id, B1: G('B1'), B2: G('B2'), B2s: sug('B2'), B3: G('B3'), B4: G('B4'), B5: G('B5'), gB1: S.bank[0].g };
   }, [BANK, BOOK]);
   ok('unique pair, no reference, 2 days, details agree: matched automatically', st.B1 && st.B1.how === 'auto' && st.B1.uq === 1, st);
   ok('score 85 (short number and a name agree) with a rival line: matched automatically to the right line', st.B6 && st.B6.how === 'auto' && st.B6.sc === 85 && !st.B6.uq && st.B6p === 'L6', st);
@@ -66,6 +69,8 @@ const ok = (name, c, info) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 
   ok('the two left after a same-date pair are the only ones of the amount in March: automatic', st.B10b && st.B10b.how === 'auto' && st.B10b.sm === 1 && st.B10bp === 'L10b', st);
   ok('two bank lines of the amount in the month: not automatic, suggested for the officer', !st.B11 && !st.B11b && st.B11s, st);
   ok('same amount in different months: not automatic', !st.B12 || st.B12.how !== 'auto', st);
+  ok('across months, even with the same cheque number and name: suggested, not matched automatically', !st.B14 && st.B14s, st);
+  ok('across months, only lines of the amount with agreeing details: suggested, not matched automatically', !st.B15 && st.B15s, st);
   ok('a recurring amount: not paired automatically with the later entry in the same month when the earlier one is nearer', !st.B13 || st.B13.how !== 'auto', st);
   ok('two cashbook lines of the amount: not automatic', !st.B3 || st.B3.how !== 'auto', st);
   ok('details do not agree but the only lines of the amount in the month: automatic', st.B4 && st.B4.how === 'auto' && st.B4.sm === 1, st);

@@ -881,7 +881,7 @@ body:has(#app:not([hidden])){background:var(--canvas)}
   <div class="nxt" data-pg="summary"><button data-next="files">← Back to upload</button><span class="note">Step 2 of 6</span><button class="pri" data-next="manual">Next: review →</button></div>
   <div class="sh" data-pg="manual"><h2>Review suggested matches</h2><span class="note">Matches the app is not sure about. Nothing is matched until you confirm it.</span></div>
   <details data-pg="manual" class="adv kob" id="rvBox" open><summary>To review <span id="rvN"></span></summary>
-    <details class="how"><summary>How it works</summary><p class="note">A pair is matched automatically when the amount, a reference and the other evidence agree and no other line fits nearly as well, or when the two lines have the same amount in the same month and are the only open lines of that amount in that month on each side, with no nearer line of that amount in the next or previous month. Brought-forward lines and correcting entries are never matched automatically. Everything else waits here: batches, knock-offs, part settlements, net-of-charge pairs, brought-forward clearances, and pairs where several lines fit. Nothing below is matched until you confirm it, and a rejected suggestion is not offered again.</p></details>
+    <details class="how"><summary>How it works</summary><p class="note">A pair is matched automatically only when both lines are in the same month, and then when the amount, a reference and the other evidence agree and no other line fits nearly as well, or when the two lines have the same amount in the same month and are the only open lines of that amount in that month on each side, with no nearer line of that amount in the next or previous month. A pair across months (an uncredited or unpresented lodgement, a failed transaction) is only suggested. Brought-forward lines and correcting entries are never matched automatically. Everything else waits here: batches, knock-offs, part settlements, net-of-charge pairs, brought-forward clearances, and pairs where several lines fit. Nothing below is matched until you confirm it, and a rejected suggestion is not offered again.</p></details>
     <div id="rvList"></div>
   </details>
   <details data-pg="manual" class="adv kob" id="koBox" hidden open><summary>Possible knock-offs <span id="koN"></span></summary>
@@ -1582,6 +1582,9 @@ function descScore(bk,cb){const A=dwOf(bk),B=dwOf(cb);
   for(const v of B.sig)if(v.length<=5&&A.ini.includes(v)&&!hit.some(h=>wordEq(h,v)))hit.push(v);
   if(hit.length)return{s:hit.length>=2?15:10,why:'details agree ('+hit.slice(0,3).join(', ').toUpperCase()+')'};
   return instrOk(bk,cb)?{s:5,why:'the kinds of entry fit'}:{s:0}}
+// Automatic matches are made only between lines of the same month: a pair across months is usually a timing item
+// (an uncredited or unpresented lodgement, a failed transaction) for the schedules, so it is only ever suggested
+const inMon=(x,y)=>x.date.slice(0,7)===y.date.slice(0,7);
 const uniqAuto=p=>!p.conflict&&p.d.s>=10&&p.ty>0;
 // Same amount on the same date on both sides: matched automatically when it is the only such pair for both lines (bank
 // and Oracle number their entries differently, so differing references do not stop it; different months named do)
@@ -1630,7 +1633,7 @@ function hyKO(res){const rej=S.rej||{};
     c.sort((x,y)=>x[0]-y[0]);const cnt=new Map();for(const[,a,b]of c){cnt.set(a,(cnt.get(a)||0)+1);cnt.set(b,(cnt.get(b)||0)+1)}
     for(const[,a,b]of c)if(!a.g&&!b.g){if(rej[idKey([a.id,b.id])])continue;
       const r=refScore(a,b),strong=r.s===SC.REF||!!dkOf(a)&&dkOf(a)===dkOf(b)&&(REVW.test(a.desc||'')||REVW.test(b.desc||''));
-      if(strong&&cnt.get(a)===1&&cnt.get(b)===1&&!a.bf&&!b.bf){key==='book'?group([],[a,b],'rev'):group([a,b],[],'rev');res.ko++}
+      if(strong&&cnt.get(a)===1&&cnt.get(b)===1&&!a.bf&&!b.bf&&inMon(a,b)){key==='book'?group([],[a,b],'rev'):group([a,b],[],'rev');res.ko++}
       else sugAdd('rev',key==='bank'?[a,b]:[],key==='book'?[a,b]:[],strong?80:70,['an entry and its reversal on the same side',r.why||(REVW.test(a.desc+' '+b.desc)?'a reversal word in the details':'')].filter(Boolean))}}}
 // One-to-one: every open bank line against every open cashbook line of the same amount within the window (large groups
 // of one amount: the 4 nearest by date either side, plus any sharing a reference)
@@ -1643,10 +1646,10 @@ function hyOne(win,first,res){
   // Lines compete only with lines of the same amount, so each amount is decided on its own
   for(const{b,l}of B.values()){if(!l.length)continue;
     if(b.length===1&&l.length===1){const x=b[0],y=l[0];if(!okW(x,y)||isRej(x,y))continue;const p=pairScore(x,y);
-      if(p.s>=SC.AUTO&&!p.conflict&&!x.bf&&!y.bf){const g=group([x],[y],'auto');S.groups[g].sc=p.s;res.one++}
+      if(p.s>=SC.AUTO&&!p.conflict&&!x.bf&&!y.bf&&inMon(x,y)){const g=group([x],[y],'auto');S.groups[g].sc=p.s;res.one++}
       // No shared reference, but the only open cashbook line and the only open bank line of this amount, at any distance
       // apart, whose details agree: matched automatically (the officer can unmatch it, and it is then not made again)
-      else if(uniqAuto(p)&&!x.bf&&!y.bf){const g=group([x],[y],'auto');Object.assign(S.groups[g],{sc:p.s,uq:1});res.one++}
+      else if(uniqAuto(p)&&!x.bf&&!y.bf&&inMon(x,y)){const g=group([x],[y],'auto');Object.assign(S.groups[g],{sc:p.s,uq:1});res.one++}
       else if(sameDay(p)&&!x.bf&&!y.bf){const g=group([x],[y],'auto');Object.assign(S.groups[g],{sc:p.s,sd:1});res.one++}
       else if((p.x=x,p.y=y,sameMon(p))&&!x.bf&&!y.bf){const g=group([x],[y],'auto');Object.assign(S.groups[g],{sc:p.s,sm:1});res.one++}
       else if(p.s>=SC.SUG)sugAdd('one',[x],[y],p.s,pWhy(p));
@@ -1665,7 +1668,7 @@ function hyOne(win,first,res){
     P.sort((p,q)=>q.s-p.s);
     const used=new Set(),other=(z,p)=>z===p.x?p.y:p.x;
     const rival=(z,p)=>{let m=-1;for(const o of cand.get(z))if(o!==p&&!used.has(other(z,o))&&o.s>m)m=o.s;return m};
-    for(const p of P){if(p.s<SC.AUTO)break;if(used.has(p.x)||used.has(p.y)||p.conflict||p.x.bf||p.y.bf)continue;
+    for(const p of P){if(p.s<SC.AUTO)break;if(used.has(p.x)||used.has(p.y)||p.conflict||p.x.bf||p.y.bf||!inMon(p.x,p.y))continue;
       if(rival(p.x,p)>p.s-SC.MARGIN||rival(p.y,p)>p.s-SC.MARGIN)continue;
       used.add(p.x);used.add(p.y);const g=group([p.x],[p.y],'auto');S.groups[g].sc=p.s;res.one++}
     // Same amount and same date: automatic when neither line has another open line of this amount on its date
