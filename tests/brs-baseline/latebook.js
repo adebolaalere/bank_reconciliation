@@ -66,6 +66,12 @@ const ok = (name, c, info) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 
     await ev(() => window.__BRS.render());
   };
   const again = m => ev(m => { const e = completeAgain(m); window.__BRS.render(); return e; }, m);
+  // Same amount in the same month is matched automatically; these scenarios need the February pair left open, so the
+  // officer unmatches it (reopening February if it completed itself), which the app remembers
+  const unpair = () => ev(() => { const S = window.__BRS.S, y = S.book.find(x => x.date === '2026-02-25'); if (!y || !y.g) return;
+    for (const m of Object.keys(S.lock || {}).sort().reverse()) if (m >= '2026-02') reopenMonth(m, 'unmatching a pair');
+    const ids = [...S.bank, ...S.book].filter(r => r.g === y.g).map(r => r.id); unmatch(y.g); (S.rej = S.rej || {})[ids.slice().sort().join('+')] = 1; window.__BRS.render(); });
+  const relock = async ms => { for (const m of ms) if (!(await state()).lock[m]) await again(m); };
   const state = () => S(`{lock:Object.fromEntries(Object.entries(S.lock||{}).map(([m,L])=>[m,{fp:L.fp,v:L.v}])),
     reopen:Object.fromEntries(Object.entries(S.reopen||{}).map(([m,r])=>[m,r.reason])),hist:(S.lockHist||[]).map(h=>h.k+' v'+h.v),
     st:Object.fromEntries(B.months().map(m=>[m,B.api.status(m).status])),
@@ -164,9 +170,11 @@ const ok = (name, c, info) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 
     await imp('bank', bankCSV(BANK1, OB));
     // the officer did not take the suggested pair in February and left both lines outstanding
     for (const sg of await S(`B.api.suggestions().filter(g=>g.book.some(id=>S.book.find(x=>x.id===id).date==='2026-02-25'))`)) await ev(id => window.__BRS.api.reject(id, {}), sg.id);
+    await unpair();
     await settleAll();
     const ids = await S(`({b:S.bank.find(x=>x.date==='2026-02-18').id,l:S.book.find(x=>x.date==='2026-02-25').id})`);
     await ev(i => { window.__BRS.api.classify(i.b, 5, { reason: 'x' }); window.__BRS.api.classify(i.l, 2, { reason: 'x' }); window.__BRS.render(); }, ids);
+    await relock(['2026-02']);
     const s0 = await state(), f0 = await S(`JSON.stringify(B.recon0('2026-02').sch.map(s=>s.items.map(x=>x.id)))`);
     ok('Late match: setup has February completed with both lines outstanding', s0.lock['2026-02'] && f0.includes(ids.b) && f0.includes(ids.l), { s0, f0 });
     await ev(() => { window.__BRS.S.mon = '2026-03'; document.querySelector('[data-page="statement"]').click(); });
@@ -195,9 +203,10 @@ const ok = (name, c, info) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 
     await imp('book', oracle(bk, OB, 'JAN-26 To MAR-26'));
     await imp('bank', bankCSV([...BANK1, ['2026-03-04', 'LODGEMENT C', 'L003', 400]], OB));
     for (const sg of await S(`B.api.suggestions().filter(g=>g.book.some(id=>S.book.find(x=>x.id===id).date==='2026-02-25'))`)) await ev(id => window.__BRS.api.reject(id, {}), sg.id);
-    await settleAll();
+    await unpair(); await settleAll();
     const ids = await S(`({b:S.bank.find(x=>x.date==='2026-02-18').id,l:S.book.find(x=>x.date==='2026-02-25').id})`);
     await ev(i => { window.__BRS.api.classify(i.b, 5, { reason: 'x' }); window.__BRS.api.classify(i.l, 2, { reason: 'x' }); window.__BRS.render(); }, ids);
+    await relock(['2026-02', '2026-03']);
     await ev(() => { reopenMonth('2026-02', 'checking February again'); window.__BRS.render(); });
     const s0 = await state();
     ok('Match, later month completed: setup has February reopened, January and March completed', !s0.lock['2026-02'] && s0.lock['2026-01'] && s0.lock['2026-03'], s0);

@@ -348,8 +348,9 @@ async function uiTests(page, hybrid) {
       const B = window.__BRS, k = v => Math.round(v * 100), A = B.api, w = () => new Promise(r => setTimeout(r, 200));
       B.S = Object.assign(B.empty(), { info: {}, codes: { C1: { lb: 0, ends: {} } }, ob: 0, mv: 6, officer: 'Test Officer' });
       const S = B.S, mk = (r, bk) => ({ id: r[0], date: r[1], desc: r[2], ref: '', amt: k(r[3]), g: 0, ...(bk ? { code: 'C1' } : {}) });
-      S.bank = [['B1', '2026-03-10', 'NIP TRANSFER PV 77 SUPPLIER', -150000], ['B2', '2026-03-31', 'INWARD TRF FROM MINISTRY', 298850], ['B3', '2026-04-20', 'INWARD TRF REFUND', 41000]].map(r => mk(r));
-      S.book = [['L1', '2026-03-01', 'PV 77 VENDOR', -150000], ['L2', '2026-04-02', 'Receiv Misc Rec 99 Receipt No: FMR', 298850], ['L3', '2026-04-24', 'Receiv Misc Rec 100', 41000]].map(r => mk(r, 1));
+      S.bank = [['B1', '2026-04-03', 'NIP TRANSFER PV 77 SUPPLIER', -150000], ['B2', '2026-03-31', 'INWARD TRF FROM MINISTRY', 298850], ['B3', '2026-04-28', 'INWARD TRF REFUND', 41000]].map(r => mk(r));
+      // each pair spans two months, so it stays a suggestion (same amount in the same month is matched automatically)
+      S.book = [['L1', '2026-03-31', 'PV 77 VENDOR', -150000], ['L2', '2026-04-02', 'Receiv Misc Rec 99 Receipt No: FMR', 298850], ['L3', '2026-05-03', 'Receiv Misc Rec 100', 41000]].map(r => mk(r, 1));
       B.reconcile(false); S.mon = '2026-03'; B.render(); await w();
       const o = { sugs: A.suggestions().length, status: document.querySelector('.stbox').innerText, tab: document.querySelector('#ptabs [data-page="manual"]').innerText };
       document.querySelector('[data-go="review"]').click(); await w();
@@ -358,8 +359,8 @@ async function uiTests(page, hybrid) {
       return o;
     });
     rec('UI', 'T21 the tab bar, status line and To review count the selected month, and the status line says what makes up the difference',
-      t21.sugs === 3 && /differs by 298,850\.00/.test(t21.status) && /2 suggestions \(3 lines\) waiting under To review \(accounts for all of the difference\)/.test(t21.status)
-      && /2 to review · 3 open lines in Mar/.test(t21.tab) && /all months 6 open, 3 to review/.test(t21.tab) && t21.page === 'manual' && t21.month === 2 && t21.all === 3, JSON.stringify(t21));
+      t21.sugs === 3 && /differs by 448,850\.00/.test(t21.status) && /2 suggestions \(2 lines\) waiting under To review \(accounts for all of the difference\)/.test(t21.status)
+      && /2 to review · 2 open lines in Mar/.test(t21.tab) && /all months 6 open, 3 to review/.test(t21.tab) && t21.page === 'manual' && t21.month === 2 && t21.all === 3, JSON.stringify(t21));
   }
 
   // T22 the decision log shows the cash book and bank amounts side by side, sorts by month or amount, and Undo still

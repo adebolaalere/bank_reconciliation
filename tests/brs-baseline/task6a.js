@@ -357,7 +357,7 @@ const totOf = (rows, ob) => (k(ob) + rows.reduce((t, r) => t + k(r[4]), 0)) / 10
     await ev(() => document.getElementById('replNo').click()); await page.waitForTimeout(100);
     const s3 = await state(); await closeDlg();
     rec('H1-2', 'H1', 'Replacing with a changed file: the warning names the affected decisions and months before anything happens; "Keep the current file" changes nothing', `panel: "${p2.replace(/\n/g, ' | ').slice(0, 1100)}"; after Keep: unchanged ${JSON.stringify(s3) === JSON.stringify(s2)}`,
-      /12 lines are identical/.test(p2) && /2 lines are not in the new file/.test(p2) && /1 line is new/.test(p2) && /To review again/.test(p2) && /January 2026: Completed with Exceptions → In Progress/.test(p2) && /completed and protected, and would change/.test(p2) && JSON.stringify(s3) === JSON.stringify(s2), p2);
+      /12 lines are identical/.test(p2) && /2 lines are not in the new file/.test(p2) && /1 line is new/.test(p2) && /Classified items: 4 of 5 kept/.test(p2) && /January 2026: Completed with Exceptions → In Progress/.test(p2) && /completed and protected, and would change/.test(p2) && JSON.stringify(s3) === JSON.stringify(s2), p2);
     r = await imp('bank', csv(changed), 'go', { keepOpen: true });
     await ev(() => document.getElementById('replGo').click()); await page.waitForTimeout(200);
     const t1 = await toastT(), s4 = await state();
@@ -366,7 +366,7 @@ const totOf = (rows, ob) => (k(ob) + rows.reduce((t, r) => t + k(r[4]), 0)) / 10
     const lr = await logOf('replace file'), lo = await logOf('reopen');
     const b05 = await S(`(()=>{const x=S.bank.find(r=>r.desc==='NIP TRF OUTWARD 88XY');const l=S.book.find(r=>/PV 7001/.test(r.desc));return{bg:x&&x.g,amt:x&&x.amt,lg:l&&l.g,b14:!!S.bank.find(r=>r.desc==='NIP TRF TO VENDOR LEVY REMIT')}})()`);
     rec('H1-3', 'H1', 'Confirming a replacement that changes a completed month needs a reason; it reopens the month explicitly; only the decisions on changed lines are undone; the log records the replacement, its consequences and the reopening', `without a reason: "${t1}" (nothing changed: ${JSON.stringify(s4) === JSON.stringify(s2)}); with a reason: decided matches ${s2.groups.length} → ${s5.groups.length}, classifications ${s2.cls.length} → ${s5.cls.length}, January ${q5.status}, reopened ${s5.reopen}; changed line b05 open: ${!b05.bg}, its cashbook pair l07 open: ${!b05.lg}; log: "${(lr[1] || {}).note}" reason "${(lr[1] || {}).reason}"; reopen: "${(lo[0] || {}).reason}"`,
-      /Give the reason/.test(t1) && JSON.stringify(s4) === JSON.stringify(s2) && s5.groups.length === s2.groups.length - 1 && s5.cls.length === s2.cls.length - 1 && s5.reopen && q5.status === 'In Progress' && !b05.bg && !b05.lg && !b05.b14 && lr.length === 2 && /Undone because a line in them changed/.test(lr[1].note) && /January 2026 Completed with Exceptions → In Progress/.test(lr[1].note) && lo.length === 1 && lo[0].reason === 'Bank sent a corrected statement', { lr, lo });
+      /Give the reason/.test(t1) && JSON.stringify(s4) === JSON.stringify(s2) && s5.groups.length === s2.groups.length && s5.cls.length === s2.cls.length - 1 && s5.reopen && q5.status === 'In Progress' && !b05.bg && !b05.lg && !b05.b14 && lr.length === 2 && /classified items kept 4 of 5/.test(lr[1].note) && /January 2026 Completed with Exceptions → In Progress/.test(lr[1].note) && lo.length === 1 && lo[0].reason === 'Bank sent a corrected statement', { lr, lo });
     // Cashbook replacement with the same report
     L = await janDone(); s0 = await state(); q0 = await status('2026-01');
     r = await imp('book', oracleText(jl, D.OB), 'go', { keepOpen: true });
@@ -536,7 +536,10 @@ const totOf = (rows, ob) => (k(ob) + rows.reduce((t, r) => t + k(r[4]), 0)) / 10
     rec('H3-5', 'H3', 'The officer classifies the item left to classify (logged) and confirms the suggested clearances; only then do they feed the schedules, and the month can complete', `after classifying: ${after.map(x => x.d + (x.g ? ' cleared' : x.inSch ? ' in schedule' : ' NOT in schedule')).join('; ')}; classifications logged ${lgc}; January ${stJ.status}`, after.every(x => x.g || x.inSch) && lgc >= 1 && stJ.status !== 'In Progress', after);
     await ev(() => { location.hash = ''; }); await page.waitForTimeout(500);
     // 4. Source with rejected suggestions: the lines whose suggestion was rejected are not confirmed outstanding items
-    dst = await december(async m => { const ss = await api('suggestions'); for (const s of ss) await api('reject', s.id, { reason: 'not the same' }); await api('classify', byDesc(m, /PV 900/), 1, {}); });
+    // (POS 7,000 on 12 and 22 December, the only lines of that amount in the month, are matched automatically now: the
+    // officer unmatches that pair, which the app remembers like a rejected suggestion)
+    dst = await december(async m => { await ev(() => { const S = window.__BRS.S, x = S.bank.find(r => /POS SETTLEMENT/.test(r.desc)); if (x && x.g) { const ids = [...S.bank, ...S.book].filter(r => r.g === x.g).map(r => r.id); unmatch(x.g); (S.rej = S.rej || {})[ids.slice().sort().join('+')] = 1; } });
+      const ss = await api('suggestions'); for (const s of ss) await api('reject', s.id, { reason: 'not the same' }); await api('classify', byDesc(m, /PV 900/), 1, {}); });
     const rej = await S(`Object.keys(S.rej||{}).length`);
     j = await january('December 2025');
     const fromRej = j.s.bf.filter(x => /POS|0960/.test(x.desc));
