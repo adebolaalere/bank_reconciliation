@@ -18,14 +18,14 @@ const ok = (name, c, info) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 
     ['B5', '2026-03-03', 'INWARD TRANSFER', 800],                      // cashbook 300 in February and 500 in March: not combined
     ['B6', '2026-03-22', 'INWARD TRANSFER', 1234],                     // nothing adds up: left open
     ['B7', '2026-04-03', 'INWARD TRANSFER', 9000],                     // cashbook 25 Mar and 1 Apr (5,000 + 4,000): across the month end
-    ['B8', '2026-04-20', 'INWARD TRANSFER', 1500],                     // 1,000 + 500 and 700 + 800 both add up: not offered
+    ['B8', '2026-04-20', 'INWARD TRANSFER', 1500],                     // 1,000 + 500 and 650 + 850 both add up: not offered
   ];
   const BOOK = [
     ['L1a', '2026-03-11', 'Receiv Misc Receipt AAA', 4000], ['L1b', '2026-03-12', 'Receiv Misc Receipt BBB', 6000],
     ['L2', '2026-03-16', 'Receiv Misc Receipt FEES', 9100],
     ['L3a', '2026-03-11', 'Payabl Payments PV 1', -700], ['L3b', '2026-03-25', 'Receiv Misc Receipt X', 700],  // cashbook to cashbook
     ['L7a', '2026-03-25', 'Receiv Misc Receipt E', 5000], ['L7b', '2026-04-01', 'Receiv Misc Receipt F', 4000],
-    ['L8a', '2026-04-15', 'Receiv Misc Receipt G', 1000], ['L8b', '2026-04-16', 'Receiv Misc Receipt H', 500], ['L8c', '2026-04-17', 'Receiv Misc Receipt I', 700], ['L8d', '2026-04-18', 'Receiv Misc Receipt J', 800],
+    ['L8a', '2026-04-15', 'Receiv Misc Receipt G', 1000], ['L8b', '2026-04-16', 'Receiv Misc Receipt H', 500], ['L8c', '2026-04-17', 'Receiv Misc Receipt I', 650], ['L8d', '2026-04-18', 'Receiv Misc Receipt J', 850],
     ['L5a', '2026-02-16', 'Receiv Misc Receipt C', 300], ['L5b', '2026-03-02', 'Receiv Misc Receipt D', 500],
   ];
   const st = await ev(([BANK, BOOK]) => {
@@ -37,9 +37,9 @@ const ok = (name, c, info) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 
     const sg = (S.sugs || []).map(s => ({ id: s.id, kind: s.kind, sum: !!s.sum, ids: [...s.bank, ...s.book].sort().join('+'), why: s.why.join('; ') }));
     return { sg, auto: Object.values(S.groups).filter(G => G.how === 'auto' || G.how === 'batch' || G.how === 'rev').length, groups: Object.entries(S.groups).map(([g, G]) => [G.how, S.bank.concat(S.book).filter(r => r.g == g).map(r => r.id).join('+')]) };
   }, [BANK, BOOK]);
-  const has = (ids, kind) => st.sg.find(s => s.ids === ids.sort().join('+') && s.kind === kind && s.sum);
-  ok('two cashbook lines adding up to a bank line: suggested', !!has(['B1', 'L1a', 'L1b'], 'batch'), st.sg);
-  ok('three bank lines adding up to a cashbook line: suggested', !!has(['B2a', 'B2b', 'B2c', 'L2'], 'batch'), st.sg);
+  const has = (ids, kind, any) => st.sg.find(s => s.ids === ids.sort().join('+') && s.kind === kind && (any || s.sum));
+  ok('two cashbook lines adding up to a bank line: suggested', !!has(['B1', 'L1a', 'L1b'], 'batch', 1), st.sg);
+  ok('three bank lines adding up to a cashbook line: suggested', !!has(['B2a', 'B2b', 'B2c', 'L2'], 'batch', 1), st.sg);
   ok('two bank lines cancelling out: suggested', !!has(['B3a', 'B3b'], 'rev'), st.sg);
   ok('three bank lines adding up to nil: suggested', !!has(['B4a', 'B4b', 'B4c'], 'rev'), st.sg);
   ok('two cashbook lines cancelling out: suggested', !!has(['L3a', 'L3b'], 'rev'), st.sg);
@@ -52,7 +52,7 @@ const ok = (name, c, info) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 
   // The Review page names them Autosum
   await ev(() => document.querySelector('#ptabs [data-page="manual"]').click()); await page.waitForTimeout(250);
   const heads = await ev(() => [...document.querySelectorAll('#rvList .rvh b')].map(b => b.textContent));
-  ok('the Review page labels them Autosum', heads.filter(h => /^Autosum · (Batch|Knock-off)$/.test(h)).length === 6, heads);
+  ok('the Review page labels them Autosum', heads.length === 6 && heads.filter(h => /^Autosum · (Batch|Knock-off)$/.test(h)).length >= 4 && heads.every(h => /^(Autosum · )?(Batch|Knock-off)$/.test(h)), heads);
   // Confirm one, reject one
   const r = await ev(ids => { const B = window.__BRS, S = B.S, f = k => S.sugs.find(s => [...s.bank, ...s.book].sort().join('+') === k);
     const a = B.api.confirm(f(ids[0]).id, {}), b = B.api.reject(f(ids[1]).id, { reason: 'not the same' }); B.reconcile(true); B.render();

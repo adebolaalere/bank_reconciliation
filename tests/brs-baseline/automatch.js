@@ -15,7 +15,7 @@ const ok = (name, c, info) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 
   await page.click('#goBrs'); await page.waitForTimeout(120);
   const BANK = [
     ['B1', '2026-03-10', 'INWARD TRF FROM ALPHA SUPPLIES', 125000],   // unique, 2 days, details agree -> automatic
-    ['B2', '2026-03-20', 'INWARD TRF FROM BETA FARMS', 88000],        // unique in March, 12 days apart -> automatic (same month)
+    ['B2', '2026-03-20', 'INWARD TRF FROM BETA FARMS', 88000],        // only lines of the amount, details agree, 12 days apart -> automatic
     ['B3', '2026-03-11', 'INWARD TRF FROM GAMMA WORKS', 51000],       // two cashbook lines of this amount -> not automatic
     ['B4', '2026-03-12', 'INWARD TRF FROM DELTA', 33000],             // details do not agree, but the only lines of the amount in March -> automatic
     ['B5', '2026-03-05', 'INWARD TRF FROM OMEGA HOLDINGS', 70000],    // cashbook side brought forward -> not automatic
@@ -62,7 +62,7 @@ const ok = (name, c, info) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 
   ok('two lines of the amount on the same date on each side: not automatic', [st.B8, st.B8b].every(g => !g || g.how !== 'auto'), st);
   ok('same date but different months named: not automatic', !st.B9 || st.B9.how !== 'auto', st);
   ok('only pair of the amount on that date (others on other dates): automatic to the same-date line', st.B10 && st.B10.how === 'auto' && st.B10.sd === 1 && st.B10p === 'L10', st);
-  ok('same amount, same month, 12 days apart: automatic, labelled same month', st.B2 && st.B2.how === 'auto' && st.B2.sm === 1 && !st.B2s, st);
+  ok('only lines of the amount, details agree, 12 days apart: automatic (no 7-day limit)', st.B2 && st.B2.how === 'auto' && st.B2.uq === 1 && !st.B2s, st);
   ok('the two left after a same-date pair are the only ones of the amount in March: automatic', st.B10b && st.B10b.how === 'auto' && st.B10b.sm === 1 && st.B10bp === 'L10b', st);
   ok('two bank lines of the amount in the month: not automatic, suggested for the officer', !st.B11 && !st.B11b && st.B11s, st);
   ok('same amount in different months: not automatic', !st.B12 || st.B12.how !== 'auto', st);
