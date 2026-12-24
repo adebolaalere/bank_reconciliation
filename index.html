@@ -1476,6 +1476,19 @@ function unmatch(g){const G=S.groups[g];all().forEach(r=>{if(r.g===g)r.g=0});del
 // A confirmed part settlement or net-of-charge pair split one line in two; unmatching it puts the line back together
 function unsplit(sp){const x=byId(sp.id),r=byId(sp.rid);if(!x||r&&r.g>0)return;x.amt=sp.amt;if(r)for(const k of['bank','book']){const i=S[k].indexOf(r);if(i>=0)S[k].splice(i,1)}BYI=null;undo=[]}
 function unmatchAll(){const sp=Object.values(S.groups).map(G=>G.split).filter(Boolean);all().forEach(x=>x.g=0);S.groups={};sp.forEach(unsplit)}
+// How many sets of lines (2 to SC.SUMK) add up exactly to the target, stopping at 2; done is false when the search ran
+// out of steps before it could tell
+function subsetCount(target,c,limit){
+  const t=Math.abs(target),a=c.map(r=>Math.abs(r.amt)),suf=[];let s=0,nodes=0,n=0,first=null,cut=false;
+  for(let i=a.length-1;i>=0;i--){s+=a[i];suf[i]=s}
+  const pick=[];
+  const go=(i,rem)=>{
+    if(rem===0){if(pick.length>=2){n++;if(!first)first=pick.map(j=>c[j])}return}
+    if(i>=a.length||suf[i]<rem||pick.length>=SC.SUMK)return;
+    if(++nodes>limit){cut=true;return}
+    for(let j=i;j<a.length&&n<2&&!cut;j++)if(a[j]<=rem){pick.push(j);go(j+1,rem-a[j]);pick.pop()}
+  };
+  go(0,t);return{n,hit:first,done:!cut||n>=2}}
 function subset(target,c,limit){
   const t=Math.abs(target),a=c.map(r=>Math.abs(r.amt)),suf=[];let s=0,nodes=0;
   for(let i=a.length-1;i>=0;i--){s+=a[i];suf[i]=s}
@@ -1528,7 +1541,7 @@ function pairByDate(bank,book,win){
 // officer; where several lines fit almost equally well, the officer chooses. Batches, knock-offs, part settlements and
 // net-of-charge pairs are always suggestions. Nothing is paired outside the officer's month window, except that a
 // brought-forward item may be suggested against a line in the first two months after it.
-const SC={AMT:40,REF:25,REFW:15,AUTO:85,SUG:65,MARGIN:10,NETMAX:500000,NETPCT:0.01,LOOK:2,UNQ:15,UNQD:7,BLOW:66,BATN:14};
+const SC={AMT:40,REF:25,REFW:15,AUTO:85,SUG:65,MARGIN:10,NETMAX:500000,NETPCT:0.01,LOOK:2,UNQ:15,UNQD:7,BLOW:66,BATN:14,SUMN:40,SUMK:8,SUMD:10};
 const HKIND={one:'One-to-one',choice:'Choose one',batch:'Batch',rev:'Knock-off',net:'Net of charges',partial:'Part settlement'};
 const STAT={ip:'In Progress',ok:'Completed',ex:'Completed with Exceptions'};
 // Document numbers in a line: every run of digits (two or more once leading zeros are dropped), and groups joined by
@@ -1790,6 +1803,53 @@ function hyChg(res){
   for(const y of S.book){if(y.g||y.bf||y.amt>=0)continue;const a=(M.get(y.date.slice(0,7))||[]).filter(r=>!r.g&&r.date<=y.date);
     if(a.length<2||sum(a)!==y.amt)continue;
     if(sugAdd('batch',a,[y],SC.BLOW,['lines add up exactly','the bank charges of the month up to this date add up exactly to this cashbook entry','amounts add up only: check each one']))res.bat++}}
+// Autosum (suggestions only), on what is still open after every other pass: lines in the same month whose amounts add
+// up exactly. Several cashbook lines to one bank line and several bank lines to one cashbook line (a batch), and on one
+// side a line with the line or lines that cancel it (bank to bank, cashbook to cashbook: a knock-off). Nothing but the
+// amounts links them, so each is offered at a low score for the officer to check, never matched automatically.
+function hySum(res){
+  const ax=r=>Math.abs(r.amt),open=a=>a.filter(r=>!r.g&&r.amt&&!r.bf);
+  // the open lines of each direction and month, in date order (with their day numbers for a binary search)
+  const byM=a=>{const M=new Map();for(const r of a){const k=Math.sign(r.amt)+'|'+r.date.slice(0,7);M.has(k)?M.get(k).push(r):M.set(k,[r])}
+    for(const v of M.values()){v.sort((p,q)=>p.date<q.date?-1:p.date>q.date?1:0);v.d=v.map(r=>dn(r.date))}return M};
+  // the nearest open lines by date (at most SC.SUMN), each smaller than the line, largest first for the search; the
+  // walk out from the line's date stops after a bounded number of steps, so a busy month stays quick
+  const near=(x,a,ok=r=>!r.g)=>{const o=[];if(!a.length)return o;const d0=dn(x.date),t=ax(x);let lo=0,hi=a.length;while(lo<hi){const m=(lo+hi)>>1;a.d[m]<d0?lo=m+1:hi=m}
+    let i=lo-1,j=lo,steps=0;while(o.length<SC.SUMN&&(i>=0||j<a.length)&&steps++<400){
+      const r=j<a.length&&(i<0||a.d[j]-d0<=d0-a.d[i])?a[j++]:a[i--];if(ok(r)&&r!==x&&ax(r)<t)o.push(r)}
+    return o.sort((p,q)=>ax(q)-ax(p))};
+  const n=open(S.bank).length+open(S.book).length,lim=Math.min(50000,Math.max(300,Math.floor(4e7/Math.max(1,n))));
+  const big=a=>a.sort((p,q)=>ax(q)-ax(p)),POOL=n>20000?[8,14]:[8,14,22,SC.SUMN];
+  // one line and several on the other side: within SC.SUMD days of it, in its month or across a month end
+  // (cashbook receipts of 25 to 28 February lodged in one sum on 3 March)
+  const byS=a=>{const M=new Map();for(const r of a){const k=Math.sign(r.amt);M.has(k)?M.get(k).push(r):M.set(k,[r])}
+    for(const v of M.values()){v.sort((p,q)=>p.date<q.date?-1:p.date>q.date?1:0);v.d=v.map(r=>dn(r.date))}return M};
+  // Lines already offered in another suggestion (a one-to-one pair months apart) may be offered here too: the officer
+  // sees both and chooses, and confirming one withdraws the other. A line is used in one autosum only.
+  const took=new Set(),free=r=>r.g<=0&&!took.has(r),open2=a=>a.filter(r=>r.g<=0&&r.amt&&!r.bf);
+  for(const[oneS,manyS,isBank]of[[S.bank,S.book,true],[S.book,S.bank,false]]){const M=byS(open2(manyS));
+    // the single line itself has nothing else offered for it (no line of its amount fits it)
+    for(const x of big(open(oneS))){if(!free(x))continue;const d0=dn(x.date);
+      const c0=near(x,M.get(Math.sign(x.amt))||[],free).filter(r=>Math.abs(dn(r.date)-d0)<=SC.SUMD);if(c0.length<2)continue;
+      // the nearest lines by date first: offered only when exactly one set of them adds up (two or more sets that add
+      // up equally, common with amounts that recur, cannot be told apart by amount, so nothing is offered)
+      c0.sort((p,q)=>Math.abs(dn(p.date)-d0)-Math.abs(dn(q.date)-d0));let hit=null;
+      for(const k of POOL){const c=c0.slice(0,k).sort((p,q)=>ax(q)-ax(p)),r=subsetCount(x.amt,c,lim);
+        if(r.n>=2||!r.done)break;if(r.n===1){hit=r.hit;break}if(k>=c0.length)break}
+      if(!hit)continue;
+      const w=`${hit.length} ${isBank?'cashbook':'bank'} lines within ${SC.SUMD} days add up to this ${isBank?'bank':'cashbook'} line`;
+      if(sugAdd('batch',isBank?[x]:hit,isBank?hit:[x],SC.BLOW-1,['amounts add up exactly',w,'nothing else links them: check each line'],{sum:1})){res.bat++;took.add(x);hit.forEach(r=>took.add(r))}}}
+  for(const key of['bank','book']){const M=byM(open(S[key])),nm=key==='bank'?'bank':'cashbook';
+    for(const x of big(open(S[key]))){if(x.g)continue;const opp=M.get(-Math.sign(x.amt)+'|'+x.date.slice(0,7))||[];
+      // a pair: the only open line of the opposite amount in the month, and x the only one of its amount (otherwise which
+      // pairs with which cannot be told); a set: exactly one set of the nearest lines adds up, as above
+      const same=opp.filter(r=>!r.g&&r.amt===-x.amt),mine=(M.get(Math.sign(x.amt)+'|'+x.date.slice(0,7))||[]).filter(r=>!r.g&&r.amt===x.amt);
+      let hit=same.length===1&&mine.length===1?[same[0]]:null;
+      if(!hit&&!same.length){const c0=near(x,opp),d0=dn(x.date);c0.sort((p,q)=>Math.abs(dn(p.date)-d0)-Math.abs(dn(q.date)-d0));
+        for(const k of POOL){const c=c0.slice(0,k).sort((p,q)=>ax(q)-ax(p));if(c.length<2)break;const r=subsetCount(x.amt,c,lim);
+          if(r.n>=2||!r.done)break;if(r.n===1){hit=r.hit;break}if(k>=c0.length)break}}
+      if(!hit)continue;const L=[x,...hit],w=hit.length===1?`two ${nm} lines in the month cancel each other out`:`${L.length} ${nm} lines in the month add up to nil`;
+      if(sugAdd('rev',key==='bank'?L:[],key==='book'?L:[],SC.BLOW-1,['amounts add up exactly',w,'nothing else links them: check each line'],{sum:1}))res.bat++}}}
 // A lump correction (a receipt on the credit side or a payment on the debit side) reversing several entries: suggested
 function hyLump(){
   for(const key of['book','bank'])for(const x of S[key].filter(r=>!r.g&&isCorr(r)).sort((a,b)=>Math.abs(b.amt)-Math.abs(a.amt))){
@@ -1833,7 +1893,7 @@ function reconcile(keepManual){
   S.sugs=[];S.rej=S.rej||{};
   const tol=S.win??6,res={auto:0,sug:0,one:0,bat:0,late:0,ko:0,net:0};
   const nb=all().filter(x=>!x.bf);let first=Infinity;for(const x of nb){const v=mi(x.date);if(v<first)first=v}
-  try{hyKO(res);hyOne(tol,first,res);hyBatch(tol,res);hyChg(res);hyLump();hyNet(tol,res)}
+  try{hyKO(res);hyOne(tol,first,res);hyBatch(tol,res);hyChg(res);hyLump();hyNet(tol,res);hySum(res)}
   finally{for(const a of[S.bank,S.book])for(const r of a)if(r.g<0)r.g=0}
   if(was.size||S.lock&&Object.keys(S.lock).length){const m={};for(const a of[S.bank,S.book])for(const x of a)if(x.g>0&&S.groups[x.g]&&S.groups[x.g].how!=='manual'&&S.groups[x.g].how!=='confirmed')(m[x.g]=m[x.g]||[]).push(x);
     for(const g in m){const L=m[g],key=idKey(L.map(x=>x.id));
@@ -2973,7 +3033,7 @@ function rvRender(R){
       `<button data-bm="un|${m.g}">Unmatch all ${ids.length}</button>`+
       (m.opp?'':`<input data-bmwhy="${m.g}" placeholder="Reason the totals differ" aria-label="Reason"><button data-bm="ok|${m.g}">Keep as it is</button>`)+`</div></div>`}).join('')+(M.length>50?`<p class="note">The first 50 of ${M.length} are shown.</p>`:'');
   $('rvList').innerHTML=flt+mHTML+(A.length?rs.map(s=>{
-    const mk=d0(s).slice(0,7),head=`<div class="rvh"><b>${esc(HKIND[s.kind]||s.kind)}</b> <span class="sgt">To review</span> <span class="sc" title="${esc(confT(s.score))}">${esc(conf(s.score))}</span>${mk?` <span class="note">· ${esc(monName(mk))}</span>`:''}<br><span class="note">Why: ${why(s.why)}</span></div>`,rsn=`<input data-rvwhy="${esc(s.id)}" placeholder="Reason (optional)" aria-label="Reason">`;
+    const mk=d0(s).slice(0,7),head=`<div class="rvh"><b>${esc((s.sum?'Autosum · ':'')+(HKIND[s.kind]||s.kind))}</b> <span class="sgt">To review</span> <span class="sc" title="${esc(confT(s.score))}">${esc(conf(s.score))}</span>${mk?` <span class="note">· ${esc(monName(mk))}</span>`:''}<br><span class="note">Why: ${why(s.why)}</span></div>`,rsn=`<input data-rvwhy="${esc(s.id)}" placeholder="Reason (optional)" aria-label="Reason">`;
     if(s.options)return`<div class="rv">${head}${[...s.book,...s.bank].map(ln).join('')}<div class="note">Candidates:</div>${s.options.map((o,i)=>`<div class="opt">${[...o.book,...o.bank].filter(id=>!s.bank.includes(id)&&!s.book.includes(id)).map(ln).join('')}<div class="note">${esc(conf(o.score))} · ${why(o.why)}</div><div class="bt"><button data-rv="ok|${esc(s.id)}|${i}">Confirm this one</button></div></div>`).join('')}<div class="bt">${rsn}<button data-rv="no|${esc(s.id)}|">None of these</button></div></div>`;
     const L=[...s.book,...s.bank].map(byId).filter(Boolean),tb=sum(L.filter(x=>!inBook(x))),tl=sum(L.filter(x=>inBook(x)));
     const sp=s.split?(()=>{const x=byId(s.split.id);return x?`<div class="note">On confirming, ${inBook(x)?'the cashbook':'the bank'} line of ${esc(mo(x.amt))} is split: ${esc(mo(s.split.part))} is matched and ${esc(mo(x.amt-s.split.part))} stays open${s.kind==='net'?' as a bank charge (Schedule 4)':' as outstanding'}.</div>`:''})():'';
