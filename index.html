@@ -344,6 +344,8 @@ details.how p{margin:6px 0 0}
 #pv:empty{display:none;border:0}
 .dlg .act{z-index:2;box-shadow:0 -6px 12px -8px rgba(0,0,0,.25)}
 .dlg .act button{min-width:8em}
+.fsopt{border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin:10px 0}.fsopt h3{margin:0 0 6px;font-size:14px;display:flex;gap:8px;align-items:baseline}.fsopt h3 button{margin-left:auto}
+.fsopt table{width:100%;border-collapse:collapse;font-size:13px}.fsopt td{padding:3px 6px;border-top:1px solid var(--pale);vertical-align:top}.fsopt td.n{text-align:right;white-space:nowrap}
 @media (max-width:1100px){.wsh .off input{width:11em}.wsid h1{max-width:26ch}}
 @media (max-width:820px){
   .wsh,.wsh>.wrap{display:contents}
@@ -920,7 +922,7 @@ body:has(#app:not([hidden])){background:var(--canvas)}
 
 <div class="bar" id="bar"><div class="wrap">
   <span>Book <b id="sl">0 · 0.00</b></span><span>Bank <b id="sb">0 · 0.00</b></span><span>Difference <b id="sd">0.00</b></span>
-  <span style="flex:1"></span><input type="text" id="mReason" hidden placeholder="Reason for matching unequal amounts" aria-label="Reason for matching unequal amounts"><button id="selClr">Clear</button><button class="pri" id="match">Match</button>
+  <span style="flex:1"></span><input type="text" id="mReason" hidden placeholder="Reason for matching unequal amounts" aria-label="Reason for matching unequal amounts"><button id="fsum" hidden title="Select one line, then find the open lines that add up to it">Find lines that add up</button><button id="selClr">Clear</button><button class="pri" id="match">Match</button>
 </div></div>
 
 </div></div></div>
@@ -985,6 +987,10 @@ body:has(#app:not([hidden])){background:var(--canvas)}
     </div>
   </details>
   <div class="tools act"><button class="pri" id="impAdd" disabled hidden>Add to lines already uploaded</button><button id="impGo" disabled>Use these lines</button><button id="impX">Cancel</button></div>
+</div></div>
+<div class="ov" id="fsOv"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="fsT">
+  <h2 id="fsT">Lines that add up</h2><p class="note" id="fsH"></p><div id="fsList"></div>
+  <div class="act"><button id="fsX">Close</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
 
@@ -1541,7 +1547,7 @@ function pairByDate(bank,book,win){
 // officer; where several lines fit almost equally well, the officer chooses. Batches, knock-offs, part settlements and
 // net-of-charge pairs are always suggestions. Nothing is paired outside the officer's month window, except that a
 // brought-forward item may be suggested against a line in the first two months after it.
-const SC={AMT:40,REF:25,REFW:15,AUTO:85,SUG:65,MARGIN:10,NETMAX:500000,NETPCT:0.01,LOOK:2,UNQ:15,BLOW:66,BATN:14,SUMN:40,SUMK:8,SUMD:10};
+const SC={AMT:40,REF:25,REFW:15,AUTO:85,SUG:65,MARGIN:10,NETMAX:500000,NETPCT:0.01,LOOK:2,UNQ:15,BLOW:66,BATN:14,SUMN:40,SUMK:8,SUMD:10,FSD:31,FSC:40,FSN:10};
 const HKIND={one:'One-to-one',choice:'Choose one',batch:'Batch',rev:'Knock-off',net:'Net of charges',partial:'Part settlement'};
 const STAT={ip:'In Progress',ok:'Completed',ex:'Completed with Exceptions'};
 // Document numbers in a line: every run of digits (two or more once leading zeros are dropped), and groups joined by
@@ -2361,6 +2367,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(!
 function bar(){
   const b=S.bank.filter(r=>sel.has(r.id)),l=S.book.filter(r=>sel.has(r.id)),d=sum(b)-sum(l);
   $('bar').classList.toggle('show',sel.size>0&&(page==='manual'||page==='lists'));
+  {const one=sel.size===1?byId([...sel][0]):null;$('fsum').hidden=!(one&&!(one.g>0)&&one.amt)}
   $('sb').textContent=`${b.length} · ${mo(sum(b))}`;$('sl').textContent=`${l.length} · ${mo(sum(l))}`;$('sd').textContent=mo(d);
   const one=(b.length?b:l),ko=(!b.length||!l.length)&&one.length>1&&!sum(one);
   $('match').disabled=!ko&&(!b.length||!l.length);$('match').textContent=ko?'Knock off':d?'Match with reason':'Match';
@@ -2619,6 +2626,33 @@ $('koList').addEventListener('click',e=>{const t=e.target.closest('[data-ko],[da
   const L=t.dataset.ko.split('|').map(id=>all().find(r=>r.id===id));if(L.some(r=>!r||r.g)||sum(L))return;
   snap();const bk=S.book.includes(L[0]),g=bk?group([],L,'manual'):group(L,[],'manual');Object.assign(S.groups[g],{ko:true,sug:1,by:officer(),at:new Date().toISOString()});logAdd({act:'manual',kind:'rev',lines:idKey(L.map(r=>r.id)),u:{t:'grp',g,ids:L.map(r=>r.id)}});render();toast(`Knocked off as M${g}`)});
 $('selClr').onclick=()=>{sel.clear();render()};
+// Find lines that add up (the officer asks for one line): every set of open lines, of 2 to SC.SUMK, adding up exactly to
+// the selected line, from the other side (the same direction) and from its own side (opposite direction: the lines that
+// cancel it out), within SC.FSD days of it. Up to SC.FSN sets are listed, nearest by date first; the officer picks one
+// and it is selected for Match, so nothing is matched until Match is pressed.
+function findSums(x,max=SC.FSN){
+  const ax=r=>Math.abs(r.amt),d0=dn(x.date),bk=inBook(x),t=ax(x);
+  const pool=(a,sg)=>a.filter(r=>r!==x&&!(r.g>0)&&r.amt&&Math.sign(r.amt)===sg&&ax(r)<t&&Math.abs(dn(r.date)-d0)<=SC.FSD)
+    .sort((p,q)=>Math.abs(dn(p.date)-d0)-Math.abs(dn(q.date)-d0)).slice(0,SC.FSC);
+  const out=[];
+  for(const[a,sg,other]of[[bk?S.bank:S.book,Math.sign(x.amt),true],[bk?S.book:S.bank,-Math.sign(x.amt),false]]){
+    const c=pool(a,sg).sort((p,q)=>ax(q)-ax(p)),v=c.map(ax),suf=[];let acc=0,nodes=0;for(let i=v.length-1;i>=0;i--){acc+=v[i];suf[i]=acc}
+    const pick=[],go=(i,rem)=>{if(rem===0){if(pick.length>=(other?2:1))out.push({other,L:pick.map(j=>c[j])});return}
+      if(i>=v.length||suf[i]<rem||pick.length>=SC.SUMK||out.length>=200||++nodes>300000)return;
+      for(let j=i;j<v.length;j++)if(v[j]<=rem){pick.push(j);go(j+1,rem-v[j]);pick.pop()}};
+    go(0,t)}
+  const far=o=>o.L.reduce((m,r)=>m+Math.abs(dn(r.date)-d0),0)/o.L.length;
+  return out.sort((p,q)=>p.L.length-q.L.length||far(p)-far(q)).slice(0,max)}
+let fsX=null,fsO=[];
+$('fsum').onclick=()=>{const x=byId([...sel][0]);if(!x)return;fsX=x;fsO=findSums(x);const bk=inBook(x);
+  $('fsH').textContent=`${bk?'Cash book':'Bank'} line of ${fdy(x.date)}, ${mo(x.amt)}, ${String(x.desc||'').slice(0,70)}. Open lines within ${SC.FSD} days that add up to it exactly`+(fsO.length?`: ${fsO.length===SC.FSN?'the first '+SC.FSN+' sets':fsO.length===1?'one set':fsO.length+' sets'}, fewest lines and nearest by date first. Amounts alone link them, so check each line before you match.`:'.');
+  $('fsList').innerHTML=fsO.length?fsO.map((o,i)=>{const side=o.other?(bk?'bank':'cash book'):(bk?'cash book':'bank');
+    return`<div class="fsopt"><h3>Set ${i+1} <span class="note">${o.L.length} ${side} line${o.L.length>1?'s':''}${o.other?'':' cancelling it out'}</span><button data-fsp="${i}">Select these</button></h3><table>${o.L.slice().sort((p,q)=>p.date<q.date?-1:1).map(r=>`<tr><td>${esc(fdy(r.date))}</td><td>${esc(String(r.desc||'').slice(0,80))}</td><td class="n">${esc(mo(r.amt))}</td></tr>`).join('')}</table></div>`}).join(''):'<p>No set of open lines adds up to this line.</p>';
+  $('fsOv').classList.add('show');$('fsX').focus()};
+$('fsX').onclick=()=>$('fsOv').classList.remove('show');
+$('fsList').addEventListener('click',e=>{const b=e.target.closest('[data-fsp]');if(!b||!fsX)return;const o=fsO[+b.dataset.fsp];
+  sel.clear();sel.add(fsX.id);o.L.forEach(r=>sel.add(r.id));$('fsOv').classList.remove('show');render();
+  toast(`${o.L.length+1} lines selected. Check them, then press Match.`,5000)});
 $('rerun').onclick=()=>runMatch(true);
 $('tol').onchange=e=>{S.win=+e.target.value;runMatch(true)};
 $('q').oninput=()=>{side('bank');side('book')};
