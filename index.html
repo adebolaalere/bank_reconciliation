@@ -1246,7 +1246,7 @@ function bankCols(pages,dmy){
       // An account summary above the table (Opening Balance 2,594.29 / Closing Balance 2,549.14), as on GTB e-statements
       for(const r of rows.slice(0,hi)){const t=r.cells.map(c=>c.s).join(' ');
         if(open===undefined&&OPEN_RE.test(t)){const v=bankAmt(moneyAfter(t,OPEN_RE));if(v!==null)open=v}
-        if(close===undefined&&/closing balance|balance c\/?f|carried forward|end balance/i.test(t)){const v=bankAmt(moneyAfter(t,/closing balance|balance c\/?f|carried forward|end balance/i));if(v!==null)close=v}}
+        if(/closing balance|balance c\/?f|carried forward|end balance/i.test(t)){const v=bankAmt(moneyAfter(t,/closing balance|balance c\/?f|carried forward|end balance/i));if(v!==null)close=v}}
     }else if(!L)continue;
     let py=null;
     for(const r of rows.slice(start)){
@@ -1413,7 +1413,7 @@ function readImport(){replPend=null;$('impChk').innerHTML='';
     res.acct=acctCheck(t)}
   else if(imp==='book'&&res.meta&&res.meta.source==='Oracle GL')res.tie=tieOf(res.out,res.meta);
   parsed=res;$('impGo').disabled=!res.out.length;$('impAdd').disabled=!res.out.length;impButtons();
-  $('prev').textContent=`${res.out.length} lines read${res.bad?`, ${res.bad} skipped`:''}. Net ${mo(sum(res.out))}. `+info;
+  $('prev').textContent=(imp==='bank'&&multiNote?multiNote+' ':'')+`${res.out.length} lines read${res.bad?`, ${res.bad} skipped`:''}. Net ${mo(sum(res.out))}. `+info;
   $('pv').innerHTML='<table><thead><tr><th>Date</th><th>Description</th><th class="r">Amount</th><th class="r">Balance</th></tr></thead><tbody>'+
     res.out.slice(0,8).map(r=>`<tr><td>${esc(fd(r.date))}</td><td>${esc(r.desc)}${r.ref?' · '+esc(r.ref):''}</td><td class="r">${esc(mo(r.amt))}</td><td class="r">${r.bal!=null?esc(mo(r.bal)):''}</td></tr>`).join('')+
     `</tbody></table>${res.out.length>8?`<p class="note">…and ${res.out.length-8} more.</p>`:''}`;
@@ -2443,13 +2443,14 @@ document.addEventListener('click',e=>{
 function openImport(side){imp=side;{
     $('impT').textContent=imp==='bank'?'Upload bank statement':imp==='clr'?'Upload Oracle General Ledger report':'Upload Oracle cash book';
     $('impH').textContent=imp==='bank'?'PDF (password-protected ones too), Excel or CSV from any bank. Columns such as trans date, narration, debits, credits and balance are found by their headings, and every line is checked against the running balance.':imp==='clr'?'One report per code, PDF or text from the report page. The code is read from the account line, and uploading the same code again for other months adds to it. You choose Ledger A or Ledger B for each code after upload.':'The Oracle General Ledger report for the bank account, as PDF or as text copied from the report page. Lines marked CR are payments; the rest are receipts. The begin balance becomes the opening balance.';
-    $('paste').value='';$('file').value='';src=null;curFile=null;$('pwRow').hidden=true;
+    $('paste').value='';$('file').value='';src=null;curFile=null;curFiles=null;multiNote='';$('pwRow').hidden=true;$('file').multiple=imp==='bank';
+    $('dz').querySelector('b').textContent=imp==='bank'?'Drop the statement here, or several at once':'Drop the file here';
     $('bankRow').hidden=imp!=='bank';if(imp==='bank'){curBank=bankOf((S.info||{}).bank);$('bankSel').value=curBank;applyBank()}else{curBank='';$('bankNote').hidden=true;$('dmy').checked=true;$('flip').checked=false}
     impButtons();readImport();$('ov').classList.add('show');$('file').focus()}}
 for(const el of document.querySelectorAll('[data-drop]')){
   el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('drag')});
   el.addEventListener('dragleave',()=>el.classList.remove('drag'));
-  el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('drag');const f=e.dataTransfer?.files?.[0];if(!f)return;openImport(el.dataset.drop);curFile=f;openFile(f)});
+  el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('drag');const fs=[...(e.dataTransfer?.files||[])];if(!fs.length)return;openImport(el.dataset.drop);if(fs.length>1&&imp==='bank')openFiles(fs);else{curFile=fs[0];openFile(fs[0])}});
 }
 document.addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key===' ')&&e.target.classList?.contains('row')){e.preventDefault();e.target.click();document.querySelector(`.row[data-id="${CSS.escape(e.target.dataset.id)}"]`)?.focus()}
@@ -2675,7 +2676,7 @@ for(const[k,v]of[['pT','p'],['cT','c']])$(k).onchange=e=>{const SG=S.sign=S.sign
 $('monM').onchange=$('monY').onchange=()=>{S.mon=$('monY').value+'-'+$('monM').value;render()};
 $('mPrev').onclick=()=>{S.mon=shiftMon(curMon(),-1);render()};
 $('mNext').onclick=()=>{S.mon=shiftMon(curMon(),1);render()};
-$('paste').oninput=()=>{src=null;readImport()};
+$('paste').oninput=()=>{src=null;curFiles=null;multiNote='';readImport()};
 $('pasteBtn').onclick=async()=>{const box=$('paste'),open=()=>{box.closest('details').open=true;box.focus()};
   try{const t=await navigator.clipboard.readText();if(!t.trim()){open();toast('Nothing copied yet: copy the report text first');return}
     box.value=t;src=null;$('file').value='';box.closest('details').open=true;readImport()}
@@ -2683,8 +2684,36 @@ $('pasteBtn').onclick=async()=>{const box=$('paste'),open=()=>{box.closest('deta
 $('bankSel').innerHTML='<option value="">Choose the bank…</option>'+BANKS.map(b=>`<option>${esc(b)}</option>`).join('');
 $('bankSel').onchange=e=>{curBank=e.target.value;applyBank();readImport()};
 $('lay').addEventListener('change',e=>{const i=+e.target.dataset.col;if(!parsed?.L)return;parsed.L.cols[i].role=e.target.value;layouts[parsed.L.sig]=parsed.L.cols.map(c=>c.role);if(curBank){const P=BP[curBank]=BP[curBank]||{layouts:{}};(P.layouts=P.layouts||{})[parsed.L.sig]=layouts[parsed.L.sig];saveBP()}try{localStorage.setItem('recon-layouts',JSON.stringify(layouts))}catch(x){}readImport()});
+// Several bank statements at once (one per month, say): each is read, they are put in date order and joined into one
+// upload, and the balances are checked to run on from one statement to the next
+let curFiles=null,multiNote='';
+async function openFiles(fs,pw){
+  if(fs.length===1){curFiles=null;multiNote='';return openFile(fs[0],pw)}
+  curFiles=fs;curFile=null;src=null;multiNote='';const pdf=fs.map(f=>/\.pdf$/i.test(f.name));
+  if(pdf.some(Boolean)&&!pdf.every(Boolean)){$('prev').textContent='Choose statements of one kind: all PDFs, or all Excel or CSV files.';return}
+  const one=[];const dmy=$('dmy').checked;
+  for(const f of fs){$('prev').textContent=`Reading ${f.name} (${one.length+1} of ${fs.length})…`;
+    try{let s1,r;
+      if(pdf[0]){s1=await pdfRead(f,pw);r=bankRead(s1.pages,s1.text)}
+      else{const t=/\.xlsx?$/i.test(f.name)?await sheetText(f):await f.text();s1={text:t};r=table(parseCSV(t));if(r&&r.out.some(x=>x.bal!=null)){const k=balFix(r.out,null);if(k.rev)r.out.reverse();r.open=k.open}}
+      if(!r||!r.out.length){$('prev').textContent=`No transaction lines found in ${f.name}. Upload it on its own to check it.`;curFiles=null;return}
+      one.push({f,s1,first:r.out[0].date,last:r.out[r.out.length-1].date,n:r.out.length,open:r.open,close:r.close!=null?r.close:r.out[r.out.length-1].bal})}
+    catch(err){
+      if(err&&err.name==='PasswordException'){$('pwRow').hidden=false;$('pw').focus();$('prev').textContent=(pw?'That password did not open ':'This PDF is password protected: ')+f.name+'. Enter its password (the same one is tried on every statement).'}
+      else $('prev').textContent='Could not read '+f.name+'. Upload it on its own to see what is wrong.';
+      curFiles=null;return}}
+  $('pwRow').hidden=true;one.sort((a,b)=>a.first<b.first?-1:a.first>b.first?1:a.last<b.last?-1:1);
+  const nm=o=>`${o.f.name} (${fdy(o.first)} to ${fdy(o.last)}, ${o.n} line${o.n===1?'':'s'})`,gaps=[];
+  for(let i=1;i<one.length;i++){const a=one[i-1],b=one[i];
+    if(b.first<a.last)gaps.push(`${b.f.name} starts on ${fdy(b.first)}, before ${a.f.name} ends (${fdy(a.last)}): the statements overlap, or one was chosen twice`);
+    else if(a.close!=null&&b.open!=null&&a.close!==b.open)gaps.push(`${b.f.name} opens at ${mo(b.open)} but ${a.f.name} closes at ${mo(a.close)}: a statement may be missing in between`)}
+  multiNote=`${one.length} statements joined, in date order: ${one.map(nm).join('; ')}. `+(gaps.length?'Check: '+gaps.join('. ')+'.':'The balances run on from each statement to the next.');
+  if(pdf[0]){src={pdf:true,pages:one.some(o=>!o.s1.pages)?null:one.flatMap(o=>o.s1.pages),text:one.map(o=>o.s1.text).join('\n'),n:one.reduce((a,o)=>a+o.s1.n,0)};$('paste').value=src.text}
+  else{src=null;$('paste').value=one.map((o,i)=>i?o.s1.text.split('\n').slice(1).join('\n'):o.s1.text).join('\n')}
+  readImport();
+}
 async function openFile(f,pw){
-  $('prev').textContent='Reading '+f.name+'…';src=null;
+  $('prev').textContent='Reading '+f.name+'…';src=null;if(!curFiles)multiNote='';
   try{const x=f.name.toLowerCase();
     if(x.endsWith('.pdf')){src=await pdfRead(f,pw);$('pwRow').hidden=true;$('paste').value=src.text}
     else $('paste').value=/\.xlsx?$/.test(x)?await sheetText(f):await f.text();
@@ -2693,12 +2722,12 @@ async function openFile(f,pw){
     if(err&&err.name==='PasswordException'){$('pwRow').hidden=false;$('pw').focus();$('prev').textContent=pw?'That password did not open it. Try again.':'This PDF is password protected. Banks often use part of the account number or a date of birth; check the email the statement came with.'}
     else $('prev').textContent='Could not read '+f.name+'. Try pasting the statement text under More options.'}
 }
-$('pwGo').onclick=()=>{if(curFile)openFile(curFile,$('pw').value)};
+$('pwGo').onclick=()=>{if(curFiles)openFiles(curFiles,$('pw').value);else if(curFile)openFile(curFile,$('pw').value)};
 $('pw').onkeydown=e=>{if(e.key==='Enter')$('pwGo').click()};
-$('file').onchange=e=>{curFile=e.target.files[0];$('pw').value='';if(curFile)openFile(curFile)};
+$('file').onchange=e=>{const fs=[...e.target.files];$('pw').value='';if(fs.length>1&&imp==='bank')openFiles(fs);else{curFiles=null;multiNote='';curFile=fs[0];if(curFile)openFile(curFile)}};
 // Drop zone in the import dialog: the same path as choosing the file (Task 7)
 {const z=$('dz');z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('drag')});z.addEventListener('dragleave',()=>z.classList.remove('drag'));
-  z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('drag');const f=e.dataTransfer?.files?.[0];if(!f)return;curFile=f;$('pw').value='';openFile(f)})}
+  z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('drag');const fs=[...(e.dataTransfer?.files||[])];if(!fs.length)return;$('pw').value='';if(fs.length>1&&imp==='bank')openFiles(fs);else{curFiles=null;multiNote='';curFile=fs[0];openFile(fs[0])}})}
 $('impX').onclick=()=>$('ov').classList.remove('show');
 // Large files take a while to match: say so on screen first, so the page does not look stuck
 function useSoon(addTo){if(!parsed)return;const n=parsed.out.length+S.bank.length+S.book.length;if(n<50000)return useLines(addTo);
